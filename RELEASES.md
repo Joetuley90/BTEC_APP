@@ -3,6 +3,66 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.67 · 30 November 2026
+
+**Second Marker switches that stay off, and the credit link**
+
+- **Second Marker's option switches are proper switches.** In a department's Second Marker settings, options like Always anonymous and Always hide personal details in PDFs used to show as tiny dots, so on and off looked almost the same. They're now full-size switches with an **On** or **Off** label, the card turns purple when it's on, and you can click anywhere on the card to flip it. Switching something off and pressing Save keeps it off when you come back.
+- **The department switch shows what's actually in force.** When the institution has decided Second Marker anonymity in Settings, Anonymous learners, the department's Always anonymous switch now shows the real setting, greyed out, with a **Change it in Settings, Anonymous learners** link. Before, it showed the department's old choice, so it could look switched on when it wasn't. Saving the department's other settings no longer touches its own anonymity choice underneath.
+- **The Next Level Labs credit links to exactly https://nlb.visualize.agency** on every page and in the app.
+- **Pages always show the newest copy after an update.** The live front page was still showing the old credit link because the web host had cached it. The site now tells browsers and the host to check for a newer copy of every page, so updates show straight away.
+
+**After updating:** if the front page still shows the old link, clear the page cache once in your hosting control panel (LiteSpeed Cache or Cloudflare, if you use either). From this release on, pages won't be held like that.
+
+**Tested:** pw166 now has 22 checks. The new ones cover:
+- the switches being proper size with On or Off shown
+- a click anywhere on the card flipping it
+- Always anonymous and Always hide personal details staying off after saving
+- switching Second Marker off staying off
+- with Each teacher decides, the department switch showing off, greyed, with the link
+- saving keeping the department's own choice
+- the link going to Settings
+- the credit link
+
+The suites around Second Marker, settings and the public pages also pass: pwmarker, pwnative, pwsm3, pwsm6, pwtrack, pwroster, pw157, pw164, pwsite, pwpolish, pw107 and pwurls.
+
+### What was pushed
+
+- Commit `321650f` on `main` (1 added, 26 changed, 1 removed).
+- Zip: `crafticulum-v1.67.zip`, 3,769,002 bytes, no `config.php` inside.
+- Build number: 167 (shown to people as 1.67).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.66.zip` |
+| added | `crafticulum-v1.67.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/a-level-computer-science-lesson-plans.html` |
+| changed | `crafticulum/accessibility.html` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/btec-business-lesson-plans.html` |
+| changed | `crafticulum/btec-esports-lesson-plans.html` |
+| changed | `crafticulum/btec-health-and-social-care-lesson-plans.html` |
+| changed | `crafticulum/btec-it-lesson-plans.html` |
+| changed | `crafticulum/btec-sport-lesson-plans.html` |
+| changed | `crafticulum/contact.html` |
+| changed | `crafticulum/cookies.html` |
+| changed | `crafticulum/dpa.html` |
+| changed | `crafticulum/functional-skills-lesson-plans.html` |
+| changed | `crafticulum/gcse-computer-science-lesson-plans.html` |
+| changed | `crafticulum/index.html` |
+| changed | `crafticulum/privacy.html` |
+| changed | `crafticulum/sample.html` |
+| changed | `crafticulum/security.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/t-level-digital-lesson-plans.html` |
+| changed | `crafticulum/terms.html` |
+| changed | `crafticulum/version.json` |
+
 ## 1.66 · 30 November 2026
 
 **Second Marker anonymity for the whole institution, plus two sidebar fixes**
