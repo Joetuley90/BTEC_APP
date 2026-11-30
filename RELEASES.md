@@ -3,6 +3,53 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.68 · 30 November 2026
+
+**New qualifications go under the subject they belong to**
+
+A T Level in Digital Support & Security had been added as a subject of its own, so it showed as a separate button next to IT instead of as one of IT's levels. This release fixes that and stops it happening again.
+
+- **Move under another subject.** In **Settings, Subjects**, each subject you've added has a new **Move under another subject** link. Pick the subject it belongs to and the level name it should have. It suggests both: IT, and "T Level Digital Support & Security". Press **Check what will change** to see how many lessons, plans and class lists move with it, then **Move it under IT**. Everything built for it moves too. A copy is kept first, and **Undo it** puts it back.
+- **Adding a specification asks where it goes.** The Add a subject window now asks **This qualification goes under**, with your existing subjects listed ("IT (as another level)") and **A new subject of its own** at the bottom. It makes a best guess from the specification: digital, computing, cyber and IT qualifications go under IT, and esports ones under Esports. It also names the level so it sits beside the others, for example "T Level Digital Support Services" or "Level 3 Extended Certificate". If the level name matches one the subject already has, it says so and waits for a different name, so nothing gets replaced by accident.
+
+**After updating, for MidKent:**
+1. Go to Settings, Subjects.
+2. Next to T-LEVEL (Digital Support & Security), press **Move under another subject**.
+3. Check it says IT and T Level Digital Support & Security, then press **Check what will change**.
+4. Press **Move it under IT**.
+
+After that, people pick IT and then the T Level from the level list.
+
+**Tested:** pw168 has 17 checks:
+- the T Level starting as its own subject
+- the Move link
+- IT and the level name being suggested
+- what will change, including its lesson
+- after moving: no separate subject, the T Level as an IT level, its lesson moved, and Undo offered
+- adding a specification: the question, guessing Esports, naming the level beside Esports' Level 3, A new subject restoring the name, a clashing level flagged with Save held, and saving under Esports
+- the guess picking IT for digital qualifications without mistaking the word "it"
+- no errors
+
+The suites around subjects, renaming and departments also pass: pwrename, pwtidy, pwdepts, pwfirst, pw121, pwnew, pwedu, pwbrand, pw166, pwpolish and pw107. pw15 was already failing to start in the last full run and is unchanged by this.
+
+### What was pushed
+
+- Commit `868264f` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.68.zip`, 3,773,840 bytes, no `config.php` inside.
+- Build number: 168 (shown to people as 1.68).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.67.zip` |
+| added | `crafticulum-v1.68.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.67 · 30 November 2026
 
 **Second Marker switches that stay off, and the credit link**
