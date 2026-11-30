@@ -2674,4 +2674,10 @@ VERSION 1.68: QUALIFICATIONS GO UNDER THEIR SUBJECT
   its own under an existing one as a level, renaming it everywhere (with
   undo). Adding a specification asks which subject it goes under.
 
+VERSION 1.69: PAYING STAYS INSIDE CRAFTICULUM
+- The payment form opens in a branded Crafticulum window with the plan, its
+  price and what's included. Add Stripe's publishable key in Settings, Plans
+  and payments (no config.php change) or people are sent to Stripe's page.
+  Set your logo and colours in Stripe, Settings, Branding.
+
 NO CHANGES TO config.php

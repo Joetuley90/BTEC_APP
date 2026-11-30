@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.68, 30 Nov 2026: New qualifications go under the subject they belong to). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.68.zip` and `crafticulum-release.zip`: the same files as one zip (3,773,840 bytes).
+- `crafticulum/`: every file of the current release (1.69, 30 Nov 2026: Paying stays inside Crafticulum). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.69.zip` and `crafticulum-release.zip`: the same files as one zip (3,775,968 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

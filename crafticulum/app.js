@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [169, "Paying stays in the app", "Choosing a plan opens a Crafticulum payment window with the plan and price beside the card form, so you never leave the app."],
   [168, "New qualifications go under their subject", "Adding a specification asks which subject it goes under, and a subject added on its own can be moved under another in Settings, Subjects."],
   [166, "Second Marker: anonymous or named", "Managers can now choose in Settings, Anonymous learners whether Second Marker is always anonymous or each teacher decides."],
   [164, "Sign out, easy to find", "It's at the bottom of the Menu and the sidebar, and on a computer in the account button at the top right."],
@@ -13915,6 +13916,34 @@ document.addEventListener("submit", async e => { const f = e.target; if(!f || !f
 if(typeof stLayout === "function"){ const _stl105 = stLayout; stLayout = function(){ const r = _stl105.apply(this, arguments); try{ mvDraw(); }catch(e){ console.error(e); } return r; }; }
 /* after the move, say what happened */
 setTimeout(() => { let m = ""; try{ m = sessionStorage.getItem("cc_flash_mv") || ""; sessionStorage.removeItem("cc_flash_mv"); }catch{} if(m) try{ toast(m, {ms: 8000}); }catch{} }, 2500);
+/* ===== round 106 (1.69): paying stays inside Crafticulum. With Stripe's publishable key saved, the payment form opens in a Crafticulum window, branded,
+   with the plan, its price and what's included beside it, and nobody is sent to another site. Plans and payments now says plainly when the key is
+   missing (so people would be sent to Stripe's own page) and how to make Stripe's part of the form match Crafticulum's colours. ===== */
+const BP_LOGO = `<svg class="bp-logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#c7d2fe"/></svg>`;
+const BP_LOCK = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+function bpSummary(plan){ const pl = (bill && bill.plans || []).find(p => p.id === plan); if(!pl) return "";
+  const lim = (n, one, many) => +n > 0 ? `${n} ${+n === 1 ? one : many}` : `Unlimited ${many}`;
+  const rows = [lim(pl.people, "person", "people"), lim(pl.depts, "department", "departments"), lim(pl.builds, "AI build a month", "AI builds a month"), lim(pl.checks, "Second Marker check a month", "Second Marker checks a month")];
+  return `<aside class="bp-sum" aria-label="What you're paying for"><div class="bp-plan">${esc(pl.name)} plan</div><div class="bp-price">${esc(pl.priceText || (pl.price ? "£" + pl.price : ""))}<small> a month</small></div>
+    <ul class="bp-inc">${rows.map(r => `<li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>${esc(r)}</li>`).join("")}</ul>
+    <p class="bp-note">Billed monthly. Cancel any time in Settings, Plan and billing, and you keep the plan to the end of the month you've paid for.</p></aside>`; }
+if(typeof billPayOpen === "function"){ const _bpo106 = billPayOpen; billPayOpen = function(kind, plan){ const r = _bpo106.apply(this, arguments);
+  try{ const el = billPay && billPay.el; if(el && !el.querySelector(".bp-brand")){
+    const head = el.querySelector(".bp-head"), h = head && head.querySelector("h2");
+    if(head && h){ head.classList.add("bp-head-brand"); h.insertAdjacentHTML("beforebegin", `<span class="bp-brand">${BP_LOGO}<b class="bp-wm">craft<span>iculum</span></b></span>`); h.insertAdjacentHTML("afterend", `<span class="bp-secure">${BP_LOCK}Secure payment</span>`); }
+    const body = el.querySelector(".bp-body"); if(body && kind === "pay"){ body.classList.add("bp-split"); body.insertAdjacentHTML("afterbegin", bpSummary(plan)); }
+    const foot = el.querySelector(".bp-foot"); if(foot) foot.innerHTML = `<span class="d-inline-flex align-items-center gap-2">${BP_LOCK}Your card details go straight to Stripe, who handle Crafticulum's payments. Crafticulum never sees or stores them.</span>`;
+  } }catch(e){ console.error(e); } return r; }; }
+
+/* ---- Plans and payments: say when people would leave the app to pay, and how to brand Stripe's form ---- */
+function bpAdmin(){ const sec = document.getElementById("stPlans"); if(!sec || typeof plansAdm === "undefined" || !plansAdm) return; const a = plansAdm;
+  let w = document.getElementById("bpNoPk");
+  if(a.canPay && !a.pk){ const h = `<div class="alert alert-warning small d-flex flex-wrap gap-2 align-items-center" id="bpNoPk" role="status"><span class="flex-grow-1"><b>People are sent to Stripe's own page to pay.</b> Add your Stripe publishable key and the payment form opens inside Crafticulum instead, in a Crafticulum window, so nobody leaves the app.</span><button type="button" class="btn btn-sm btn-warning" data-bp="addpk">Add the publishable key</button></div>`;
+    const ticks = sec.querySelector(".setup-ticks"); if(!w && ticks) ticks.insertAdjacentHTML("afterend", h); }
+  else if(w) w.remove();
+  const ol = sec.querySelector(".conf-g ol"); if(ol && !ol.querySelector(".bp-brand-tip")) ol.insertAdjacentHTML("beforeend", `<li class="bp-brand-tip">To make Stripe's part of the form match Crafticulum, open Settings, Branding in Stripe. Set the icon and logo, the brand colour <code>#4f46e5</code> and the accent colour <code>#7c3aed</code>, and pick a rounded font. It applies straight away.</li>`); }
+document.addEventListener("click", e => { if(!(e.target.closest && e.target.closest('[data-bp="addpk"]'))) return; const d = document.querySelector("#stPlans details.conf-g"); if(d) d.open = true; const i = document.getElementById("plPub"); if(i){ i.scrollIntoView({block: "center"}); i.focus(); } });
+if(typeof renderSettings === "function"){ const _rs106 = renderSettings; renderSettings = function(){ const r = _rs106.apply(this, arguments); try{ bpAdmin(); }catch(e){ console.error(e); } return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
