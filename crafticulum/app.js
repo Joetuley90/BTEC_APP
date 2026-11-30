@@ -7462,7 +7462,7 @@ function mkDraw2(s){
   mkKeep(box, () => `<div class="card shadow-sm mk-card"><div class="card-body"><div class="vstack gap-3">
     <div>${mkStep(1, cls ? "The class's learners" : "The learner")}
       ${lm.length > 1 ? `<div class="btn-group w-100" role="group" aria-label="Learner details">${lm.map(m => `<button type="button" class="btn btn-outline-primary" id="mkLm_${m[0]}" data-mklm="${m[0]}" aria-pressed="${s.learner === m[0]}">${m[1]}</button>`).join("")}</div>` : ""}
-      <div class="form-text">${(lm.find(m => m[0] === s.learner) || lm[0])[2]}${s.forceAnon ? " Your department keeps learner details out of Second Marker." : ""}</div>
+      <div class="form-text">${(lm.find(m => m[0] === s.learner) || lm[0])[2]}${s.forceAnon ? ((typeof markerNow === "function" && (markerNow().anonBy === "inst" || markerNow().anonBy === "college")) ? " Your institution keeps learner details out of Second Marker." : " Your department keeps learner details out of Second Marker.") : ""}</div>
       ${s.batch.on && s.batch.note ? `<div class="alert alert-info small py-2 mt-2 mb-0">${esc(s.batch.note)}</div>` : ""}
       ${anon && !cls ? `<div class="mk-anon mt-2"><span class="small text-body-secondary">Reference</span> <strong id="mkAnonRef">${esc(s.anonRef)}</strong> <button type="button" class="btn btn-link btn-sm p-0 ms-2" data-mknewref>New reference</button><div class="form-text mt-1">This goes on the record and the file names in place of the learner's name. Note it on your own list if you need to match it to the learner later.</div></div>` : ""}
       ${pii ? `<div class="row g-2 mt-1">${fld("student_name", "Student name", "e.g. John Smith")}${fld("student_reg", "Student registration number", "e.g. 123456")}${fld("student_email", "Student email", "Filled in from the student ID", {type: "email"})}
@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [166, "Second Marker: anonymous or named", "Managers can now choose in Settings, Anonymous learners whether Second Marker is always anonymous or each teacher decides."],
   [164, "Sign out, easy to find", "It's at the bottom of the Menu and the sidebar, and on a computer in the account button at the top right."],
   [163, "Leave asks first", "For super admins: the Leave button in the top bar now needs a second tap, so you can't leave an institution by accident."],
   [162, "Tidier on phones", "The New sheet fits on shorter screens and the extra resource ticks are easier to tap."],
@@ -13790,6 +13791,35 @@ if(typeof syncShell === "function"){ const _ss104 = syncShell; syncShell = funct
 if(typeof applyRole === "function"){ const _ar104 = applyRole; applyRole = function(){ const r = _ar104.apply(this, arguments); acSync(); return r; }; }
 { const _r104 = render; render = function(){ const r = _r104.apply(this, arguments); acSync(); return r; }; }
 setTimeout(acSync, 1500); setTimeout(acSync, 4000);
+
+/* ===== 1.66: Second Marker anonymity for the whole institution. In Settings, Anonymous learners, the institution's manager picks: Second Marker is always
+   anonymous, each teacher decides (they can enter the learner's name and ID, or keep it anonymous), or each department decides for itself. ===== */
+let smAnonMsg = "";
+const SM_ANON = [["anon", "Always anonymous", "No names, IDs or emails can be entered. Each piece of work gets a reference instead."],
+  ["choose", "Each teacher decides", "Teachers can enter the learner's name and ID, which go on the record, the file names and the email, or keep it anonymous. Names are never sent to Crafticulum AI either way."],
+  ["dept", "Each department decides", "Uses the Always anonymous setting in each department's Second Marker settings."]];
+function smAnonBlock(){ if(typeof houseInfo === "undefined" || !houseInfo || houseInfo.failed) return ""; const cur = houseInfo.markerAnon || "dept", locked = !!houseInfo.anon;
+  return `<div class="sm-anon-set mt-4 pt-3 border-top" id="smAnonSet"><div class="fw-semibold mb-1" id="smAnonH">Second Marker: learner details</div>
+    <p class="small text-body-secondary mb-2">${locked ? "Second Marker is always anonymous while Keep every learner anonymous is on." : "Choose whether teachers can put a learner's name and ID on their Second Marker records."}</p>
+    <div role="radiogroup" aria-labelledby="smAnonH">${SM_ANON.map(([v, t, d]) => `<label class="sm-anon-opt${cur === v && !locked ? " on" : ""}${locked ? " off" : ""}"><input class="form-check-input" type="radio" name="smAnon" value="${v}" ${(locked ? v === "anon" : cur === v) ? "checked" : ""} ${locked ? "disabled" : ""}><span><b>${t}</b><small>${d}</small></span></label>`).join("")}</div>
+    <div class="idea-msg mt-2" role="status" id="smAnonMsg">${esc(smAnonMsg)}</div></div>`; }
+function smAnonPlace(){ const sec = document.getElementById("stAnon"); if(!sec) return; const old = document.getElementById("smAnonSet"), h = smAnonBlock(); if(!h){ if(old) old.remove(); return; }
+  if(old){ if(old.outerHTML !== h) old.outerHTML = h; return; } const body = sec.querySelector(".card-body") || sec; body.insertAdjacentHTML("beforeend", h); }
+document.addEventListener("change", async e => { const t = e.target; if(!t || t.name !== "smAnon" || !t.checked) return; const v = t.value;
+  smAnonMsg = "Saving..."; smAnonPlace();
+  try{ const j = await authCall("houseset", {markerAnon: v}); houseInfo = {...houseInfo, ...j}; smAnonMsg = v === "anon" ? "Saved. Second Marker is now always anonymous." : v === "choose" ? "Saved. Each teacher can now choose to enter learner details or keep it anonymous." : "Saved. Each department's own setting counts.";
+    try{ await meLoad(); }catch{} }
+  catch(err){ smAnonMsg = "Couldn't save that. Try again."; }
+  smAnonPlace(); const again = document.querySelector(`input[name="smAnon"][value="${v}"]`); if(again) again.focus({preventScroll: true}); setTimeout(() => { smAnonMsg = ""; }, 7000); });
+/* a department's own Always anonymous tick shows when the institution has decided for it */
+function smAnonDept(){ const c = document.getElementById("mkAnon"); if(!c) return; const m = typeof markerNow === "function" ? markerNow() : {}; const by = m.anonBy || "dept";
+  const note = c.closest(".form-check, .mk-opt") || c.parentElement; let n = document.getElementById("mkAnonNote");
+  if(by === "dept"){ c.disabled = false; if(n) n.remove(); return; }
+  c.checked = !!m.anonDept; c.disabled = true;
+  const say = by === "college" ? "Your institution keeps every learner anonymous, so Second Marker is always anonymous." : m.anon ? "Your institution has set Second Marker to always anonymous." : "Your institution lets each teacher decide.";
+  const h = `<div class="form-text text-warning-emphasis" id="mkAnonNote">${say} It's set in Settings, Anonymous learners.</div>`;
+  if(!n) note.insertAdjacentHTML("afterend", h); else if(n.outerHTML !== h) n.outerHTML = h; }
+if(typeof renderSettings === "function"){ const _rs104 = renderSettings; renderSettings = function(){ const r = _rs104.apply(this, arguments); try{ smAnonPlace(); smAnonDept(); }catch(e){ console.error(e); } return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;

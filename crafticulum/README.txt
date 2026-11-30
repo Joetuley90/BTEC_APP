@@ -2654,4 +2654,11 @@ VERSION 1.65: NEXT LEVEL LABS ADDRESS
 - The "Created by Next Level Labs" credit now links to
   https://nlb.visualize.agency/ on every page and in the app.
 
+VERSION 1.66: SECOND MARKER ANONYMITY FOR THE WHOLE INSTITUTION
+- Settings, Anonymous learners: Second Marker can be always anonymous, left
+  to each teacher, or left to each department (the default). The
+  institution's choice wins over a department's.
+- The sidebar's department dropdown is readable in dark mode, and the photo
+  lines up in the collapsed sidebar.
+
 NO CHANGES TO config.php

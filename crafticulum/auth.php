@@ -679,10 +679,12 @@ if ($action === 'houseget' || $action === 'houseset') {
             $a['colleges'][$cid]['house'] = $h; ccLog($me['dept'], $me, 'changed the house rules for the AI'); }
         if (array_key_exists('anon', $body)) { $on = !empty($body['anon']); if ($on !== ccAnon($a, $cid)) { $a['colleges'][$cid]['anon'] = $on; ccLog($me['dept'], $me, $on ? 'switched on anonymous learners' : 'switched off anonymous learners'); } }
         foreach (['digestOff' => ['switched off the weekly summary email', 'switched on the weekly summary email'], 'libraryOff' => ['closed the lesson library to other departments', 'opened the lesson library to every department']] as $k => $say) if (array_key_exists($k, $body)) { $on = !empty($body[$k]); if ($on !== !empty($a['colleges'][$cid][$k])) { $a['colleges'][$cid][$k] = $on; ccLog($me['dept'], $me, $say[$on ? 0 : 1]); } }
+        if (array_key_exists('markerAnon', $body)) { $v = (string) $body['markerAnon']; if (!in_array($v, CC_MARKER_ANON, true)) out(400, ['error' => 'Bad request.']);
+            if ($v !== ccMarkerAnonOf($a, $cid)) { $a['colleges'][$cid]['markerAnon'] = $v; ccLog($me['dept'], $me, ['anon' => 'set Second Marker to always anonymous', 'choose' => 'let each teacher decide whether Second Marker is anonymous', 'dept' => 'left Second Marker anonymity to each department'][$v]); } }
         if (array_key_exists('profilesPublic', $body)) { $on = !empty($body['profilesPublic']); if ($on !== !empty($a['colleges'][$cid]['profilesPublic'])) { $a['colleges'][$cid]['profilesPublic'] = $on; ccLog($me['dept'], $me, $on ? 'made staff profiles public' : 'made staff profiles private again'); } }
         if (!ccSaveAccounts($a)) out(500, ['error' => 'save']);
     }
-    out(200, ['house' => ccHouse($a, $cid), 'anon' => ccAnon($a, $cid), 'profilesPublic' => !empty($a['colleges'][$cid]['profilesPublic']), 'digestOff' => !empty($a['colleges'][$cid]['digestOff']), 'libraryOff' => !empty($a['colleges'][$cid]['libraryOff']), 'collegeName' => ccCollege($a, $cid)['name'], 'limits' => CC_HOUSE, 'me' => ccPublic(ccMe() ?: $me)]);
+    out(200, ['house' => ccHouse($a, $cid), 'anon' => ccAnon($a, $cid), 'markerAnon' => ccMarkerAnonOf($a, $cid), 'profilesPublic' => !empty($a['colleges'][$cid]['profilesPublic']), 'digestOff' => !empty($a['colleges'][$cid]['digestOff']), 'libraryOff' => !empty($a['colleges'][$cid]['libraryOff']), 'collegeName' => ccCollege($a, $cid)['name'], 'limits' => CC_HOUSE, 'me' => ccPublic(ccMe() ?: $me)]);
 }
 /* the super admin steps back out of the institution they were working inside */
 if ($action === 'leave') {

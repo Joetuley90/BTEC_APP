@@ -285,10 +285,23 @@ function ccDeptPrefs(array $a, string $dept): array { $d = $a['depts'][$dept] ??
 const CC_MARKER_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
 function ccMarker(array $a, string $dept): array {
     $m = (array) (($a['depts'][$dept] ?? [])['marker'] ?? []);
-    return ['on' => !empty($m['on']), 'who' => ($m['who'] ?? 'leads') === 'all' ? 'all' : 'leads', 'model' => in_array($m['model'] ?? '', CC_MARKER_MODELS, true) ? (string) $m['model'] : '',
+    return array_merge(['on' => !empty($m['on']), 'who' => ($m['who'] ?? 'leads') === 'all' ? 'all' : 'leads', 'model' => in_array($m['model'] ?? '', CC_MARKER_MODELS, true) ? (string) $m['model'] : '',
             'batch' => !array_key_exists('batch', $m) || !empty($m['batch']), 'iv' => !array_key_exists('iv', $m) || !empty($m['iv']), 'anon' => !empty($m['anon']),
             'pdfText' => !array_key_exists('pdfText', $m) || !empty($m['pdfText']), 'feedback' => !array_key_exists('feedback', $m) || !empty($m['feedback']),
-            'emailDomain' => (string) ($m['emailDomain'] ?? ''), 'guide' => (string) ($m['guide'] ?? ''), 'ivTarget' => max(0, min(100, (int) ($m['ivTarget'] ?? 0)))];
+            'emailDomain' => (string) ($m['emailDomain'] ?? ''), 'guide' => (string) ($m['guide'] ?? ''), 'ivTarget' => max(0, min(100, (int) ($m['ivTarget'] ?? 0)))],
+         ccMarkerAnon($a, $dept, !empty($m['anon'])));   /* the institution's word wins over the department's */
+}
+/* whether Second Marker keeps learners anonymous. The institution decides first: if it keeps every learner anonymous, or says Second Marker is always
+   anonymous, it is; if it says each teacher decides, teachers can enter learner details. Otherwise each department's own setting counts. */
+const CC_MARKER_ANON = ['anon', 'choose', 'dept'];
+function ccMarkerAnonOf(array $a, string $cid): string { $v = (string) (($a['colleges'][$cid] ?? [])['markerAnon'] ?? 'dept'); return in_array($v, CC_MARKER_ANON, true) ? $v : 'dept'; }
+function ccMarkerAnon(array $a, string $dept, bool $deptAnon): array {
+    $cid = ccCollegeOf($a, $dept);
+    if (ccAnon($a, $cid)) return ['anon' => true, 'anonBy' => 'college', 'anonDept' => $deptAnon];
+    $v = ccMarkerAnonOf($a, $cid);
+    if ($v === 'anon') return ['anon' => true, 'anonBy' => 'inst', 'anonDept' => $deptAnon];
+    if ($v === 'choose') return ['anon' => false, 'anonBy' => 'inst', 'anonDept' => $deptAnon];
+    return ['anon' => $deptAnon, 'anonBy' => 'dept', 'anonDept' => $deptAnon];
 }
 function ccMarkerCan(array $me, array $a): bool { $m = ccMarker($a, (string) $me['dept']); return $m['on'] && ccRoom($a, $me, 'marker') && (!empty($me['isLead']) || $m['who'] === 'all'); }
 /* ---------- the error log: things that went wrong, for the super admin to read in Settings. No learner work and no passwords go in it ---------- */
