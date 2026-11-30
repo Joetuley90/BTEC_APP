@@ -3,6 +3,57 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.66 · 30 November 2026
+
+**Second Marker anonymity for the whole institution, plus two sidebar fixes**
+
+- **One clear switch for Second Marker anonymity.** In **Settings, Anonymous learners**, the institution's manager (or the super admin working inside it) now chooses how Second Marker handles learner details for every department:
+  - **Always anonymous:** no names, IDs or emails can be entered, and each piece of work gets a reference instead.
+  - **Each teacher decides:** teachers can enter the learner's name and ID, which go on the record, the file names and the email. They can also choose to keep it anonymous. Learner names are never sent to Crafticulum AI either way.
+  - **Each department decides:** this works as before, using the Always anonymous tick in each department's Second Marker settings. It's the starting setting, so nothing changes until you pick.
+
+  The institution's choice wins over a department's. When the institution has decided, the department's tick is greyed out and says it's set in Settings, Anonymous learners. If **Keep every learner anonymous** is on, Second Marker is always anonymous and the choice is greyed out.
+
+  Second Marker now says "Your institution keeps learner details out of Second Marker" when it's the institution's setting.
+- **The sidebar's Department dropdown is readable.** In dark mode the open list showed pale text on white, so the second department was hard to read. It now opens with a dark background and light text.
+- **The collapsed sidebar lines up.** With the sidebar collapsed, your photo sat to the left with a sliver of your name poking out. It's now centred under the other icons.
+
+**After updating:** nothing to change. To let MidKent teachers enter learner details, go to Settings, Anonymous learners and pick Each teacher decides.
+
+**Tested:** pw166 has 13 checks:
+- the three choices and the starting setting
+- Always anonymous saving and applying to everyone
+- the department's tick greyed out with a note
+- Each teacher decides overriding a department's Always anonymous, with Second Marker offering learner details
+- going back to each department's setting
+- Keep every learner anonymous winning, and the choice being greyed out
+- a made-up value refused
+- the dark dropdown
+- the photo centred in the collapsed sidebar
+- no errors
+
+The suites around Second Marker and settings also pass: pwmarker, pwnative, pwsm3, pwsm6, pwroster, pwtrack, pw157, pw164, pwnew and pwurls. pw97 has two checks with a fixed resubmission date (27 November) that now counts as overdue. That is the test date going stale, not this change.
+
+### What was pushed
+
+- Commit `f046407` on `main` (1 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.66.zip`, 3,768,256 bytes, no `config.php` inside.
+- Build number: 166 (shown to people as 1.66).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.65.zip` |
+| added | `crafticulum-v1.66.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.65 · 28 November 2026
 
 **Next Level Labs credit points to its new address**
