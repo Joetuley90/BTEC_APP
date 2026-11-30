@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.66, 30 Nov 2026: Second Marker anonymity for the whole institution). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.66.zip` and `crafticulum-release.zip`: the same files as one zip (3,768,256 bytes).
+- `crafticulum/`: every file of the current release (1.67, 30 Nov 2026: Second Marker switches that stay off, and the credit link). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.67.zip` and `crafticulum-release.zip`: the same files as one zip (3,769,002 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

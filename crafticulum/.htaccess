@@ -14,6 +14,11 @@ AddType application/manifest+json .webmanifest
 <Files "sw.js">
   Header set Cache-Control "no-cache"
 </Files>
+# the pages themselves: always ask for the newest copy, so an update shows straight away (the host's page cache included)
+<FilesMatch "\.(html|php)$">
+  Header set Cache-Control "no-cache, must-revalidate"
+  Header set X-LiteSpeed-Cache-Control "no-cache"
+</FilesMatch>
 # the app's code has a new address (app.js?v=...) whenever it changes, so browsers can keep each copy for a year
 <Files "app.js">
   Header set Cache-Control "public, max-age=31536000, immutable"

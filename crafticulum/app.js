@@ -12759,7 +12759,7 @@ if(typeof inboxLoad === "function"){ const _inbox96 = inboxLoad; let inFlight = 
 { const _rs96b = renderSettings; renderSettings = function(){ const r = _rs96b.apply(this, arguments);
     try{ const lg = document.getElementById("stLegal"); if(lg && !lg.dataset.full){ lg.dataset.full = "1"; const ck = lg.querySelector('a[href="cookies.html"]');
         if(ck) ck.insertAdjacentHTML("afterend", ` · <a href="security.html" target="_blank" rel="noopener">Security</a> · <a href="dpa.html" target="_blank" rel="noopener">Data processing</a> · <a href="accessibility.html" target="_blank" rel="noopener">Accessibility</a>`);
-        lg.insertAdjacentHTML("afterend", `<p class="made-by-app" id="stMadeBy"><a href="https://nlb.visualize.agency/" target="_blank" rel="noopener"><span>Created by</span><img class="mb-l" src="assets/nll-logo.svg?v=2" width="151" height="24" alt="Next Level Labs"><img class="mb-d" src="assets/nll-logo-white.svg?v=2" width="151" height="24" alt="Next Level Labs"></a></p>`); } }catch(e){ console.error(e); }
+        lg.insertAdjacentHTML("afterend", `<p class="made-by-app" id="stMadeBy"><a href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Created by</span><img class="mb-l" src="assets/nll-logo.svg?v=2" width="151" height="24" alt="Next Level Labs"><img class="mb-d" src="assets/nll-logo-white.svg?v=2" width="151" height="24" alt="Next Level Labs"></a></p>`); } }catch(e){ console.error(e); }
     return r; }; }
 /* ===== round 97 (1.53): work offline and catch up later, signing lessons off, a quality report for a course, and learners' progress across units ===== */
 
@@ -13815,11 +13815,17 @@ document.addEventListener("change", async e => { const t = e.target; if(!t || t.
 function smAnonDept(){ const c = document.getElementById("mkAnon"); if(!c) return; const m = typeof markerNow === "function" ? markerNow() : {}; const by = m.anonBy || "dept";
   const note = c.closest(".form-check, .mk-opt") || c.parentElement; let n = document.getElementById("mkAnonNote");
   if(by === "dept"){ c.disabled = false; if(n) n.remove(); return; }
-  c.checked = !!m.anonDept; c.disabled = true;
+  c.checked = !!m.anon; c.disabled = true;   /* show what's in force; the department's own choice is kept underneath */
   const say = by === "college" ? "Your institution keeps every learner anonymous, so Second Marker is always anonymous." : m.anon ? "Your institution has set Second Marker to always anonymous." : "Your institution lets each teacher decide.";
-  const h = `<div class="form-text text-warning-emphasis" id="mkAnonNote">${say} It's set in Settings, Anonymous learners.</div>`;
+  const h = `<div class="form-text text-warning-emphasis" id="mkAnonNote">${say} <button type="button" class="btn btn-link p-0" data-mk-anonset>Change it in Settings, Anonymous learners</button></div>`;
   if(!n) note.insertAdjacentHTML("afterend", h); else if(n.outerHTML !== h) n.outerHTML = h; }
 if(typeof renderSettings === "function"){ const _rs104 = renderSettings; renderSettings = function(){ const r = _rs104.apply(this, arguments); try{ smAnonPlace(); smAnonDept(); }catch(e){ console.error(e); } return r; }; }
+
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-mk-anonset]")) return goSection("settings", "stAnon");
+  /* a tap anywhere on a Second Marker option card flips its switch */
+  const card = e.target.closest && e.target.closest(".mk-opts .form-check.mk-opt"); if(!card || e.target.closest("input, label, a, button")) return; const i = card.querySelector("input.form-check-input"); if(i && !i.disabled){ i.click(); i.focus({preventScroll: true}); } });
+let mkFormSave = 0; document.addEventListener("click", e => { if(e.target.closest && e.target.closest('[data-mk="save"]')) mkFormSave = Date.now(); }, true);
+if(typeof authCall === "function"){ const _ac104 = authCall; authCall = function(a, body){ try{ if(a === "markerset" && body && Date.now() - mkFormSave < 3000){ mkFormSave = 0; const c = document.getElementById("mkAnon"); if(c && c.disabled && typeof markerNow === "function") body.anon = !!markerNow().anonDept; } }catch{} return _ac104.apply(this, arguments); }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;

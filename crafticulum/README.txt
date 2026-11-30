@@ -2652,7 +2652,7 @@ VERSION 1.64: SIGNING OUT IS EASY TO FIND
 
 VERSION 1.65: NEXT LEVEL LABS ADDRESS
 - The "Created by Next Level Labs" credit now links to
-  https://nlb.visualize.agency/ on every page and in the app.
+  https://nlb.visualize.agency on every page and in the app.
 
 VERSION 1.66: SECOND MARKER ANONYMITY FOR THE WHOLE INSTITUTION
 - Settings, Anonymous learners: Second Marker can be always anonymous, left
@@ -2660,5 +2660,13 @@ VERSION 1.66: SECOND MARKER ANONYMITY FOR THE WHOLE INSTITUTION
   institution's choice wins over a department's.
 - The sidebar's department dropdown is readable in dark mode, and the photo
   lines up in the collapsed sidebar.
+
+VERSION 1.67: SECOND MARKER SWITCHES, CREDIT LINK, PAGE CACHING
+- Second Marker's option switches are full size with On/Off shown, and stay
+  off after saving. The department's anonymity switch shows what's in force.
+- The credit links to https://nlb.visualize.agency.
+- .htaccess now sends "no-cache" for pages (.html and .php) so the host's page
+  cache doesn't keep an old copy after an update. If the front page still
+  shows old content, clear the host's page cache once.
 
 NO CHANGES TO config.php
