@@ -2669,4 +2669,9 @@ VERSION 1.67: SECOND MARKER SWITCHES, CREDIT LINK, PAGE CACHING
   cache doesn't keep an old copy after an update. If the front page still
   shows old content, clear the host's page cache once.
 
+VERSION 1.68: QUALIFICATIONS GO UNDER THEIR SUBJECT
+- Settings, Subjects: "Move under another subject" moves a subject added on
+  its own under an existing one as a level, renaming it everywhere (with
+  undo). Adding a specification asks which subject it goes under.
+
 NO CHANGES TO config.php

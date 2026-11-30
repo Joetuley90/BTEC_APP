@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [168, "New qualifications go under their subject", "Adding a specification asks which subject it goes under, and a subject added on its own can be moved under another in Settings, Subjects."],
   [166, "Second Marker: anonymous or named", "Managers can now choose in Settings, Anonymous learners whether Second Marker is always anonymous or each teacher decides."],
   [164, "Sign out, easy to find", "It's at the bottom of the Menu and the sidebar, and on a computer in the account button at the top right."],
   [163, "Leave asks first", "For super admins: the Leave button in the top bar now needs a second tap, so you can't leave an institution by accident."],
@@ -13826,6 +13827,94 @@ document.addEventListener("click", e => { if(e.target.closest && e.target.closes
   const card = e.target.closest && e.target.closest(".mk-opts .form-check.mk-opt"); if(!card || e.target.closest("input, label, a, button")) return; const i = card.querySelector("input.form-check-input"); if(i && !i.disabled){ i.click(); i.focus({preventScroll: true}); } });
 let mkFormSave = 0; document.addEventListener("click", e => { if(e.target.closest && e.target.closest('[data-mk="save"]')) mkFormSave = Date.now(); }, true);
 if(typeof authCall === "function"){ const _ac104 = authCall; authCall = function(a, body){ try{ if(a === "markerset" && body && Date.now() - mkFormSave < 3000){ mkFormSave = 0; const c = document.getElementById("mkAnon"); if(c && c.disabled && typeof markerNow === "function") body.anon = !!markerNow().anonDept; } }catch{} return _ac104.apply(this, arguments); }; }
+/* ===== round 105 (1.68): a new qualification goes under the subject it belongs to. When a specification is added, Crafticulum asks which subject it goes
+   under (IT, Esports and so on, with a best guess picked) or whether it's a new subject, so a T Level in Digital Support lands under IT as another level
+   instead of becoming a subject of its own. A subject that's already been added on its own can be moved under another one in Settings, Subjects: it's
+   renamed everywhere it's used (lessons, plans, class lists, results), a copy is kept first and it can be undone. ===== */
+const SJ_LIKE = {it: /\b(information technology|digital|comput\w*|cyber|software|network\w*|creative media|games? (design|development))\b/i, esports: /\b(e-?sports?|gaming)\b/i,
+  business: /\b(business|enterprise|marketing|finance|accounting)\b/i, health: /\b(health|social care|care)\b/i, sport: /\b(sport|fitness|exercise|coaching|physical education)\b/i, engineering: /\b(engineer|electrical|mechanical|manufactur)\b/i,
+  science: /\b(science|biology|chemistry|physics|forensic)\b/i, art: /\b(art|design|photograph)\b/i, music: /\b(music)\b/i, travel: /\b(travel|tourism|aviation)\b/i, construction: /\b(construction|built environment|plumbing|carpentry|brick)\b/i, beauty: /\b(beauty|hair|barber)\b/i};
+const sjSubjects = () => [...new Set(UNITS.filter(x => !x.none).map(x => x.s))];
+const sjLevelsOf = s => UNITS.filter(x => x.s === s).map(x => x.l || "");
+/* the subject a qualification most likely belongs to */
+function sjGuess(text, own){ const t = String(text || "").toLowerCase(), subs = sjSubjects().filter(s => s !== own); if(!t || !subs.length) return "";
+  let best = "", score = 0;
+  subs.forEach(s => { const k = s.toLowerCase().replace(/\(.*?\)/g, "").trim(); let n = 0;
+    const nm = s.replace(/\(.*?\)/g, "").trim(); if(nm && new RegExp("\\b" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", nm.length <= 3 ? "" : "i").test(String(text))) n += 3;   /* short names like IT only count in capitals */
+    const cats = Object.entries(SJ_LIKE).filter(([c, re]) => re.test(k) || (c === "it" && /^it\b/i.test(k))).map(([c]) => c);
+    cats.forEach(c => { if(SJ_LIKE[c].test(t) || (c === "it" && /\bIT\b/.test(String(text)))) n += 2; });
+    if(n > score){ score = n; best = s; } });
+  return score ? best : ""; }
+/* a short level name for a qualification placed under another subject: "T Level Digital Support & Security", "Level 3 Cyber Security" */
+function sjLevelName(level, qual, under){ const q = String(qual || "").replace(/\b(Pearson|BTEC|OCR|NCFE|City\s*&\s*Guilds|Edexcel|Cambridge|Technicals?|Qualification|in|National|Extended|Certificate|Diploma|Award|Specification|Issue\s*\d+)\b/gi, " ").replace(/\s+/g, " ").replace(/^[\s:-]+|[\s:-]+$/g, "").trim();
+  const lv = String(level || "").trim(), taken = sjLevelsOf(under);
+  if(/t[\s-]?level/i.test(qual || "") || /t[\s-]?level/i.test(lv)){ const rest = q.replace(/t[\s-]?level/i, "").replace(/^[\s:(-]+|[\s:)-]+$/g, "").trim(); return ("T Level " + rest).trim().slice(0, 60); }
+  if(lv && !taken.includes(lv)) return lv.slice(0, 60);
+  let add = q.replace(new RegExp("\\b" + String(under).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i"), "").replace(/\b(level|entry level)\s*\d\b/gi, "").replace(/\s+/g, " ").replace(/^[\s:()-]+|[\s:()-]+$/g, "").trim();
+  if(!add){ const ty = String(qual || "").match(/\b(Extended Diploma|Foundation Diploma|Subsidiary Diploma|Extended Certificate|Diploma|Certificate|First Award|Award|Tech Award)\b/i); add = ty ? ty[1] : ""; }
+  let out = ((lv || "Level 3") + (add ? " " + add : "")).slice(0, 60), n = 2; while(taken.includes(out)) out = ((lv || "Level 3") + (add ? " " + add : "") + " (" + n++ + ")").slice(0, 60);
+  return out; }
+
+/* ---- adding a specification: which subject does it go under? ---- */
+let sjUnder = null, sjManual = false, sjSeen = "";   /* null: not chosen yet; "": a new subject; otherwise an existing subject's name */
+function sjPickHtml(s){ const subs = sjSubjects(); if(!subs.length || s.mode === "dept") return ""; const cur = sjUnder;
+  return `<div class="sj-under mb-3" id="sjUnder"><label class="form-label small fw-semibold mb-1" for="sjUnderSel">This qualification goes under</label>
+    <select class="form-select form-select-sm" id="sjUnderSel" ${s.busy ? "disabled" : ""}>${subs.map(n => `<option value="${esc(n)}" ${cur === n ? "selected" : ""}>${esc(n)} (as another level)</option>`).join("")}<option value="" ${cur === "" ? "selected" : ""}>A new subject of its own</option></select>
+    <div class="form-text">${cur ? `It joins ${esc(cur)} next to ${sjLevelsOf(cur).length === 1 ? "its level" : "its other levels"}, so people pick ${esc(cur)} and then the level.` : "It gets its own button in Lessons and Planning."}</div></div>`; }
+function sjApply(){ const s = specSt, box = document.querySelector("#specModal .spec-box"); if(!s || !box || s.mode === "dept") return;
+  const seen = s.results ? "res" : "pick";
+  if(sjUnder === null || (!sjManual && sjSeen !== seen)){ const g = sjGuess([s.name, ...(s.results || []).map(r => r.qualification + " " + r.file), ...s.files.map(f => f.name)].join(" ")); sjUnder = g || ""; sjSeen = seen; const old = box.querySelector("#sjUnder"); if(old) old.remove(); }
+  const name = box.querySelector("#specName"); if(!name) return; const wrap = name.closest(".col-sm-6") || name;
+  if(!box.querySelector("#sjUnder")){ (wrap.classList && wrap.classList.contains("col-sm-6") ? wrap.parentElement : name.previousElementSibling || name).insertAdjacentHTML("beforebegin", sjPickHtml(s)); }
+  const lab = box.querySelector('label[for="specName"]');
+  if(sjUnder){ s.name = sjUnder; name.value = sjUnder; name.closest(".col-sm-6") ? name.closest(".col-sm-6").classList.add("d-none") : (name.classList.add("d-none"), lab && lab.classList.add("d-none"));
+    (s.results || []).forEach((r, i) => { if(r._sjFor === sjUnder) return; r._sjOrig = r._sjOrig != null ? r._sjOrig : r.level; r.level = sjLevelName(r._sjOrig, r.qualification, sjUnder); r._sjFor = sjUnder; const lv = box.querySelector("#specLv" + i); if(lv) lv.value = r.level; }); }
+  else { name.closest(".col-sm-6") ? name.closest(".col-sm-6").classList.remove("d-none") : (name.classList.remove("d-none"), lab && lab.classList.remove("d-none")); if(s.name === name.value && sjSubjects().includes(s.name)) { s.name = ""; name.value = ""; }
+    (s.results || []).forEach((r, i) => { if(r._sjOrig != null){ r.level = r._sjOrig; r._sjFor = null; const lv = box.querySelector("#specLv" + i); if(lv) lv.value = r.level; } }); }
+  box.querySelectorAll(".spec-lv").forEach(i => i.maxLength = 60);
+  /* a level that's already in that subject would replace it: say so */
+  const clash = sjUnder ? (s.results || []).filter(r => sjLevelsOf(sjUnder).includes((r.level || "").trim())).map(r => r.level) : [];
+  let w = box.querySelector("#sjClash"); if(clash.length){ const h = `<div class="alert alert-warning small py-2 mt-2 mb-0" id="sjClash">${esc(sjUnder)} already has ${clash.map(esc).join(" and ")}. Change the level name so the new one sits beside it.</div>`; if(!w) box.querySelector("#sjUnder").insertAdjacentHTML("beforeend", h); else if(w.outerHTML !== h) w.outerHTML = h; } else if(w) w.remove();
+  const save = box.querySelector('[data-spec="save"]'); if(save && clash.length) save.disabled = true; }
+if(typeof specDraw === "function"){ const _sd105 = specDraw; specDraw = function(){ const r = _sd105.apply(this, arguments); try{ sjApply(); }catch(e){ console.error(e); } return r; }; }
+if(typeof specOpen === "function"){ const _so105 = specOpen; specOpen = function(){ sjUnder = null; sjManual = false; sjSeen = ""; return _so105.apply(this, arguments); }; }
+document.addEventListener("change", e => { if(e.target && e.target.id === "sjUnderSel"){ sjUnder = e.target.value; sjManual = true; const box = document.querySelector("#specModal .spec-box"); const old = box && box.querySelector("#sjUnder"); if(old) old.remove(); specDraw(); const sel = document.getElementById("sjUnderSel"); if(sel) sel.focus(); } });
+document.addEventListener("input", e => { if(e.target && e.target.classList && e.target.classList.contains("spec-lv") && specSt && specSt.results){ const r = specSt.results[+e.target.dataset.lv]; if(r){ r.level = e.target.value; r._sjFor = sjUnder; } const box = document.querySelector("#specModal .spec-box"); clearTimeout(window.__sjT); window.__sjT = setTimeout(() => { try{ sjApply(); const save = box && box.querySelector('[data-spec="save"]'); if(save && !box.querySelector("#sjClash") && !specSt.busy) save.disabled = false; }catch{} }, 150); } });
+
+/* ---- Settings, Subjects: move one under another subject ---- */
+let mvOpen = -1, mvState = null;
+function mvDraw(){ const box = document.getElementById("stCourses"); if(!box || window.claude || typeof me === "undefined" || !me || !["superadmin", "owner", "hod"].includes(me.role) || !me.canSubjects) return; const own = (courseCfg.list || []).filter(courseOk);
+  box.querySelectorAll(".st-group [data-crs='rm']").forEach(b => { const i = +b.dataset.i, x = own[i], row = b.closest(".st-group"); if(!x || !row) return;
+    const others = sjSubjects().filter(n => n !== x.s);
+    if(others.length && !row.querySelector("[data-mv='open']")) b.insertAdjacentHTML("beforebegin", `<button type="button" class="btn btn-sm btn-link p-0" data-mv="open" data-i="${i}">Move under another subject</button>`);
+    const old = row.querySelector(".mv-form"); if(old) old.remove(); if(mvOpen !== i || !mvState) return; const st = mvState;
+    row.insertAdjacentHTML("beforeend", `<form class="mv-form rn-form" data-i="${i}"><div class="row g-2 align-items-end">
+      <div class="col-sm-6"><label class="form-label small fw-semibold mb-1" for="mvTo">Put ${esc(x.s)} ${esc(x.l)} under</label><select class="form-select form-select-sm" id="mvTo">${others.map(n => `<option ${n === st.to ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold mb-1" for="mvL">As the level</label><input class="form-control form-control-sm" id="mvL" maxlength="60" value="${esc(st.l)}"></div></div>
+      <div class="form-text">People will pick ${esc(st.to)} and then ${esc(st.l || "this level")}. Its units, and every lesson, plan, class list and result built for it, move with it.</div>
+      ${st.plan ? `<div class="rn-plan"><b>${esc(st.plan.from.join(" "))}</b> becomes <b>${esc(st.plan.to.join(" "))}</b> in ${st.plan.files ? [[st.plan.lessons, "lesson"], [st.plan.plans, "plan"], [st.plan.classes, "class list"], [st.plan.other, "other record"]].filter(a => a[0]).map(a => `${a[0]} ${a[1]}${a[0] === 1 ? "" : "s"}`).join(", ") : "the subjects list (nothing has been built for it yet)"}. A copy is kept first and you can undo it.</div>` : ""}
+      ${st.err ? `<div class="idea-msg err" role="alert">${esc(st.err)}</div>` : ""}
+      <div class="d-flex flex-wrap gap-2 mt-2"><button type="submit" class="btn btn-sm btn-primary" ${st.busy ? "disabled" : ""}>${st.busy ? "Working..." : st.plan ? `Move it under ${esc(st.to)}` : "Check what will change"}</button><button type="button" class="btn btn-sm btn-outline-secondary" data-mv="close">Cancel</button></div></form>`); }); }
+function mvStart(x){ const to = sjGuess(x.s + " " + x.l + " " + (x.src || []).map(q => q.qualification || "").join(" "), x.s) || sjSubjects().filter(n => n !== x.s)[0] || "";
+  const qual = (x.src || []).map(q => q.qualification || "").find(Boolean) || x.s;
+  const generic = /^(level\s*\d|entry|year|key stage|ks\d)/i.test(x.l || "") || !x.l;
+  return {x, to, l: generic ? sjLevelName(x.l, /t[\s-]?level/i.test(x.s) ? x.s : qual + " " + x.s, to) : sjLevelName(x.l, qual, to), plan: null, err: "", busy: false}; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mv]"); if(!b) return;
+  if(b.dataset.mv === "open"){ const i = +b.dataset.i, x = (courseCfg.list || []).filter(courseOk)[i]; if(!x) return; mvOpen = mvOpen === i ? -1 : i; mvState = mvOpen === i ? mvStart(x) : null; try{ rnOpen = -1; rnState = null; rnDraw(); }catch{} mvDraw(); const f = document.getElementById("mvTo"); if(f) f.focus(); }
+  else if(b.dataset.mv === "close"){ mvOpen = -1; mvState = null; mvDraw(); } });
+document.addEventListener("change", e => { if(!mvState || !e.target || e.target.id !== "mvTo") return; mvState.to = e.target.value; const x = mvState.x; if(!mvState.edited){ const st = mvStart(x); st.to = mvState.to; mvState.l = sjLevelName(x.l, (x.src || []).map(q => q.qualification || "").find(Boolean) || x.s, mvState.to) || mvState.l; } mvState.plan = null; mvDraw(); const f = document.getElementById("mvTo"); if(f) f.focus(); });
+document.addEventListener("input", e => { if(!mvState || !e.target || e.target.id !== "mvL") return; mvState.l = e.target.value; mvState.edited = true; mvState.plan = null; const p = document.querySelector(".mv-form .rn-plan"); if(p) p.remove(); const sb = document.querySelector(".mv-form button[type=submit]"); if(sb) sb.textContent = "Check what will change"; });
+document.addEventListener("submit", async e => { const f = e.target; if(!f || !f.classList || !f.classList.contains("mv-form")) return; e.preventDefault(); e.stopImmediatePropagation(); const st = mvState; if(!st || st.busy) return;
+  const to = {s: st.to.trim(), l: st.l.trim()}, from = {s: st.x.s, l: st.x.l || ""}, go = !!st.plan, taken = BUILTIN_UNITS.map(u => [u.s, u.l || ""]);
+  if(!to.s || !to.l){ st.err = "Pick a subject and give it a level name."; return mvDraw(); }
+  if(sjLevelsOf(to.s).includes(to.l)){ st.err = `${to.s} already has a level called ${to.l}. Give this one a different level name.`; return mvDraw(); }
+  st.busy = true; st.err = ""; mvDraw();
+  try{ const r = await sCall("subjectrename", {from, to, taken, go}); if(go){ try{ sessionStorage.setItem("cc_flash_mv", `${from.s} ${from.l} is now under ${to.s} as ${to.l}.`); }catch{} return rnFresh(); } st.plan = r.plan; }
+  catch(err){ st.err = typeof rnErr === "function" ? rnErr(err && err.code) : "Couldn't do that just now. Nothing was changed."; st.plan = null; }
+  st.busy = false; mvDraw(); const btn = document.querySelector(".mv-form button[type=submit]"); if(btn) btn.focus(); }, true);
+if(typeof stLayout === "function"){ const _stl105 = stLayout; stLayout = function(){ const r = _stl105.apply(this, arguments); try{ mvDraw(); }catch(e){ console.error(e); } return r; }; }
+/* after the move, say what happened */
+setTimeout(() => { let m = ""; try{ m = sessionStorage.getItem("cc_flash_mv") || ""; sessionStorage.removeItem("cc_flash_mv"); }catch{} if(m) try{ toast(m, {ms: 8000}); }catch{} }, 2500);
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
