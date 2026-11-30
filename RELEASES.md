@@ -3,6 +3,60 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.69 · 30 November 2026
+
+**Paying stays inside Crafticulum**
+
+Signing up and paying for a plan now stays inside the app, in a Crafticulum-branded window.
+
+- **A branded payment window.** Choosing a plan opens Stripe's payment form inside a Crafticulum window, not on Stripe's website:
+  - The header carries the Crafticulum logo in the purple gradient, the plan name, and a **Secure payment** badge.
+  - The plan, its price a month, and what's included (people, departments, AI builds and Second Marker checks) sit beside the form.
+  - A note says it's billed monthly and can be cancelled any time.
+  - The footer explains that card details go straight to Stripe and Crafticulum never sees or stores them.
+
+  On a phone it fills the screen with the plan summary above the form. Escape or the close button takes you back to where you were. Changing your card, cancelling and invoices already happen inside the app too.
+- **A clear warning when payments would leave the app.** In-app paying needs Stripe's **publishable key** (it starts `pk_`). Without it, people are sent to Stripe's own page. Plans and payments now shows a warning while the key is missing, with an **Add the publishable key** button that opens the box and puts you in it. The publishable key isn't secret, and it's saved here rather than in config.php.
+- **Matching Stripe's form to Crafticulum.** The Connect Stripe steps now include one for Stripe's Branding settings: set the icon and logo, the brand colour `#4f46e5`, the accent `#7c3aed` and a rounded font, so the card fields match the rest of the window.
+
+**After updating:**
+1. In Stripe, open Developers, API keys and copy the **Publishable key**.
+2. In Crafticulum, go to Settings, Plans and payments, press **Add the publishable key**, paste it in and press Save keys. Use the test key with your test secret key, or the live key with your live secret key.
+3. In Stripe, open Settings, Branding and set the logo, icon and colours.
+
+**Tested:** pw169 has 12 checks:
+- the warning with no publishable key, and the button putting you in the box
+- the Branding step
+- the warning going once the key is saved
+- choosing a plan opening the form inside the app with no page change
+- the branded header with Secure payment
+- the plan, price and what's included
+- the footer
+- the saved key being used
+- Escape closing it
+- a phone filling the screen with nothing off the side
+- no errors
+
+The payment suites also pass: pwpay (17, including paying inside the app end to end), pwtrial, pwbilling, pwmoney and pwforms.
+
+### What was pushed
+
+- Commit `9702245` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.69.zip`, 3,775,968 bytes, no `config.php` inside.
+- Build number: 169 (shown to people as 1.69).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.68.zip` |
+| added | `crafticulum-v1.69.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.68 · 30 November 2026
 
 **New qualifications go under the subject they belong to**
