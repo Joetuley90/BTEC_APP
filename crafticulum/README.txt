@@ -2733,4 +2733,18 @@ VERSION 1.74: FREE TOOLS UP FRONT, AND A TOOLS MENU IN THE APP
   (<tool>?embed=1). The seating plan can take names from a class list; they
   stay on the device.
 
+
+VERSION 1.75: A FULL SEATING PLAN, JOINED TO YOUR CLASSES
+- Seating plan (Tools menu, or the button on a class in Learners): named
+  rooms drawn as desks, PCs, the teacher's desk and gaps, up to 20 by 20,
+  with quick layouts such as PCs down each side.
+- Rules for each class: keep two learners apart, sit at the front (nearest
+  the teacher's desk), needs a PC. An option leaves an empty seat between
+  learners. One press seats a class in every ticked room; a layout can be
+  copied to other rooms.
+- Classes are the class lists from Learners. Saved per person in
+  data/users/<id>/settings/seats with learner ids only, never names.
+- The free tool at /seating-plan runs the same code (seating.js,
+  seating.css) with typed classes kept in the browser.
+
 NO CHANGES TO config.php

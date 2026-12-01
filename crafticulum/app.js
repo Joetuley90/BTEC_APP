@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [175, "Seating plans for your classes", "Draw each room with desks, PCs and the teacher's desk, then seat a class from Learners in one press. Keep learners apart, sit some at the front, leave gaps, and cover several rooms at once. Find it under Tools, or on a class in Learners."],
   [174, "A tools menu", "Press Tools at the top (the grid button on a phone) for the plain board, a seating plan maker, an exam countdown and a quiz maker. They open inside Crafticulum, and the seating plan can use your class lists."],
   [173, "A link to any lesson", "Every saved lesson has its own address. Open the lesson, press Share, then Copy a link for colleagues. The public site also has free tools: a seating plan maker, an exam countdown and a quiz maker with a QR code."],
   [172, "Addresses you can share", "The plain board has its own address, /plain-board, to bookmark on the classroom computer. Each Settings tab has one too. The public site has new Features, Lesson plans and Help pages, and a free classroom screen anyone can use."],
@@ -14245,10 +14246,10 @@ const TL_IC = {
   clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>`,
   quiz: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M20 20v.01M17 20h.01M20 17h.01"/></svg>`,
   ai: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>`};
-const TL_TOOLS = [["board", "Plain board", "Your tasks, a timer and widgets on the classroom screen", ""], ["seats", "Seating plan", "Seat a class, swap, shuffle and print", "seating-plan"], ["clock", "Exam countdown", "Days left to an exam or deadline, full screen", "exam-countdown"], ["quiz", "Quiz maker", "A quick quiz with a QR code for phones", "quiz-maker"]];
+const TL_TOOLS = [["board", "Plain board", "Your tasks, a timer and widgets on the classroom screen", ""], ["seats", "Seating plan", "Seat your classes in your rooms, with rules", "seating-plan"], ["clock", "Exam countdown", "Days left to an exam or deadline, full screen", "exam-countdown"], ["quiz", "Quiz maker", "A quick quiz with a QR code for phones", "quiz-maker"]];
 const tlSite = () => !window.claude && /^https?:$/.test(location.protocol);
 const tlUrl = (slug, embed) => new URL(ccRoot() + slug + (lkPretty() ? "" : ".html") + (embed ? "?embed=1" : ""), location.href).href;
-const tlList = () => TL_TOOLS.filter(x => !x[3] || tlSite());
+const tlList = () => TL_TOOLS.filter(x => !x[3] || tlSite() || (x[0] === "seats" && typeof seatOpen === "function"));
 const tlMenuHtml = () => `<div class="tl-menu" id="tlMenu" role="menu" aria-label="Classroom tools" hidden><div class="tl-h">Classroom tools</div><div class="tl-grid">${tlList().map(([k, n, s]) => `<button type="button" role="menuitem" class="tl-item" data-tl="${k}"><span class="tl-ic">${TL_IC[k]}</span><b>${n}</b><small>${s}</small></button>`).join("")}</div>
   <button type="button" role="menuitem" class="tl-item tl-wide" data-tl="ai"><span class="tl-ic">${TL_IC.ai}</span><span><b>AI Tools</b><small>Worksheets, quizzes, reports and more</small></span></button></div>`;
 function tlTop(){ try{ if(!acct()) return;
@@ -14266,7 +14267,7 @@ function tlFrame(k){ const t = TL_TOOLS.find(x => x[0] === k); if(!t || !t[3]) r
     <iframe class="tl-if" id="tlIf" title="${t[1]}" src="${esc(tlUrl(t[3], true))}" allow="fullscreen; clipboard-write"></iframe></div>`);
   const w = document.getElementById("tlWin"); w._opener = document.activeElement; document.body.classList.add("tl-open"); w.querySelector("[data-tl-x]").focus(); }
 function tlFrameClose(){ const w = document.getElementById("tlWin"); if(!w) return; const op = w._opener; w.remove(); document.body.classList.remove("tl-open"); try{ op && op.isConnected && op.focus(); }catch{} }
-function tlGo(k){ tlClose(false); if(k === "board") return pbOpen(); if(k === "ai") return setView("tools"); return tlFrame(k); }
+function tlGo(k){ tlClose(false); if(k === "board") return pbOpen(); if(k === "ai") return setView("tools"); if(k === "seats" && typeof seatOpen === "function") return seatOpen(); return tlFrame(k); }
 document.addEventListener("click", e => { const t = e.target; if(!t.closest) return;
   const o = t.closest("[data-tl-open]"); if(o){ e.preventDefault(); return tlOpenMenu(o); }
   const it = t.closest("[data-tl]"); if(it) return tlGo(it.dataset.tl);
@@ -14283,6 +14284,210 @@ if(typeof syncShell === "function"){ const _ss111 = syncShell; syncShell = funct
 setTimeout(tlTop, 1500); setTimeout(tlTop, 4000);
 /* search finds each tool */
 if(typeof cmdItems === "function"){ const _ci111 = cmdItems; cmdItems = function(){ const r = _ci111.apply(this, arguments); try{ if(Array.isArray(r) && tlSite() && !r.some(x => x && x.t === "Seating plan")) TL_TOOLS.filter(x => x[3]).forEach(([k, n, s]) => r.push({g: "Pages", t: n, s: s, k: "", run: () => tlFrame(k)})); }catch{} return r; }; }
+/* ===== round 112 (1.75): a proper seating plan. Rooms are named and drawn square by square as desks, PCs or gaps. A class is seated in a room with
+   rules: keep two learners apart, sit someone at the front, give someone a PC. One press seats the class in every ticked room, and a layout can be copied
+   to other rooms. Inside Crafticulum the classes are the class lists from Learners, and only learner ids are saved with a plan, never names. On the public
+   free tool the same code runs with classes typed in and kept in the browser. ===== */
+const SEAT_APP = typeof lnSets !== "undefined" && typeof authCall !== "undefined";
+let seat = null, seatData = null, seatDirty = false, seatSaveT = 0;
+const seatKey = () => "cc_seats_" + ((typeof me !== "undefined" && me && me.email) || "me");
+const seatId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const seatRoomNew = (name, cols, rows) => ({id: seatId("r"), name: name, cols: cols || 6, rows: rows || 5, cells: Array((cols || 6) * (rows || 5)).fill("d")});
+function seatLoad(){ if(seatData) return seatData; try{ seatData = JSON.parse(localStorage.getItem(seatKey()) || "null"); }catch{}
+  if(!seatData || !Array.isArray(seatData.rooms)) seatData = {rooms: [], plans: {}, rules: {}, classes: [], room: "", cls: "", ticked: [], at: 0};
+  seatData.plans = seatData.plans || {}; seatData.rules = seatData.rules || {}; seatData.classes = seatData.classes || []; seatData.ticked = seatData.ticked || [];
+  if(!seatData.rooms.length) seatData.rooms.push(seatRoomNew("Room 1")); return seatData; }
+function seatSave(){ const d = seatLoad(); d.at = Date.now(); seatDirty = true; try{ localStorage.setItem(seatKey(), JSON.stringify(d)); }catch{}
+  if(!SEAT_APP) return; clearTimeout(seatSaveT); seatSaveT = setTimeout(() => { try{ if(typeof db !== "undefined" && db && myId) db.doc("data/users/" + myId + "/settings/seats").set({json: JSON.stringify(seatData), updatedAt: seatData.at}).then(() => { seatDirty = false; }).catch(() => {}); }catch{} }, 900); }
+function seatPull(){ if(!SEAT_APP) return; try{ if(typeof db === "undefined" || !db || !myId) return; db.doc("data/users/" + myId + "/settings/seats").get().then(sn => { if(!sn.exists) return; let s = null; try{ s = JSON.parse(sn.data().json); }catch{} if(!s || !Array.isArray(s.rooms) || !s.rooms.length) return;
+    if(!seatDirty && (s.at || 0) > (seatLoad().at || 0)){ seatData = null; try{ localStorage.setItem(seatKey(), JSON.stringify(s)); }catch{} seatLoad(); if(seat) seatDraw(); } }).catch(() => {}); }catch{} }
+/* classes: the class lists from Learners inside the app, typed classes on the free tool */
+function seatClasses(){ const d = seatLoad();
+  if(SEAT_APP){ const seen = new Set(); return Object.values(lnSets || {}).filter(s => s && Array.isArray(s.learners) && !seen.has(s.name) && seen.add(s.name)).map(s => ({id: s.id, name: s.name, learners: s.learners.filter(l => l && l.id && l.name).map(l => ({id: String(l.id), name: l.name}))})).sort((a, b) => a.name.localeCompare(b.name)); }
+  return d.classes.map(c => ({id: c.id, name: c.name || "My class", learners: [...new Set(String(c.names || "").split(/[\n,]+/).map(x => x.trim()).filter(Boolean))].map(n => ({id: n, name: n}))})); }
+function seatCur(){ const d = seatLoad(), cs = seatClasses(); if(!SEAT_APP && !d.classes.length){ d.classes.push({id: seatId("c"), name: "My class", names: ""}); return seatCur(); }
+  let room = d.rooms.find(r => r.id === d.room) || d.rooms[0]; d.room = room.id; let cls = cs.find(c => c.id === d.cls) || cs[0] || null; d.cls = cls ? cls.id : "";
+  const rules = cls ? (d.rules[cls.id] = d.rules[cls.id] || {apart: [], front: [], pc: []}) : {apart: [], front: [], pc: []}; const key = cls ? cls.id + "|" + room.id : "";
+  let plan = key ? (d.plans[key] || []) : []; plan = Array.from({length: room.cells.length}, (_, i) => (seatIs(room.cells[i]) && plan[i] && cls.learners.some(l => l.id === plan[i])) ? plan[i] : ""); if(key) d.plans[key] = plan;
+  return {d, cs, room, cls, rules, key, plan}; }
+/* the room: which squares are seats, who is next to whom, which rows are the front */
+const seatIs = c => c === "d" || c === "p";   // a desk or a PC is a seat; a gap or the teacher's desk is not
+const seatSeats = room => room.cells.map((c, i) => seatIs(c) ? i : -1).filter(i => i >= 0);
+function seatNbrs(room, i){ const c = room.cols, x = i % c, out = []; if(x > 0 && seatIs(room.cells[i - 1])) out.push(i - 1); if(x < c - 1 && seatIs(room.cells[i + 1])) out.push(i + 1); if(i - c >= 0 && seatIs(room.cells[i - c])) out.push(i - c); if(i + c < room.cells.length && seatIs(room.cells[i + c])) out.push(i + c); return out; }
+function seatFront(room, n){ const ts = room.cells.map((c, i) => c === "t" ? i : -1).filter(i => i >= 0);
+  if(ts.length){ const dist = i => Math.min(...ts.map(t => Math.hypot(i % room.cols - t % room.cols, Math.floor(i / room.cols) - Math.floor(t / room.cols)))), ss = seatSeats(room).sort((a, b) => dist(a) - dist(b)), k = Math.max(1, n, Math.min(ss.length, 2)), set = new Set(); ss.forEach((i, j) => { if(j < k || (set.size && dist(i) - dist(ss[k - 1]) < 1e-9)) set.add(i); }); return set; }
+  const rows = [...new Set(seatSeats(room).map(i => Math.floor(i / room.cols)))].sort((a, b) => a - b), set = new Set(); for(const r of rows){ seatSeats(room).filter(i => Math.floor(i / room.cols) === r).forEach(i => set.add(i)); if(set.size >= Math.max(1, n)) break; } return set; }
+function seatIssues(room, cls, rules, plan){ const out = [], pos = {}, nm = id => (cls.learners.find(l => l.id === id) || {}).name || ""; plan.forEach((id, i) => { if(id) pos[id] = i; });
+  const has = id => cls.learners.some(l => l.id === id), front = seatFront(room, rules.front.filter(has).length), anyPc = room.cells.includes("p");
+  rules.apart.forEach(([a, b]) => { if(has(a) && has(b) && pos[a] != null && pos[b] != null && seatNbrs(room, pos[a]).includes(pos[b])) out.push({ids: [a, b], w: 10, t: `${nm(a)} and ${nm(b)} are next to each other`}); });
+  rules.front.forEach(a => { if(has(a) && pos[a] != null && !front.has(pos[a])) out.push({ids: [a], w: 3, t: `${nm(a)} isn't at the front`}); });
+  rules.pc.forEach(a => { if(has(a) && pos[a] != null && anyPc && room.cells[pos[a]] !== "p") out.push({ids: [a], w: 5, t: `${nm(a)} needs a PC`}); });
+  return out; }
+function seatArrange(room, cls, rules){ const seats = seatSeats(room), n = room.cells.length, rnd = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const has = id => cls.learners.some(l => l.id === id), pcs = new Set(rules.pc.filter(has)), fr = new Set(rules.front.filter(has)), front = seatFront(room, fr.size), anyPc = room.cells.includes("p");
+  const space = !!seatLoad().space, beside = plan => { let k = 0; plan.forEach((id, i) => { if(id) seatNbrs(room, i).forEach(j => { if(j > i && plan[j]) k++; }); }); return k; };
+  const cost = plan => seatIssues(room, cls, rules, plan).reduce((s, x) => s + x.w, 0) + (space ? beside(plan) * .5 : 0) + plan.reduce((s, id, i) => s + (id ? Math.floor(i / room.cols) * (space ? .001 : .01) : 0), 0);
+  let best = null, bestC = Infinity;
+  for(let t = 0; t < (space ? 12 : 60) && bestC >= (space ? .5 : 1); t++){ const plan = Array(n).fill(""), free = new Set(seats); const put = (id, pool) => { const p = pool.filter(i => free.has(i)); if(!p.length) return false; plan[p[0]] = id; free.delete(p[0]); return true; };
+    const ls = rnd(cls.learners.map(l => l.id)), special = ls.filter(id => pcs.has(id) || fr.has(id)), rest = ls.filter(id => !pcs.has(id) && !fr.has(id));
+    special.forEach(id => { const pool = rnd(seats).filter(i => (!pcs.has(id) || !anyPc || room.cells[i] === "p")).sort((a, b) => (fr.has(id) ? (front.has(b) - front.has(a)) : 0)); put(id, pool) || put(id, seats); });
+    rest.forEach(id => put(id, seats));
+    let c = cost(plan);
+    for(let k = 0; k < (space ? 900 : 400) && c >= (space ? .5 : 1); k++){ const bad = seatIssues(room, cls, rules, plan); if(!bad.length && !space) break; const who = bad.length ? bad[Math.floor(Math.random() * bad.length)].ids : [ls[Math.floor(Math.random() * ls.length)]], id = who[Math.floor(Math.random() * who.length)], a = plan.indexOf(id), b = seats[Math.floor(Math.random() * seats.length)]; if(a < 0 || a === b) continue;
+      [plan[a], plan[b]] = [plan[b], plan[a]]; const c2 = cost(plan); if(c2 <= c) c = c2; else [plan[a], plan[b]] = [plan[b], plan[a]]; }
+    if(c < bestC){ bestC = c; best = plan.slice(); } }
+  return best || Array(n).fill(""); }
+/* changing a room's size keeps what was in each square, and each plan with it */
+function seatResize(room, cols, rows){ const d = seatLoad(), oc = room.cols, map = (arr, fill) => Array.from({length: cols * rows}, (_, i) => { const x = i % cols, y = Math.floor(i / cols); return (x < oc && y < room.rows) ? (arr[y * oc + x] == null ? fill : arr[y * oc + x]) : fill; });
+  Object.keys(d.plans).forEach(k => { if(k.endsWith("|" + room.id)) d.plans[k] = map(d.plans[k] || [], ""); }); room.cells = map(room.cells, "d"); room.cols = cols; room.rows = rows; }
+/* quick layouts: the common shapes, drawn for you. n is how many PCs down each side, or how many rows */
+const SEAT_PRESETS = [["sides", "PCs down each side", "PCs down each side"], ["sidesdesks", "PCs down each side, desks in the middle", "PCs down each side"], ["u", "PCs down each side and along the back", "PCs down each side"], ["pcrows", "Rows of PCs", "Rows"], ["rows", "Rows of desks", "Rows"]];
+function seatPreset(kind, n){ n = Math.max(2, Math.min(19, Math.round(+n) || 12)); let cols = 7, rows = n + 1, f = (x, y) => x === 3 ? "" : "d";     // row 0 is the front: the teacher's desk, with floor either side
+  if(kind === "sides"){ cols = 5; f = (x) => (x === 0 || x === cols - 1) ? "p" : ""; }
+  else if(kind === "sidesdesks"){ cols = 7; f = (x, y) => (x === 0 || x === 6) ? "p" : (x === 1 || x === 5 || x === 3) ? "" : (y % 2 === 0 ? "d" : ""); }
+  else if(kind === "u"){ cols = 8; rows = n + 2; f = (x, y) => (y === rows - 1) ? "p" : (x === 0 || x === cols - 1) ? "p" : ""; }
+  else if(kind === "pcrows"){ f = (x, y) => x === 3 ? "" : (y % 2 === 1 ? "p" : ""); rows = n * 2; }
+  else if(kind === "rows"){ f = (x, y) => x === 3 ? "" : (y % 2 === 1 ? "d" : ""); rows = n * 2; }
+  rows = Math.min(20, rows); const mid = Math.floor((cols - 1) / 2);
+  return {cols, rows, cells: Array.from({length: cols * rows}, (_, i) => { const x = i % cols, y = Math.floor(i / cols); if(y === 0) return x === mid ? "t" : ((kind === "sides" || kind === "sidesdesks" || kind === "u") && (x === 0 || x === cols - 1) ? "p" : ""); return f(x, y); })}; }
+const SEAT_PC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`;
+function seatDraw(focus){ if(!seat) return; const {d, cs, room, cls, rules, plan} = seatCur(), el = seat.el, tab = seat.tab || "plan", nm = id => (cls && cls.learners.find(l => l.id === id) || {}).name || "";
+  const opt = (v, t, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(t)}</option>`;
+  const noClass = !cls || !cls.learners.length, issues = cls ? seatIssues(room, cls, rules, plan) : [], badIds = new Set(issues.flatMap(x => x.ids)), unseated = cls ? cls.learners.filter(l => !plan.includes(l.id)) : [], seats = seatSeats(room).length;
+  const top = `<div class="sp2-top"><label class="sp2-f">Class<select class="sp2-in" data-seat-set="cls" ${cs.length ? "" : "disabled"}>${cs.map(c => opt(c.id, `${c.name} (${c.learners.length})`, cls && c.id === cls.id)).join("") || "<option>No classes yet</option>"}</select></label>
+    <label class="sp2-f">Room<select class="sp2-in" data-seat-set="room">${d.rooms.map(r => opt(r.id, r.name, r.id === room.id)).join("")}</select></label>
+    <div class="sp2-tabs" role="tablist" aria-label="Seating plan">${[["plan", "Seating"], ["layout", "Room layout"], ["rules", "Rules"]].map(([k, t]) => `<button type="button" role="tab" class="sp2-tab" data-seat="tab" data-v="${k}" aria-selected="${tab === k}">${t}${k === "rules" && cls && (rules.apart.length + rules.front.length + rules.pc.length) ? ` <span class="sp2-n">${rules.apart.length + rules.front.length + rules.pc.length}</span>` : ""}</button>`).join("")}</div></div>
+    ${SEAT_APP ? (cs.length ? "" : `<div class="sp2-empty"><b>No classes yet.</b> Add a class in Learners and it shows here, ready to seat. <button type="button" class="sp2-b pri" data-seat="golearners">Go to Learners</button></div>`)
+      : `<details class="sp2-cls" ${noClass || seat.clsOpen ? "open" : ""}><summary>${noClass ? "Type your class in" : "Edit this class"}</summary><div class="sp2-row"><label class="sp2-f">Class name<input class="sp2-in" type="text" maxlength="40" data-seat-set="cname" value="${esc((d.classes.find(c => c.id === d.cls) || {}).name || "")}"></label></div>
+        <label class="sp2-f">Names, one per line or with commas<textarea class="sp2-in" rows="5" data-seat-set="cnames" placeholder="Amira&#10;Ben&#10;Cara">${esc((d.classes.find(c => c.id === d.cls) || {}).names || "")}</textarea></label>
+        <div class="sp2-row"><button type="button" class="sp2-b" data-seat="clsnew">Add another class</button>${d.classes.length > 1 ? `<button type="button" class="sp2-b warn" data-seat="clsdel">${seat.arm === "clsdel" ? "Press again to delete" : "Delete this class"}</button>` : ""}</div></details>`}
+    <p class="sp2-msg" role="status" id="seatMsg">${esc(seat.msg || "")}</p>`;
+  let body = "";
+  const grid = (cell) => `<div class="sp2-room"><div class="sp2-front">Front of the room</div><div class="sp2-grid" style="grid-template-columns:repeat(${room.cols},minmax(0,1fr))">${room.cells.map(cell).join("")}</div></div>`;
+  if(tab === "plan"){
+    body = `<h3 class="sp2-ptitle">${esc(cls ? cls.name : "")} · ${esc(room.name)}</h3>
+      <div class="sp2-row sp2-acts"><button type="button" class="sp2-b pri" data-seat="arrange" ${noClass ? "disabled" : ""}>${plan.some(Boolean) ? "Shuffle" : "Seat the class"}</button><button type="button" class="sp2-b" data-seat="clear" ${plan.some(Boolean) ? "" : "disabled"}>Clear</button><button type="button" class="sp2-b" data-seat="print" ${plan.some(Boolean) ? "" : "disabled"}>Print</button>
+        <span class="sp2-count">${cls ? `${cls.learners.length} ${cls.learners.length === 1 ? "learner" : "learners"}, ` : ""}${seats} ${seats === 1 ? "seat" : "seats"}</span></div>
+      ${cls && cls.learners.length > seats ? `<div class="sp2-warn">This room has ${seats} seats for ${cls.learners.length} learners. Add seats in Room layout, or pick a bigger room.</div>` : ""}
+      ${issues.length ? `<ul class="sp2-issues" aria-label="Rules not met">${issues.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul>` : (plan.some(Boolean) && cls && (rules.apart.length + rules.front.length + rules.pc.length) ? `<div class="sp2-ok">Every rule is met.</div>` : "")}
+      ${grid((c, i) => !c ? `<span class="sp2-gap" aria-hidden="true"></span>` : c === "t" ? `<span class="sp2-teach">Teacher</span>` : `<button type="button" class="sp2-seat ${c}${plan[i] ? "" : " empty"}${seat.sel === "s" + i ? " on" : ""}${plan[i] && badIds.has(plan[i]) ? " bad" : ""}" data-seat="seat" data-i="${i}" aria-pressed="${seat.sel === "s" + i}" aria-label="${plan[i] ? esc(nm(plan[i])) : "Empty " + (c === "p" ? "PC" : "desk")}, row ${Math.floor(i / room.cols) + 1}, place ${i % room.cols + 1}${c === "p" ? ", PC" : ""}">${c === "p" ? `<i class="sp2-pc">${SEAT_PC}</i>` : ""}<span>${esc(nm(plan[i]))}</span></button>`)}
+      ${unseated.length && plan.some(Boolean) || seat.sel && seat.sel[0] === "u" ? `<div class="sp2-un"><b>Not seated</b>${unseated.map(l => `<button type="button" class="sp2-chip${seat.sel === "u" + l.id ? " on" : ""}" data-seat="unseat" data-id="${esc(l.id)}" aria-pressed="${seat.sel === "u" + l.id}">${esc(l.name)}</button>`).join("")}<small>Press a name, then a seat.</small></div>` : ""}
+      <label class="sp2-tick sp2-space"><input type="checkbox" data-seat-space ${d.space ? "checked" : ""}> Leave an empty seat between learners where there's room</label>
+      <p class="sp2-hint">Press two seats to swap them, or drag a learner onto another seat.</p>
+      ${d.rooms.length > 1 ? `<fieldset class="sp2-multi"><legend>Seat this class in more than one room</legend><div class="sp2-ticks">${d.rooms.map(r => `<label class="sp2-tick"><input type="checkbox" data-seat-tick="${esc(r.id)}" ${d.ticked.includes(r.id) ? "checked" : ""}> ${esc(r.name)}</label>`).join("")}</div>
+        <div class="sp2-row"><button type="button" class="sp2-b" data-seat="tickall">${d.ticked.length === d.rooms.length ? "Untick all" : "Tick all"}</button><button type="button" class="sp2-b pri" data-seat="arrangeall" ${noClass || !d.ticked.length ? "disabled" : ""}>Seat the class in the ticked rooms</button></div></fieldset>` : ""}`;
+  } else if(tab === "layout"){ const br = seat.brush || "d", others = d.rooms.filter(r => r.id !== room.id);
+    body = `<div class="sp2-row"><label class="sp2-f">Room name<input class="sp2-in" type="text" maxlength="30" data-seat-set="rname" value="${esc(room.name)}"></label><label class="sp2-f sp2-num">Across<input class="sp2-in" type="number" min="1" max="20" data-seat-set="cols" value="${room.cols}"></label><label class="sp2-f sp2-num">Rows<input class="sp2-in" type="number" min="1" max="20" data-seat-set="rows" value="${room.rows}"></label></div>
+      <div class="sp2-row" role="group" aria-label="What pressing a square places">${[["d", "Desk"], ["p", "PC"], ["t", "Teacher's desk"], ["", "Gap"]].map(([k, t]) => `<button type="button" class="sp2-b sp2-brush${br === k ? " on" : ""}" data-seat="brush" data-v="${k}" aria-pressed="${br === k}">${k === "p" ? SEAT_PC : `<i class="sp2-sw ${k || "g"}"></i>`}${t}</button>`).join("")}${br === "t" ? "" : `<button type="button" class="sp2-b" data-seat="fill">Make every square a ${br === "p" ? "PC" : br === "d" ? "desk" : "gap"}</button>`}</div>
+      <div class="sp2-row sp2-quick"><label class="sp2-f">Quick layout<select class="sp2-in" data-seat-pick="pk">${SEAT_PRESETS.map(([k, t]) => `<option value="${k}" ${(seat.pk || "sides") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label><label class="sp2-f sp2-num"><span id="seatPnL">${(SEAT_PRESETS.find(x => x[0] === (seat.pk || "sides")) || SEAT_PRESETS[0])[2]}</span><input class="sp2-in" type="number" min="2" max="20" data-seat-pick="pn" value="${seat.pn || 12}" aria-labelledby="seatPnL"></label><button type="button" class="sp2-b" data-seat="preset">${seat.arm === "preset" ? "Press again to redraw this room" : "Draw it"}</button></div>
+      <p class="sp2-hint">Choose Desk, PC, Teacher's desk or Gap, then press the squares to draw the room. Or drag: drag a square to move it, or drag Desk, PC or Teacher's desk from the buttons onto the room. Gaps are aisles and empty floor. "At the front" means nearest the teacher's desk.</p>
+      ${grid((c, i) => `<button type="button" class="sp2-seat lay ${c || "g"}" data-seat="cell" data-i="${i}" aria-label="${c === "p" ? "PC" : c === "d" ? "Desk" : c === "t" ? "Teacher's desk" : "Gap"}, row ${Math.floor(i / room.cols) + 1}, place ${i % room.cols + 1}">${c === "p" ? `<i class="sp2-pc">${SEAT_PC}</i>` : ""}<span>${c === "p" ? "PC" : c === "d" ? "Desk" : c === "t" ? "Teacher" : ""}</span></button>`)}
+      <div class="sp2-row"><button type="button" class="sp2-b" data-seat="roomnew">New room</button><button type="button" class="sp2-b" data-seat="roomdup">Copy this room</button>${d.rooms.length > 1 ? `<button type="button" class="sp2-b warn" data-seat="roomdel">${seat.arm === "roomdel" ? "Press again to delete" : "Delete this room"}</button>` : ""}</div>
+      ${others.length ? `<fieldset class="sp2-multi"><legend>Use this layout in other rooms</legend><div class="sp2-ticks">${others.map(r => `<label class="sp2-tick"><input type="checkbox" data-seat-ltick="${esc(r.id)}" ${(seat.lt || []).includes(r.id) ? "checked" : ""}> ${esc(r.name)}</label>`).join("")}</div>
+        <div class="sp2-row"><button type="button" class="sp2-b" data-seat="ltickall">${(seat.lt || []).length === others.length ? "Untick all" : "Tick all"}</button><button type="button" class="sp2-b pri" data-seat="layoutall" ${(seat.lt || []).length ? "" : "disabled"}>${seat.arm === "layoutall" ? "Press again to replace their layouts" : "Apply this layout to the ticked rooms"}</button></div><small class="sp2-hint">This replaces the layout of each ticked room. Learners stay in the squares they were in where those are still seats.</small></fieldset>` : ""}`;
+  } else { const ls = cls ? cls.learners : [], pick = (name, skip) => `<select class="sp2-in" data-seat-pick="${name}" aria-label="${name === "b" ? "Second learner" : "Learner"}"><option value="">Choose a learner</option>${ls.filter(l => !(skip || []).includes(l.id)).map(l => opt(l.id, l.name, seat[name] === l.id)).join("")}</select>`, has = id => ls.some(l => l.id === id);
+    const chips = (k) => rules[k].filter(has).map(id => `<span class="sp2-chip stat">${esc(nm(id))}<button type="button" data-seat="rulerm" data-k="${k}" data-id="${esc(id)}" aria-label="Remove ${esc(nm(id))}">✕</button></span>`).join("") || `<span class="sp2-none">Nobody yet</span>`;
+    body = noClass ? `<div class="sp2-empty">Choose a class with learners in it to set rules.</div>` : `<p class="sp2-hint">Rules belong to ${esc(cls.name)} and are used in every room.${SEAT_APP ? " They are saved against each learner's record, not their name." : ""}</p>
+      <section class="sp2-rule"><h3>Keep apart</h3><p class="sp2-hint">These two are never put side by side, or one in front of the other.</p><div class="sp2-row">${pick("a")}<span>and</span>${pick("b")}<button type="button" class="sp2-b pri" data-seat="apartadd">Keep apart</button></div>
+        <div class="sp2-chips">${rules.apart.filter(([a, b]) => has(a) && has(b)).map(([a, b]) => `<span class="sp2-chip stat">${esc(nm(a))} and ${esc(nm(b))}<button type="button" data-seat="apartrm" data-a="${esc(a)}" data-b="${esc(b)}" aria-label="Remove ${esc(nm(a))} and ${esc(nm(b))}">✕</button></span>`).join("") || `<span class="sp2-none">No pairs yet</span>`}</div></section>
+      <section class="sp2-rule"><h3>Sit at the front</h3><div class="sp2-row">${pick("f", rules.front)}<button type="button" class="sp2-b pri" data-seat="ruleadd" data-k="front" data-from="f">Add</button></div><div class="sp2-chips">${chips("front")}</div></section>
+      <section class="sp2-rule"><h3>Needs a PC</h3><p class="sp2-hint">Used in rooms that have PCs drawn in.</p><div class="sp2-row">${pick("p", rules.pc)}<button type="button" class="sp2-b pri" data-seat="ruleadd" data-k="pc" data-from="p">Add</button></div><div class="sp2-chips">${chips("pc")}</div></section>`; }
+  const dOpen = el.querySelector(".sp2-cls"); const y = el.scrollTop; el.innerHTML = top + `<div class="sp2-body" role="tabpanel">${body}</div>`; el.scrollTop = y; if(focus){ const n = el.querySelector(focus); if(n) n.focus(); } }
+const seatSay = (t) => { if(!seat) return; seat.msg = t; clearTimeout(seat.msgT); seat.msgT = setTimeout(() => { if(seat){ seat.msg = ""; const m = document.getElementById("seatMsg"); if(m) m.textContent = ""; } }, 6000); };
+function seatOpen(opts){ opts = opts || {}; const d = seatLoad(); if(opts.cls) d.cls = opts.cls;
+  if(seat && seat.el.isConnected){ seatDraw(); return; }
+  let host = opts.host || null;
+  if(!host){ document.body.insertAdjacentHTML("beforeend", `<div class="sp2-win" id="seatWin" role="dialog" aria-modal="true" aria-labelledby="seatH"><div class="sp2-bar"><h2 id="seatH">Seating plan</h2><span class="sp2-sp"></span><button type="button" class="sp2-b" data-seat="close" aria-label="Close the seating plan">Close</button></div><div class="sp2 sp2-scroll" id="seatApp"></div></div>`); host = document.getElementById("seatApp"); document.body.classList.add("sp2-on"); }
+  seat = {el: host, tab: "plan", win: !opts.host, opener: document.activeElement, brush: "d", lt: []}; seatDraw();
+  if(seat.win){ const c = document.querySelector('#seatWin [data-seat="close"]'); if(c) c.focus(); }
+  if(SEAT_APP){ try{ lnLoad(); }catch{} seatPull(); let n = 0, had = seatClasses().length; const iv = setInterval(() => { n++; if(!seat || n > 15){ clearInterval(iv); return; } const now = seatClasses().length; if(now !== had){ had = now; if(opts.cls) seatLoad().cls = opts.cls; seatDraw(); } }, 500); } }
+function seatClose(){ if(!seat || !seat.win) return; const op = seat.opener; const w = document.getElementById("seatWin"); if(w) w.remove(); document.body.classList.remove("sp2-on"); seat = null; try{ op && op.isConnected && op.focus(); }catch{} }
+document.addEventListener("click", e => { const sm = e.target.closest && e.target.closest(".sp2-cls > summary"); if(sm && seat){ seat.clsOpen = !sm.parentElement.open; return; }
+  const o = e.target.closest && e.target.closest("[data-seat-open]"); if(o){ e.preventDefault(); return seatOpen({cls: o.dataset.seatOpen || ""}); }
+  const t = e.target.closest && e.target.closest("[data-seat]"); if(!t || !seat) return; const a = t.dataset.seat, {d, room, cls, rules, plan, key} = seatCur(); const arm = seat.arm; seat.arm = "";
+  const again = sel => seatDraw(sel || `[data-seat="${a}"]`);
+  if(a === "close") return seatClose();
+  if(a === "tab"){ seat.tab = t.dataset.v; seat.sel = ""; return seatDraw(`[data-seat="tab"][data-v="${seat.tab}"]`); }
+  if(a === "golearners"){ seatClose(); return setView("learners"); }
+  if(a === "arrange"){ if(!cls) return; d.plans[key] = seatArrange(room, cls, rules); seat.sel = ""; const left = seatIssues(room, cls, rules, d.plans[key]).length; seatSay(left ? "Seated, but not every rule could be met in this room." : "Seated."); seatSave(); return again(); }
+  if(a === "arrangeall"){ if(!cls) return; const rs = d.rooms.filter(r => d.ticked.includes(r.id)); let missed = 0; rs.forEach(r => { const p = seatArrange(r, cls, rules); d.plans[cls.id + "|" + r.id] = p; if(seatIssues(r, cls, rules, p).length || cls.learners.some(l => !p.includes(l.id))) missed++; });
+    seatSay(`${cls.name} seated in ${rs.length} ${rs.length === 1 ? "room" : "rooms"}.${missed ? ` ${missed} ${missed === 1 ? "room needs" : "rooms need"} a look: choose it under Room to see why.` : ""}`); seatSave(); return again(); }
+  if(a === "tickall"){ d.ticked = d.ticked.length === d.rooms.length ? [] : d.rooms.map(r => r.id); seatSave(); return again(); }
+  if(a === "clear"){ d.plans[key] = Array(room.cells.length).fill(""); seat.sel = ""; seatSave(); return again('[data-seat="arrange"]'); }
+  if(a === "print"){ document.body.classList.add("sp2-printing"); const done = () => { document.body.classList.remove("sp2-printing"); removeEventListener("afterprint", done); }; addEventListener("afterprint", done); try{ print(); }catch{} setTimeout(done, 60000); return; }
+  if(a === "seat"){ const i = +t.dataset.i, s = seat.sel || "";
+    if(s[0] === "u"){ const id = s.slice(1); const was = plan.indexOf(id); if(was >= 0) plan[was] = ""; plan[i] = id; seat.sel = ""; seatSave(); return seatDraw(`[data-seat="seat"][data-i="${i}"]`); }
+    if(s[0] === "s"){ const j = +s.slice(1); if(j !== i){ [plan[i], plan[j]] = [plan[j], plan[i]]; seatSave(); } seat.sel = ""; return seatDraw(`[data-seat="seat"][data-i="${i}"]`); }
+    seat.sel = "s" + i; return seatDraw(`[data-seat="seat"][data-i="${i}"]`); }
+  if(a === "unseat"){ seat.sel = seat.sel === "u" + t.dataset.id ? "" : "u" + t.dataset.id; return seatDraw(`[data-seat="unseat"][data-id="${CSS.escape(t.dataset.id)}"]`); }
+  if(a === "brush"){ seat.brush = t.dataset.v; return seatDraw(`[data-seat="brush"][data-v="${seat.brush}"]`); }
+  if(a === "cell"){ const i = +t.dataset.i, v = seat.brush == null ? "d" : seat.brush; room.cells[i] = room.cells[i] === v ? (v ? "" : "d") : v; seatSave(); return seatDraw(`[data-seat="cell"][data-i="${i}"]`); }
+  if(a === "preset"){ if(arm !== "preset" && room.cells.some((c, i) => c !== "d")){ seat.arm = "preset"; return again(); } const pz = seatPreset(seat.pk || "sides", seat.pn || 12); seatResize(room, pz.cols, pz.rows); room.cells = pz.cells; seatSave(); seatSay(`Drawn: ${seatSeats(room).length} seats, ${room.cells.filter(c => c === "p").length} of them PCs, with the teacher's desk at the front. Press any square to change it.`); return again(); }
+  if(a === "fill"){ room.cells = room.cells.map(c => c === "t" ? "t" : (seat.brush || "")); if(!room.cells.some(seatIs)) room.cells[room.cells.findIndex(c => c !== "t")] = "d"; seatSave(); return again(); }
+  if(a === "roomnew"){ const r = seatRoomNew("Room " + (d.rooms.length + 1)); d.rooms.push(r); d.room = r.id; seatSave(); seatSay("New room added. Give it a name and draw it."); return seatDraw('[data-seat-set="rname"]'); }
+  if(a === "roomdup"){ const r = {...room, id: seatId("r"), name: (room.name + " copy").slice(0, 30), cells: room.cells.slice()}; d.rooms.push(r); d.room = r.id; seatSave(); return seatDraw('[data-seat-set="rname"]'); }
+  if(a === "roomdel"){ if(arm !== "roomdel"){ seat.arm = "roomdel"; return again(); } d.rooms = d.rooms.filter(r => r.id !== room.id); Object.keys(d.plans).forEach(k => { if(k.endsWith("|" + room.id)) delete d.plans[k]; }); d.ticked = d.ticked.filter(x => x !== room.id); d.room = d.rooms[0].id; seatSave(); seatSay(`${room.name} deleted.`); return seatDraw('[data-seat-set="room"]'); }
+  if(a === "ltickall"){ const others = d.rooms.filter(r => r.id !== room.id).map(r => r.id); seat.lt = (seat.lt || []).length === others.length ? [] : others; return again(); }
+  if(a === "layoutall"){ const rs = d.rooms.filter(r => (seat.lt || []).includes(r.id)); if(!rs.length) return; if(arm !== "layoutall"){ seat.arm = "layoutall"; return again(); }
+    rs.forEach(r => { seatResize(r, room.cols, room.rows); r.cells = room.cells.slice(); }); seat.lt = []; seatSave(); seatSay(`Layout copied to ${rs.length} ${rs.length === 1 ? "room" : "rooms"}.`); return again('[data-seat="ltickall"]'); }
+  if(a === "apartadd"){ const x = seat.a, y = seat.b; if(!x || !y || x === y){ seatSay("Choose two different learners."); return again(); } if(!rules.apart.some(([p, q]) => (p === x && q === y) || (p === y && q === x))) rules.apart.push([x, y]); seat.a = seat.b = ""; seatSave(); return again('[data-seat-pick="a"]'); }
+  if(a === "apartrm"){ rules.apart = d.rules[cls.id].apart = rules.apart.filter(([p, q]) => !(p === t.dataset.a && q === t.dataset.b)); seatSave(); return again('[data-seat-pick="a"]'); }
+  if(a === "ruleadd"){ const k = t.dataset.k, id = seat[t.dataset.from]; if(!id){ seatSay("Choose a learner first."); return again(`[data-seat-pick="${t.dataset.from}"]`); } if(!rules[k].includes(id)) rules[k].push(id); seat[t.dataset.from] = ""; seatSave(); return seatDraw(`[data-seat-pick="${t.dataset.from}"]`); }
+  if(a === "rulerm"){ const k = t.dataset.k; d.rules[cls.id][k] = rules[k].filter(x => x !== t.dataset.id); seatSave(); return seatDraw(`[data-seat="ruleadd"][data-k="${k}"]`); }
+  if(a === "clsnew"){ const c = {id: seatId("c"), name: "Class " + (d.classes.length + 1), names: ""}; d.classes.push(c); d.cls = c.id; seat.clsOpen = true; seatSave(); return seatDraw('[data-seat-set="cname"]'); }
+  if(a === "clsdel"){ if(arm !== "clsdel"){ seat.arm = "clsdel"; seat.clsOpen = true; return again(); } const id = d.cls; d.classes = d.classes.filter(c => c.id !== id); delete d.rules[id]; Object.keys(d.plans).forEach(k => { if(k.startsWith(id + "|")) delete d.plans[k]; }); d.cls = d.classes[0].id; seatSave(); return seatDraw('[data-seat-set="cls"]'); } });
+document.addEventListener("change", e => { const t = e.target; if(!seat || !t || !t.dataset) return; const d = seatLoad();
+  if(t.dataset.seatPick){ seat[t.dataset.seatPick] = t.value; if(t.dataset.seatPick === "pk"){ const l = document.getElementById("seatPnL"), pz = SEAT_PRESETS.find(x => x[0] === t.value); if(l && pz) l.textContent = pz[2]; } return; }
+  if(t.dataset.seatSpace != null){ d.space = t.checked; seatSave(); seatSay(t.checked ? "On. Press Shuffle to seat the class with gaps." : "Off."); return seatDraw("[data-seat-space]"); }
+  if(t.dataset.seatTick){ d.ticked = t.checked ? [...new Set([...d.ticked, t.dataset.seatTick])] : d.ticked.filter(x => x !== t.dataset.seatTick); seatSave(); return seatDraw(`[data-seat-tick="${CSS.escape(t.dataset.seatTick)}"]`); }
+  if(t.dataset.seatLtick){ seat.lt = t.checked ? [...new Set([...(seat.lt || []), t.dataset.seatLtick])] : (seat.lt || []).filter(x => x !== t.dataset.seatLtick); return seatDraw(`[data-seat-ltick="${CSS.escape(t.dataset.seatLtick)}"]`); }
+  const k = t.dataset.seatSet; if(!k) return; const {room} = seatCur();
+  if(k === "cls"){ d.cls = t.value; seat.sel = ""; seat.a = seat.b = seat.f = seat.p = ""; seat.clsOpen = false; seatSave(); return seatDraw('[data-seat-set="cls"]'); }
+  if(k === "room"){ d.room = t.value; seat.sel = ""; seatSave(); return seatDraw('[data-seat-set="room"]'); }
+  if(k === "cols" || k === "rows"){ const v = Math.max(1, Math.min(20, Math.round(+t.value) || 1)); seatResize(room, k === "cols" ? v : room.cols, k === "rows" ? v : room.rows); if(!room.cells.some(seatIs)) room.cells[0] = "d"; seatSave(); return seatDraw(`[data-seat-set="${k}"]`); }
+});
+document.addEventListener("input", e => { const t = e.target; if(!seat || !t || !t.dataset) return; const k = t.dataset.seatSet, d = seatLoad();
+  if(k === "rname"){ const r = seatCur().room; r.name = t.value.slice(0, 30) || "Room"; seatSave(); const o = seat.el.querySelector(`[data-seat-set="room"] option[value="${CSS.escape(r.id)}"]`); if(o) o.textContent = r.name; }
+  else if(k === "cname" || k === "cnames"){ const c = d.classes.find(x => x.id === d.cls); if(!c) return; c[k === "cname" ? "name" : "names"] = t.value; seatSave(); const cur = seatCur().cls, o = seat.el.querySelector(`[data-seat-set="cls"] option[value="${CSS.escape(c.id)}"]`); if(o && cur) o.textContent = `${cur.name} (${cur.learners.length})`;
+    const go = seat.el.querySelector('[data-seat="arrange"]'); if(go && cur) go.disabled = !cur.learners.length; } });
+document.addEventListener("keydown", e => { if(e.key !== "Escape" || !seat) return; if(seat.sel || seat.arm){ seat.sel = ""; seat.arm = ""; e.preventDefault(); e.stopPropagation(); return seatDraw(); } if(seat.win){ e.preventDefault(); e.stopPropagation(); seatClose(); } }, true);
+/* drag and drop. In Room layout: drag a square to move it (it swaps with where you drop it, and anyone seated there moves with it), or drag Desk, PC,
+   Teacher's desk or Gap from the buttons onto a square. In Seating: drag a learner onto another seat to swap. A mouse or pen drags straight away; a
+   finger holds for a moment first, so the page still scrolls. Pressing still works for everything, so nothing needs a drag. */
+let seatDrag = null, seatNoClick = 0;
+function seatDragSrc(target){ if(!seat || !target.closest) return null; const b = target.closest('.sp2 [data-seat="cell"], .sp2 [data-seat="seat"], .sp2 [data-seat="brush"], .sp2 [data-seat="unseat"]'); if(!b) return null; const a = b.dataset.seat, {room, plan, cls} = seatCur();
+  if(a === "cell"){ const i = +b.dataset.i; if(!room.cells[i]) return null; return {kind: "cell", i, el: b, label: room.cells[i] === "p" ? "PC" : room.cells[i] === "t" ? "Teacher's desk" : "Desk"}; }
+  if(a === "brush") return {kind: "brush", v: b.dataset.v, el: b, label: b.textContent.trim()};
+  if(a === "seat"){ const i = +b.dataset.i; if(!plan[i]) return null; return {kind: "seat", i, el: b, label: (cls.learners.find(l => l.id === plan[i]) || {}).name || ""}; }
+  return {kind: "un", id: b.dataset.id, el: b, label: b.textContent.trim()}; }
+function seatDragStart(src, x, y){ seatDrag = src; const g = document.createElement("div"); g.className = "sp2-ghost"; g.textContent = src.label; document.body.appendChild(g); src.ghost = g; src.el.classList.add("dragging"); document.body.classList.add("sp2-dragging"); seatDragMove(x, y); }
+function seatDragMove(x, y){ const d = seatDrag; if(!d) return; d.ghost.style.left = x + "px"; d.ghost.style.top = y + "px"; d.ghost.hidden = true; const under = document.elementFromPoint(x, y); d.ghost.hidden = false;
+  const want = (d.kind === "cell" || d.kind === "brush") ? '[data-seat="cell"]' : '[data-seat="seat"]', tgt = under && under.closest ? under.closest(".sp2 " + want) : null; if(d.over && d.over !== tgt) d.over.classList.remove("drop"); d.over = tgt && tgt !== d.el ? tgt : null; if(d.over) d.over.classList.add("drop"); }
+function seatDragEnd(drop){ const d = seatDrag; if(!d) return; seatDrag = null; d.ghost.remove(); d.el.classList.remove("dragging"); document.body.classList.remove("sp2-dragging"); if(d.over) d.over.classList.remove("drop"); seatNoClick = Date.now(); setTimeout(() => { seatNoClick = 0; }, 60);
+  if(!drop || !d.over || !seat) return; const j = +d.over.dataset.i, {d: data, room, plan} = seatCur();
+  if(d.kind === "cell"){ [room.cells[d.i], room.cells[j]] = [room.cells[j], room.cells[d.i]]; Object.keys(data.plans).forEach(k => { if(k.endsWith("|" + room.id)){ const p = data.plans[k]; if(p){ const a = p[d.i] || "", b = p[j] || ""; p[d.i] = b; p[j] = a; } } }); seatSave(); return seatDraw(`[data-seat="cell"][data-i="${j}"]`); }
+  if(d.kind === "brush"){ const was = room.cells[j]; room.cells[j] = d.v; if(!room.cells.some(seatIs)){ room.cells[j] = was; seatSay("A room needs at least one seat."); } seat.brush = d.v; seatSave(); return seatDraw(`[data-seat="cell"][data-i="${j}"]`); }
+  if(d.kind === "seat"){ [plan[d.i], plan[j]] = [plan[j], plan[d.i]]; seat.sel = ""; seatSave(); return seatDraw(`[data-seat="seat"][data-i="${j}"]`); }
+  if(d.kind === "un"){ plan[j] = d.id; seat.sel = ""; seatSave(); return seatDraw(`[data-seat="seat"][data-i="${j}"]`); } }
+{ let down = null;
+  document.addEventListener("pointerdown", e => { if(e.pointerType === "touch" || e.button !== 0) return; const src = seatDragSrc(e.target); down = src ? {src, x: e.clientX, y: e.clientY} : null; });
+  document.addEventListener("pointermove", e => { if(e.pointerType === "touch") return; if(seatDrag){ e.preventDefault(); return seatDragMove(e.clientX, e.clientY); } if(down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ const s = down.src; down = null; seatDragStart(s, e.clientX, e.clientY); } });
+  document.addEventListener("pointerup", e => { if(e.pointerType === "touch") return; down = null; if(seatDrag) seatDragEnd(true); });
+  document.addEventListener("pointercancel", () => { down = null; if(seatDrag) seatDragEnd(false); });
+  let hold = 0, t0 = null;
+  document.addEventListener("touchstart", e => { clearTimeout(hold); if(e.touches.length !== 1) return; const src = seatDragSrc(e.target); if(!src) return; const p = e.touches[0]; t0 = {x: p.clientX, y: p.clientY}; hold = setTimeout(() => { if(t0){ try{ navigator.vibrate && navigator.vibrate(12); }catch{} seatDragStart(src, t0.x, t0.y); } }, 300); }, {passive: true});
+  document.addEventListener("touchmove", e => { const p = e.touches[0]; if(seatDrag){ e.preventDefault(); return seatDragMove(p.clientX, p.clientY); } if(t0 && Math.hypot(p.clientX - t0.x, p.clientY - t0.y) > 8){ clearTimeout(hold); t0 = null; } }, {passive: false});
+  document.addEventListener("touchend", e => { clearTimeout(hold); t0 = null; if(seatDrag){ e.preventDefault(); seatDragEnd(true); } }, {passive: false});
+  document.addEventListener("touchcancel", () => { clearTimeout(hold); t0 = null; if(seatDrag) seatDragEnd(false); });
+  document.addEventListener("click", e => { if(Date.now() - seatNoClick < 350 && e.target.closest && e.target.closest(".sp2")){ e.stopPropagation(); e.preventDefault(); seatNoClick = 0; } }, true);
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && seatDrag){ e.preventDefault(); e.stopPropagation(); seatDragEnd(false); } }, true); }
+/* inside the app: a way in from Learners, and from search */
+if(SEAT_APP){
+  if(typeof lnDraw === "function"){ const _lnDraw112 = lnDraw; lnDraw = function(){ const r = _lnDraw112.apply(this, arguments); try{ const add = document.querySelector('#out [data-ln="add"]'); if(add && !document.querySelector("#out [data-seat-open]")){ const s = lnSet(); if(s && s.learners && s.learners.length) add.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-outline-secondary" data-seat-open="${esc(s.id)}">Seating plan</button>`); } }catch(e){ console.error(e); } return r; }; }
+  if(typeof cmdItems === "function"){ const _ci112 = cmdItems; cmdItems = function(){ const r = _ci112.apply(this, arguments); try{ if(Array.isArray(r)){ const i = r.findIndex(x => x && x.t === "Seating plan"); const it = {g: "Pages", t: "Seating plan", s: "Seat a class in a room, with rules for who sits where", k: "", run: () => seatOpen()}; if(i >= 0) r[i] = it; else r.push(it); } }catch{} return r; }; }
+} else {
+  const boot = () => { const host = document.getElementById("seatApp"); if(host && !seat) seatOpen({host}); }; if(document.readyState === "loading") addEventListener("DOMContentLoaded", boot); else boot();
+}
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
