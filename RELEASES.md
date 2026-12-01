@@ -3,6 +3,69 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.71 · 1 December 2026
+
+**Classroom widgets on the plain board**
+
+The plain board now works like a proper classroom screen, in the spirit of Classroomscreen. Your task list and timer are still there, and you can add widgets next to them, move them about and pick a background.
+
+- **+ Add a widget** (top bar, when the board is showing) opens a list of 13:
+  - **Clock:** the time and the date.
+  - **Stopwatch:** counts up, with Start, Pause and Reset.
+  - **Name picker:** picks someone at random from one of your class lists, or from names you type. Switch on "Don't pick the same person twice" and it works through the whole class, showing how many are left.
+  - **Group maker:** splits the class into groups of whatever size you choose.
+  - **Dice and numbers:** roll up to three dice, or pick a number from 1 to whatever you set.
+  - **Sound level:** a bar that shows how loud the room is, going amber then red, with a line you drag to set "too loud". It listens on that computer only. Nothing is recorded or sent anywhere.
+  - **Work symbol:** Silence, Whisper, Ask a partner, Work together, Ask the teacher or Eyes on me, big and clear.
+  - **Traffic light:** stop, wait, go.
+  - **Scoreboard:** up to six teams with names you can change, +1 and −.
+  - **Exit poll:** a question (you can change it) and four faces learners tap on the way out, with a running count.
+  - **QR code:** paste a link and learners scan it.
+  - **Text box:** anything you want to say.
+  - **Drawing pad:** draw or write by hand with five pen colours, and Clear.
+- **Arrange them:** every widget has ‹ and › to move it, ⇔ to make it wide, and ✕ to remove it (with Undo).
+- **Backgrounds:** Night, Purple, Chalkboard, Sky or Light, from the picker in the top bar.
+- **Saved with the board:** widgets, their settings, scores and poll counts are saved with each board, so they're there on the classroom computer and at home. Old boards keep their timer and get the rest when you add them.
+- **Learners stay private:** the name picker and group maker read your class lists on the screen only. The board just remembers which list to use, never the names, and nothing goes to Crafticulum AI.
+- **Keyboard:** Space on a widget's button presses that button. Space anywhere else still starts the timer, and Escape closes the widget list first, then the board.
+- **On a phone** the widgets stack in one column with nothing off the side.
+
+**After updating:** nothing to change.
+
+**Tested:** pw171 has 30 checks:
+- the widget list, its focus and Escape
+- all 13 widgets added
+- the clock, the name picker (including no repeats), groups, dice, work symbols, traffic light, scoreboard, poll, QR code, text box, drawing and stopwatch
+- the sound meter listening on the device
+- moving, widening, removing and Undo
+- backgrounds
+- Space on widget buttons
+- the microphone stopping on close
+- class list names never saved with the board
+- widgets coming back on another computer
+- a phone fitting it
+- no errors
+
+The plain board, What's new, update and Menu suites pass too: pw170, pwpolish, pw107, pwmnav and pw169.
+
+### What was pushed
+
+- Commit `c0565a1` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.71.zip`, 3,790,912 bytes, no `config.php` inside.
+- Build number: 171 (shown to people as 1.71).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.70.zip` |
+| added | `crafticulum-v1.71.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.70 · 1 December 2026
 
 **A plain board for your own tasks**
