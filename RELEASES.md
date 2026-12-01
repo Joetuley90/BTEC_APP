@@ -3,6 +3,59 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.70 · 1 December 2026
+
+**A plain board for your own tasks**
+
+Teachers can now put up a plain board: a blank classroom board, not tied to a lesson, with their own tasks and a timer.
+
+- **Your tasks, big and clear.** Type a title and a list of tasks, and the board shows them as large numbered cards the class can read from the back. Tap a task (or press its number) to tick it off: it turns green and is crossed through. There's also a note line at the bottom, such as "Save your work before you leave".
+- **A big timer.** Pick 5, 10, 15 or 20 minutes. Start, Pause and Reset it, or press Space. A bar shows how long is left, and the time pulses when it runs out.
+- **Quick to set up.** A new board opens ready to type. Press Enter to add the next task, use the arrows to reorder, and ✕ removes one. Edit and Show it on the board switch between setting it up and showing it.
+- **On the big screen:** A− and A+ change the text size, and Full screen fills the projector. Escape closes it.
+- **Saved and kept.** Make as many boards as you like (one for each class or each day, say) and switch between them from the picker. They're saved for you on the server, so the same boards are there on the classroom computer and at home. Delete asks first.
+- **From a lesson.** The lesson's board has a **Plain board** button that copies the lesson's tasks onto a plain board you can change.
+- **Where to find it:** **Plain board** in the sidebar under This week, a Plain board button on Home, New on a phone, and search.
+
+**After updating:** nothing to change.
+
+**Tested:** pw170 has 22 checks:
+- the sidebar, Home, New and search ways in
+- a new board ready to type
+- Enter adding the next task, and reordering
+- the board showing the title, numbered tasks, note and timer
+- ticking by tap and by number
+- the timer counting down, pausing and resetting
+- bigger text
+- a second board and switching between boards
+- Escape closing it
+- the boards being there on another computer
+- copying a lesson's tasks
+- a phone fitting it with nothing off the side
+- no errors
+
+It ran twice in a row to make sure saved boards don't get in the way.
+
+The suites around the sidebar, New sheet, search and the lesson board also pass: pw154, pwboard, pwtidy, pwphone, pw163, pw164, pwmnav (updated for the new Menu item), pwpolish (updated for the new What's new item) and pw107.
+
+### What was pushed
+
+- Commit `5cf5764` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.70.zip`, 3,781,505 bytes, no `config.php` inside.
+- Build number: 170 (shown to people as 1.70).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.69.zip` |
+| added | `crafticulum-v1.70.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.69 · 30 November 2026
 
 **Paying stays inside Crafticulum**
