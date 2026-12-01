@@ -35,6 +35,8 @@ $aboutAtRoot = true;                    // the page about Crafticulum is the sit
 if ($ready && strpos((string) ($_SERVER['REQUEST_URI'] ?? ''), 'page.php') === false && !is_file($dir . '/data/_pretty')) { @mkdir($dir . '/data', 0700, true); @file_put_contents($dir . '/data/_pretty', '1'); }
 $base = baseUrl();
 $PAGES = ['about' => 'index.html', 'contact' => 'contact.html', 'terms' => 'terms.html', 'privacy' => 'privacy.html', 'cookies' => 'cookies.html', 'dpa' => 'dpa.html', 'sample' => 'sample.html', 'security' => 'security.html', 'btec-it-lesson-plans' => 'btec-it-lesson-plans.html', 'btec-esports-lesson-plans' => 'btec-esports-lesson-plans.html', 't-level-digital-lesson-plans' => 't-level-digital-lesson-plans.html', 'gcse-computer-science-lesson-plans' => 'gcse-computer-science-lesson-plans.html', 'functional-skills-lesson-plans' => 'functional-skills-lesson-plans.html', 'btec-business-lesson-plans' => 'btec-business-lesson-plans.html', 'btec-health-and-social-care-lesson-plans' => 'btec-health-and-social-care-lesson-plans.html', 'btec-sport-lesson-plans' => 'btec-sport-lesson-plans.html', 'a-level-computer-science-lesson-plans' => 'a-level-computer-science-lesson-plans.html', 'features' => 'features.html', 'lesson-plans' => 'lesson-plans.html', 'classroom-screen' => 'classroom-screen.html', 'help' => 'help.html', 'accessibility' => 'accessibility.html'];
+foreach (['free-tools', 'seating-plan', 'exam-countdown', 'quiz-maker'] as $k) $PAGES[$k] = $k . '.html';
+foreach ((array) glob($dir . '/*-lesson-plans.html') as $f) { $k = basename((string) $f, '.html'); if (!isset($PAGES[$k])) $PAGES[$k] = $k . '.html'; }   // every subject page that is in the folder
 $urlOf = fn(string $k) => $k === 'about' && $aboutAtRoot ? $base : $base . $k;
 
 /* ---------- robots.txt and sitemap.xml ---------- */
@@ -116,7 +118,7 @@ $head = "\n" . '<link rel="canonical" href="' . h($url) . '">' . "\n"
     . '<link rel="sitemap" type="application/xml" href="' . h($base . 'sitemap.xml') . '">' . "\n"
     . '<script type="application/ld+json">' . $ld . '</script>' . "\n";
 /* links between the pages use the clean addresses */
-$html = preg_replace_callback('#href="(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|accessibility|contact|app)\.html([?\#][^"]*)?"#', fn($m) => 'href="' . $m[1] . ($m[2] ?? '') . '"', $html);
+$html = preg_replace_callback('#href="(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|[a-z0-9-]+-lesson-plans|free-tools|seating-plan|exam-countdown|quiz-maker|accessibility|contact|app)\.html([?\#][^"]*)?"#', fn($m) => 'href="' . $m[1] . ($m[2] ?? '') . '"', $html);
 $html = str_replace('location.replace("app.html"+q+h)', 'location.replace("app"+q+h)', $html);
 if ($missing) { $head = ''; $html = preg_replace('/<head>/i', '<head>' . "\n" . '<base href="' . h(rootPath()) . '">', $html, 1); }
 $html = preg_replace('#</head>#i', $head . '</head>', $html, 1);

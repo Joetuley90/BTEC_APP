@@ -2709,4 +2709,17 @@ VERSION 1.72: NEW PUBLIC PAGES, A FREE CLASSROOM SCREEN, SHAREABLE ADDRESSES
 - In the app: /plain-board opens the board, Settings tabs have addresses
   (/settings#subjects), search finds the help guides.
 
+
+VERSION 1.73: MORE SUBJECT PAGES, FREE TOOLS, A FILM, LESSON LINKS
+- Twelve more subject pages (21 in all). Any file named
+  <subject>-lesson-plans.html in the folder is now served at its clean
+  address and listed in sitemap.xml, with no list to keep up to date.
+- Free tools with no sign-in: /seating-plan, /exam-countdown, /quiz-maker,
+  and a hub at /free-tools (tools.js, tools.css). Nothing is sent to the
+  server: a quiz or countdown lives in its own link.
+- A short film of the classroom screen (assets/screen.mp4) on
+  /classroom-screen and the front page.
+- In the app: a saved lesson's address is /lessons#<id>, and Share has
+  "Copy a link for colleagues". Who can see a lesson is unchanged.
+
 NO CHANGES TO config.php

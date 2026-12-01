@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [173, "A link to any lesson", "Every saved lesson has its own address. Open the lesson, press Share, then Copy a link for colleagues. The public site also has free tools: a seating plan maker, an exam countdown and a quiz maker with a QR code."],
   [172, "Addresses you can share", "The plain board has its own address, /plain-board, to bookmark on the classroom computer. Each Settings tab has one too. The public site has new Features, Lesson plans and Help pages, and a free classroom screen anyone can use."],
   [171, "Classroom widgets", "The plain board now has widgets like a classroom screen: a name picker, groups, sound level, work symbols, a traffic light, a scoreboard, an exit poll, QR codes and more. Press + Add a widget."],
   [170, "A plain board", "Put your own tasks and a big timer on the classroom screen. Find Plain board in the Menu, under This week."],
@@ -14213,6 +14214,26 @@ if(typeof renderSettings === "function"){ const _rs109 = renderSettings; renderS
 if(typeof cmdItems === "function"){ const _ci109 = cmdItems; cmdItems = function(){ const r = _ci109.apply(this, arguments); try{ if(!window.claude && Array.isArray(r) && !r.some(x => x && x.t === "Help guides")){
   r.push({g: "Pages", t: "Help guides", s: "Short how-to answers to the things teachers ask most", k: "", run: () => window.open(ccRoot() + (lkPretty() ? "help" : "help.html"), "_blank", "noopener")});
   r.push({g: "Pages", t: "Everything Crafticulum does", s: "The features page, to share with a colleague", k: "", run: () => window.open(ccRoot() + (lkPretty() ? "features" : "features.html"), "_blank", "noopener")}); } }catch{} return r; }; }
+/* ===== round 110 (1.73): a lesson has its own address. While a saved lesson is open the address reads /lessons#<its id>, and opening that address goes
+   straight to the lesson for anyone who can already see it (you, or a colleague it's shared with). Share has "Copy a link for colleagues". Nothing about
+   who can see a lesson changes: the link only says which lesson to open. ===== */
+const LL_ID = /^[A-Za-z0-9_-]{4,40}$/;
+let llWant = (!window.claude && /\/lessons$/.test(location.pathname) && LL_ID.test(location.hash.slice(1))) ? location.hash.slice(1) : "", llHash = "";
+const llCur = () => (view === "lesson" && typeof current !== "undefined" && current && current.id && !current.example && LL_ID.test(String(current.id))) ? String(current.id) : "";
+function llSync(){ if(!lkPretty() || llWant || (typeof pb !== "undefined" && pb)) return; const id = llCur();
+  if(id && /\/lessons$/.test(location.pathname)){ if(location.hash !== "#" + id) history.replaceState(history.state, "", location.pathname + "#" + id); llHash = "#" + id; }
+  else if(llHash && location.hash === llHash){ history.replaceState(history.state, "", location.pathname + location.search); llHash = ""; } }
+const llUrl = id => new URL(ccRoot() + "lessons#" + id, location.href).href;
+function llMenu(){ try{ const id = llCur(); const cover = document.querySelector('#out [data-share="cover"]'); if(!cover || !id || !lkPretty()) return; const ul = cover.closest("ul"); if(!ul || ul.querySelector("[data-ll-copy]")) return;
+  cover.closest("li").insertAdjacentHTML("afterend", `<li><button type="button" class="dropdown-item" data-ll-copy>Copy a link for colleagues<small>Opens this lesson for anyone on your team who can already see it</small></button></li>`); }catch(e){ console.error(e); } }
+{ const _render110 = render; render = function(){ const r = _render110.apply(this, arguments); try{ llSync(); llMenu(); }catch(e){ console.error(e); } return r; }; }
+document.addEventListener("click", e => { if(!(e.target.closest && e.target.closest("[data-ll-copy]"))) return; const id = llCur(); if(!id) return; const url = llUrl(id);
+  const ok = () => toast("Link copied. It opens this lesson for colleagues who can already see it."); try{ navigator.clipboard.writeText(url).then(ok, () => toast(url)); }catch{ toast(url); } });
+if(llWant){ let n = 0; const iv = setInterval(async () => { n++; if(n > 150){ clearInterval(iv); llWant = ""; return; }
+  try{ if(!(acct() && typeof me !== "undefined" && me && me.email && document.querySelector("aside.side, .bnav"))) return; clearInterval(iv); const id = llWant;
+    const L = await fetchLesson(id); llWant = ""; if(L){ showLesson(L); } else { try{ history.replaceState(history.state, "", location.pathname); }catch{} toast("That lesson isn't here, or it hasn't been shared with you."); } }catch(e){ llWant = ""; console.error(e); } }, 400); }
+/* search: copy the link to the lesson that's open */
+if(typeof cmdItems === "function"){ const _ci110 = cmdItems; cmdItems = function(){ const r = _ci110.apply(this, arguments); try{ const id = llCur(); if(id && lkPretty() && Array.isArray(r) && !r.some(x => x && x.t === "Copy a link to this lesson")) r.unshift({g: "Pages", t: "Copy a link to this lesson", s: "For a colleague who can already see it", k: "", run: () => { const b = document.createElement("button"); b.dataset.llCopy = ""; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }}); }catch{} return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;

@@ -275,3 +275,10 @@ a.hub-c h3{color:var(--p)}
 footer .explore{margin-bottom:4px}
 button.btn{font:inherit;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){a.hub-c{transition:none}a.hub-c:hover{transform:none}}
+
+/* 1.73 */
+.cs-film{display:block;width:100%;max-width:900px;margin:22px auto 6px;border-radius:14px;border:1px solid var(--line);background:#0f172a;aspect-ratio:16/9}
+.tool-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 0}
+.tool .btn-g,.tool-links .btn-g,.qm-score .btn-g{color:#4338ca;border-color:currentColor}.tool .btn-g:hover,.tool-links .btn-g:hover{background:rgba(79,70,229,.08)}
+@media (prefers-color-scheme:dark){.tool .btn-g,.tool-links .btn-g,.qm-score .btn-g{color:#c7d2fe}}
+#free-tools h2,#free-tools .lead-s{text-align:center}#free-tools .lead-s{max-width:44em;margin:8px auto 0;color:var(--mut)}
