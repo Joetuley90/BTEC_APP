@@ -2685,4 +2685,14 @@ VERSION 1.70: A PLAIN BOARD
   saved per person (data/users/<id>/settings/boards). In the sidebar, on
   Home, in New on phones, in search, and from a lesson's board.
 
+
+VERSION 1.71: CLASSROOM WIDGETS ON THE PLAIN BOARD
+- + Add a widget: clock, stopwatch, name picker, group maker, dice and
+  numbers, sound level, work symbol, traffic light, scoreboard, exit poll,
+  QR code, text box and drawing pad. Move, widen or remove each one, and
+  pick a background. Saved with the board (data/users/<id>/settings/boards).
+- The name picker and group maker read class lists on screen only; the board
+  keeps the list's id, never learner names. The sound meter listens on the
+  device and records nothing.
+
 NO CHANGES TO config.php
