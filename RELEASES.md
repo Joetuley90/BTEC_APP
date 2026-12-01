@@ -3,6 +3,114 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.72 · 1 December 2026
+
+**New public pages, a free classroom screen, and addresses you can share**
+
+I went through the public site and every main screen of the app on desktop and phone. The app's screens, page titles and addresses were already in good order, so this release puts the work where the gaps were: what search engines and new visitors see, and links you can bookmark or send.
+
+## New on the public site
+
+- **Free classroom screen** at `/classroom-screen`. The plain board and its widgets (timer, name picker, group maker, sound level, traffic light, scoreboard and the rest), open to anyone with no sign-in. Boards are saved in that browser only and nothing is sent to the server. A "Save everywhere" button leads to signing in. `/classroom-screen#open` opens straight onto the board. This is the page most likely to bring teachers in from search, because "classroom timer" and "random name picker" are searched far more than lesson planners.
+- **Features** at `/features`. One page that covers everything Crafticulum does, in seven sections you can link to: `/features#second-marker`, `/features#planning` and so on.
+- **Lesson plans** at `/lesson-plans`. A hub that links to all nine subject pages. Each subject page links back to it.
+- **Help** at `/help`. Twelve short answers on getting started, the classroom, marking and your account.
+- **A proper not-found page.** A wrong address used to show the host's bare error. It now shows a Crafticulum page with links back, sends a real 404, and is kept out of search.
+- **A site menu on every public page:** Features, Lesson plans, Classroom screen and Help. Before, the subject and legal pages only had Sign in.
+- **A fuller footer on every page,** with the new pages and all nine subjects, so every page links to every other.
+
+## Better for search engines
+
+- The new pages are in `sitemap.xml` automatically, each with its own title, description, canonical address and share picture.
+- Help and the classroom screen page carry their questions as FAQ data, which search engines can show under the result.
+- The classroom screen is described as a free web app.
+- Subject pages now have a three-step breadcrumb: Crafticulum, Lesson plans, the subject.
+- Terms, Privacy and Cookies had descriptions too short to be used in results. They now say what each page covers.
+- Old `.html` addresses for the new pages redirect to the clean ones.
+
+## In the app
+
+- **The plain board has its own address,** `/plain-board`. Bookmark it on the classroom computer and it opens straight onto your board once you're signed in.
+- **Each Settings tab has its own address,** such as `/settings#subjects`, so "go to Settings, Subjects" can be sent as a link.
+- **Search finds the help guides** and the features page (Ctrl K, then type "help").
+- **On a phone, Crafti gets out of the way** while you're typing or choosing from a list, and is a little smaller, so it no longer sits over the box you're using.
+
+**After updating:** nothing to change. `.htaccess` is updated for you. If your host keeps a page cache, clear it once so the new menu shows.
+
+**Tested:** pw172 has 41 checks:
+- each new page's title, description, heading and address
+- the site menu and footer on every page
+- the features sections and jump links
+- the nine subject links and the link back
+- breadcrumbs and FAQ data
+- the not-found page from any depth, with a 404
+- the sitemap and the `.html` redirects
+- the classroom screen with no sign-in: tasks, timer, widgets, name picker, Undo, styling, Escape, saved after a reload, nothing sent to the server
+- phones fitting every new page and the board
+- `/plain-board` and Settings tab addresses
+- search finding the help guides
+- no errors
+
+The public site, plain board, widgets and Menu suites pass too: pwpub, pwsite, pw170, pw171 and pwmnav.
+
+## What I'd do next
+
+These need a decision or something from you, so I haven't built them:
+
+1. **Google Search Console.** Add crafticulum.co.uk, submit `/sitemap.xml`, and you'll see which searches bring people in. Nothing in the app can do this for you.
+2. **The case study page.** Still waiting on the write-up, quote and naming permission. A real story from a named department is the strongest page the site could have.
+3. **Subject pages for more courses.** There are nine. Each new one is a page that can rank. Send me a list of the courses you most want to reach.
+4. **A lesson's own address** (`/lessons/abc123`), so a colleague can be sent one lesson. It needs a small server change, so I'd do it on its own release.
+5. **More free tools,** each on its own page like the classroom screen: a seating plan maker, a quiz maker with a QR code, a countdown to an exam date.
+6. **A short screen recording** of the classroom screen for the front page, next to the existing video.
+
+### What was pushed
+
+- Commit `3669bb6` on `main` (8 added, 29 changed, 1 removed).
+- Zip: `crafticulum-v1.72.zip`, 3,833,071 bytes, no `config.php` inside.
+- Build number: 172 (shown to people as 1.72).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.71.zip` |
+| added | `crafticulum-v1.72.zip` |
+| changed | `crafticulum/.htaccess` |
+| added | `crafticulum/404.html` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/a-level-computer-science-lesson-plans.html` |
+| changed | `crafticulum/about.html` |
+| changed | `crafticulum/accessibility.html` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/btec-business-lesson-plans.html` |
+| changed | `crafticulum/btec-esports-lesson-plans.html` |
+| changed | `crafticulum/btec-health-and-social-care-lesson-plans.html` |
+| changed | `crafticulum/btec-it-lesson-plans.html` |
+| changed | `crafticulum/btec-sport-lesson-plans.html` |
+| added | `crafticulum/classroom-screen.html` |
+| changed | `crafticulum/contact.html` |
+| changed | `crafticulum/cookies.html` |
+| changed | `crafticulum/dpa.html` |
+| added | `crafticulum/features.html` |
+| changed | `crafticulum/functional-skills-lesson-plans.html` |
+| changed | `crafticulum/gcse-computer-science-lesson-plans.html` |
+| added | `crafticulum/help.html` |
+| changed | `crafticulum/index.html` |
+| added | `crafticulum/lesson-plans.html` |
+| changed | `crafticulum/page.php` |
+| changed | `crafticulum/pages.css` |
+| changed | `crafticulum/privacy.html` |
+| changed | `crafticulum/sample.html` |
+| added | `crafticulum/screen.css` |
+| added | `crafticulum/screen.js` |
+| changed | `crafticulum/security.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/t-level-digital-lesson-plans.html` |
+| changed | `crafticulum/terms.html` |
+| changed | `crafticulum/version.json` |
+
 ## 1.71 · 1 December 2026
 
 **Classroom widgets on the plain board**
