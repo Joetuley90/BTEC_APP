@@ -2747,4 +2747,29 @@ VERSION 1.75: A FULL SEATING PLAN, JOINED TO YOUR CLASSES
 - The free tool at /seating-plan runs the same code (seating.js,
   seating.css) with typed classes kept in the browser.
 
+
+VERSION 1.76: A REGISTER AND A TIMETABLE
+- Register (in the menu under Learners, address /register): a weekly
+  timetable with clash warnings, registers taken from it (present, late with
+  minutes, absent, authorised absence), and an Overview of attendance and
+  punctuality with a download for the institution's records system.
+- Saved per person: data/users/<id>/settings/timetable and one file per
+  class in data/users/<id>/registers. Learner ids only, never names.
+- Joined up: today's sessions on This week, a Register button on each class
+  in Learners, "Reseat without them" in the seating plan for anyone marked
+  absent today, and a Seating plan widget for the plain board.
+- Tools menu: Register, and Quiz with scores (the quiz tool in AI Tools).
+- Patterns (a run of absences, the same weekday, the same session late, a
+  drop) and Follow up for each learner: an emergency contact, an email
+  written from the register that opens in the teacher's own email, and
+  meetings with a calendar file. The contact and log are saved in the
+  class's register file and seen only by that teacher.
+- Reports across every class for chosen dates, extra marks (sick, visit or
+  placement, left early), and a learner record with progress, targets,
+  notes and a printed one-page report.
+- A new room, "Register and reports" (auth-lib.php CC_ROOMS), so an
+  institution's manager or the super admin can switch all of it on or off.
+- This is the teacher's working register. It does not replace the
+  institution's student records system.
+
 NO CHANGES TO config.php

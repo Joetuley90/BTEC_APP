@@ -428,7 +428,8 @@ function ccPublic(array $u): array {
    The super admin can close a room for the whole site or for one institution. An institution's manager chooses which rooms its heads of department
    and its teachers get. Every plan has every room; plans differ in how much can be built, not in what is there. ---------- */
 const CC_ROOMS = ['tools' => ['AI Tools', 'The toolkit: worksheets, quizzes, reports, emails and the rest.'], 'assistant' => ['Crafti', 'The assistant you can chat to.'], 'library' => ['Resource library', 'Lessons and saved resources in one place.'],
-    'learners' => ['Learners', 'Class lists and each learner against each criterion.'], 'handin' => ['Hand-in links', 'Students hand in work through a link. Each department still has to switch this on itself.'], 'marker' => ['Second Marker', 'Checking learner work against the criteria. Each department still switches this on itself.']];
+    'learners' => ['Learners', 'Class lists and each learner against each criterion.'], 'handin' => ['Hand-in links', 'Students hand in work through a link. Each department still has to switch this on itself.'], 'marker' => ['Second Marker', 'Checking learner work against the criteria. Each department still switches this on itself.'],
+    'register' => ['Register and reports', 'Registers, the timetable, attendance reports and each learner\'s follow up, targets and notes.']];
 function ccRoomsCollege(array $a, string $college): array {   // which rooms are open in this institution at all, before roles come into it
     $site = (array) (($a['rooms'] ?? [])['off'] ?? []); $col = (array) (($a['colleges'][$college] ?? [])['roomsOff'] ?? []); $o = [];
     foreach (CC_ROOMS as $k => $_) $o[$k] = !in_array($k, $site, true) && !in_array($k, $col, true); return $o; }

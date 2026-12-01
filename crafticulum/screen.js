@@ -209,7 +209,7 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
   const keep = sel => { pbDraw(); const n = sel && pb.el.querySelector(sel); if(n) n.focus(); };
   if(a === "add"){ pbwPick = true; return keep('[data-pbw="addw"]'); }
   if(a === "pickclose"){ pbwPick = false; return keep('[data-pbw="add"]'); }
-  if(a === "addw"){ const nw = {id: pbwId(), type: t.dataset.v}; if(nw.type === "draw" || nw.type === "groups" || nw.type === "score") nw.wide = true; const ls = pbwLists(); if((nw.type === "names" || nw.type === "groups") && ls.length) nw.src = ls[0].id; ws.push(nw); pbwPick = false; pbSave(); return keep(`[data-wid="${nw.id}"] .pbw-b button, [data-wid="${nw.id}"] .pbw-b input, [data-wid="${nw.id}"] .pbw-b textarea, [data-wid="${nw.id}"]`); }
+  if(a === "addw"){ const nw = {id: pbwId(), type: t.dataset.v}; if(nw.type === "draw" || nw.type === "groups" || nw.type === "score" || nw.type === "seats") nw.wide = true; const ls = pbwLists(); if((nw.type === "names" || nw.type === "groups") && ls.length) nw.src = ls[0].id; ws.push(nw); pbwPick = false; pbSave(); return keep(`[data-wid="${nw.id}"] .pbw-b button, [data-wid="${nw.id}"] .pbw-b input, [data-wid="${nw.id}"] .pbw-b textarea, [data-wid="${nw.id}"]`); }
   if(!w) return;
   if(a === "rm"){ if(w.type === "sound") pbwSoundStop(); ws.splice(i, 1); pbSave(); pbDraw(); try{ toast(`${PBW[w.type][0]} removed.`, {action: "Undo", fn: () => { ws.splice(i, 0, w); pbSave(); pbDraw(); }, ms: 6000}); }catch{} return; }
   if(a === "left" || a === "right"){ const j = a === "left" ? i - 1 : i + 1; if(j < 0 || j >= ws.length) return; [ws[i], ws[j]] = [ws[j], ws[i]]; pbSave(); return keep(`[data-pbw="${a}"][data-w="${w.id}"]`); }

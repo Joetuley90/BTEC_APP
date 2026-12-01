@@ -59,6 +59,9 @@ function anonDoc(string $p, $data) { if (!is_array($data)) return $data;
         foreach ($s['learners'] as $i => $l) { unset($s['learners'][$i]['first'], $s['learners'][$i]['last'], $s['learners'][$i]['note']); $rf = trim((string) ($l['ref'] ?? '')); if ($rf !== '' && ccAnonOk($rf)) $s['learners'][$i]['name'] = $rf; else unset($s['learners'][$i]['ref']); }   // names from an imported list go too; a reference number stands in for the name
         $n = ccAnonNames(array_map(fn($l) => (string) ($l['name'] ?? ''), $s['learners'])); foreach ($s['learners'] as $i => $l) $s['learners'][$i]['name'] = $n[$i];
         $data['json'] = json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); return $data; }
+    if (preg_match('#^data/users/[^/]+/registers/#', $p)) { $s = json_decode((string) ($data['json'] ?? ''), true); if (!is_array($s)) return $data;   // a register keeps its marks; anything that could name a learner or their family goes
+        unset($s['contacts'], $s['notes'], $s['emails'], $s['targets']); foreach ((array) ($s['log'] ?? []) as $i => $x) if (is_array($x)) unset($s['log'][$i]['who'], $s['log'][$i]['note'], $s['log'][$i]['place']);
+        $data['json'] = json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); return $data; }
     if (preg_match('#^data/users/[^/]+/classes/#', $p) && is_array($data['names'] ?? null)) $data['names'] = ccAnonNames(array_values($data['names']));
     return $data; }
 

@@ -50,7 +50,7 @@ AddType application/manifest+json .webmanifest
   RewriteRule ^robots\.txt$ page.php?p=robots [L]
 
   # the app and its pages
-  RewriteRule ^(app|signin|this-week|lessons|planning|results|second-marker|ai-tools|assistant|library|learners|roadmap|our-team|admin|settings|plain-board)$ app.html [L]
+  RewriteRule ^(app|signin|this-week|lessons|planning|results|second-marker|ai-tools|assistant|library|learners|roadmap|our-team|admin|settings|plain-board|register)$ app.html [L]
 
   # a member of staff's profile page, and the team it belongs to
   RewriteRule ^([a-z0-9-]+)/team/([a-z0-9-]+)/?$ profile.php?c=$1&p=$2 [L,QSA]
