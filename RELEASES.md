@@ -3,6 +3,138 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.75 · 1 December 2026
+
+**A full seating plan: rooms, PCs, rules, joined to your classes**
+
+The seating plan is now a proper tool inside Crafticulum, and it uses your real classes.
+
+## Rooms
+
+- **Name each room** (B12, IT Suite 2) and keep as many as you teach in.
+- **Draw the room square by square:** Desk, PC, Teacher's desk or Gap. Gaps are aisles and empty floor. Rooms go up to 20 across and 20 rows.
+- **Drag and drop:** drag a desk, PC or the teacher's desk to move it. It swaps with whatever is where you drop it, and anyone seated there moves with it. You can also drag Desk, PC, Teacher's desk or Gap from the buttons straight onto the room. A mouse drags straight away. On a phone or tablet, hold for a moment first, so the page still scrolls. Pressing still does everything, so nothing needs a drag.
+- **Quick layouts** draw the common shapes for you, with the teacher's desk at the front and the floor left clear:
+  - PCs down each side (say how many per side, up to 19)
+  - PCs down each side, desks in the middle
+  - PCs down each side and along the back
+  - Rows of PCs, or rows of desks, with an aisle up the middle and a gap between rows
+- **Use one layout in several rooms:** tick the other rooms and apply it to all of them. It asks before replacing anything.
+- Copy a room, or delete one (two presses).
+
+## Rules for who sits where
+
+Rules belong to the class and are used in every room:
+
+- **Keep apart:** choose two learners and they're never put side by side, or one in front of the other.
+- **Sit at the front:** nearest the teacher's desk. If the room has no teacher's desk, it means the front row.
+- **Needs a PC:** used in rooms that have PCs drawn in.
+- **Leave an empty seat between learners** where there's room, with one tick on the Seating tab.
+
+If a room is too small to keep a rule, the plan says which one in plain words ("Amira and Ben are next to each other") and marks the seats red.
+
+## Seating
+
+- **Seat the class** seats everyone and keeps the rules. Press again to shuffle.
+- **Drag a learner onto another seat** to swap them, or press the two seats.
+- Learners without a seat are listed: press a name, then a seat, or drag the name onto a seat.
+- **Several rooms at once:** tick the rooms and press once to seat the class in all of them. It tells you if any room needs a look.
+- **Print** gives a clean plan with the class and room at the top.
+
+## Joined to the rest of Crafticulum
+
+- **Classes are your class lists from Learners.** There's nothing to type again, and a learner added or removed in Learners is added or removed here.
+- **Learners has a Seating plan button** on each class. It's also in the Tools menu and in search.
+- **Saved to your account,** so the plan made at home is there on the classroom computer.
+- **Only learner ids are saved with a plan, never names,** and nothing goes to Crafticulum AI. Names show on screen from your class list.
+
+## The free tool
+
+`/seating-plan` on the public site now runs the same seating plan, with classes typed in and kept in the visitor's browser. Nothing is sent to the server.
+
+**After updating:** nothing to change.
+
+**Tested:** pw175 has 48 checks:
+- typing a class, naming and sizing a room, drawing desks, PCs and gaps
+- dragging a desk onto a gap, a PC onto a desk, the teacher's desk and a gap from the buttons, and a learner onto another seat, with pressing still working straight after
+- adding rules, and the message when two learners aren't chosen
+- seating six times running with every rule kept
+- swapping seats, broken rules listed and marked, placing an unseated learner
+- copying a layout to other rooms, with the ask first
+- seating a class in three rooms in one press
+- a room with too few seats
+- quick layouts: PCs down each side with the teacher's desk, the U shape, and 20 rows
+- the front meaning nearest the teacher's desk
+- gaps between learners
+- deleting a room, a second class with its own rules, still there after a reload
+- nothing sent to the server from the free tool, and a phone fitting it
+- in the app: the button in Learners, the class list used, only ids saved, another computer, a learner removed from the class, no classes yet
+- no errors
+
+I also checked a finger drag on a phone by hand with a simulated touch, which isn't in the automatic test.
+
+The Tools menu, public pages, Learners, update, What's new and Menu suites pass too: pw174, pw173, pw172, pwlearn, pwsite, pw107, pwpolish and pwmnav.
+
+### What was pushed
+
+- Commit `8add20b` on `main` (3 added, 47 changed, 1 removed).
+- Zip: `crafticulum-v1.75.zip`, 4,352,122 bytes, no `config.php` inside.
+- Build number: 175 (shown to people as 1.75).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.74.zip` |
+| added | `crafticulum-v1.75.zip` |
+| changed | `crafticulum/404.html` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/a-level-computer-science-lesson-plans.html` |
+| changed | `crafticulum/about.html` |
+| changed | `crafticulum/accessibility.html` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/btec-applied-science-lesson-plans.html` |
+| changed | `crafticulum/btec-art-and-design-lesson-plans.html` |
+| changed | `crafticulum/btec-business-lesson-plans.html` |
+| changed | `crafticulum/btec-computing-lesson-plans.html` |
+| changed | `crafticulum/btec-creative-media-lesson-plans.html` |
+| changed | `crafticulum/btec-engineering-lesson-plans.html` |
+| changed | `crafticulum/btec-esports-lesson-plans.html` |
+| changed | `crafticulum/btec-health-and-social-care-lesson-plans.html` |
+| changed | `crafticulum/btec-it-lesson-plans.html` |
+| changed | `crafticulum/btec-performing-arts-lesson-plans.html` |
+| changed | `crafticulum/btec-sport-lesson-plans.html` |
+| changed | `crafticulum/btec-travel-and-tourism-lesson-plans.html` |
+| changed | `crafticulum/btec-uniformed-protective-services-lesson-plans.html` |
+| changed | `crafticulum/classroom-screen.html` |
+| changed | `crafticulum/contact.html` |
+| changed | `crafticulum/cookies.html` |
+| changed | `crafticulum/dpa.html` |
+| changed | `crafticulum/exam-countdown.html` |
+| changed | `crafticulum/features.html` |
+| changed | `crafticulum/free-tools.html` |
+| changed | `crafticulum/functional-skills-lesson-plans.html` |
+| changed | `crafticulum/gcse-computer-science-lesson-plans.html` |
+| changed | `crafticulum/gcse-english-language-lesson-plans.html` |
+| changed | `crafticulum/gcse-maths-lesson-plans.html` |
+| changed | `crafticulum/help.html` |
+| changed | `crafticulum/index.html` |
+| changed | `crafticulum/lesson-plans.html` |
+| changed | `crafticulum/privacy.html` |
+| changed | `crafticulum/quiz-maker.html` |
+| changed | `crafticulum/sample.html` |
+| changed | `crafticulum/seating-plan.html` |
+| added | `crafticulum/seating.css` |
+| added | `crafticulum/seating.js` |
+| changed | `crafticulum/security.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/t-level-digital-lesson-plans.html` |
+| changed | `crafticulum/t-level-education-and-early-years-lesson-plans.html` |
+| changed | `crafticulum/t-level-health-lesson-plans.html` |
+| changed | `crafticulum/terms.html` |
+| changed | `crafticulum/version.json` |
+
 ## 1.74 · 1 December 2026
 
 **Free tools up front, and a tools menu in the app**
