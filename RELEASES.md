@@ -3,6 +3,105 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.74 · 1 December 2026
+
+**Free tools up front, and a tools menu in the app**
+
+## On the public site
+
+- **A Free tools menu in the header of every page.** It opens a list of the four tools with icons: Classroom screen, Seating plan maker, Exam countdown and Quiz maker, plus All free tools. It replaces the single Classroom screen link.
+- **It shows on phones too.** Before, phones had no menu in the header at all, only Sign in.
+- **Tool links in the hero.** Under the main buttons on the front page: "Free for every teacher", then the four tools as pills.
+- **The Free tools band has moved up.** It now comes straight after How it works, and has four icon cards above the film.
+- **Tabs on each tool.** Classroom screen, Seating plan, Exam countdown and Quiz sit at the top of every tool page, so you can move between them in one press.
+- **Icons on the Free tools page** to match.
+
+## In the app
+
+- **A Tools button at the top of every page,** next to Search. On a phone it's the grid button between Search and Menu.
+- It opens a menu with **Plain board, Seating plan, Exam countdown, Quiz maker and AI Tools.**
+- **The tools open inside Crafticulum,** in a window with a close button, so nobody is taken to another site. There's an "Open in a new tab" link if you want it on a second screen.
+- **The seating plan can use your class lists.** Pick a list at the top of the window and it seats that class. The names stay on your device and are never sent anywhere.
+- **Search finds them** (Ctrl K, then "seating", "countdown" or "quiz").
+- Keyboard: arrow keys move through the menu and Escape closes the menu or the window.
+
+**After updating:** nothing to change. Clear the host's page cache once so the new header shows.
+
+**Tested:** pw174 has 31 checks:
+- the header menu on every public page: opening, its links and icons, Escape and clicking away
+- the hero links, the band's new place, its cards and film
+- tool tabs moving between tools
+- the tools-only view used inside the app
+- phones: the menu beside Sign in with the full name showing, and the menu fitting the screen
+- in the app: the Tools button, the menu, arrow keys and Escape
+- Plain board, Seating plan and Quiz maker opening from it
+- a class list seating the class
+- the new-tab link, AI Tools and search
+- phones in the app: the grid button between Search and Menu, the menu fitting, and a tool opening full screen
+- no errors
+
+The 1.72 and 1.73 pages, public site, plain board, update, What's new and Menu suites pass too: pw172, pw173, pwsite, pw170, pw107, pwpolish and pwmnav.
+
+### What was pushed
+
+- Commit `b673569` on `main` (1 added, 49 changed, 1 removed).
+- Zip: `crafticulum-v1.74.zip`, 4,323,470 bytes, no `config.php` inside.
+- Build number: 174 (shown to people as 1.74).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.73.zip` |
+| added | `crafticulum-v1.74.zip` |
+| changed | `crafticulum/404.html` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/a-level-computer-science-lesson-plans.html` |
+| changed | `crafticulum/about.html` |
+| changed | `crafticulum/accessibility.html` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/btec-applied-science-lesson-plans.html` |
+| changed | `crafticulum/btec-art-and-design-lesson-plans.html` |
+| changed | `crafticulum/btec-business-lesson-plans.html` |
+| changed | `crafticulum/btec-computing-lesson-plans.html` |
+| changed | `crafticulum/btec-creative-media-lesson-plans.html` |
+| changed | `crafticulum/btec-engineering-lesson-plans.html` |
+| changed | `crafticulum/btec-esports-lesson-plans.html` |
+| changed | `crafticulum/btec-health-and-social-care-lesson-plans.html` |
+| changed | `crafticulum/btec-it-lesson-plans.html` |
+| changed | `crafticulum/btec-performing-arts-lesson-plans.html` |
+| changed | `crafticulum/btec-sport-lesson-plans.html` |
+| changed | `crafticulum/btec-travel-and-tourism-lesson-plans.html` |
+| changed | `crafticulum/btec-uniformed-protective-services-lesson-plans.html` |
+| changed | `crafticulum/classroom-screen.html` |
+| changed | `crafticulum/contact.html` |
+| changed | `crafticulum/cookies.html` |
+| changed | `crafticulum/dpa.html` |
+| changed | `crafticulum/exam-countdown.html` |
+| changed | `crafticulum/features.html` |
+| changed | `crafticulum/free-tools.html` |
+| changed | `crafticulum/functional-skills-lesson-plans.html` |
+| changed | `crafticulum/gcse-computer-science-lesson-plans.html` |
+| changed | `crafticulum/gcse-english-language-lesson-plans.html` |
+| changed | `crafticulum/gcse-maths-lesson-plans.html` |
+| changed | `crafticulum/help.html` |
+| changed | `crafticulum/index.html` |
+| changed | `crafticulum/lesson-plans.html` |
+| changed | `crafticulum/pages.css` |
+| changed | `crafticulum/pages.js` |
+| changed | `crafticulum/privacy.html` |
+| changed | `crafticulum/quiz-maker.html` |
+| changed | `crafticulum/sample.html` |
+| changed | `crafticulum/seating-plan.html` |
+| changed | `crafticulum/security.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/t-level-digital-lesson-plans.html` |
+| changed | `crafticulum/t-level-education-and-early-years-lesson-plans.html` |
+| changed | `crafticulum/t-level-health-lesson-plans.html` |
+| changed | `crafticulum/terms.html` |
+| changed | `crafticulum/version.json` |
+
 ## 1.73 · 1 December 2026
 
 **More subject pages, free tools, a film and a link to any lesson**
