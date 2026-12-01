@@ -3,6 +3,170 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.76 · 1 December 2026
+
+**A register and a timetable, joined to everything else**
+
+I looked at ProSolution and ProMonitor first. The ideas worth borrowing were:
+- registers taken from the timetable on any device
+- marking a whole class quickly
+- timetable clash warnings
+- attendance shown against each learner
+- seeing at a glance who needs support
+
+This is built around those. It is a teacher's working register and does not try to be a full records system. Enrolment, funding returns and the official record stay in your institution's own system, and Overview gives you a file to copy across.
+
+## Timetable
+
+- **Put your week in once:** day, start, end, class and room. The form moves on to the next slot each time, so a day goes in quickly.
+- **Rooms come from your seating plans,** so a session knows which plan to show.
+- **Clashes are flagged** on both sessions if two overlap.
+
+## Taking a register
+
+- **Today's sessions sit at the top** of Register and on This week, each marked "To do" or "Marked". One press opens the register for that session.
+- **Four marks, one press each:** / present, L late, O absent, A authorised absence. Late takes the minutes.
+- **More marks under "More":** S sick (counts as an authorised absence), V visit or placement and E left early (both count as attending). Records systems have marks like these, so the register can match yours.
+- **Everyone present** fills in whoever isn't marked yet and leaves any absences you've already given.
+- **Saves as you press,** and says Saved. Press a mark again to clear it.
+- A register can be taken for any date or time, on or off the timetable.
+- **The last register shows as you take this one:** when it was, how it went, and each learner's mark from last time beside their name.
+- **Earlier registers** are in a list, newest first. Pick one to open it with its marks, and "Back to today" returns.
+
+## Overview
+
+- **Attendance and punctuality for every learner,** with present, late, absent and authorised counts and their latest marks in a strip.
+- **Needs a look** lists anyone under 90% (amber), under 80% or absent three sessions running (red), or often late.
+- **Class attendance** for the period: all registers, the last 4 weeks or the last 7 days.
+- **Download for your records system** gives a spreadsheet file with names, references, percentages and every mark. **Print** gives a clean copy.
+
+## Reports
+
+A new Reports tab looks across every class for the dates you choose:
+
+- **A card for each class:** attendance, on time, registers taken and how many learners need a look.
+- **Attendance by day of the week and week by week,** as bars with the figures written beside them.
+- **Registers not taken:** any session on your timetable in the last four weeks with no register, each with a "Take it" button. This is the report records systems chase staff about.
+- **Needs a look, all classes:** everyone flagged, worst first, each with Follow up.
+- **Download** gives every learner in every class for the period. **Print** gives a clean copy.
+- **Print a report for each learner** makes a one-page review report for everyone in a class.
+
+## Patterns
+
+Overview watches for patterns and says them in plain words:
+
+- away for several sessions in a row ("Ben T has been away for the last 7 sessions")
+- the same weekday missed again and again ("Eli R has missed 3 of 4 Tuesdays")
+- late to the same session ("Cara M has been late to 6 of 6 sessions that start at 09:00")
+- attendance dropping over the last four sessions
+
+## Follow up
+
+Every learner has a **Follow up** button, on Needs a look, on Patterns and in the table. It opens their record, with their percentages and patterns, and three things to do:
+
+- **Emergency contact:** save a name and an email address for the learner's contact.
+- **Email the contact:** the email is written for you from the register, with the figures, the patterns and the sessions missed. You can change the words. "Open the email" opens it in your own email, addressed to the contact, for you to check and send. Crafticulum doesn't send it or keep a copy.
+- **Arrange a meeting:** pick the date, time, who it's with and where. It's saved, shown under "Meetings coming up" on Overview, and you can add it to your calendar or email the invite to the contact.
+
+"What's been done" keeps a short log of emails opened and meetings arranged for that learner.
+
+The same window is the learner's record, in the way ProMonitor keeps one:
+
+- **Progress** from the Learners tracker: how many criteria marked so far are achieved, with a link to the tracker.
+- **Targets** with a date. Tick them off when met. A target past its date is marked.
+- **Notes,** dated, as a note, praise or a concern. They're yours alone and never print.
+- **Print a report:** one page with attendance, patterns, progress and targets, and space to write what's agreed and to sign. It's made for a review meeting or a parents' evening.
+
+## Switching it on and off
+
+Register and reports is a "room", like AI Tools or Second Marker:
+
+- **An institution's manager** chooses whether heads of department and teachers get it, in Settings under "Who can use what". It can also be given or taken away for one person on the Team page.
+- **The super admin** can close it for one institution or the whole site.
+- Switched off, it leaves the menu, the Dashboard, This week, Learners, the Tools menu and search, and its address goes to the Dashboard. Nothing is deleted, so switching it back on brings everything back. The seating plan stays, without the absence links.
+
+## Groups or classes
+
+Inside Crafticulum these pages say "group", to match Learners and This week. It's the same thing as a class: whatever you call them in Learners is what the register, reports and seating plan use. The free seating plan on the public site says "class".
+
+## Joined up
+
+- **Learners:** each class has a Register button showing its attendance so far.
+- **This week and the Dashboard:** today's sessions, with the register one press away.
+- **A learner's profile in Learners** shows their attendance and any pattern, with a button to their record.
+- **Search finds a learner by name** and opens their record.
+- **Seating plan:** when learners are marked absent today, the plan greys them out and offers **Reseat without them**. The Seating plan button on a register opens the plan for that session's room.
+- **On the board:** the plain board has a new **Seating plan** widget, so learners see where to sit as they walk in. Absent learners are greyed. "Change the plan" opens the seating plan over the board.
+- **Tools menu:** Register is now first. **Quiz with scores** opens the quiz tool in AI Tools, where a shared quiz sends results back to you. The free quiz maker stays for quick ones where scores don't matter.
+- **Search** finds Register and Timetable.
+- **The features page** on the public site has a new section on registers, the timetable and seating plans.
+
+## Learner data
+
+- **Institutions that keep learners anonymous:** contacts, emails, meetings, targets and notes are switched off for them, and the server strips those from anything saved, so nothing that could name a learner or their family is kept. The register, patterns and reports still work on the numbers.
+
+- Marks are saved against learner ids, never names. Names show on screen from your class lists.
+- Nothing from a register goes to Crafticulum AI.
+- A register is only seen by the teacher who took it. Managers don't see it. If you want heads of department to see class attendance without names, say so and I'll add it.
+- The emergency contact (a name and an email address), targets, notes and the follow-up log are new personal data. They're saved with your register, seen only by you, left out of the download, and never go to Crafticulum AI.
+- **Check this with whoever looks after data protection for you.** Your privacy page doesn't mention holding contact details for learners' parents or carers, or notes about learners. Until that's sorted you can leave Register and reports switched off for an institution. If staff will use this, the page needs a line added. Tell me the wording you want, or say "update the privacy page" and I'll draft it for you to approve.
+- It holds no dates of birth, addresses or support needs, which belong in the institution's own system.
+
+**After updating:** nothing to change.
+
+**Tested:** pw176 has 56 checks:
+- the menu entry, address and title
+- the timetable: adding, the next slot filling in, clashes, a bad end time, removing
+- today's sessions and opening a register from one
+- marks, Everyone present, late minutes, clearing a mark, Saved, only ids stored
+- Overview: the percentages, flags, latest marks, the period, and the download's contents
+- the last register shown while taking this one, each learner's last mark, and opening earlier registers
+- patterns: a run of absences, the same weekday, the same session late
+- follow up: the record, a wrong email caught, the email written and addressed, changing the words, the log, a meeting, the calendar file, the invite, and the contact saved but left out of the download
+- This week and Learners leading to the register
+- the seating plan knowing who is absent, and reseating without them
+- the board widget, changing the plan from the board, and coming back to it
+- the Tools menu, Quiz with scores and search
+- another computer, no classes yet, and a phone
+- no errors
+
+pw177 has 38 more checks:
+- the extra marks and how they count
+- Reports: the class cards, the totals, both charts, registers not taken and Take it, needs a look across classes, the download, the dates, and a printed report for each learner
+- the learner record: progress from the tracker, targets (empty refused, dated, ticked, overdue), notes, the printed report with notes left out, and saving
+- the profile bar in Learners, search by a learner's name, and the Dashboard
+- the room: listed in Settings, switched off and on for teachers, and everything it hides when off
+- an institution that keeps learners anonymous
+- a phone: Reports, the register with More, and the record
+
+The seating plan, board widgets, Tools menu, public pages, Learners, update, What's new and Menu suites pass too: pw175, pw171, pw170, pw174, pw172, pwlearn, pwsite, pw107, pwpolish and pwmnav.
+
+### What was pushed
+
+- Commit `7486e2c` on `main` (1 added, 15 changed, 1 removed).
+- Zip: `crafticulum-v1.76.zip`, 4,376,801 bytes, no `config.php` inside.
+- Build number: 176 (shown to people as 1.76).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.75.zip` |
+| added | `crafticulum-v1.76.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/features.html` |
+| changed | `crafticulum/screen.css` |
+| changed | `crafticulum/screen.js` |
+| changed | `crafticulum/seating.css` |
+| changed | `crafticulum/seating.js` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.75 · 1 December 2026
 
 **A full seating plan: rooms, PCs, rules, joined to your classes**
