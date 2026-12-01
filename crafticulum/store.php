@@ -75,6 +75,7 @@ function kindOf(string $p): string {
     if (preg_match('#^data/users/[^/]+/seqs/#', $p)) return 'seq';
     if (preg_match('#^data/users/[^/]+/settings/calendar$#', $p)) return 'dates';
     if (preg_match('#^data/users/[^/]+/settings/courses$#', $p)) return 'subjects';
+    if (preg_match('#^data/users/[^/]+/settings/depttimetable$#', $p)) return 'timetable';   // the department's timetable: everyone reads it, its leaders change it
     if (preg_match('#^data/users/[^/]+/(settings/assignments$|hist/)#', $p)) return 'edit';
     if (strpos($p, 'data/users/') === 0) return 'own';
     return 'edit';
@@ -567,6 +568,7 @@ if ($action === 'overview') {
     out(200, ['units' => $units, 'staff' => $staff, 'lessons' => count($lessons), 'drafts' => $drafts, 'prefs' => ccDeptPrefs($acc, $dept)]);
 }
 
+if ($action === 'ttget') { $d = readDoc($ddir, 'data/users/teacher/settings/depttimetable'); out(200, ['data' => $d['data'] ?? null]); }   // the department's timetable as it is now, for anyone in the department
 $path = (string) ($body['path'] ?? '');
 if (!preg_match('#^[A-Za-z0-9_\-/.]{1,300}$#', $path) || strpos($path, '..') !== false) out(400, ['error' => 'Bad path.']);
 $kind = kindOf($path);
@@ -595,6 +597,7 @@ if ($action === 'set') {
     $data = $body['data'];
     if ($kind === 'own') { if ($anon) $data = anonDoc($path, $data); writeDoc($udir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'dates' || $kind === 'subjects') { if (!$me[$kind === 'dates' ? 'canDates' : 'canSubjects']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
+    if ($kind === 'timetable') { if (empty($me['isLead'])) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'edit') { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     $obj = inner($data, $kind);
     if (!$obj) { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
@@ -668,6 +671,7 @@ if ($action === 'del') {
         @unlink(fileFor($ddir, $path)); @unlink(fileFor($udir, $path)); @unlink(pendFile($ddir, $path));
         out(200, ['ok' => true]);
     }
+    if ($kind === 'timetable' && empty($me['isLead'])) out(403, ['error' => 'noperm']);
     if (!$me['canEdit'] || ($kind === 'dates' && !$me['canDates']) || ($kind === 'subjects' && !$me['canSubjects'])) out(403, ['error' => 'noperm']);
     @unlink(fileFor($ddir, $path)); @unlink(fileFor($udir, $path));
     out(200, ['ok' => true]);

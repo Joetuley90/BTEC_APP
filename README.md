@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.76, 1 Dec 2026: 1.76: a register, timetable, reports and learner follow up). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.76.zip` and `crafticulum-release.zip`: the same files as one zip (4,376,801 bytes).
+- `crafticulum/`: every file of the current release (1.77, 1 Dec 2026: A timetable for the department: courses, staff hours, clash checks, cover from who is free, students' timetables and Email the group.). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.77.zip` and `crafticulum-release.zip`: the same files as one zip (4,392,378 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

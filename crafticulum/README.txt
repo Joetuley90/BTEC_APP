@@ -2772,4 +2772,22 @@ VERSION 1.76: A REGISTER AND A TIMETABLE
 - This is the teacher's working register. It does not replace the
   institution's student records system.
 
+
+VERSION 1.77: THE DEPARTMENT TIMETABLE
+- Timetable (in the menu, address /timetable). Managers and heads of
+  department build it: courses with dates and a group, staff with working
+  hours for each day, sessions with a room. It is checked for clashes of
+  staff, rooms and groups and against working hours, then published.
+- Teachers see their own week and the whole department. Their sessions
+  arrive in Register on the day. Students see their group's timetable on
+  the class page (student.html).
+- Cover: mark someone away, see what needs cover and who is free, least
+  busy first. Cover reaches the covering teacher's timetable and register.
+- Saved once per department (store.php: data/users/teacher/settings/
+  depttimetable, kind "timetable"). Anyone in the department reads it
+  (store.php?a=ttget); only leaders can change it, checked on the server.
+- Email the group: one email to a whole group from the teacher's own email,
+  with the group in Bcc. Addresses are kept in the teacher's register file.
+- A new room, "Timetables and cover", to switch it on or off.
+
 NO CHANGES TO config.php
