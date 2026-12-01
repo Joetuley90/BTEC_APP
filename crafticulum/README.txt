@@ -2680,4 +2680,9 @@ VERSION 1.69: PAYING STAYS INSIDE CRAFTICULUM
   and payments (no config.php change) or people are sent to Stripe's page.
   Set your logo and colours in Stripe, Settings, Branding.
 
+VERSION 1.70: A PLAIN BOARD
+- A blank classroom board with your own tasks, a timer and a note line,
+  saved per person (data/users/<id>/settings/boards). In the sidebar, on
+  Home, in New on phones, in search, and from a lesson's board.
+
 NO CHANGES TO config.php
