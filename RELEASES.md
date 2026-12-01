@@ -3,6 +3,127 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.73 · 1 December 2026
+
+**More subject pages, free tools, a film and a link to any lesson**
+
+Four of the six things on the "what I'd do next" list from 1.72. The other two need you, and they're at the bottom.
+
+## Twelve more subject pages
+
+There are now 21, each with its own reasons, examples and search details:
+
+- **BTEC:** Creative Media, Engineering, Applied Science, Travel and Tourism, Performing Arts, Art and Design, Computing, Uniformed Protective Services
+- **T Level:** Health, Education and Early Years
+- **GCSE:** Maths, English Language
+
+The Lesson plans page groups all 21 under BTEC, T Levels, and GCSE, A Level and Functional Skills. Every subject page links to related subjects and back to the full list.
+
+I picked these twelve as common further education and school courses. Tell me if any are wrong for you or if others matter more, and I'll swap them. Adding one is now quick: any page named `<subject>-lesson-plans.html` is picked up and put in the sitemap automatically.
+
+## Three more free tools, no sign-in
+
+- **Seating plan maker** at `/seating-plan`. Type the class in, set desks across and rows, and press Make the plan. Press two seats to swap them, Shuffle for a new mix, and Print. The plan is kept in that browser and names never leave the computer.
+- **Exam countdown** at `/exam-countdown`. Name it, pick a date and it counts down in days, hours, minutes and seconds. Full screen for the board. The name and date are in the link, so Copy the link gives anyone the same countdown.
+- **Quiz maker with a QR code** at `/quiz-maker`. Write up to 12 multiple choice questions and get a link and QR code. Learners answer on their phones and see their score with the right answers marked. The quiz is stored in the link itself, so nothing is kept on the server. Scores don't come back to the teacher with this free version, and the page says so and points to the exit quiz inside Crafticulum.
+- **Free tools** at `/free-tools` lists all four, and each tool links to the others.
+
+## The classroom screen film
+
+A 25 second film of the classroom screen in use (tasks ticked, the timer, the name picker, traffic light, scoreboard, a work symbol and the backgrounds). It's on `/classroom-screen` and in a new "Free tools for your classroom" band on the front page, under What you get. I recorded it from the real page, so it can be re-made whenever the board changes.
+
+## A link to any lesson
+
+- While a saved lesson is open, the address ends with its id, like `/lessons#lmb3x9k2ab`.
+- **Share, then Copy a link for colleagues** copies it. Search (Ctrl K) has "Copy a link to this lesson" too.
+- Opening the link goes straight to that lesson.
+- Who can see a lesson hasn't changed. The link only says which lesson to open, so a colleague needs to be able to see it already. If they can't, they're told plainly.
+
+**After updating:** nothing to change. If your host keeps a page cache, clear it once so the front page shows the new band.
+
+**Tested:** pw173 has 36 checks:
+- all twelve subject pages: title, description, address and breadcrumb
+- the sitemap listing 21 subjects and the tools, and old `.html` addresses redirecting
+- the grouped Lesson plans page and the Free tools page
+- the seating plan: seating in order, swapping, shuffling, adding rows, and still there after a reload
+- the countdown: counting, ticking, the link working on another computer, and a past date stopping at zero
+- the quiz: making the link and QR code, catching an unfinished question, copying, a learner's phone answering and seeing the score, typed text never run as code, and a broken link handled
+- phones fitting every new page
+- the film on both pages
+- a lesson's address, copying it, opening it, tidying it on leaving, and a lesson you can't see
+
+The 1.72 pages, the public site, update, What's new and Menu suites pass too: pw172, pwsite, pw107, pwpolish and pwmnav.
+
+## Still needs you
+
+1. **Google Search Console.** Go to search.google.com/search-console, add `crafticulum.co.uk` as a Domain property, and add the TXT record it gives you where the domain's DNS is managed. Then open Sitemaps and submit `https://crafticulum.co.uk/sitemap.xml`. I can't do this part because it needs your Google account and your DNS.
+2. **The case study.** I still need the write-up, a quote and permission to name the department. Once you send those I'll build the page.
+
+### What was pushed
+
+- Commit `3bb6d07` on `main` (21 added, 34 changed, 1 removed).
+- Zip: `crafticulum-v1.73.zip`, 4,302,181 bytes, no `config.php` inside.
+- Build number: 173 (shown to people as 1.73).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.72.zip` |
+| added | `crafticulum-v1.73.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/404.html` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/a-level-computer-science-lesson-plans.html` |
+| changed | `crafticulum/about.html` |
+| changed | `crafticulum/accessibility.html` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| added | `crafticulum/assets/screen.jpg` |
+| added | `crafticulum/assets/screen.mp4` |
+| added | `crafticulum/btec-applied-science-lesson-plans.html` |
+| added | `crafticulum/btec-art-and-design-lesson-plans.html` |
+| changed | `crafticulum/btec-business-lesson-plans.html` |
+| added | `crafticulum/btec-computing-lesson-plans.html` |
+| added | `crafticulum/btec-creative-media-lesson-plans.html` |
+| added | `crafticulum/btec-engineering-lesson-plans.html` |
+| changed | `crafticulum/btec-esports-lesson-plans.html` |
+| changed | `crafticulum/btec-health-and-social-care-lesson-plans.html` |
+| changed | `crafticulum/btec-it-lesson-plans.html` |
+| added | `crafticulum/btec-performing-arts-lesson-plans.html` |
+| changed | `crafticulum/btec-sport-lesson-plans.html` |
+| added | `crafticulum/btec-travel-and-tourism-lesson-plans.html` |
+| added | `crafticulum/btec-uniformed-protective-services-lesson-plans.html` |
+| changed | `crafticulum/classroom-screen.html` |
+| changed | `crafticulum/contact.html` |
+| changed | `crafticulum/cookies.html` |
+| changed | `crafticulum/dpa.html` |
+| added | `crafticulum/exam-countdown.html` |
+| changed | `crafticulum/features.html` |
+| added | `crafticulum/free-tools.html` |
+| changed | `crafticulum/functional-skills-lesson-plans.html` |
+| changed | `crafticulum/gcse-computer-science-lesson-plans.html` |
+| added | `crafticulum/gcse-english-language-lesson-plans.html` |
+| added | `crafticulum/gcse-maths-lesson-plans.html` |
+| changed | `crafticulum/help.html` |
+| changed | `crafticulum/index.html` |
+| changed | `crafticulum/lesson-plans.html` |
+| changed | `crafticulum/page.php` |
+| changed | `crafticulum/pages.css` |
+| changed | `crafticulum/privacy.html` |
+| added | `crafticulum/quiz-maker.html` |
+| changed | `crafticulum/sample.html` |
+| added | `crafticulum/seating-plan.html` |
+| changed | `crafticulum/security.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/t-level-digital-lesson-plans.html` |
+| added | `crafticulum/t-level-education-and-early-years-lesson-plans.html` |
+| added | `crafticulum/t-level-health-lesson-plans.html` |
+| changed | `crafticulum/terms.html` |
+| added | `crafticulum/tools.css` |
+| added | `crafticulum/tools.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.72 · 1 December 2026
 
 **New public pages, a free classroom screen, and addresses you can share**
