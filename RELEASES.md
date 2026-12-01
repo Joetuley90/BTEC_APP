@@ -3,6 +3,119 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.77 · 1 December 2026
+
+**The department timetable: courses, staff hours, cover, students and Email the group**
+
+I looked at Tes Timetable 2.0 first. The ideas worth taking were:
+- term dates and working patterns set up before any sessions
+- checks for clashes before anything goes live
+- a draft you can work on without changing what staff see, then publishing when it's ready
+- cover handled in the same place, using who is available and how busy they are
+
+It doesn't build the timetable for you the way Tes does. You place the sessions and it checks them as you go.
+
+## Who does what
+
+- **Managers and heads of department** build and publish the timetable.
+- **Teachers** see their own week and the whole department, but can't change it. The server enforces that.
+- **Students** see their group's timetable on their class page.
+
+## Building it (leaders)
+
+- **Courses and dates:** a course has a name, the group studying it, and the dates it runs. Its sessions only show between those dates, so next term's courses can go in now.
+- **Staff and hours:** "Add everyone in the department" brings in the team, or add people by name and sign-in email. Each person has working hours for each day: a late start, an early finish or a day off. Leave them empty for the usual day.
+- **Whole department:** add sessions with a course, day, times, who teaches and the room. The form moves on to the next slot each time. Press a session to change or remove it. Filter the grid by staff, group or room.
+- **Checks as you go:**
+  - someone teaching two sessions at once
+  - a room booked twice
+  - a group with two sessions at once
+  - a session before someone's start time, after their finish, or on a day they don't work
+  - a session with nobody teaching it
+
+  Courses that never run at the same time of year don't clash with each other.
+- **Draft, then publish:** your changes are a draft. Staff and students keep seeing the last published timetable until you press Publish. If there are things to check it asks you a second time and shows the list. "Undo changes" goes back to the published one.
+
+## Your own week (everyone)
+
+- **My week** shows your sessions day by day, with today marked, and any cover you've been given.
+- **Your sessions arrive in Register** on the day, and on the Dashboard and This week, with the group and room. The group is matched by name to your group in Learners.
+- **Add my week to my calendar** gives a calendar file.
+- **Update my groups' class pages** puts the timetable on your students' class pages.
+
+## Cover
+
+- **Mark someone away** for a day or a run of days, with a note.
+- **Needs cover** lists each of their sessions on those days.
+- **Who's free?** lists everyone else for that session. People who can't do it are greyed with the reason: away, not working that day, starts later, finishes earlier, or teaching another group. Those who can are sorted least busy first, with how many sessions they have that day and that week.
+- **Ask someone to cover** and it goes on their timetable and into their register for that day. "Email them" opens an email to tell them, ready to send from your own email.
+- Teachers can see who is away and what's covered.
+
+## Students
+
+A group's class page now has "Your timetable": each day's sessions with the time, room, course and teacher, and today marked. It only shows courses running now. It updates when the teacher shares something with the group or presses "Update my groups' class pages".
+
+## Email the group
+
+- **Email the group** is on the register. Write the subject and message and press "Open the email".
+- It opens in your own email, addressed to you with the whole group in Bcc, so learners don't see each other's addresses. Crafticulum doesn't send it or keep a copy.
+- **Learners' addresses** are added once: paste a column of addresses in the same order as the list, or type them one by one. They're saved with your register, by learner id, and seen only by you.
+
+## Switching it on and off
+
+"Timetables and cover" is a room, like Register and reports. An institution's manager chooses whether heads of department and teachers get it, and the super admin can close it for an institution. Switched off, it leaves the menu and its sessions leave the register.
+
+## Things to know
+
+- **Someone covering needs the group in their own Learners** to take its register, because class lists belong to each teacher. The session still shows for them either way. If you want class lists shared across a department, that's a bigger change and I'd do it on its own.
+- **Staff names and sign-in emails** are in the timetable, which everyone in the department can read. Away dates and notes are too, so keep notes short and neutral ("training", not a reason for illness).
+- **Learners' email addresses** are new personal data, like the emergency contacts in 1.76. Institutions that keep learners anonymous don't get Email the group, and the server strips addresses from anything saved for them. The privacy page still needs its line about contact details.
+- The timetable is one per department. A manager who looks after several departments switches department to see each one.
+
+**After updating:** nothing to change.
+
+**Tested:** pw178 has 45 checks:
+- the menu entry, address, title and the tabs a leader gets
+- courses with groups and dates, and a bad end date
+- staff from the team and by hand, no duplicates, a late start and a day off
+- sessions, the next slot, the three kinds of check, clashes marked, and courses at different times of year not clashing
+- publishing: asking twice with things to check, going live, and a course outside its dates not showing
+- filters, My week, the calendar file
+- the register: the session in Today with its group and room, and taking it
+- Email the group: no addresses, a wrong address, pasting in order, Bcc, typing one, saved by learner id
+- cover: marking away, needs cover, who's free with reasons, asking someone, the email, my week showing it, and it leaving my register
+- students: the timetable on the class page on a phone
+- a teacher: the tabs they get, their own session, nothing to change, and the server refusing a change
+- the person covering getting it in their register
+- the room: switched off, and listed in Settings
+- an institution that keeps learners anonymous
+- a phone: the grid and staff hours
+- no errors
+
+The register, reports, seating plan, Tools menu, team rooms, Learners, update, What's new and Menu suites pass too: pw176, pw177, pw175, pw174, pwteamrooms, pwlearn, pw107, pwpolish and pwmnav.
+
+### What was pushed
+
+- Commit `b037419` on `main` (1 added, 11 changed, 1 removed).
+- Zip: `crafticulum-v1.77.zip`, 4,392,378 bytes, no `config.php` inside.
+- Build number: 177 (shown to people as 1.77).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.76.zip` |
+| added | `crafticulum-v1.77.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/student.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.76 · 1 December 2026
 
 **A register and a timetable, joined to everything else**
