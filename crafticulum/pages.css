@@ -255,3 +255,23 @@ input[type=radio],input[type=checkbox]{width:18px;height:18px}
 .sample .sm-ask{background:var(--soft)}
 .subj-cta .btn-g{color:#c7d2fe}
 }
+
+/* 1.72 */
+.nav .btn.nav-solo{margin-left:6px}
+.feat-jump{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.feat-jump a{font-size:.88rem;font-weight:600;text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.feat-jump a:hover,.feat-jump a:focus-visible{border-color:var(--p);color:var(--p)}
+.feat{scroll-margin-top:84px;border-top:1px solid var(--line);margin-top:30px}
+.feat h2{font-size:1.4rem;margin-top:26px}
+.feat .gets{margin-top:14px}
+.hub{margin:12px 0 8px}
+a.hub-c{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.hub-c:hover,a.hub-c:focus-visible{border-color:var(--p);transform:translateY(-2px);box-shadow:0 8px 22px rgba(79,70,229,.12)}
+a.hub-c h3{color:var(--p)}
+.doc .hub .card h3{font-size:1rem;margin:0 0 4px}
+.doc .hub .card p{font-size:.92rem;color:var(--mut);margin:0}
+.sm-kicker a{color:inherit}
+.doc .faq{margin:10px 0 6px}
+footer .explore{margin-bottom:4px}
+button.btn{font:inherit;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){a.hub-c{transition:none}a.hub-c:hover{transform:none}}

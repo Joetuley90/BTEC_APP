@@ -34,7 +34,7 @@ $aboutAtRoot = true;                    // the page about Crafticulum is the sit
 /* this file is only reached through the clean addresses, so getting here proves they work: emails can then use /app */
 if ($ready && strpos((string) ($_SERVER['REQUEST_URI'] ?? ''), 'page.php') === false && !is_file($dir . '/data/_pretty')) { @mkdir($dir . '/data', 0700, true); @file_put_contents($dir . '/data/_pretty', '1'); }
 $base = baseUrl();
-$PAGES = ['about' => 'index.html', 'contact' => 'contact.html', 'terms' => 'terms.html', 'privacy' => 'privacy.html', 'cookies' => 'cookies.html', 'dpa' => 'dpa.html', 'sample' => 'sample.html', 'security' => 'security.html', 'btec-it-lesson-plans' => 'btec-it-lesson-plans.html', 'btec-esports-lesson-plans' => 'btec-esports-lesson-plans.html', 't-level-digital-lesson-plans' => 't-level-digital-lesson-plans.html', 'gcse-computer-science-lesson-plans' => 'gcse-computer-science-lesson-plans.html', 'functional-skills-lesson-plans' => 'functional-skills-lesson-plans.html', 'btec-business-lesson-plans' => 'btec-business-lesson-plans.html', 'btec-health-and-social-care-lesson-plans' => 'btec-health-and-social-care-lesson-plans.html', 'btec-sport-lesson-plans' => 'btec-sport-lesson-plans.html', 'a-level-computer-science-lesson-plans' => 'a-level-computer-science-lesson-plans.html', 'accessibility' => 'accessibility.html'];
+$PAGES = ['about' => 'index.html', 'contact' => 'contact.html', 'terms' => 'terms.html', 'privacy' => 'privacy.html', 'cookies' => 'cookies.html', 'dpa' => 'dpa.html', 'sample' => 'sample.html', 'security' => 'security.html', 'btec-it-lesson-plans' => 'btec-it-lesson-plans.html', 'btec-esports-lesson-plans' => 'btec-esports-lesson-plans.html', 't-level-digital-lesson-plans' => 't-level-digital-lesson-plans.html', 'gcse-computer-science-lesson-plans' => 'gcse-computer-science-lesson-plans.html', 'functional-skills-lesson-plans' => 'functional-skills-lesson-plans.html', 'btec-business-lesson-plans' => 'btec-business-lesson-plans.html', 'btec-health-and-social-care-lesson-plans' => 'btec-health-and-social-care-lesson-plans.html', 'btec-sport-lesson-plans' => 'btec-sport-lesson-plans.html', 'a-level-computer-science-lesson-plans' => 'a-level-computer-science-lesson-plans.html', 'features' => 'features.html', 'lesson-plans' => 'lesson-plans.html', 'classroom-screen' => 'classroom-screen.html', 'help' => 'help.html', 'accessibility' => 'accessibility.html'];
 $urlOf = fn(string $k) => $k === 'about' && $aboutAtRoot ? $base : $base . $k;
 
 /* ---------- robots.txt and sitemap.xml ---------- */
@@ -66,9 +66,11 @@ if ($p === 'home') {
     if (!$ready) { header('Location: ' . rootPath() . 'app', true, 302); exit; }      // not set up yet: the app walks them through it
     $p = 'about'; $atRoot = true;
 }
-if (!isset($PAGES[$p]) || !is_file($dir . '/' . $PAGES[$p])) notFound();
-$html = (string) file_get_contents($dir . '/' . $PAGES[$p]);
-$url = $urlOf($p);
+$missing = !isset($PAGES[$p]) || !is_file($dir . '/' . $PAGES[$p]);
+if ($missing && !is_file($dir . '/404.html')) notFound();
+if ($missing) { http_response_code(404); header('X-Robots-Tag: noindex'); $p = '404'; }
+$html = (string) file_get_contents($dir . '/' . ($missing ? '404.html' : $PAGES[$p]));
+$url = $missing ? $base : $urlOf($p);
 $title = preg_match('#<title>(.*?)</title>#s', $html, $m) ? plain($m[1]) : 'Crafticulum';
 $desc = preg_match('#<meta name="description" content="([^"]*)"#', $html, $m) ? html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
 $org = 'Crafticulum';                       // the structured data describes Crafticulum itself. An institution's own name, logo and details are never put in it
@@ -90,15 +92,19 @@ if ($p === 'about') {
     if (function_exists('ccBillingOn') && ccBillingOn()) { $app['offers'] = []; foreach (ccPlans() as $pl) if ($pl['price'] >= 0) $app['offers'][] = ['@type' => 'Offer', 'name' => $pl['name'], 'price' => number_format($pl['price'] / 100, 2, '.', ''), 'priceCurrency' => 'GBP']; }
     if ($features) $app['featureList'] = $features;
     $graph[] = $app; $page['about'] = ['@id' => $base . '#app'];
-    $faq = [];
-    $plansOn = function_exists('ccBillingOn') && ccBillingOn();
-    if (preg_match_all('#<details class="faq-i"([^>]*)>\s*<summary>(.*?)</summary>(.*?)</details>#s', $html, $mm, PREG_SET_ORDER)) foreach ($mm as $q) { if (!$plansOn && strpos($q[1], 'data-if-plans') !== false) continue; $qq = plain($q[2]); $aa = plain($q[3]); if ($qq !== '' && $aa !== '') $faq[] = ['@type' => 'Question', 'name' => $qq, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $aa]]; }
-    if ($faq) $graph[] = ['@type' => 'FAQPage', '@id' => $url . '#faq', 'mainEntity' => $faq, 'isPartOf' => ['@id' => $url . '#page']];
 } else {
     $short = trim(explode('·', $title)[0]);
-    $graph[] = ['@type' => 'BreadcrumbList', '@id' => $url . '#crumbs', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Crafticulum', 'item' => $base], ['@type' => 'ListItem', 'position' => 2, 'name' => $short, 'item' => $url]]];
+    $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Crafticulum', 'item' => $base]];
+    if (preg_match('/.-lesson-plans$/', $p) && isset($PAGES['lesson-plans'])) $crumbs[] = ['@type' => 'ListItem', 'position' => 2, 'name' => 'Lesson plans', 'item' => $urlOf('lesson-plans')];
+    $crumbs[] = ['@type' => 'ListItem', 'position' => count($crumbs) + 1, 'name' => $short, 'item' => $url];
+    $graph[] = ['@type' => 'BreadcrumbList', '@id' => $url . '#crumbs', 'itemListElement' => $crumbs];
     $page['breadcrumb'] = ['@id' => $url . '#crumbs'];
 }
+$faq = [];
+$plansOn = function_exists('ccBillingOn') && ccBillingOn();
+if (preg_match_all('#<details class="faq-i"([^>]*)>\s*<summary>(.*?)</summary>(.*?)</details>#s', $html, $mm, PREG_SET_ORDER)) foreach ($mm as $q) { if (!$plansOn && strpos($q[1], 'data-if-plans') !== false) continue; $qq = plain($q[2]); $aa = plain($q[3]); if ($qq !== '' && $aa !== '') $faq[] = ['@type' => 'Question', 'name' => $qq, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $aa]]; }
+if ($faq) $graph[] = ['@type' => 'FAQPage', '@id' => $url . '#faq', 'mainEntity' => $faq, 'isPartOf' => ['@id' => $url . '#page']];
+if ($p === 'classroom-screen') $graph[] = ['@type' => 'WebApplication', '@id' => $url . '#tool', 'name' => 'Crafticulum classroom screen', 'url' => $url, 'description' => $desc, 'applicationCategory' => 'EducationalApplication', 'operatingSystem' => 'Any, in a web browser', 'inLanguage' => 'en-GB', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'GBP'], 'featureList' => ['Timer', 'Stopwatch', 'Random name picker', 'Group maker', 'Sound level meter', 'Work symbols', 'Traffic light', 'Scoreboard', 'Exit poll', 'QR code'], 'provider' => ['@id' => $base . '#org']];
 $graph[] = $page;
 $ld = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 
@@ -110,8 +116,9 @@ $head = "\n" . '<link rel="canonical" href="' . h($url) . '">' . "\n"
     . '<link rel="sitemap" type="application/xml" href="' . h($base . 'sitemap.xml') . '">' . "\n"
     . '<script type="application/ld+json">' . $ld . '</script>' . "\n";
 /* links between the pages use the clean addresses */
-$html = preg_replace_callback('#href="(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|accessibility|contact|app)\.html([?\#][^"]*)?"#', fn($m) => 'href="' . $m[1] . ($m[2] ?? '') . '"', $html);
+$html = preg_replace_callback('#href="(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|accessibility|contact|app)\.html([?\#][^"]*)?"#', fn($m) => 'href="' . $m[1] . ($m[2] ?? '') . '"', $html);
 $html = str_replace('location.replace("app.html"+q+h)', 'location.replace("app"+q+h)', $html);
+if ($missing) { $head = ''; $html = preg_replace('/<head>/i', '<head>' . "\n" . '<base href="' . h(rootPath()) . '">', $html, 1); }
 $html = preg_replace('#</head>#i', $head . '</head>', $html, 1);
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache');
 echo $html;

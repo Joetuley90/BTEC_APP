@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [172, "Addresses you can share", "The plain board has its own address, /plain-board, to bookmark on the classroom computer. Each Settings tab has one too. The public site has new Features, Lesson plans and Help pages, and a free classroom screen anyone can use."],
   [171, "Classroom widgets", "The plain board now has widgets like a classroom screen: a name picker, groups, sound level, work symbols, a traffic light, a scoreboard, an exit poll, QR codes and more. Press + Add a widget."],
   [170, "A plain board", "Put your own tasks and a big timer on the classroom screen. Find Plain board in the Menu, under This week."],
   [169, "Paying stays in the app", "Choosing a plan opens a Crafticulum payment window with the plan and price beside the card form, so you never leave the app."],
@@ -14189,6 +14190,29 @@ document.addEventListener("input", e => { if(e.target && e.target.dataset && ["t
 document.addEventListener("keydown", e => { if(e.key === "Escape" && pb && pbwPick){ e.preventDefault(); e.stopImmediatePropagation(); pbwPick = false; pbDraw(); const a = pb.el.querySelector('[data-pbw="add"]'); if(a) a.focus(); } }, true);
 /* Space on a widget's own button presses that button, and Space does nothing when the board has no timer */
 document.addEventListener("keydown", e => { if(!pb || pb.edit || e.key !== " ") return; const inW = e.target.closest && e.target.closest(".pbw:not(.pbw-tasks):not(.pbwt-timer)"); if(inW || !pbWidgets(pbCur()).some(w => w.type === "timer")){ e.stopPropagation(); if(!inW && !/input|textarea|select|button/i.test(e.target.tagName)) e.preventDefault(); } }, true);
+/* ===== round 109 (1.72): addresses you can bookmark and share. The plain board has its own address (/plain-board), so the classroom computer can open
+   straight onto it. Each tab of Settings has its own address too (/settings#subjects), so "go to Settings, Subjects" can be sent as a link. Search finds
+   the help guides on the public site. On a phone, Crafti steps out of the way while you're typing or choosing from a list. ===== */
+const lkPretty = () => !window.claude && typeof ccPrettyOn !== "undefined" && ccPrettyOn;
+const lkWantBoard = !window.claude && /\/plain-board$/.test(location.pathname);
+if(lkWantBoard){ try{ ccPrettyOn = true; lsSet("cc_pretty", "1:" + Date.now()); }catch{} }
+if(typeof pbOpen === "function"){
+  const _pbOpen109 = pbOpen; pbOpen = function(){ const r = _pbOpen109.apply(this, arguments); try{ if(pb && lkPretty()) history.replaceState(history.state, "", ccRoot() + "plain-board"); }catch{} return r; };
+  const _pbClose109 = pbClose; pbClose = function(){ const was = !!pb; const r = _pbClose109.apply(this, arguments); try{ if(was && lkPretty() && /\/plain-board$/.test(location.pathname)) history.replaceState(history.state, "", ccRoot() + (CC_ROUTES[view] || "app")); }catch{} return r; };
+  if(lkWantBoard){ let n = 0; const iv = setInterval(() => { n++; if(n > 150){ clearInterval(iv); return; } try{ if(acct() && typeof me !== "undefined" && me && me.email && document.querySelector("aside.side, .bnav")){ clearInterval(iv); setTimeout(() => { if(!pb) pbOpen(); }, 500); } }catch{} }, 400); }
+}
+/* Settings: the tab in front of you is in the address */
+let lkStHash = "";
+try{ if(!window.claude && /\/settings$/.test(location.pathname) && /^#[a-z]{2,20}$/.test(location.hash)) stTab = location.hash.slice(1); }catch{}
+function lkHashSync(){ if(!lkPretty() || (typeof pb !== "undefined" && pb)) return;
+  if(view === "settings" && typeof stTab === "string" && /^[a-z]{2,20}$/.test(stTab) && /\/settings$/.test(location.pathname)){ if(location.hash !== "#" + stTab){ history.replaceState(history.state, "", location.pathname + "#" + stTab); } lkStHash = "#" + stTab; }
+  else if(view !== "settings" && lkStHash && location.hash === lkStHash){ history.replaceState(history.state, "", location.pathname + location.search); lkStHash = ""; } }
+if(typeof renderSettings === "function"){ const _rs109 = renderSettings; renderSettings = function(){ const r = _rs109.apply(this, arguments); try{ lkHashSync(); }catch{} return r; }; }
+{ const _render109 = render; render = function(){ const r = _render109.apply(this, arguments); try{ lkHashSync(); }catch{} return r; }; }
+/* search: the help guides and the free classroom screen on the public site */
+if(typeof cmdItems === "function"){ const _ci109 = cmdItems; cmdItems = function(){ const r = _ci109.apply(this, arguments); try{ if(!window.claude && Array.isArray(r) && !r.some(x => x && x.t === "Help guides")){
+  r.push({g: "Pages", t: "Help guides", s: "Short how-to answers to the things teachers ask most", k: "", run: () => window.open(ccRoot() + (lkPretty() ? "help" : "help.html"), "_blank", "noopener")});
+  r.push({g: "Pages", t: "Everything Crafticulum does", s: "The features page, to share with a colleague", k: "", run: () => window.open(ccRoot() + (lkPretty() ? "features" : "features.html"), "_blank", "noopener")}); } }catch{} return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;

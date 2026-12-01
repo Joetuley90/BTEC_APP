@@ -37,20 +37,20 @@ AddType application/manifest+json .webmanifest
   RewriteEngine On
 
   # old addresses move to the new ones (only when someone asks for the old one directly)
-  RewriteCond %{THE_REQUEST} \s(/[^?\s]*?)(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|accessibility|contact|app)\.html[?\s]
-  RewriteRule ^(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|accessibility|contact|app)\.html$ %1%2 [R=301,L]
+  RewriteCond %{THE_REQUEST} \s(/[^?\s]*?)(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|accessibility|contact|app)\.html[?\s]
+  RewriteRule ^(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|accessibility|contact|app)\.html$ %1%2 [R=301,L]
   RewriteCond %{THE_REQUEST} \s(/[^?\s]*?)(about\.html|about|index\.html)[?\s]
   RewriteRule ^(about\.html|about|index\.html)$ %1 [R=301,L]
 
   # the front page, and the other public pages, with their search engine details filled in
   RewriteRule ^$ page.php?p=home [L,QSA]
-  RewriteRule ^(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|accessibility|contact)$ page.php?p=$1 [L,QSA]
+  RewriteRule ^(terms|privacy|cookies|dpa|sample|security|btec-it-lesson-plans|btec-esports-lesson-plans|t-level-digital-lesson-plans|gcse-computer-science-lesson-plans|functional-skills-lesson-plans|btec-business-lesson-plans|btec-health-and-social-care-lesson-plans|btec-sport-lesson-plans|a-level-computer-science-lesson-plans|features|lesson-plans|classroom-screen|help|accessibility|contact)$ page.php?p=$1 [L,QSA]
   RewriteRule ^status$ status.php [L,QSA]
   RewriteRule ^sitemap\.xml$ page.php?p=sitemap [L]
   RewriteRule ^robots\.txt$ page.php?p=robots [L]
 
   # the app and its pages
-  RewriteRule ^(app|signin|this-week|lessons|planning|results|second-marker|ai-tools|assistant|library|learners|roadmap|our-team|admin|settings)$ app.html [L]
+  RewriteRule ^(app|signin|this-week|lessons|planning|results|second-marker|ai-tools|assistant|library|learners|roadmap|our-team|admin|settings|plain-board)$ app.html [L]
 
   # a member of staff's profile page, and the team it belongs to
   RewriteRule ^([a-z0-9-]+)/team/([a-z0-9-]+)/?$ profile.php?c=$1&p=$2 [L,QSA]
@@ -58,4 +58,9 @@ AddType application/manifest+json .webmanifest
 
   # a student's lesson or class page
   RewriteRule ^s/([A-Za-z0-9]+)$ page.php?p=student&id=$1 [L,QSA]
+
+  # anything that isn't a real file or folder gets the Crafticulum not-found page, with a 404
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . page.php?p=404 [L]
 </IfModule>

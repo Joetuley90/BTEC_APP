@@ -2695,4 +2695,18 @@ VERSION 1.71: CLASSROOM WIDGETS ON THE PLAIN BOARD
   keeps the list's id, never learner names. The sound meter listens on the
   device and records nothing.
 
+
+VERSION 1.72: NEW PUBLIC PAGES, A FREE CLASSROOM SCREEN, SHAREABLE ADDRESSES
+- New public pages: /features, /lesson-plans, /help, /classroom-screen and a
+  proper not-found page (404.html, served by page.php with a 404 status).
+- /classroom-screen runs the plain board with no sign-in (screen.js and
+  screen.css, made from the app's own board by the build). Boards stay in
+  the visitor's browser; nothing is sent to the server.
+- A site menu and fuller footer on every public page. The new pages are in
+  sitemap.xml with FAQ, breadcrumb and web app details for search engines.
+- .htaccess: the new addresses, /plain-board for the app, and anything that
+  isn't a real file goes to the not-found page.
+- In the app: /plain-board opens the board, Settings tabs have addresses
+  (/settings#subjects), search finds the help guides.
+
 NO CHANGES TO config.php
