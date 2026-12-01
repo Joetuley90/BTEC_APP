@@ -2722,4 +2722,15 @@ VERSION 1.73: MORE SUBJECT PAGES, FREE TOOLS, A FILM, LESSON LINKS
 - In the app: a saved lesson's address is /lessons#<id>, and Share has
   "Copy a link for colleagues". Who can see a lesson is unchanged.
 
+
+VERSION 1.74: FREE TOOLS UP FRONT, AND A TOOLS MENU IN THE APP
+- Public site: a Free tools menu in every page's header (phones too), tool
+  links in the front page's hero, the Free tools band moved up to follow How
+  it works with icon cards, and tabs to move between the tools.
+- In the app: a Tools button in the top bar (a grid button next to Search on
+  a phone) opens the plain board, seating plan, exam countdown, quiz maker
+  and AI Tools. The free tools open in a window inside the app
+  (<tool>?embed=1). The seating plan can take names from a class list; they
+  stay on the device.
+
 NO CHANGES TO config.php

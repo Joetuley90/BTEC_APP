@@ -282,3 +282,38 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 .tool .btn-g,.tool-links .btn-g,.qm-score .btn-g{color:#4338ca;border-color:currentColor}.tool .btn-g:hover,.tool-links .btn-g:hover{background:rgba(79,70,229,.08)}
 @media (prefers-color-scheme:dark){.tool .btn-g,.tool-links .btn-g,.qm-score .btn-g{color:#c7d2fe}}
 #free-tools h2,#free-tools .lead-s{text-align:center}#free-tools .lead-s{max-width:44em;margin:8px auto 0;color:var(--mut)}
+
+/* 1.74 */
+.nav-dd{position:relative}
+.nav-dd summary{list-style:none;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--p);display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--p) 35%,transparent);background:color-mix(in srgb,var(--p) 8%,transparent);border-radius:99px;padding:6px 14px;white-space:nowrap}
+.nav-dd summary::-webkit-details-marker{display:none}
+.nav-dd summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.nav-dd[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+.nav-dd summary:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.nav .nav-dd-m{position:absolute;right:0;top:calc(100% + 10px);width:min(330px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.2);padding:8px;display:grid;gap:2px;z-index:20}
+.nav .nav-dd-m a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.nav .nav-dd-m a:hover,.nav .nav-dd-m a:focus-visible{background:var(--soft);color:var(--ink)}
+.nav-dd-m b{display:block;font-size:.92rem}.nav-dd-m small{display:block;color:var(--mut);font-weight:500;font-size:.8rem}
+.nav .nav-dd-m a.nav-dd-all{justify-content:center;font-weight:700;color:var(--p);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px;font-size:.88rem}
+.t-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;flex:none}
+.t-ic svg{width:21px;height:21px}
+.nav nav{align-items:center}
+@media (max-width:860px){.nav nav{display:flex;margin-left:auto}.nav nav>a{display:none}.nav-dd summary{padding:6px 12px;font-size:.85rem}}
+@media (max-width:560px){.nav .nav-dd{position:static}.nav .nav-dd-m{position:fixed;left:12px;right:12px;top:66px;width:auto}}
+@media (max-width:430px){.nav .wrap{gap:8px}.nav .brand .wm{font-size:1.12rem}.nav .brand svg{width:26px;height:26px}.nav-dd summary{padding:5px 10px;font-size:.8rem;gap:4px}.nav .btn.btn-sm{padding-left:10px;padding-right:10px;font-size:.82rem}}
+.hero-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;font-size:.9rem;color:#e0e7ff}
+.hero-tools b{font-weight:700;margin-right:2px}
+.hero-tools a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 12px}
+.hero-tools a:hover,.hero-tools a:focus-visible{background:rgba(255,255,255,.26)}
+.hero-tools svg{width:15px;height:15px}
+.tool-cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:20px 0 6px}
+a.tool-c{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+a.tool-c h3{margin:6px 0 0;font-size:1.02rem;color:var(--ink)}a.tool-c p{margin:0;font-size:.9rem;color:var(--mut)}
+.tool-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 22px;padding-bottom:4px;scrollbar-width:thin}
+.tool-tabs a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;font-weight:600;font-size:.88rem;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px}
+.tool-tabs a:hover,.tool-tabs a:focus-visible{border-color:var(--p);color:var(--p)}
+.tool-tabs a[aria-current]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff}
+.tool-tabs svg{width:16px;height:16px}
+html.embed .nav,html.embed footer,html.embed .tool-tabs,html.embed .sm-kicker,html.embed main>h1,html.embed .subj-lead,html.embed main>h2,html.embed main>ol,html.embed .faq,html.embed .sm-cta,html.embed .subj-more,html.embed #qmAbout{display:none!important}
+html.embed .doc{padding-top:14px;max-width:980px}html.embed .tool{margin-top:0}
+@media (prefers-reduced-motion:reduce){.nav-dd summary::after{transition:none}}

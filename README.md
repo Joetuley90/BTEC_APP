@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.73, 1 Dec 2026: 1.73: more subject pages, free tools, a film, lesson links). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.73.zip` and `crafticulum-release.zip`: the same files as one zip (4,302,181 bytes).
+- `crafticulum/`: every file of the current release (1.74, 1 Dec 2026: 1.74: free tools up front, and a tools menu in the app). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.74.zip` and `crafticulum-release.zip`: the same files as one zip (4,323,470 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

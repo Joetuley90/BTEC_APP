@@ -12190,6 +12190,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [174, "A tools menu", "Press Tools at the top (the grid button on a phone) for the plain board, a seating plan maker, an exam countdown and a quiz maker. They open inside Crafticulum, and the seating plan can use your class lists."],
   [173, "A link to any lesson", "Every saved lesson has its own address. Open the lesson, press Share, then Copy a link for colleagues. The public site also has free tools: a seating plan maker, an exam countdown and a quiz maker with a QR code."],
   [172, "Addresses you can share", "The plain board has its own address, /plain-board, to bookmark on the classroom computer. Each Settings tab has one too. The public site has new Features, Lesson plans and Help pages, and a free classroom screen anyone can use."],
   [171, "Classroom widgets", "The plain board now has widgets like a classroom screen: a name picker, groups, sound level, work symbols, a traffic light, a scoreboard, an exit poll, QR codes and more. Press + Add a widget."],
@@ -14234,6 +14235,54 @@ if(llWant){ let n = 0; const iv = setInterval(async () => { n++; if(n > 150){ cl
     const L = await fetchLesson(id); llWant = ""; if(L){ showLesson(L); } else { try{ history.replaceState(history.state, "", location.pathname); }catch{} toast("That lesson isn't here, or it hasn't been shared with you."); } }catch(e){ llWant = ""; console.error(e); } }, 400); }
 /* search: copy the link to the lesson that's open */
 if(typeof cmdItems === "function"){ const _ci110 = cmdItems; cmdItems = function(){ const r = _ci110.apply(this, arguments); try{ const id = llCur(); if(id && lkPretty() && Array.isArray(r) && !r.some(x => x && x.t === "Copy a link to this lesson")) r.unshift({g: "Pages", t: "Copy a link to this lesson", s: "For a colleague who can already see it", k: "", run: () => { const b = document.createElement("button"); b.dataset.llCopy = ""; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }}); }catch{} return r; }; }
+/* ===== round 111 (1.74): a tools menu. A grid button at the top of every page (and next to Search on a phone) opens the classroom tools in one place:
+   the plain board, the seating plan maker, the exam countdown and the quiz maker, plus a way to AI Tools. The three free tools open in a window inside
+   Crafticulum, so nobody leaves the app, and the seating plan can take the names from one of your class lists. Those names stay on the device. ===== */
+const TL_IC = {
+  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  board: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12h9"/></svg>`,
+  seats: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="5" rx="1"/><rect x="14" y="4" width="7" height="5" rx="1"/><rect x="3" y="14" width="7" height="5" rx="1"/><rect x="14" y="14" width="7" height="5" rx="1"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>`,
+  quiz: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M20 20v.01M17 20h.01M20 17h.01"/></svg>`,
+  ai: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>`};
+const TL_TOOLS = [["board", "Plain board", "Your tasks, a timer and widgets on the classroom screen", ""], ["seats", "Seating plan", "Seat a class, swap, shuffle and print", "seating-plan"], ["clock", "Exam countdown", "Days left to an exam or deadline, full screen", "exam-countdown"], ["quiz", "Quiz maker", "A quick quiz with a QR code for phones", "quiz-maker"]];
+const tlSite = () => !window.claude && /^https?:$/.test(location.protocol);
+const tlUrl = (slug, embed) => new URL(ccRoot() + slug + (lkPretty() ? "" : ".html") + (embed ? "?embed=1" : ""), location.href).href;
+const tlList = () => TL_TOOLS.filter(x => !x[3] || tlSite());
+const tlMenuHtml = () => `<div class="tl-menu" id="tlMenu" role="menu" aria-label="Classroom tools" hidden><div class="tl-h">Classroom tools</div><div class="tl-grid">${tlList().map(([k, n, s]) => `<button type="button" role="menuitem" class="tl-item" data-tl="${k}"><span class="tl-ic">${TL_IC[k]}</span><b>${n}</b><small>${s}</small></button>`).join("")}</div>
+  <button type="button" role="menuitem" class="tl-item tl-wide" data-tl="ai"><span class="tl-ic">${TL_IC.ai}</span><span><b>AI Tools</b><small>Worksheets, quizzes, reports and more</small></span></button></div>`;
+function tlTop(){ try{ if(!acct()) return;
+  const acts = document.querySelector(".topbar .top-acts"); if(acts && !document.getElementById("tlTop")){ const s = acts.querySelector(".top-search"); const h = `<div class="tl-top" id="tlTop"><button type="button" class="tl-btn" data-tl-open aria-haspopup="menu" aria-expanded="false" aria-controls="tlMenu" title="Classroom tools">${TL_IC.grid}<span>Tools</span></button></div>`; s ? s.insertAdjacentHTML("afterend", h) : acts.insertAdjacentHTML("afterbegin", h); }
+  const sb = document.querySelector('aside.side .side-link[data-search]'); if(sb && !document.querySelector("aside.side .tl-m")) sb.insertAdjacentHTML("afterend", `<button type="button" class="side-link tl-m" data-tl-open aria-haspopup="menu" aria-expanded="false" aria-label="Classroom tools">${TL_IC.grid}<span class="lbl">Tools</span></button>`);
+}catch(e){ console.error(e); } }
+function tlClose(focus){ const m = document.getElementById("tlMenu"); if(!m) return; const op = m._opener; m.remove(); document.querySelectorAll("[data-tl-open]").forEach(b => b.setAttribute("aria-expanded", "false")); if(focus && op && op.isConnected) op.focus(); }
+function tlOpenMenu(btn){ if(document.getElementById("tlMenu")) return tlClose(true); document.body.insertAdjacentHTML("beforeend", tlMenuHtml()); const m = document.getElementById("tlMenu"); m._opener = btn; m.hidden = false; btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), w = Math.min(380, innerWidth - 16); m.style.width = w + "px"; m.style.top = Math.round(r.bottom + 8) + "px"; m.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w))) + "px"; const f = m.querySelector(".tl-item"); if(f) f.focus(); }
+/* a free tool in a window inside the app */
+function tlFrame(k){ const t = TL_TOOLS.find(x => x[0] === k); if(!t || !t[3]) return; tlFrameClose(); const lists = k === "seats" ? (typeof pbwLists === "function" ? pbwLists() : []) : [];
+  document.body.insertAdjacentHTML("beforeend", `<div class="tl-win" id="tlWin" role="dialog" aria-modal="true" aria-labelledby="tlWinH"><div class="tl-bar"><span class="tl-ic">${TL_IC[k]}</span><h2 id="tlWinH">${t[1]}</h2>
+    ${lists.length ? `<label class="visually-hidden" for="tlClass">Use a class list</label><select class="form-select form-select-sm tl-class" id="tlClass"><option value="">Use a class list...</option>${lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.n})</option>`).join("")}</select>` : ""}
+    <span class="tl-sp"></span><a class="btn btn-sm btn-outline-secondary" href="${esc(tlUrl(t[3]))}" target="_blank" rel="noopener">Open in a new tab</a><button type="button" class="btn-close" data-tl-x aria-label="Close ${t[1]}"></button></div>
+    <iframe class="tl-if" id="tlIf" title="${t[1]}" src="${esc(tlUrl(t[3], true))}" allow="fullscreen; clipboard-write"></iframe></div>`);
+  const w = document.getElementById("tlWin"); w._opener = document.activeElement; document.body.classList.add("tl-open"); w.querySelector("[data-tl-x]").focus(); }
+function tlFrameClose(){ const w = document.getElementById("tlWin"); if(!w) return; const op = w._opener; w.remove(); document.body.classList.remove("tl-open"); try{ op && op.isConnected && op.focus(); }catch{} }
+function tlGo(k){ tlClose(false); if(k === "board") return pbOpen(); if(k === "ai") return setView("tools"); return tlFrame(k); }
+document.addEventListener("click", e => { const t = e.target; if(!t.closest) return;
+  const o = t.closest("[data-tl-open]"); if(o){ e.preventDefault(); return tlOpenMenu(o); }
+  const it = t.closest("[data-tl]"); if(it) return tlGo(it.dataset.tl);
+  if(t.closest("[data-tl-x]")) return tlFrameClose();
+  if(document.getElementById("tlMenu") && !t.closest("#tlMenu")) tlClose(false); });
+document.addEventListener("change", e => { if(!e.target || e.target.id !== "tlClass" || !e.target.value) return; try{ const s = lnSets[e.target.value], f = document.getElementById("tlIf"), d = f && f.contentDocument, box = d && d.getElementById("spNames"); if(!s || !box) return;
+  box.value = s.learners.map(l => l.name).filter(Boolean).join("\n"); const go = d.getElementById("spGo"); if(go) go.click(); }catch(err){ console.error(err); } });
+document.addEventListener("keydown", e => { if(e.key !== "Escape" && !/^Arrow/.test(e.key)) return; const m = document.getElementById("tlMenu");
+  if(m){ if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); return tlClose(true); } const its = [...m.querySelectorAll(".tl-item")], i = its.indexOf(document.activeElement); if(i >= 0){ e.preventDefault(); its[(i + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1) + its.length) % its.length].focus(); } return; }
+  if(e.key === "Escape" && document.getElementById("tlWin")){ e.preventDefault(); e.stopPropagation(); tlFrameClose(); } }, true);
+addEventListener("resize", () => tlClose(false));
+if(typeof syncShell === "function"){ const _ss111 = syncShell; syncShell = function(){ const r = _ss111.apply(this, arguments); tlTop(); return r; }; }
+{ const _r111 = render; render = function(){ const r = _r111.apply(this, arguments); tlTop(); return r; }; }
+setTimeout(tlTop, 1500); setTimeout(tlTop, 4000);
+/* search finds each tool */
+if(typeof cmdItems === "function"){ const _ci111 = cmdItems; cmdItems = function(){ const r = _ci111.apply(this, arguments); try{ if(Array.isArray(r) && tlSite() && !r.some(x => x && x.t === "Seating plan")) TL_TOOLS.filter(x => x[3]).forEach(([k, n, s]) => r.push({g: "Pages", t: n, s: s, k: "", run: () => tlFrame(k)})); }catch{} return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;

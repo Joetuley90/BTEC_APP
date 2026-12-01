@@ -97,3 +97,8 @@ try{ (function(){ var m = /[?&]ref=([a-z0-9]{8})(?:&|$)/.exec(location.search); 
 
 /* counts a visit to the public pages for the owner's figures: no cookie, nothing stored on this device, and robots aren't counted */
 try{ if(!/^(localhost|127\.)/.test(location.hostname) || window.ccCountLocal) setTimeout(function(){ try{ fetch("money.php?a=hit", {method: "POST", keepalive: true, credentials: "omit"}).catch(function(){}); }catch(e){} }, 1200); }catch(e){}
+
+/* the Free tools menu in the header: closes when you click away, press Escape or pick something */
+(function(){ var dd = document.querySelector(".nav-dd"); if(!dd) return;
+  document.addEventListener("click", function(e){ if(dd.open && !dd.contains(e.target)) dd.open = false; });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && dd.open){ dd.open = false; dd.querySelector("summary").focus(); } }); })();
