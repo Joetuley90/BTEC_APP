@@ -3,6 +3,71 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.84 · 2 December 2026
+
+**Press a session on the timetable to take its register**
+
+You asked for a lesson on the timetable to take you to the register for that week and session. Now it does.
+
+## Sessions open their register
+
+On **Timetable**, in **My week** or **Whole department**, press any session. It goes straight to the **Register** for:
+- that group
+- that day, in whichever week you're looking at, so going forward a week and pressing Monday opens next Monday's register
+- that session's start time
+
+Each card says **Register** at the bottom so people know it's pressable. Teachers get this on every session they can see.
+
+If a group has no learners yet, it tells you to add them in Learners first and keeps you on the timetable.
+
+## Changing a session
+
+Leaders change a session with the small **Change** button in its top corner. Pressing anywhere else on the card opens the register.
+
+## A red edge says what's wrong
+
+Before, every problem showed as **Clash**, including a session outside someone's working hours. In your screenshot every one of Dylan's sessions said Clash, and that's probably his hours rather than real clashes. Now a card says which it is:
+- **Clash:** the same person, room or group twice at once
+- **Outside their hours:** before their start, after their finish, or on a day they don't work
+- **Nobody teaching**
+
+Point at the card to see the full reason, for example "Dylan feaver starts at 10:00 on Mondays, but Esports Level 2 starts at 09:30". The full list is still under "things to check" at the top.
+
+**After updating:** nothing to change.
+
+**Tested:** pw185 has 15 checks:
+- the Register label and Change buttons
+- the help line
+- Clash and Outside their hours showing correctly, with the reason when you point
+- pressing a session opening the right group, date and time
+- a session in another week opening that week's register
+- a group with no learners
+- Change opening the edit form
+- My week
+- a teacher with no Change button
+- a phone
+- no errors
+
+The timetable, Generate, register, security, team rooms, Learners, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `7581674` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.84.zip`, 4,478,442 bytes, no `config.php` inside.
+- Build number: 184 (shown to people as 1.84).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.83.zip` |
+| added | `crafticulum-v1.84.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.83 · 2 December 2026
 
 **Passkeys, two-step for every sign-in, your devices, and a security policy**
