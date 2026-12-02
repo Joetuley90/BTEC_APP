@@ -3,6 +3,100 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.82 · 2 December 2026
+
+**Making subjects and departments starts from a searchable list of qualifications**
+
+You asked for the list to be searchable when subjects and courses are first set up at college admin level. So the places where they're made now start with a search.
+
+## Find the qualification
+
+**Settings, Subjects** now opens with **Find the qualification**. Type part of a title or the qualification number, such as "BTEC National Esports", "T Level Digital" or "603/5425/2". It searches the government's list of fundable qualifications that your server fetches from gov.uk every month (1.81). Each result shows its number, level, awarding body and what it's funded under.
+
+Picking one:
+- **suggests the subject and level** from the title (for example "Esports" and "BTEC Level 3 National Extended Certificate"), which you can change
+- **gets its official record from Ofqual's register** where it has a number, including its status, type and grading scale
+- **links to its specification** on the awarding body's site, where Ofqual has it
+- **gives two ways on:**
+  - **Upload its specification** (the usual way), and the units and criteria are read from it.
+  - **Add its units by hand**, which opens the subject form already filled in.
+
+Either way, the new subject carries the official details: its number, title, level, awarding body, funding and grading scale. That's what the markbook then uses for its grades.
+
+**Before the funded list has been fetched** on your site, it searches Ofqual's register instead and says so, because that list can include qualifications that can't be funded.
+
+**A curriculum subject or a course of your own** won't be on either list. Add it by hand as before.
+
+## Departments
+
+**Settings, Departments, Add a department** now has **Its qualifications**.
+- Search and pick each qualification the department teaches. They're listed with a link to each specification.
+- Upload the specifications as usual. As each subject is read, the official details go on it.
+
+## The first subject
+
+The home page's "Add your first subject" card has the same search, for a new institution's first visit.
+
+## Searchable dropdowns
+
+Long lists now have a search box above them. Typing narrows the list and Enter picks the first match. This covers:
+- subjects (timetable courses, Generate, markbooks, Learners)
+- groups (Learners, markbooks)
+- the kinds of markbook
+- Look up on the timetable
+
+## A fix to saving
+
+Saving a markbook, a shared group or a cover register could, rarely, keep an older version. If two saves of the same thing were sent a moment apart, the first could arrive last. Saves of the same thing now go one at a time, and the newest always lands last. I found it from a test that failed one run in several.
+
+## Things to know
+
+- **Units still come from the specification** (or are typed), because the funded list and Ofqual's register don't hold units or criteria. Lessons stay built against the real criteria.
+- **Subject and level names are suggestions** worked out from the title. They're quick to change before you add the subject.
+- **A subject's level can now be up to 60 characters,** up from 40, so full titles like "BTEC Level 3 National Extended Certificate" fit.
+- Only people who can add subjects see the search.
+
+**After updating:** nothing to change.
+
+**Tested:** pw183 has 24 checks:
+- Find the qualification in Subjects:
+  - needing three letters
+  - searching Ofqual's register before the funded list is fetched, then the funded list
+  - the suggested subject and level
+  - the specification and by-hand routes
+  - the details on a subject added by hand
+  - a qualification's official record and grading scale
+  - the details going on a subject added from its specification
+  - the markbook knowing it's a GCSE graded 9 to 1
+- Departments:
+  - searching for its qualifications
+  - listing and removing them
+- the first-subject card, and its by-hand route
+- searchable dropdowns: narrowing, Enter picking, and the markbook kinds
+- teachers not seeing the search
+- a phone
+- no errors
+
+The markbook, subjects, generate, timetable, register, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `b5b58fe` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.82.zip`, 4,462,040 bytes, no `config.php` inside.
+- Build number: 182 (shown to people as 1.82).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.81.zip` |
+| added | `crafticulum-v1.82.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.81 · 2 December 2026
 
 **A markbook for every key stage, level and course, with the funded qualifications list from gov.uk every month**
