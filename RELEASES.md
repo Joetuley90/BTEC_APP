@@ -3,6 +3,105 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.80 · 2 December 2026
+
+**Everything runs off your subjects: the timetable, markbooks, Learners and Planning, joined up**
+
+You asked for the courses on the timetable and in the markbook to come from the subjects, and for the rest to join up rather than adding more. So nothing in this release is a new page. It's the same subjects and groups, connected.
+
+## What I found when I went through it
+
+- **Every part named subjects and groups its own way.**
+  - The timetable's courses and staff subjects were typed by hand.
+  - Markbooks had a typed subject.
+  - Learners had no idea what a group studies, so you picked a unit from every subject each time.
+  - Planning's groups were only names.
+- **Group names were the only link,** so a typo meant the register and class page didn't join up, with nothing to say so.
+- **There was no way to get from a group to its other places** except Look up on the timetable.
+
+## One subject list
+
+Your department's subjects are now the one list everything picks from. These are the ones in Settings, the same ones in your screenshot from Institution and the ones you build lessons from.
+
+- **Timetable courses:** adding a course starts with its subject. The course takes the subject's name (or your own), its qualification type and its key. The course list and Generate both have a subject column from the same list.
+- **Staff subjects in Generate** are ticked from the list, so "who can teach this" matches exactly.
+- **Markbooks:** a new markbook has a Subject list, and choosing the group fills it in. Its name and type come with it: a T Level subject makes a T Level markbook, and a BTEC makes a markbook whose components are the subject's units. A markbook linked to a timetable course takes the course's subject. Set up has the same list, and a button to use the subject's units as components.
+- **A markbook's Lessons tab** only lists lessons for its subject, plus any that have no subject.
+- **Courses made before this update** are matched to a subject from their name when that's certain. Otherwise they show "Not set" for you to choose.
+
+## A group knows what it studies
+
+- **From the timetable first,** because that's the department's record. If the timetable doesn't cover the group, the teacher sets it in Learners, and it's saved to their account.
+- **Learners** shows "Studying: IT Level 3 BTEC National", opens on that subject, and lists its units first.
+- **Planning:** choosing a group moves Planning to that group's subject. A new group you add in Planning takes the subject you're planning.
+- **Shared groups** carry their subject to colleagues.
+
+## Every group links to its other places
+
+**In Learners and on the register,** each group now has a bar showing:
+- what it studies
+- when it's on the timetable (for example Mon 09:00 B12)
+- buttons for its register, markbook, seating plan, planning and Look up
+
+So you can go from a register straight to that group's markbook, or from Learners to its seating plan.
+
+It also catches mismatched names:
+- **Learners offers the groups that are on the timetable,** so the names match from the start.
+- **The timetable's course list flags a group that isn't in Learners or shared yet,** with "not in Learners", so you can fix a name before registers go missing.
+
+## Things to know
+
+- **Subject names are matched exactly.** If you rename a subject in Settings, courses and markbooks using the old name show it as "not in your subjects now" until you pick again.
+- **Units as markbook components:** for BTECs, which are graded by criteria rather than marks, using units as components gives you somewhere to put a unit grade or percentage. The criteria tracking stays in Learners. If you'd rather BTEC markbooks started empty, say so.
+- **A group's subject set in Learners belongs to that teacher.** The timetable's subject is the shared one.
+- Nothing new to switch on, and nothing in config.php.
+
+**After updating:** nothing to change.
+
+**Tested:** pw181 has 34 checks:
+- the subject list and how the qualification type is read from a subject's name
+- adding a course from a subject, and needing a subject or name
+- the course list's subject column, changing it, and the "not in Learners" flag
+- Generate's subject column and staff subjects, and matching who can teach
+- Learners:
+  - what the group studies from the timetable, its units first
+  - the links bar, and timetable groups offered
+  - setting a subject for a group the timetable doesn't cover, and it saving
+- Planning:
+  - moving to a group's subject, including from the timetable
+  - a new group taking the subject being planned
+- markbooks:
+  - the subject list, and the group filling in subject, name and type
+  - units as components, and lessons filtered by subject
+  - Set up
+  - subject, group and units from a timetable course
+- the register's links bar opening the markbook
+- Look up showing the subject's full name
+- shared groups carrying the subject
+- older courses matched by name
+- a phone
+- no errors
+
+The generate, markbook, timetable, register, reports, seating plan, Tools, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `85a9e9f` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.80.zip`, 4,443,910 bytes, no `config.php` inside.
+- Build number: 180 (shown to people as 1.80).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.79.zip` |
+| added | `crafticulum-v1.80.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.79 · 2 December 2026
 
 **Generate the timetable with Crafticulum AI, sites and rooms, Look up, and the markbook in step with the timetable**
