@@ -2809,4 +2809,34 @@ VERSION 1.78: THE MARKBOOK, AND SHARING A GROUP
   anonymous, shared lists carry references, never names.
 - A new room, "Markbook and placements", to switch it on or off.
 
+
+VERSION 1.79: GENERATE THE TIMETABLE, AND THE MARKBOOK IN STEP WITH IT
+- Timetable has three new tabs. Generate (leaders): say what each course
+  needs (hours a week, session length, kind of room, site, who can teach
+  it) and what each person can do (subjects, sites, most hours), add rules,
+  then press Generate. Crafticulum AI reads rules written in plain words;
+  the timetable is worked out in the browser by trying every day, time,
+  teacher and room against them, keeping the best of 40 tries. What can't
+  fit is listed with the reason. It works on the draft.
+- Sites and rooms (leaders): the teaching day, lunch, travel time between
+  sites, sites, and rooms with their kind, size and site. Rooms can be
+  brought in from seating plans.
+- Look up (everyone): any course, group, teacher, room or site, with its
+  week, hours, how much a room is used, its markbooks, booked assessments,
+  and who to email.
+- New checks: rooms too small or the wrong kind, too little time to cross
+  between sites, someone teaching at a site they don't work at, courses
+  short of their hours, people over their hours, broken rules, and rooms
+  booked for an assessment.
+- Publishing works out what changed for whom. They see it on My week, and
+  the leader can email them the changes.
+- Markbooks can be linked to a course on the timetable: they take its
+  group, subject and qualification, and everyone who teaches the course can
+  mark in them (store.php checks the "editors" list; only the owner or a
+  leader changes it). A linked markbook with other teachers shares its
+  group's list with the department. Set ups can be copied between
+  markbooks. Timetabled assessments get a room and a time.
+- Students' class pages show what's coming up (assessment dates and
+  deadlines) and the site of each session. Never anyone's marks.
+
 NO CHANGES TO config.php

@@ -601,7 +601,10 @@ if ($action === 'set') {
     if ($kind === 'dates' || $kind === 'subjects') { if (!$me[$kind === 'dates' ? 'canDates' : 'canSubjects']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'timetable') { if (empty($me['isLead'])) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'dept') { $old = readDoc($ddir, $path); $ow = strtolower((string) ($old['data']['owner'] ?? ''));
-        if ($old && $ow !== '' && $ow !== strtolower($me['email']) && empty($me['isLead'])) out(403, ['error' => 'noperm']);
+        $eds = array_map('strtolower', array_filter((array) ($old['data']['editors'] ?? []), 'is_string')); $mine = !$old || $ow === '' || $ow === strtolower($me['email']) || !empty($me['isLead']);
+        if (!$mine && !in_array(strtolower($me['email']), $eds, true)) out(403, ['error' => 'noperm']);   // the person who made it, a leader, or someone who teaches the course
+        if (!$mine) $data['editors'] = array_values($eds);   // only the owner or a leader changes who else can mark
+        else $data['editors'] = array_values(array_slice(array_filter(array_map(fn($e) => strtolower(trim((string) $e)), (array) ($data['editors'] ?? [])), fn($e) => (bool) filter_var($e, FILTER_VALIDATE_EMAIL)), 0, 40));
         if ($old && $ow !== '') { $data['owner'] = $ow; $data['ownerName'] = (string) ($old['data']['ownerName'] ?? ''); } else { $data['owner'] = strtolower($me['email']); $data['ownerName'] = (string) (($me['name'] ?? '') ?: $me['email']); }
         if ($anon && strpos($path, '/sharedgroups/') !== false) $data = anonDoc('data/users/x/learners/x', $data);   // an institution that keeps learners anonymous shares references, never names
         writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
