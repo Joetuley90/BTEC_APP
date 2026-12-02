@@ -2839,4 +2839,25 @@ VERSION 1.79: GENERATE THE TIMETABLE, AND THE MARKBOOK IN STEP WITH IT
 - Students' class pages show what's coming up (assessment dates and
   deadlines) and the site of each session. Never anyone's marks.
 
+
+VERSION 1.80: EVERYTHING RUNS OFF YOUR SUBJECTS
+- The department's subjects (Settings, as shown in Institution) are the one
+  list used by timetable courses (Courses and dates, and Generate), staff
+  subjects in Generate, and markbooks. Picking a subject brings its name,
+  qualification type and units. Courses made earlier are matched to a
+  subject from their name where that's certain.
+- A group knows what it studies: from the timetable first, otherwise as set
+  by its teacher in Learners (saved in settings/groupsubjects, per person).
+  A new group in Planning takes the subject being planned.
+- Learners opens on the group's subject and its units. Planning moves to a
+  group's subject when the group is chosen. A new markbook fills in its
+  subject, name, type and (for anything that isn't a V or T Level) its
+  units as components. A markbook's Lessons tab lists lessons for its
+  subject.
+- Learners and the register show what a group studies, when it's on the
+  timetable, and buttons for its register, markbook, seating plan, planning
+  and Look up. Learners also offers groups that are on the timetable.
+  Shared groups carry their subject. The timetable's course list flags a
+  group that isn't in Learners or shared yet.
+
 NO CHANGES TO config.php
