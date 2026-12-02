@@ -2922,4 +2922,12 @@ VERSION 1.83: PASSKEYS, TWO-STEP FOR EVERY SIGN-IN, DEVICES, POLICY
   mod_headers; remove them if they clash.
 - Resetting someone's two-step also removes their passkeys.
 
+
+VERSION 1.84: TIMETABLE SESSIONS OPEN THEIR REGISTER
+- Pressing a session on the timetable (My week or Whole department)
+  opens the register for its group, on that date, at that start time.
+  Leaders edit a session with its Change button.
+- A session with a problem says which: Clash, Outside their hours or
+  Nobody teaching. Pointing at it shows the full reason.
+
 NO CHANGES TO config.php

@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.83, 2 Dec 2026: Passkeys, two-step for every way of signing in, a list of your signed-in devices with new-device emails, a security policy for managers, and tighter protection on the server). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.83.zip` and `crafticulum-release.zip`: the same files as one zip (4,477,668 bytes).
+- `crafticulum/`: every file of the current release (1.84, 2 Dec 2026: Press a session on the timetable to open its register for that day and time, a Change button for leaders, and problems that say what they are). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.84.zip` and `crafticulum-release.zip`: the same files as one zip (4,478,442 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 
