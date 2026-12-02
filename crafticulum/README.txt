@@ -2860,4 +2860,29 @@ VERSION 1.80: EVERYTHING RUNS OFF YOUR SUBJECTS
   Shared groups carry their subject. The timetable's course list flags a
   group that isn't in Learners or shared yet.
 
+
+VERSION 1.81: A MARKBOOK FOR EVERY KEY STAGE, AND THE FUNDED LIST FROM GOV.UK
+- Markbooks cover early years, Key Stages 1 and 2, Key Stage 3, GCSE (9 to
+  1, or A* to G in Wales and Northern Ireland), A Level, V Levels, T Levels,
+  BTEC and other graded vocational courses, Foundation and Occupational
+  Certificates, Functional Skills, Entry level, Access to HE, apprenticeship
+  end-point assessment and Scottish courses. Each component is marked in
+  numbers or given a grade. The step below the lowest grade can be named.
+- The grades come from the qualification's grading scale on Ofqual's
+  register when there's a qualification number, then from the subject's
+  settings (type, key stage, country), then from its name.
+- New file quals-lib.php. Once a month the server downloads the Department
+  for Education's Learning Aim Reference Service file from gov.uk (Find a
+  learning aim, Download data, Open Government Licence) and keeps the
+  learning aims that can be funded today, with their level, awarding
+  organisation and what they're funded under. Saved in data/_quals.
+  Searching uses that copy (register.php?a=lars); nothing goes to gov.uk.
+- It runs from the daily scheduled job (auth.php?a=pushcron), so set that
+  up if you haven't (the address is in Settings, Notifications, for the
+  super admin). The super admin can also press "Check for new data" when
+  making a markbook. The server needs PHP's zip and curl extensions and
+  outgoing access to submit-learner-data.service.gov.uk and
+  register-api.ofqual.gov.uk. The download is large, so allow a few
+  minutes.
+
 NO CHANGES TO config.php

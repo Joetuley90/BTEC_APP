@@ -10,6 +10,7 @@ if (!is_file(__DIR__ . '/config.php')) { http_response_code(500); header('Conten
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';
 require __DIR__ . '/inst-lib.php';
+require __DIR__ . '/quals-lib.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
 function out(int $code, array $data): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['error' => 'post']);
@@ -22,7 +23,7 @@ $body = $action === 'instupload' ? [] : json_decode((string) file_get_contents('
 if ($action === 'qual') {
     $q = trim((string) preg_replace('/\s+/', ' ', (string) ($body['q'] ?? ''))); if (mb_strlen($q) < 3 || mb_strlen($q) > 120) out(400, ['error' => 'short']);
     $base = defined('OFQUAL_URL') ? OFQUAL_URL : 'https://register-api.ofqual.gov.uk'; $dir = ccDataDir() . '/_register'; if (!is_dir($dir)) @mkdir($dir, 0700, true);
-    $isNum = (bool) preg_match('#^\d{3}/?\d{4}/?[\dXx]$#', $q); $cf = $dir . '/q-' . sha1(strtolower($q) . (!empty($body['all']) ? '|all' : '')) . '.json';
+    $isNum = (bool) preg_match('#^\d{3}/?\d{4}/?[\dXx]$#', $q); $cf = $dir . '/q2-' . sha1(strtolower($q) . (!empty($body['all']) ? '|all' : '')) . '.json';   // q2: answers now keep the grading scale
     $c = json_decode((string) @file_get_contents($cf), true);
     if (!is_array($c) || empty($body['fresh']) && (int) ($c['at'] ?? 0) < $now - 86400 || !empty($body['fresh'])) {
         $url = $base . '/api/Qualifications' . ($isNum ? '/' . preg_replace('/[^0-9Xx]/', '', $q) : '?title=' . rawurlencode($q) . '&page=1&limit=25');
@@ -34,13 +35,20 @@ if ($action === 'qual') {
         foreach ($rows as $r) { if (!is_array($r)) continue; $r = array_change_key_case($r, CASE_LOWER); $d = fn(string $k): string => substr((string) ($r[$k] ?? ''), 0, 10); if (empty($r['qualificationnumber']) || empty($r['title'])) continue;
             $o[] = ['qn' => (string) $r['qualificationnumber'], 'title' => mb_substr((string) $r['title'], 0, 200), 'status' => (string) ($r['status'] ?? ''), 'org' => trim((string) ($r['organisationname'] ?? '')), 'acr' => trim((string) ($r['organisationacronym'] ?? '')), 'type' => (string) ($r['type'] ?? ''), 'level' => (string) ($r['level'] ?? ''), 'sub' => (string) ($r['sublevel'] ?? ''),
                 'grading' => (string) ($r['gradingtype'] ?? ''), 'glh' => (int) ($r['glh'] ?? 0), 'opStart' => $d('operationalstartdate'), 'opEnd' => $d('operationalenddate'), 'certEnd' => $d('certificationenddate'), 'eng' => !empty($r['offeredinengland']), 'ni' => !empty($r['offeredinnorthernireland']),
-                'spec' => preg_match('#^https://#', (string) ($r['linktospecification'] ?? '')) ? mb_substr((string) $r['linktospecification'], 0, 300) : '', 'updated' => $d('lastupdateddate')]; }
+                'spec' => preg_match('#^https://#', (string) ($r['linktospecification'] ?? '')) ? mb_substr((string) $r['linktospecification'], 0, 300) : '', 'updated' => $d('lastupdateddate'), 'scale' => mb_substr((string) ($r['gradingscale'] ?? ''), 0, 200)]; }
         $c = ['at' => $now, 'count' => $isNum ? count($o) : (int) ($j['count'] ?? count($o)), 'results' => $o]; @file_put_contents($cf, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
         if (random_int(1, 40) === 1) foreach ((array) glob($dir . '/q-*.json') as $old) if (@filemtime((string) $old) < $now - 7 * 86400) @unlink((string) $old);
     }
     out(200, $c + ['source' => 'Ofqual Register of Regulated Qualifications', 'where' => 'https://www.gov.uk/find-a-regulated-qualification']);
 }
 
+/* 1.81: the qualifications that can be funded, from gov.uk's monthly LARS file (see quals-lib.php) */
+if ($action === 'lars') { $q = trim((string) preg_replace('/\s+/', ' ', (string) ($body['q'] ?? ''))); if (mb_strlen($q) > 120) out(400, ['error' => 'long']); $m = qlMeta();
+    out(200, ['results' => mb_strlen($q) >= 3 ? qlSearch($q, mb_substr((string) ($body['level'] ?? ''), 0, 40)) : [], 'meta' => ['at' => (int) ($m['at'] ?? 0), 'count' => (int) ($m['count'] ?? 0), 'ver' => (int) ($m['ver'] ?? 0), 'err' => $me['role'] === 'superadmin' ? (string) ($m['err'] ?? '') : ''], 'super' => $me['role'] === 'superadmin',
+        'source' => 'Learning Aim Reference Service, Department for Education (Open Government Licence v3.0)', 'where' => 'https://submit-learner-data.service.gov.uk/find-a-learning-aim/']); }
+if ($action === 'larsrefresh') { if ($me['role'] !== 'superadmin') out(403, ['error' => 'noperm']); $who = (string) (($me['name'] ?? '') ?: $me['email']);
+    if (empty($body['wait']) && function_exists('fastcgi_finish_request')) { echo json_encode(['started' => true]); @fastcgi_finish_request(); qlRefresh(true, $who); exit; }   // big file: answer first, then fetch
+    $r = qlRefresh(true, $who); if (isset($r['error'])) out(502, $r); out(200, $r); }
 if ($action === 'inst') { $log = ccInstLog(); out(200, ['results' => ccInstSearch((string) ($body['q'] ?? ''), in_array($body['nation'] ?? '', ['eng', 'wal', 'sco', 'ni'], true) ? (string) $body['nation'] : ''), 'ready' => !empty($log['sources']), 'nations' => array_values(array_unique(array_map(fn($s) => (string) $s['nation'], (array) $log['sources'])))]); }
 
 /* a person's own education profile: read and saved here, as rows in the profile tables */

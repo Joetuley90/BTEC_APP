@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.80, 2 Dec 2026: Everything runs off your subjects: the timetable, markbooks, Learners and Planning joined up, with every group linked to its other places.). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.80.zip` and `crafticulum-release.zip`: the same files as one zip (4,443,910 bytes).
+- `crafticulum/`: every file of the current release (1.81, 2 Dec 2026: A markbook for every key stage, level and course, with the funded qualifications list fetched from gov.uk every month and grades from Ofqual's register.). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.81.zip` and `crafticulum-release.zip`: the same files as one zip (4,457,194 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 
