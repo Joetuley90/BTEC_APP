@@ -3,6 +3,129 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.81 · 2 December 2026
+
+**A markbook for every key stage, level and course, with the funded qualifications list from gov.uk every month**
+
+## Can it pull funded courses from gov.uk every month? Yes
+
+The Department for Education publishes the **Learning Aim Reference Service (LARS)** on gov.uk ("Find a learning aim", Download data). It's every learning aim, with:
+- its level and awarding organisation
+- what it can be funded under (16 to 19, adult skills, loans and so on)
+- the dates that funding runs
+
+It's free to use under the Open Government Licence. Ofqual's register, which already looks up qualification numbers for subjects, also gives each qualification's own **grading scale**, such as "P/M/D/D*" or "9/8/7/6/5/4/3/2/1".
+
+So now:
+- **Once a month your server downloads the current LARS file.** It keeps every learning aim whose funding runs today, as a small list with each one's number, title, level, awarding organisation and what it's funded under.
+  - It finds the newest file itself (version 12 from August 2026, version 13 next year).
+  - The download is large, so it happens on the server, not in anyone's browser.
+  - Searching uses your server's copy, so nothing goes to gov.uk when people search.
+- **It runs from the daily scheduled job** (the same one that sends reminders), and only fetches when the list is a month old. If gov.uk can't be reached, it keeps the last list, tries again the next day, and shows the reason to the super admin.
+- **The super admin can press "Check for new data"** to fetch it straight away.
+
+## The markbook works for every key stage and course
+
+New kinds, grouped when you make a markbook:
+- **Schools:**
+  - Early years (expected or emerging, across five areas)
+  - Primary Key Stages 1 and 2 (working towards, expected standard, greater depth, for Reading, Writing and Maths)
+  - Key Stage 3 (emerging, developing, secure, mastered, renamable to your school's steps)
+  - GCSE (9 to 1, or A* to G in Wales and Northern Ireland)
+  - A Level or AS
+- **Post-16, further education and skills:**
+  - V Level, T Level
+  - BTEC and other graded vocational courses (each unit graded P, M, D or D*)
+  - Foundation and Occupational Certificates
+  - Functional Skills, Entry level, Access to HE
+  - Apprenticeship end-point assessment
+- **Scotland:** National 5, Higher and Advanced Higher (A to D).
+- **Anything else,** set up yourself.
+
+**Marks or grades:** each component can be marked in numbers or given a grade. Primary judgements and BTEC units are given grades. Papers are marked. You can switch any component in Set up, and name the step below the lowest grade ("U", "Fail", "Pre-key stage" or your own).
+
+Grades work everywhere marks do:
+- the working grade
+- targets and reports
+- second marking and agreed grades
+- the moderation pack
+- retakes, which keep the earlier grade
+- spreadsheets
+
+## Where the grades come from
+
+In this order:
+1. **The qualification's own scale on Ofqual's register,** when there's a qualification number. A BTEC Extended Diploma gets PPP up to D*D*D*, and a GCSE gets 9 to 1.
+2. **The subject's settings** (its type, key stage and country). A subject set up as a Key Stage 2 curriculum subject makes a primary markbook, and a Welsh GCSE grades A* to G.
+3. **The subject's or qualification's name.**
+
+## Finding the qualification
+
+Making a markbook now starts with **Find the qualification**: search the funded list by title or number.
+- **Picking one fills in** the name and the kind, gets the grading scale from Ofqual, and keeps the qualification's number, level, awarding organisation and what it's funded under. You can see these in Set up.
+- **A subject that already has its Ofqual number** takes the official scale on its own.
+
+## Things to know
+
+- **I couldn't run it against the real gov.uk file.** Outgoing connections are blocked where I build, so it's tested against a copy built to the published LARS field definitions. Once you've updated, press **Check for new data** in Markbook, New markbook. It should say a number in the tens of thousands. If it shows an error, send it to me and I'll adjust.
+- **Your server needs to reach** submit-learner-data.service.gov.uk and register-api.ofqual.gov.uk, and have PHP's zip and curl extensions (updates already use these).
+- **The monthly fetch needs the daily scheduled job.** If you haven't set it up, the address is in Settings, Notifications, as the super admin. Without it, press Check for new data once a month.
+- **The funded list is England's.** Wales, Scotland and Northern Ireland have their own funding, so those markbooks use the kinds and the subject's settings instead.
+- **Grade boundaries are still estimates** for working grades. The scale says which grades exist, not where the boundaries fall.
+- **The Claude page version** can't fetch from gov.uk, so Find the qualification is on your own site only.
+
+**After updating:** nothing to change in config.php. Set up the daily scheduled job if you haven't, then press Check for new data once.
+
+**Tested:** pw182 has 40 checks:
+- the server:
+  - finding the newest CSV on the gov.uk page
+  - keeping only aims whose funding runs today
+  - search by words and by number, and funding under more than one scheme
+  - the monthly check not fetching early and fetching after a month
+  - the daily job running it
+  - gov.uk being down keeping the old list
+  - Ofqual's grading scale
+- reading scales:
+  - P/M/D/D*, 9 to 1, A* to G, combined BTEC grades
+  - pass or fail
+  - a scale given lowest first
+- working out the kind from a qualification, and from a subject's key stage, type and country
+- the markbook:
+  - the kinds grouped
+  - Find the qualification, with its source and date
+  - picking a GCSE (kind, name, Ofqual scale, funding), and Set up showing it
+  - a BTEC with graded units: the working grade from grades, grades in printouts and spreadsheets
+  - standardising and agreed grades in grades, a retake keeping the grade
+  - switching marks and grades, naming the step below
+  - a primary markbook and its report
+  - a Welsh GCSE subject grading A* to G, and a subject with an Ofqual number taking the official scale
+- teachers searching but not fetching
+- a phone
+- no errors
+
+The markbook, subjects, generate, timetable, register, seating plan, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `c432f4b` on `main` (2 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.81.zip`, 4,457,194 bytes, no `config.php` inside.
+- Build number: 181 (shown to people as 1.81).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.80.zip` |
+| added | `crafticulum-v1.81.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth.php` |
+| added | `crafticulum/quals-lib.php` |
+| changed | `crafticulum/register.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.80 · 2 December 2026
 
 **Everything runs off your subjects: the timetable, markbooks, Learners and Planning, joined up**
