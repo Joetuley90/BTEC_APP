@@ -2885,4 +2885,19 @@ VERSION 1.81: A MARKBOOK FOR EVERY KEY STAGE, AND THE FUNDED LIST FROM GOV.UK
   register-api.ofqual.gov.uk. The download is large, so allow a few
   minutes.
 
+
+VERSION 1.82: FIND THE QUALIFICATION WHEN ADDING SUBJECTS AND DEPARTMENTS
+- Settings, Subjects starts with Find the qualification: search the funded
+  list (or Ofqual's register, until the funded list has been fetched) by
+  title or number. Picking one suggests the subject and level, links to
+  its specification, and puts the official details on the subject once it
+  is added, by specification or by hand: number, title, level, awarding
+  organisation, funding, grading scale.
+- Adding a department (Settings, Departments) can pick its qualifications
+  the same way. The details go on each subject as its specification is
+  read. The home page's first-subject card has the search too.
+- Long dropdowns (subjects, groups, kinds of markbook, Look up) get a
+  search box above them.
+- A subject's level can now be up to 60 characters.
+
 NO CHANGES TO config.php
