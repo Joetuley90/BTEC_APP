@@ -3,6 +3,176 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.79 · 2 December 2026
+
+**Generate the timetable with Crafticulum AI, sites and rooms, Look up, and the markbook in step with the timetable**
+
+## What I took from ProSolution and ProMonitor
+
+The public material is thin, but the shape is clear:
+- **The course is the centre.** ProSolution hangs the group, its enrolments, the timetable, registers and exams off the course and its offering. ProMonitor builds a markbook structure once against the course, then gives it to each group.
+- **Rooms and sites are their own records,** with clash detection, room layouts used for exam seating, and registers taken at any site.
+- **Learners see their timetable, attendance and markbook in one portal.**
+
+So in Crafticulum, a course on the timetable now connects:
+- its group and learners
+- who teaches it
+- its rooms and sites
+- its register
+- its markbook and assessments
+- what students see
+
+## Generate (leaders, in Timetable)
+
+Fill in two tables, add any rules, press **Generate with Crafticulum AI**.
+
+**What each course needs:**
+- subject and qualification
+- hours a week and session length
+- the kind of room, and the site
+- how many learners (taken from the group's list if you leave it empty)
+- who can teach it
+
+If nobody is named, it uses whoever teaches that subject.
+
+**What each person can do:** the subjects they teach, the sites they work at, and the most hours a week. Working hours, late starts and days off still come from Staff and hours.
+
+**Rules, in your own words:** something like "Tia doesn't teach Monday mornings. No Year 12 Media on Friday afternoons. Esports is best in the mornings. Nobody more than 5 hours a day."
+- Crafticulum AI turns the rules into ones you can check, and lists anything it couldn't read.
+- There's also a form to add a rule yourself.
+- Only staff, course, group, room and site names go to it, never learners.
+
+**How it works it out:**
+- Every day, time, teacher and room is tried against everything above, 40 times over in different orders, keeping the best.
+- **It always keeps to:**
+  - no clashes of teachers, rooms or groups
+  - nobody outside their hours or on a day off
+  - travel time between sites
+  - lunch kept free
+  - room kind and size
+  - "nothing" rules
+- **It tries to:**
+  - spread a course over different days
+  - keep the same teacher and room for a course
+  - avoid gaps for a group
+  - share the load fairly
+  - follow "best" rules
+- Anything it can't fit is listed with the reason, such as "No room fits it, as a lab for 18 learners" or "Nobody is set to teach it".
+- **Keep what's already placed** is on by default, so adding a course later only fills in the new one. Untick it to start again.
+- **Undo the generate** puts it back.
+- It all happens on your draft, so nobody sees it until you publish.
+
+To be clear about the AI part: Crafticulum AI reads your rules. The timetable itself is worked out by checking every option against your rules, so it never breaks a hard rule or makes up a room.
+
+## Sites and rooms (leaders)
+
+- The teaching day, lunch, how often sessions can start, Monday to Friday or Saturday, and travel time between sites.
+- **Sites,** and **rooms** with their kind (PC room, studio, workshop, lab and so on), how many they hold, their site, and how much of the week each is used.
+- "Bring in rooms from your seating plans" adds your seating plan rooms, with their desk or PC count as the size.
+
+## New checks before publishing
+
+On top of clashes and working hours, it now flags:
+- a room too small for its group, or the wrong kind
+- too little time to get between sites
+- someone teaching at a site they don't work at
+- a course short of its planned hours
+- someone over their most hours
+- a broken rule
+- a room booked for an assessment when a session is in it
+
+## Look up (everyone)
+
+Pick a course, group, teacher, room or site and see its week plus the details:
+- **Course or group:** hours (timetabled against planned), teachers, subject, dates, learners, attendance, its markbooks with their average and how many are below target, and booked assessments. You can email its teachers, email the group, or open the register.
+- **Teacher:** their hours against their most, courses, sites and subjects, and an email link.
+- **Room:** how much of the week it's used, its kind, size and site, the groups in it, an email to everyone teaching there, and its seating plan.
+- **Site:** its rooms, how much they're used, and who teaches there.
+
+## What changed
+
+When a timetable is published, it works out what changed for whom: moved, new, gone, a different room or a different teacher.
+- Each person sees "Your timetable changed" on My week until they press Got it.
+- The leader gets "Email them the changes", which opens an email to those people with the list.
+
+## The markbook in step with the timetable
+
+- **From the timetable:** a new markbook can come from a course. It takes the course's name, group, subject and qualification.
+- **Everyone who teaches the course can mark in it,** and it shows as theirs. The server checks that list, and only the owner or a leader can change it.
+- **It follows the timetable:** when the timetable changes who teaches the course, the markbook's list changes next time the owner opens Markbook.
+- **The group is shared:** a linked markbook with other teachers shares its group's list with the department, so they can see who they're marking, and tells you it has. Only names and references are shared, as in Learners.
+- **Copy the set up from** another markbook builds a course's structure once and uses it for each group, as ProMonitor does. Marks never copy.
+- **Timetabled assessments get a room and a time.** It warns when the room is too small, already timetabled, or booked for another assessment, and says which site it's at. The timetable's checks see the booking too.
+- **Markbooks are grouped by subject** in the picker, and each one shows when its course is on the timetable.
+
+## Students
+
+A class page now has **Coming up**: assessment dates and task deadlines with the time, room and site, counting down. Their timetable shows each session's site too. Students never see marks. The class page doesn't know which learner is looking (they type their own name), so showing marks would mean showing everyone's. That would need learner sign-in, which is a bigger change.
+
+## Things to know
+
+- **Generate is quick for a department.** On a test with 32 courses, 15 staff, 15 rooms and two sites it placed all 95 sessions in under 2 seconds. A whole institution in one go would be slow in the browser. It isn't a full timetabling engine like Celcat or Tes, which can split groups and plan for a year.
+- **It treats every course as running all year** when it works things out. The date checks still apply when the timetable is shown.
+- **The AI part needs Crafticulum AI.** Without it, the rule form still works.
+- **Changes reach people when they open the page,** not live.
+- **Sharing a group automatically** is new behaviour. If you'd rather it asked first, say so.
+
+**After updating:** nothing to change.
+
+**Tested:** pw180 has 51 checks:
+- the new tabs for leaders and teachers
+- Generate:
+  - placing every session with no clashes
+  - PC room and teacher rules, days off and an early finish
+  - a "nothing" rule and lunch
+  - the subject choosing the teacher, spreading over days
+  - what can't fit and why, and Undo
+- Crafticulum AI reading rules:
+  - what it couldn't read
+  - nothing about learners sent
+  - generating again following the new rules
+- the rule form, sites and rooms, room size and travel checks, sites on the grid
+- what changed on publish, and the email
+- Look up for a course, room and site
+- the markbook:
+  - from a course, the subject and who can mark
+  - the server keeping that list
+  - the group being shared and saying so
+  - a room for a timetabled assessment, with the warning and the timetable's check
+- students' Coming up and sites on a phone
+- the teacher:
+  - seeing what changed, then Got it
+  - Look up but not Generate
+  - marking in the markbook, and the server taking it
+  - not being able to change who marks
+- someone not on the course refused
+- the markbook following a change of teacher
+- copying a set up without marks
+- phones
+- no errors
+
+The markbook, timetable, register, reports, seating plan, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `96b989c` on `main` (1 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.79.zip`, 4,438,078 bytes, no `config.php` inside.
+- Build number: 179 (shown to people as 1.79).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.78.zip` |
+| added | `crafticulum-v1.79.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/student.html` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.78 · 2 December 2026
 
 **A markbook for V Levels and T Levels, and sharing a group with the department**
