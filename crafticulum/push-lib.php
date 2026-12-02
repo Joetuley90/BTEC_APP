@@ -4,8 +4,8 @@
  * message for the one browser it is going to (RFC 8291), and hands it to that browser's own push service.
  * A message only ever says what happened ("New comment on your lesson"). Learner work and names are never put in one. */
 const CC_PUSH_KINDS = ['builds' => true, 'review' => true, 'people' => true, 'dates' => true, 'plan' => true];
-function ccB64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
-function ccB64ud(string $s): string { return (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true); }
+if (!function_exists('ccB64u')) { function ccB64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); } }
+if (!function_exists('ccB64ud')) { function ccB64ud(string $s): string { return (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true); } }
 function ccPushDir(): string { $d = ccDataDir() . '/_push'; if (!is_dir($d)) { ccEnsureData(); @mkdir($d, 0700, true); } return $d; }
 function ccPushOk(): bool { return function_exists('openssl_pkey_derive') && function_exists('hash_hkdf') && function_exists('curl_init') && in_array('aes-128-gcm', openssl_get_cipher_methods(), true); }
 /* the site's own key pair: made once, kept in the data folder */

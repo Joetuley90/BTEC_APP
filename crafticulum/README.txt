@@ -2900,4 +2900,26 @@ VERSION 1.82: FIND THE QUALIFICATION WHEN ADDING SUBJECTS AND DEPARTMENTS
   search box above them.
 - A subject's level can now be up to 60 characters.
 
+
+VERSION 1.83: PASSKEYS, TWO-STEP FOR EVERY SIGN-IN, DEVICES, POLICY
+- Passkeys (Settings, Your account): sign in with a fingerprint, face or
+  phone. Checked on your own server (sec-lib.php, using PHP's openssl);
+  nothing goes anywhere else. Passkeys need HTTPS (or localhost) and are
+  tied to your site's address, so a passkey made on one address won't
+  work on another.
+- Two-step codes now apply to every way of signing in: password, email
+  link, Google, Microsoft and single sign-on. Anyone can turn them on.
+- Where you're signed in: each device, with sign out, and sign out
+  everywhere else. An email goes out when someone signs in from a device
+  their account hasn't seen before (if mail is set up).
+- Recent security activity for each person. Saved in data/_sec, with
+  rough addresses only (the last part removed).
+- Settings, Security (owners and the super admin): require two-step for
+  nobody, leaders, or everyone, and sign people out after a time without
+  use. Someone without two-step is asked to set it up before they go on.
+- Security headers on every page and a check that changes come from your
+  own site. If your host already sets headers, the .htaccess lines need
+  mod_headers; remove them if they clash.
+- Resetting someone's two-step also removes their passkeys.
+
 NO CHANGES TO config.php

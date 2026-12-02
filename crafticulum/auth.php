@@ -45,7 +45,14 @@ if (($_GET['a'] ?? '') === 'tipsoff') { $e = strtolower(trim((string) ($_GET['e'
     header('Content-Type: text/html; charset=utf-8'); echo '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tips stopped · Crafticulum</title><body style="font-family:system-ui,sans-serif;max-width:560px;margin:4rem auto;padding:0 1rem;color:#1e1b4b"><h1 style="font-size:1.4rem">' . ($okT ? 'Done. No more tips.' : 'That link has expired.') . '</h1><p>' . ($okT ? "You won't get any more tips by email. Anything about your account, like a password reset, still comes as normal." : 'Reply to any tips email and we will stop them for you.') . '</p><p><a href="./" style="color:#4f46e5">Go to Crafticulum</a></p></body></html>'; exit; }
 ccSession();
 
-function signIn(string $uid): void { session_regenerate_id(false); $_SESSION = ['uid' => $uid, 'teacher' => true, 'hits' => []]; }
+/* every way in comes through here. Someone with two-step (a code or a passkey) stops half way until they've done it, whichever way they signed in */
+function signIn(string $uid, bool $strong = false, string $via = ''): void { $act = (string) ($GLOBALS['action'] ?? ''); $special = $uid === CC_DEMO_USER || $uid === 'admin@password';
+    $via = $via !== '' ? $via : (['login' => 'a password', 'magic_login' => 'an email link', 'google' => 'Google', 'g_cb' => 'Google', 'ms_cb' => 'Microsoft', 'oidc_cb' => 'single sign-on', 'ssochoose' => 'Google', 'signup' => 'a new account', 'reset' => 'a new password'][$act] ?? 'Crafticulum');
+    if (!$special && !$strong) { $u = ccAccounts()['users'][$uid] ?? []; if (ccHasSecond($u)) { session_regenerate_id(true); $_SESSION = ['half' => $uid, 'halfAt' => time(), 'halfVia' => $via];
+        if (in_array($act, ['g_cb', 'ms_cb', 'oidc_cb'], true)) { header('Location: ' . ccAppUrl(true) . '#signin=twostep'); exit; }
+        out(200, ['need2fa' => true, 'ways' => ccSecondWays($u)]); } }
+    session_regenerate_id(true); $_SESSION = ['uid' => $uid, 'teacher' => true, 'hits' => []]; if (!$special) ccSecArrive($uid, $via); }
+function pkPublic(array $u): array { return array_map(fn($p) => ['id' => (string) $p['id'], 'name' => (string) ($p['name'] ?? 'Passkey'), 'at' => (int) ($p['at'] ?? 0), 'last' => (int) ($p['last'] ?? 0), 'synced' => !empty($p['backup'])], array_values((array) ($u['passkeys'] ?? []))); }
 function cleanName(string $s): string { $s = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F<>]+/u', '', $s) ?? '') ?? ''); return mb_substr($s, 0, 60); }
 function emailOk(string $e): bool { return (bool) filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 120; }
 function passOk(string $p, string $email): string { if (strlen($p) < 10) return 'short'; if (strlen($p) > 200) return 'long'; if (strtolower($p) === strtolower($email)) return 'weak'; return ''; }
@@ -287,7 +294,6 @@ if ($action === 'login') {
     ccPassed($email);
     if (!ccActive($u)) out(403, ['error' => 'pending', 'verified' => !empty($u['verified'])]);
     if (password_needs_rehash((string) $u['pass'], PASSWORD_DEFAULT)) { $a['users'][$email]['pass'] = password_hash($pass, PASSWORD_DEFAULT); ccSaveAccounts($a); }
-    if (!empty($u['totp']['on'])) { session_regenerate_id(false); $_SESSION = ['half' => $email, 'halfAt' => time()]; out(200, ['need2fa' => true]); }
     $a['users'][$email]['last'] = time(); ccSaveAccounts($a); signIn($email);
     out(200, ['me' => ccPublic(ccMe())]);
 }
@@ -300,7 +306,7 @@ if ($action === 'login2') {
     if (!$ok) { $h = hash('sha256', strtolower(preg_replace('/[^A-Za-z0-9]/', '', $code))); $rc = (array) ($u['totp']['recovery'] ?? []); $i = array_search($h, $rc, true);
         if ($i !== false) { array_splice($rc, (int) $i, 1); $a['users'][$email]['totp']['recovery'] = $rc; $ok = true; } }
     if (!$ok) { ccFail($email); out(401, ['error' => 'code']); }
-    ccPassed($email); $a['users'][$email]['last'] = time(); ccSaveAccounts($a); signIn($email);
+    ccPassed($email); $a['users'][$email]['last'] = time(); ccSaveAccounts($a); signIn($email, true, ((string) ($_SESSION['halfVia'] ?? 'Crafticulum')) . ' and a two-step code');
     out(200, ['me' => ccPublic(ccMe())]);
 }
 /* magic links: a one-time sign-in link by email, no password needed */
@@ -322,7 +328,6 @@ if ($action === 'magic_login') {
     if ($u && !ccActive($u) && !in_array($email, ccSupers(), true)) out(403, ['error' => 'pending']);
     $u = $u ?? ['role' => 'superadmin', 'dept' => (string) array_key_first($a['depts'])];
     $u['verified'] = true; $u['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['magic']))); $a['users'][$email] = $u; ccSaveAccounts($a);
-    if (!empty($u['totp']['on'])) { session_regenerate_id(false); $_SESSION = ['half' => $email, 'halfAt' => time()]; out(200, ['need2fa' => true]); }
     $a['users'][$email]['last'] = time(); ccSaveAccounts($a); signIn($email);
     out(200, ['me' => ccPublic(ccMe())]);
 }
@@ -347,7 +352,7 @@ if ($action === 'reset') {
     $u['pass'] = password_hash($pass, PASSWORD_DEFAULT); $u['verified'] = true; $u['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['password'])));
     $a['users'][$e] = $u; ccSaveAccounts($a); ccPassed($e);
     if (!ccActive($u) && !in_array($e, ccSupers(), true)) out(200, ['ok' => true, 'pending' => true]);
-    if (!empty($u['totp']['on'])) out(200, ['ok' => true, 'signin' => true]);
+    if (ccHasSecond($u)) out(200, ['ok' => true, 'signin' => true]);
     signIn($e); out(200, ['ok' => true, 'me' => ccPublic(ccMe())]);
 }
 if ($action === 'google') {
@@ -475,7 +480,21 @@ if ($action === 'password') {
     ccPassed('admin'); signIn('admin@password');
     out(200, ['me' => ccPublic(ccMe())]);
 }
-if ($action === 'logout') { $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); out(200, ['ok' => true]); }
+/* 1.83: a passkey, as the way in or as the second step. Face ID, a fingerprint, Windows Hello, a phone or a security key */
+if ($action === 'twoways') { $h = (string) ($_SESSION['half'] ?? ''); if ($h === '' || time() - (int) ($_SESSION['halfAt'] ?? 0) > 300) out(401, ['error' => 'expired']); out(200, ['ways' => ccSecondWays(ccAccounts()['users'][$h] ?? [])]); }
+if ($action === 'pk_auth_begin') { $ch = random_bytes(32); $_SESSION['pkAuth'] = ['c' => ccB64u($ch), 'at' => time()]; $allow = []; $h = (string) ($_SESSION['half'] ?? '');
+    if ($h !== '') foreach ((array) ((ccAccounts()['users'][$h] ?? [])['passkeys'] ?? []) as $p) $allow[] = ['type' => 'public-key', 'id' => (string) $p['id']];
+    out(200, ['publicKey' => ['challenge' => ccB64u($ch), 'rpId' => ccRpId(), 'timeout' => 120000, 'userVerification' => 'required', 'allowCredentials' => $allow]]); }
+if ($action === 'pk_auth_finish') { $st = $_SESSION['pkAuth'] ?? null; unset($_SESSION['pkAuth']); if (!is_array($st) || time() - (int) $st['at'] > 300) out(400, ['error' => 'expired']);
+    if (ccLocked('passkey')) out(429, ['error' => 'locked']); $id = (string) ($body['id'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{16,1400}$/', $id)) out(400, ['error' => 'check']);
+    $a = ccAccounts(); $email = ''; $ix = -1; foreach ($a['users'] as $e => $u0) { foreach ((array) ($u0['passkeys'] ?? []) as $k => $p) if (hash_equals((string) $p['id'], $id)) { $email = (string) $e; $ix = (int) $k; break 2; } }
+    if ($email === '') { ccFail('passkey'); out(401, ['error' => 'unknown']); } $h = (string) ($_SESSION['half'] ?? ''); if ($h !== '' && $h !== $email) { ccFail('passkey'); out(401, ['error' => 'unknown']); }
+    $uh = ccB64ud((string) ($body['userHandle'] ?? '')); if ($uh !== '' && !hash_equals(ccPkUserId($email), $uh)) { ccFail('passkey'); out(401, ['error' => 'unknown']); }
+    $r = ccPkVerify($a['users'][$email]['passkeys'][$ix], $body, ccB64ud((string) $st['c'])); if (isset($r['error'])) { ccFail('passkey'); ccSecEvent($email, 'A passkey sign-in was refused'); out(401, ['error' => (string) $r['error']]); }
+    ccPassed('passkey'); $u = $a['users'][$email]; if (!ccActive($u) && !in_array($email, ccSupers(), true)) out(403, ['error' => 'pending']);
+    $a['users'][$email]['passkeys'][$ix]['n'] = $r['n']; $a['users'][$email]['passkeys'][$ix]['last'] = time(); $a['users'][$email]['last'] = time(); $a['users'][$email]['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['passkey']))); ccSaveAccounts($a);
+    signIn($email, true, $h !== '' ? ((string) ($_SESSION['halfVia'] ?? 'Crafticulum')) . ' and a passkey' : 'a passkey'); out(200, ['me' => ccPublic(ccMe())]); }
+if ($action === 'logout') { $lu = (string) ($_SESSION['uid'] ?? ''); $ls = (string) ($_SESSION['sid'] ?? ''); if ($lu !== '' && $ls !== '') { try { ccSecWrite($lu, function ($j) use ($ls) { unset($j['sessions'][$ls]); $j['revoked'][] = $ls; return $j; }); } catch (Throwable $e) {} } $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); out(200, ['ok' => true]); }
 
 /* ---------- signed in ---------- */
 $me = ccMe();
@@ -546,7 +565,7 @@ if (!empty($me['demo']) && !in_array($action, ['me', 'team', 'log', 'usage'], tr
 if ($action === 'me') {
     $GLOBALS['ccSeenWho'] = empty($me['demo']) ? (string) $me['email'] : '';
     register_shutdown_function(function () { try { if (session_status() === PHP_SESSION_ACTIVE) session_write_close(); if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request(); ccPushDaily(); ccDeletedPurge(); ccHandinPurge(); ccSeen((string) ($GLOBALS['ccSeenWho'] ?? '')); ccTick(); } catch (\Throwable $x) {} });
-    $o = ['me' => ccPublic($me) + ['methods' => (array) ($mine['methods'] ?? []), 'hasPass' => !empty($mine['pass']), 'totp' => !empty($mine['totp']['on']), 'recoveryLeft' => count((array) ($mine['totp']['recovery'] ?? [])), 'profile' => (object) (is_array($mine['profile'] ?? null) ? $mine['profile'] : []), 'added' => (int) ($mine['added'] ?? 0), 'lastSeen' => (int) ($mine['last'] ?? 0)],
+    $o = ['me' => ccPublic($me) + ['methods' => (array) ($mine['methods'] ?? []), 'hasPass' => !empty($mine['pass']), 'totp' => !empty($mine['totp']['on']), 'passkeys' => pkPublic($mine), 'mustSetup2' => !empty($me['mustSetup2']), 'secPolicy' => ccSecPolicy($a, (string) $me['college']), 'recoveryLeft' => count((array) ($mine['totp']['recovery'] ?? [])), 'profile' => (object) (is_array($mine['profile'] ?? null) ? $mine['profile'] : []), 'added' => (int) ($mine['added'] ?? 0), 'lastSeen' => (int) ($mine['last'] ?? 0)],
           'google' => ccGoogleId() !== '', 'microsoft' => ccMsId() !== '', 'oidc' => ccOidcOn() ? ccOidcName() : null, 'mail' => ccMailReady(), 'passwordBackup' => ccPasswordAllowed(), 'prefs' => ccDeptPrefs($a, $me['dept']), 'marker' => ccMarker($a, $me['dept']) + ['can' => ccMarkerCan($me, $a), 'ns' => '.' . substr(sha1((string) $me['email']), 0, 10)], 'site' => !empty($me['demo']) ? ['plain' => true] + ccSitePublic($a) : (empty($me['inside'] ?? true) ? ccSitePublic($a) : ccSite($a, $me['college'])), 'url' => ccSiteUrl(), 'tempHost' => (string) parse_url(ccTempUrl(), PHP_URL_HOST)];
     $pl = ccPlanOf($a, (string) $me['college']); $o['billing'] = ccBillingOn(); $pu = ccPlanUsed((string) $me['college'], ccUsageRead()); $o['plan'] = ['id' => $pl['id'], 'name' => $pl['name'], 'builds' => $pl['builds'], 'checks' => $pl['checks'], 'usedBuilds' => $pu['builds'], 'usedChecks' => $pu['checks']]; if (!empty($pl['trial'])) $o['plan'] = array_merge($o['plan'], ['id' => 'free', 'trial' => (int) $pl['trialEnd'], 'trialPlan' => $pl['name'], 'trialPlanId' => $pl['id'], 'name' => 'Free trial']);
     $o['needVerify'] = !empty($o['billing']) && !empty($a['colleges'][(string) $me['college']]['self']) && ccMailReady() && empty($a['users'][(string) $me['email']]['verified']); $o['selfStart'] = !empty($a['colleges'][(string) $me['college']]['self']);
@@ -814,8 +833,7 @@ if ($action === 'profile') {
     out(200, ['ok' => true]);
 }
 if ($action === 'totp_start') {
-    if (!$selfOk) out(400, ['error' => 'admin']);
-    if (empty($mine['pass'])) out(400, ['error' => 'nopass']);
+    if (!$selfOk) out(400, ['error' => 'admin']);   // 1.83: anyone can have two-step codes, however they sign in
     $s = ccB32(random_bytes(20)); $_SESSION['totpNew'] = $s;
     out(200, ['secret' => $s, 'uri' => 'otpauth://totp/' . rawurlencode('Crafticulum:' . $me['email']) . '?secret=' . $s . '&issuer=' . rawurlencode('Crafticulum') . '&digits=6&period=30']);
 }
@@ -826,13 +844,44 @@ if ($action === 'totp_on') {
     for ($i = 0; $i < 8; $i++) { $c = substr(bin2hex(random_bytes(5)), 0, 10); $codes[] = substr($c, 0, 5) . '-' . substr($c, 5); $hashes[] = hash('sha256', $c); }
     $u = $a['users'][$me['email']] ?? ['role' => 'superadmin', 'dept' => $me['dept']];
     $u['totp'] = ['on' => true, 'secret' => $s, 'recovery' => $hashes, 'since' => time()];
-    $a['users'][$me['email']] = $u; ccSaveAccounts($a); unset($_SESSION['totpNew']);
+    $a['users'][$me['email']] = $u; ccSaveAccounts($a); unset($_SESSION['totpNew']); ccSecEvent($me['email'], 'Turned on two-step codes');
     out(200, ['ok' => true, 'recovery' => $codes]);
 }
 if ($action === 'totp_off') {
     if (empty($mine['totp']['on'])) out(200, ['ok' => true]);
-    if (!ccTotpOk((string) $mine['totp']['secret'], (string) ($body['code'] ?? '')) && !(!empty($mine['pass']) && password_verify((string) ($body['password'] ?? ''), (string) $mine['pass']))) out(401, ['error' => 'code']);
-    unset($a['users'][$me['email']]['totp']); ccSaveAccounts($a); out(200, ['ok' => true]);
+    $rc = (array) ($mine['totp']['recovery'] ?? []); $rh = hash('sha256', strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($body['code'] ?? ''))));
+    if (!ccTotpOk((string) $mine['totp']['secret'], (string) ($body['code'] ?? '')) && !in_array($rh, $rc, true) && !(!empty($mine['pass']) && password_verify((string) ($body['password'] ?? ''), (string) $mine['pass']))) out(401, ['error' => 'code']);
+    $left = $mine; unset($left['totp']); if (ccMustSetup(ccSecPolicy($a, (string) $me['college']), $left + ['role' => $me['role']])) out(400, ['error' => 'needed']);   // the institution asks for two-step: keep it, or add a passkey first
+    unset($a['users'][$me['email']]['totp']); ccSaveAccounts($a); ccSecEvent($me['email'], 'Turned off two-step codes'); out(200, ['ok' => true]);
+}
+/* 1.83: passkeys, and where you're signed in */
+if ($action === 'pk_reg_begin') { if (!$selfOk) out(400, ['error' => 'admin']); $ch = random_bytes(32); $_SESSION['pkReg'] = ['c' => ccB64u($ch), 'at' => time()];
+    out(200, ['publicKey' => ['challenge' => ccB64u($ch), 'rp' => ['name' => 'Crafticulum', 'id' => ccRpId()], 'user' => ['id' => ccB64u(ccPkUserId($me['email'])), 'name' => $me['email'], 'displayName' => (string) (($me['name'] ?? '') ?: $me['email'])],
+        'pubKeyCredParams' => [['type' => 'public-key', 'alg' => -7], ['type' => 'public-key', 'alg' => -257]], 'authenticatorSelection' => ['residentKey' => 'required', 'requireResidentKey' => true, 'userVerification' => 'required'], 'attestation' => 'none', 'timeout' => 180000,
+        'excludeCredentials' => array_map(fn($p) => ['type' => 'public-key', 'id' => (string) $p['id']], array_values((array) ($mine['passkeys'] ?? [])))]]); }
+if ($action === 'pk_reg_finish') { $st = $_SESSION['pkReg'] ?? null; unset($_SESSION['pkReg']); if (!is_array($st) || time() - (int) $st['at'] > 600 || !$selfOk) out(400, ['error' => 'expired']);
+    $r = ccPkRegister($body, ccB64ud((string) $st['c'])); if (isset($r['error'])) out(400, $r);
+    foreach ($a['users'] as $x) foreach ((array) ($x['passkeys'] ?? []) as $p) if (($p['id'] ?? '') === $r['id']) out(400, ['error' => 'dup']);
+    $u = $a['users'][$me['email']] ?? ['role' => 'superadmin', 'dept' => $me['dept']]; $pks = array_values((array) ($u['passkeys'] ?? [])); if (count($pks) >= 10) out(400, ['error' => 'many']);
+    $name = mb_substr(cleanName((string) ($body['name'] ?? '')) ?: ccDeviceName(), 0, 40); $pks[] = $r + ['name' => $name, 'at' => time(), 'last' => 0]; $u['passkeys'] = $pks; $u['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['passkey'])));
+    $a['users'][$me['email']] = $u; if (!ccSaveAccounts($a)) out(500, ['error' => 'save']); ccSecEvent($me['email'], 'Added a passkey: ' . $name); out(200, ['ok' => true, 'passkeys' => pkPublic($u)]); }
+if ($action === 'pk_rename' || $action === 'pk_del') { $id = (string) ($body['id'] ?? ''); $u = $a['users'][$me['email']] ?? null; if (!$u) out(404, ['error' => 'not_found']); $pks = array_values((array) ($u['passkeys'] ?? [])); $ix = -1; foreach ($pks as $k => $p) if (hash_equals((string) $p['id'], $id)) $ix = $k; if ($ix < 0) out(404, ['error' => 'not_found']);
+    if ($action === 'pk_rename') { $pks[$ix]['name'] = mb_substr(cleanName((string) ($body['name'] ?? '')) ?: 'Passkey', 0, 40); }
+    else { $nm = (string) ($pks[$ix]['name'] ?? 'Passkey'); array_splice($pks, $ix, 1); $left = $u; $left['passkeys'] = $pks; if (ccMustSetup(ccSecPolicy($a, (string) $me['college']), $left + ['role' => $me['role']])) out(400, ['error' => 'needed']); ccSecEvent($me['email'], 'Removed a passkey: ' . $nm); }
+    $u['passkeys'] = $pks; if (!$pks) unset($u['passkeys']); $a['users'][$me['email']] = $u; ccSaveAccounts($a); out(200, ['ok' => true, 'passkeys' => pkPublic($u)]); }
+if ($action === 'sec') { if (!$selfOk) out(200, ['sessions' => [], 'events' => []]); $s = ccSecRead($me['email']); $sid = (string) ($_SESSION['sid'] ?? ''); $ses = [];
+    foreach ($s['sessions'] as $k => $v) if (!in_array($k, (array) $s['revoked'], true) && (int) ($v['at'] ?? 0) >= (int) $s['before']) $ses[] = ['id' => (string) $k, 'dev' => (string) ($v['dev'] ?? ''), 'ip' => (string) ($v['ip'] ?? ''), 'at' => (int) ($v['at'] ?? 0), 'last' => (int) ($v['last'] ?? 0), 'via' => (string) ($v['via'] ?? ''), 'here' => $k === $sid];
+    usort($ses, fn($x, $y) => ($y['here'] <=> $x['here']) ?: ($y['last'] <=> $x['last'])); out(200, ['sessions' => $ses, 'events' => array_reverse(array_slice((array) $s['events'], -20)), 'passkeys' => pkPublic($mine), 'totp' => !empty($mine['totp']['on']), 'policy' => ccSecPolicy($a, (string) $me['college'])]); }
+if ($action === 'sec_out') { if (!$selfOk) out(400, ['error' => 'admin']); $sid = (string) ($_SESSION['sid'] ?? '');
+    if (!empty($body['all'])) { $_SESSION['at'] = time() + 1; ccSecWrite($me['email'], function ($j) use ($sid) { $j['before'] = time(); foreach (array_keys($j['sessions']) as $k) if ($k !== $sid) unset($j['sessions'][$k]); if ($sid !== '' && isset($j['sessions'][$sid])) $j['sessions'][$sid]['at'] = time() + 1; return $j; }); ccSecEvent($me['email'], 'Signed out everywhere else'); out(200, ['ok' => true]); }
+    $id = (string) ($body['id'] ?? ''); if ($id === '' || $id === $sid) out(400, ['error' => 'here']); ccSecWrite($me['email'], function ($j) use ($id) { $j['revoked'][] = $id; unset($j['sessions'][$id]); return $j; }); ccSecEvent($me['email'], 'Signed out a device'); out(200, ['ok' => true]); }
+if ($action === 'secpolicy') { $sup = $me['role'] === 'superadmin'; $own = $me['role'] === 'owner'; if (!$sup && !$own) out(403, ['error' => 'noperm']); $cid = (string) $me['college']; if ($cid === '' || !isset($a['colleges'][$cid])) out(404, ['error' => 'not_found']);
+    if (array_key_exists('two', $body)) { $v = (string) $body['two']; if (!in_array($v, CC_SEC_TWO, true)) out(400, ['error' => 'Bad request.']);
+        if (ccMustSetup(['two' => $v, 'idle' => 0], ['role' => $me['role']] + $mine)) out(400, ['error' => 'self']); /* set it up for yourself first, so the rule doesn't stop you mid-way */ if ($v !== ccSecPolicy($a, $cid)['two']) { $a['colleges'][$cid]['secTwo'] = $v; ccLog($me['dept'], $me, ['off' => 'stopped requiring two-step sign-in', 'leads' => 'required two-step sign-in for leaders and managers', 'all' => 'required two-step sign-in for everyone'][$v]); } }
+    if (array_key_exists('idle', $body)) { $v = (int) $body['idle']; if (!in_array($v, CC_SEC_IDLE, true)) out(400, ['error' => 'Bad request.']); if ($v !== ccSecPolicy($a, $cid)['idle']) { $a['colleges'][$cid]['secIdle'] = $v; ccLog($me['dept'], $me, $v ? 'set sign-out after ' . $v . ' minutes without use' : 'stopped signing people out after a time without use'); } }
+    if ((array_key_exists('two', $body) || array_key_exists('idle', $body)) && !ccSaveAccounts($a)) out(500, ['error' => 'save']);
+    $n = 0; $tot = 0; foreach ($a['users'] as $e => $u0) { if (!ccActive($u0) || ccCollegeOf($a, (string) ($u0['dept'] ?? '')) !== $cid) continue; $tot++; if (ccHasSecond($u0)) $n++; }
+    out(200, ['policy' => ccSecPolicy($a, $cid), 'withTwo' => $n, 'people' => $tot]);
 }
 
 /* ---------- colleges (super admin): add one with its first department and its manager, rename it, limit it, switch it off, remove it ---------- */
@@ -1000,7 +1049,7 @@ function teamData(array $a, array $me): array {
         if (in_array($email, ccSupers(), true) && ccActive($u)) continue;
         if (!canManage($u, $me, $a)) continue;
         $row = ['email' => $email, 'name' => (string) ($u['name'] ?? ''), 'role' => (string) ($u['role'] ?? 'teacher'), 'dept' => (string) ($u['dept'] ?? ''), 'also' => (object) ccAlso($a, $u), 'canEdit' => !empty($u['canEdit']), 'rooms' => ccRooms($a, ['email' => $email, 'role' => (string) ($u['role'] ?? 'teacher'), 'college' => ccCollegeOf($a, (string) ($u['dept'] ?? ''))]), 'roomsOpen' => ccRoomsCollege($a, ccCollegeOf($a, (string) ($u['dept'] ?? ''))), 'perms' => ccPerms($u),
-                'last' => (int) ($u['last'] ?? 0), 'methods' => (array) ($u['methods'] ?? []), 'hasPass' => !empty($u['pass']), 'totp' => !empty($u['totp']['on'])];
+                'last' => (int) ($u['last'] ?? 0), 'methods' => (array) ($u['methods'] ?? []), 'hasPass' => !empty($u['pass']), 'totp' => !empty($u['totp']['on']), 'passkeys' => count((array) ($u['passkeys'] ?? []))];
         if (ccActive($u)) $team[] = $row; else $pend[] = $row + ['verified' => !empty($u['verified']), 'via' => (string) ($u['via'] ?? 'password'), 'wantDept' => (string) ($u['wantDept'] ?? ''), 'wantRole' => (string) ($u['wantRole'] ?? 'teacher'), 'requested' => (int) ($u['requested'] ?? 0)];
     }
     usort($team, fn($x, $y) => [$x['dept'], $x['role'] === 'hod' ? 0 : 1, strtolower($x['name'] ?: $x['email'])] <=> [$y['dept'], $y['role'] === 'hod' ? 0 : 1, strtolower($y['name'] ?: $y['email'])]);
@@ -1217,7 +1266,7 @@ if ($action === 'userset') {
     if (array_key_exists('room', $body)) { $rk = (string) $body['room']; if (!$isAdmin) out(403, ['error' => 'noperm']); if (!isset(CC_ROOMS[$rk]) || ($u['role'] ?? '') === 'owner') out(400, ['error' => 'room']);   // one room, for this one person: only an institution's manager or the super admin
         $u['rooms'] = (array) ($u['rooms'] ?? []); $u['rooms'][$rk] = !empty($body['on']); }
     if (array_key_exists('dept', $body)) { $d = (string) $body['dept']; if (!isset($a['depts'][$d])) out(400, ['error' => 'dept']); if (!in_array($d, myDepts($a, $me), true)) out(403, ['error' => 'noperm']); $u['dept'] = $d; }
-    if (!empty($body['totpReset'])) unset($u['totp']);
+    if (!empty($body['totpReset'])) { unset($u['totp']); unset($u['passkeys']); ccSecEvent($email, 'Two-step sign-in was reset by ' . (string) (($me['name'] ?? '') ?: $me['email'])); }
     $a['users'][$email] = $u; if (!ccSaveAccounts($a)) out(500, ['error' => 'save']);
     $ch = array_intersect(array_keys($body), ['role', 'perms', 'canEdit', 'dept', 'totpReset', 'name', 'room']);
     if ($ch) ccLog((string) ($u['dept'] ?? $me['dept']), $me, 'changed ' . implode(', ', array_map(fn($k) => ['role' => 'the role', 'perms' => 'the permissions', 'canEdit' => 'edit rights', 'dept' => 'the department', 'totpReset' => 'two-step codes', 'name' => 'the name', 'room' => 'what they can use (' . (CC_ROOMS[(string) ($body['room'] ?? '')] ?? '') . (!empty($body['on']) ? ' on' : ' off') . ')'][$k], $ch)) . ' for', $email);

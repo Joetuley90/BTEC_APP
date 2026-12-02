@@ -64,3 +64,13 @@ AddType application/manifest+json .webmanifest
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . page.php?p=404 [L]
 </IfModule>
+
+# 1.83: pages and files can't be framed by other sites, file types aren't guessed, and addresses aren't leaked (PHP sends the same for its own answers)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|svg|json|webmanifest)$">
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  </FilesMatch>
+</IfModule>

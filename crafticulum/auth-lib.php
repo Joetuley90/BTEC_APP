@@ -277,6 +277,10 @@ function ccMe(): ?array {
     $u['admin'] = in_array($u['role'], ['owner', 'superadmin'], true);   // runs an institution: its departments, people and profile
     $u['demo'] = $uid === CC_DEMO_USER;
     if ($u['demo'] && !ccDemoOn()) return null;
+    if (!$u['demo'] && $uid !== 'admin@password') {   // 1.83: signed out elsewhere, left too long, or two-step still to set up
+        $pol = ccSecPolicy($a, (string) $u['college']); if (!ccSecCheck($uid, $pol)) return null;
+        $u['mustSetup2'] = ccMustSetup($pol, ['role' => $u['role']] + ($a['users'][$uid] ?? []));
+        if ($u['mustSetup2'] && !ccSetupAllowed()) return null; }
     return $u;
 }
 /* a department's own settings: whether teachers' changes need signing off, and whether deleting a lesson needs the department's password */
@@ -808,3 +812,7 @@ function ccSeenFile(): string { return ccDataDir() . '/_seen.json'; }
 function ccSeenRead(): array { $j = json_decode((string) @file_get_contents(ccSeenFile()), true); return is_array($j) ? $j : []; }
 function ccSeen(string $email): void { if ($email === '') return; $fh = @fopen(ccSeenFile(), 'c+'); if (!$fh) return; if (flock($fh, LOCK_EX)) { $j = json_decode((string) stream_get_contents($fh), true); if (!is_array($j)) $j = [];
         if (time() - (int) ($j[$email] ?? 0) > 3600) { $j[$email] = time(); ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($j)); fflush($fh); } flock($fh, LOCK_UN); } fclose($fh); }
+/* 1.83: security. Passkeys, signed-in devices, the institution's rules, and the headers every answer carries (sec-lib.php) */
+require_once __DIR__ . '/sec-lib.php';
+ccSecHeaders();
+if (!ccSameOrigin() && !in_array((string) ($_GET['a'] ?? ''), ['ms_cb', 'oidc_cb', 'g_cb'], true)) { http_response_code(403); header('Content-Type: application/json; charset=utf-8'); echo '{"error":"origin"}'; exit; }
