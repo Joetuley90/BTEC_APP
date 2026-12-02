@@ -3,6 +3,129 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.78 · 2 December 2026
+
+**A markbook for V Levels and T Levels, and sharing a group with the department**
+
+This follows the research on how V Levels and T Levels are assessed from 2027 (it's in the project as crafticulum-v-levels-t-levels-2027.md). The short version: V Levels are marked in numbers, 40% timetabled assessment and 60% tasks, moderated, graded A* to E, P and U. The app was built around criteria being met or not, so this adds the other way of marking.
+
+## Markbook
+
+Markbook is new in the menu. A markbook is one qualification for one group.
+
+- **Kinds:** V Level, T Level, Foundation Certificate, Occupational Certificate, or anything else marked in numbers. Each starts with the right components and you can change every part.
+- **A V Level starts as** a timetabled assessment worth 40% and two tasks worth 30% each, with marks split across AO1, AO2 and AO3.
+- **A T Level starts as** two core papers, the employer set project, the occupational specialism and 315 placement hours.
+
+### Marks
+- Type marks straight into the table, by objective where a component has them. A mark can't go over what it's out of.
+- Each learner gets a percentage so far and how much of the course that covers, using the weightings.
+- **Working grade:** from boundaries you set. For a T Level it combines the core grade and the specialism grade.
+- **Targets:** set a target grade and the row is tinted when the working grade is below it.
+
+### Task records
+For each task: who marks it, the deadline, supervision, internet, who supervised, other conditions.
+- **Sessions:** the register's sessions for the group are listed, and you press the ones the task was done in.
+- **Whose work it is:** a tick for the learner and a tick for the teacher, with the date, and a count.
+- Each record prints.
+
+### Standardising
+- **Second marking:** a colleague opens your markbook from their own Markbook page and enters their marks. Your mark is hidden from them until theirs is in.
+- **You see** both marks, who gave the second, the difference, and a flag when it's over the number of marks you choose.
+- **Agreed mark:** type one and it's the mark that counts.
+- **Sample:** "Suggest a sample" picks up to ten learners from the top mark to the bottom, plus anyone whose marks differed. You can change it.
+- **Moderation pack:** prints the sample with marks by objective, both marks, the agreed mark, own work confirmed, and the task record.
+
+### Dates and retakes
+- **Key dates:** the assessment series, the window for sending marks in, and task deadlines, counting down. Dates in the next six weeks show on the Dashboard and This week.
+- **Retakes:** record one and the earlier mark is kept while the component clears for the new one. Core papers are separate components, so one paper can be retaken without the other.
+
+### Placement
+- Log hours for a learner with the date, employer, type (on site, remote, group project) and a note.
+- Hours add up across employers towards the total, and show Complete when they get there.
+- **Placement report:** each learner's hours, employers, first and last day, and whether they're complete, with a line to sign. There's a spreadsheet too.
+
+### Lessons
+- Tag saved lessons AO1, AO2 or AO3 and see the balance. For a V Level it says when an objective looks light or heavy.
+- **A practice task:** Crafticulum AI writes one in the style of a component, with marks by objective and a mark scheme. Only the topic and the course name are sent.
+
+### Reports
+- Working grades as a chart.
+- Who is below target, with their attendance.
+- How the group is doing on each objective.
+- Marks beside attendance, from the register.
+- Other groups on the same kind of qualification, side by side.
+- The marks as a spreadsheet.
+
+## Sharing a group with the department
+
+Learners has a new section at the bottom, "Share with the department".
+
+- **Share a group** and colleagues in your department can see who is in it. It keeps itself up to date when you change the list. Marks, notes and contacts aren't shared.
+- **Colleagues see** shared groups under "Shared by colleagues", can look at the list, and can copy it to their own groups.
+- **Cover:** a shared group joins the colleague's groups in the register and the seating plan. When they take its register, the marks come back into your own register, with a message saying who took it. This closes the gap from 1.77.
+- **Second marking:** sharing the group is what lets a second marker see the learners in your markbook.
+
+## Switching it on and off
+
+"Markbook and placements" is a new switch in Settings, the same as Register and Timetables. Sharing groups comes with Learners.
+
+## Things to know
+
+- **Working grades are estimates.** Awarding organisations set real boundaries after each series. The starting boundaries are placeholders I chose, so set your own.
+- **The T Level grade table** (core grade with specialism grade) is the published one as I understand it. Check it against your awarding organisation's before relying on it.
+- **Retakes use the newest mark.** Ofqual hasn't said which result stands for V Levels, so check your awarding organisation's rule.
+- **V Level specifications aren't published yet.** The components are a sensible starting shape, not a real specification.
+- **Markbooks can be read by everyone in the department.** That's what makes second marking and leaders' oversight work. They hold marks against learner ids, not names. Only the owner or a leader can change one, and the server enforces that.
+- **Changes by colleagues arrive when you open the page**, not live.
+- **On the Claude page** (not your own site) markbooks work but nothing is shared, because there's no department there.
+- **The privacy page** still needs its line about contact details from 1.76, and should now mention marks and placement employers too. Say the word and I'll draft it.
+
+**After updating:** nothing to change.
+
+**Tested:** pw179 has 60 checks:
+- the menu entry, address and title, and making a markbook
+- a V Level's starting shape, marks by objective, the cap on a mark, weightings and the working grade
+- targets and the tint, and saving without learner names
+- task records: conditions, sessions from the register, own work, printing
+- key dates counting down, on the Dashboard, and opening from there
+- retakes keeping the earlier mark
+- set up: weightings that don't add up, adding and removing a component
+- placement: hours across employers, Complete, the report
+- lessons tagged by objective, and the practice task sending no learner
+- reports
+- a T Level's grade from core and specialism
+- sharing a group, a colleague seeing it, viewing and copying it, and it joining their register
+- a colleague's markbook: read only, the server refusing a change, second marking with the first mark hidden
+- a cover register coming back to the owner
+- the owner seeing the second mark, the flag, an agreed mark, the sample and the pack
+- stopping sharing, the Settings switch, and a phone
+
+Not tested: sharing a group in an institution that keeps learners anonymous (the server code strips names the same way it does for class lists, but I haven't run it), and printing on paper.
+
+The timetable, register, reports, seating plan, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `95fa5e0` on `main` (1 added, 10 changed, 1 removed).
+- Zip: `crafticulum-v1.78.zip`, 4,415,387 bytes, no `config.php` inside.
+- Build number: 178 (shown to people as 1.78).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.77.zip` |
+| added | `crafticulum-v1.78.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.77 · 1 December 2026
 
 **The department timetable: courses, staff hours, cover, students and Email the group**
