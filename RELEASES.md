@@ -3,6 +3,98 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.83 · 2 December 2026
+
+**Passkeys, two-step for every sign-in, your devices, and a security policy**
+
+You asked for data to be locked down more, with passkeys, two-step and another security feature before the test goes out. This release adds passkeys and makes two-step apply everywhere. It also adds three more things: a list of your signed-in devices (with emails when a new one signs in), a policy managers can set, and tighter protection on the server.
+
+## Passkeys
+
+**Settings, Your account, Passkeys, Add a passkey.** Your device asks for your fingerprint, face, PIN or phone, and that's it.
+- The sign-in page has **Sign in with a passkey**. It needs no email or password.
+- A passkey counts as two-step by itself, because it needs the device and you.
+- You can name, rename and remove them, up to 10 each.
+- They're checked on your own server. Nothing goes to anyone else.
+- A passkey also works as the second step after a password or Google, if you'd rather not type a code.
+
+## Two-step for every way in
+
+Before, two-step codes only applied to passwords. Now they apply to **every** way of signing in: password, email link, Google, Microsoft and single sign-on. Signing in with Google no longer skips your code.
+- Anyone can turn two-step codes on. You don't need a password set first.
+- Turning them off takes a code, a recovery code or your password.
+
+## Where you're signed in
+
+**Settings, Your account** now lists each device you're signed in on, with roughly where and when it was last used.
+- **Sign out** any one of them, or **Sign out everywhere else** (press twice).
+- **New device email:** if someone signs in to your account from a device it hasn't seen before, you get an email (when mail is set up).
+- **Recent security activity:** sign-ins, passkeys added or removed, two-step changes and sign-outs.
+- Addresses are saved rough only, with the last part removed.
+
+## A security policy (Settings, Security)
+
+Owners and the super admin get a new **Security** section:
+- **Require two-step:** nobody, leaders (owners and heads of department), or everyone. Someone without it is stopped after signing in and walked through setting up a passkey or codes, with their recovery codes, before they can go on. Until then the server refuses everything else.
+- **Sign out after a time without use:** off, 30 minutes, or 1, 4, 8 or 24 hours.
+- It shows how many people already use two-step.
+- You can't set a rule that would lock yourself out. Set up two-step first.
+- While it's required, someone can't turn off their last way of doing two-step.
+
+## Tighter on the server
+
+- **Security headers** on every page, which stop other sites framing Crafticulum and browsers guessing file types.
+- **Changes must come from your own site.** A request sent from another site is refused, which stops tricks that get your browser to act for you.
+- Sign-outs and "sign out everywhere" are checked on every request, so a signed-out device really is out.
+- **Resetting someone's two-step** (for a lost phone) removes their passkeys too.
+
+## Things to know
+
+- **Passkeys need HTTPS** and belong to your site's address. One made on crafticulum.co.uk won't work on another address.
+- **For your test rollout:** I'd set Require two-step to "leaders" to start with, so the people with the most access are covered, then move to "everyone" once people are used to it.
+- If someone loses their phone, a leader can reset their two-step from Team as before.
+
+**After updating:** nothing to change in config.php. There's a new file, sec-lib.php, in the download. If your host already sets security headers and they clash, remove the lines in .htaccess.
+
+**Tested:** pw184 has 41 checks:
+- headers, and refusing changes from another site
+- turning on codes without a password, and Google now asking for the code
+- adding, renaming and signing in with a passkey, and as a second step
+- a tampered or old passkey challenge being refused
+- devices, the new-device email, signing out one device and everywhere else
+- the Security section, refusing a rule that would lock you out
+- someone without two-step stopped, the server refusing them meanwhile, setting up codes with recovery codes, then getting in
+- not being able to turn off the last way while it's required
+- sign out after a time without use
+- a reset clearing passkeys
+- no full addresses saved
+- a phone, and no errors
+
+The login, two-step, registration, markbook, subjects, timetable, team rooms, Learners, update, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `965aa37` on `main` (2 added, 11 changed, 1 removed).
+- Zip: `crafticulum-v1.83.zip`, 4,477,668 bytes, no `config.php` inside.
+- Build number: 183 (shown to people as 1.83).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.82.zip` |
+| added | `crafticulum-v1.83.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/push-lib.php` |
+| added | `crafticulum/sec-lib.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.82 · 2 December 2026
 
 **Making subjects and departments starts from a searchable list of qualifications**
