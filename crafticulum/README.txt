@@ -2790,4 +2790,23 @@ VERSION 1.77: THE DEPARTMENT TIMETABLE
   with the group in Bcc. Addresses are kept in the teacher's register file.
 - A new room, "Timetables and cover", to switch it on or off.
 
+
+VERSION 1.78: THE MARKBOOK, AND SHARING A GROUP
+- Markbook (in the menu, address /markbook) for qualifications marked in
+  numbers: V Levels, T Levels, Foundation and Occupational Certificates.
+  Components with weightings, marks by assessment objective, a working
+  grade from boundaries the teacher sets, a record for each task (its
+  conditions, sessions from the register, whose work it is), second marks
+  and a moderation pack, key dates, retakes, placement hours, lessons
+  tagged by objective, a practice task from Crafticulum AI, and reports.
+- Learners: "Share with the department" shares a group's list. Colleagues
+  can see who is in it, copy it, take its register (the marks come back to
+  the group's teacher) and second mark its markbook.
+- store.php: a new kind, "dept" (data/users/teacher/markbooks, secondmarks,
+  sharedgroups, coverregs). Everyone in the department reads these
+  (store.php?a=deptget). Only the person who made one, or a leader, can
+  change or delete it; the server checks. Where learners are kept
+  anonymous, shared lists carry references, never names.
+- A new room, "Markbook and placements", to switch it on or off.
+
 NO CHANGES TO config.php

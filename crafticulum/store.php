@@ -76,6 +76,7 @@ function kindOf(string $p): string {
     if (preg_match('#^data/users/[^/]+/settings/calendar$#', $p)) return 'dates';
     if (preg_match('#^data/users/[^/]+/settings/courses$#', $p)) return 'subjects';
     if (preg_match('#^data/users/[^/]+/settings/depttimetable$#', $p)) return 'timetable';   // the department's timetable: everyone reads it, its leaders change it
+    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
     if (preg_match('#^data/users/[^/]+/(settings/assignments$|hist/)#', $p)) return 'edit';
     if (strpos($p, 'data/users/') === 0) return 'own';
     return 'edit';
@@ -568,6 +569,7 @@ if ($action === 'overview') {
     out(200, ['units' => $units, 'staff' => $staff, 'lessons' => count($lessons), 'drafts' => $drafts, 'prefs' => ccDeptPrefs($acc, $dept)]);
 }
 
+if ($action === 'deptget') { $docs = []; foreach (glob($ddir . '/*.json') ?: [] as $f) { $j = json_decode((string) @file_get_contents($f), true); if (is_array($j) && isset($j['path']) && is_string($j['path']) && array_key_exists('data', $j) && kindOf($j['path']) === 'dept') $docs[] = ['path' => $j['path'], 'data' => $j['data']]; } out(200, ['docs' => $docs]); }   // what the department shares, as it is now
 if ($action === 'ttget') { $d = readDoc($ddir, 'data/users/teacher/settings/depttimetable'); out(200, ['data' => $d['data'] ?? null]); }   // the department's timetable as it is now, for anyone in the department
 $path = (string) ($body['path'] ?? '');
 if (!preg_match('#^[A-Za-z0-9_\-/.]{1,300}$#', $path) || strpos($path, '..') !== false) out(400, ['error' => 'Bad path.']);
@@ -598,6 +600,11 @@ if ($action === 'set') {
     if ($kind === 'own') { if ($anon) $data = anonDoc($path, $data); writeDoc($udir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'dates' || $kind === 'subjects') { if (!$me[$kind === 'dates' ? 'canDates' : 'canSubjects']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'timetable') { if (empty($me['isLead'])) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
+    if ($kind === 'dept') { $old = readDoc($ddir, $path); $ow = strtolower((string) ($old['data']['owner'] ?? ''));
+        if ($old && $ow !== '' && $ow !== strtolower($me['email']) && empty($me['isLead'])) out(403, ['error' => 'noperm']);
+        if ($old && $ow !== '') { $data['owner'] = $ow; $data['ownerName'] = (string) ($old['data']['ownerName'] ?? ''); } else { $data['owner'] = strtolower($me['email']); $data['ownerName'] = (string) (($me['name'] ?? '') ?: $me['email']); }
+        if ($anon && strpos($path, '/sharedgroups/') !== false) $data = anonDoc('data/users/x/learners/x', $data);   // an institution that keeps learners anonymous shares references, never names
+        writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'edit') { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     $obj = inner($data, $kind);
     if (!$obj) { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
@@ -671,6 +678,7 @@ if ($action === 'del') {
         @unlink(fileFor($ddir, $path)); @unlink(fileFor($udir, $path)); @unlink(pendFile($ddir, $path));
         out(200, ['ok' => true]);
     }
+    if ($kind === 'dept') { $old = readDoc($ddir, $path); $ow = strtolower((string) ($old['data']['owner'] ?? '')); if ($old && $ow !== '' && $ow !== strtolower($me['email']) && empty($me['isLead'])) out(403, ['error' => 'noperm']); @unlink(fileFor($ddir, $path)); out(200, ['ok' => true]); }
     if ($kind === 'timetable' && empty($me['isLead'])) out(403, ['error' => 'noperm']);
     if (!$me['canEdit'] || ($kind === 'dates' && !$me['canDates']) || ($kind === 'subjects' && !$me['canSubjects'])) out(403, ['error' => 'noperm']);
     @unlink(fileFor($ddir, $path)); @unlink(fileFor($udir, $path));

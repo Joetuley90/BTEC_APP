@@ -429,6 +429,7 @@ function ccPublic(array $u): array {
    and its teachers get. Every plan has every room; plans differ in how much can be built, not in what is there. ---------- */
 const CC_ROOMS = ['tools' => ['AI Tools', 'The toolkit: worksheets, quizzes, reports, emails and the rest.'], 'assistant' => ['Crafti', 'The assistant you can chat to.'], 'library' => ['Resource library', 'Lessons and saved resources in one place.'],
     'learners' => ['Learners', 'Class lists and each learner against each criterion.'], 'handin' => ['Hand-in links', 'Students hand in work through a link. Each department still has to switch this on itself.'], 'marker' => ['Second Marker', 'Checking learner work against the criteria. Each department still switches this on itself.'],
+    'markbook' => ['Markbook and placements', 'Markbooks for V Levels, T Levels and the new certificates: marks, task records, standardising, key dates and placement hours.'],
     'timetable' => ['Timetables and cover', 'The department timetable, staff hours, cover and each person\'s own week.'],
     'register' => ['Register and reports', 'Registers, the timetable, attendance reports and each learner\'s follow up, targets and notes.']];
 function ccRoomsCollege(array $a, string $college): array {   // which rooms are open in this institution at all, before roles come into it

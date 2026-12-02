@@ -1,7 +1,7 @@
 /* Crafticulum: keeps the app itself on this device so it opens without the internet.
    Lessons, planning and student links still come from your server when you're online. */
-const CACHE = "cc-shell-v112";
-const SHELL = ["app.html", "app.js?v=3556b9109ead", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "cc-shell-v113";
+const SHELL = ["app.html", "app.js?v=86fe5b0f6340", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== OFFLINE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* Offline: the last answer to "who am I" and "what is in my department" is kept on this device (and wiped when you sign out).
