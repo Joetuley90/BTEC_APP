@@ -6877,7 +6877,7 @@ function markerNav(){
 const themeNow = () => document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light";
 /* Second Marker's own code is loaded the first time its page is opened, and then stays, so work in progress isn't lost when you look at another page. */
 var markerSM = null, markerLoad = null, markerSub = "", markerSel = null;
-const MARKER_VER = "dbc5d30e96";
+const MARKER_VER = "493db8db53";
 window.ccMarkerCtx = function(){ const m = markerNow(); return {...m, iv: !!(m.iv && me && me.isLead), group: typeof markerGroup === "string" ? markerGroup : "", name: (me && me.name) || "", dept: (me && me.deptName) || "", theme: themeNow()}; };
 window.ccMarkerActive = () => view === "marker";
 window.ccMarkerSub = t => { if(t !== markerSub){ markerSub = t || ""; if(view === "marker") syncShell(); } };
@@ -12191,6 +12191,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [187, "Second Marker copes with a muddled AI reply", "Some pieces of work stopped the AI check with an error about JSON. Second Marker now reads a reply even when it has quote marks in the wrong place or is cut short, and asks once more if it really can't."],
   [186, "A shorter menu, in groups", "The menu folds into Teaching, Learners, AI, and Settings and help. Press a heading to open or close it. The group with the page you're on always opens, and it remembers what you like open."],
   [185, "A quicker register, and every mark in one grid", "Each learner has Present, Late and Absent to press, plus a list of every other code, including remote learning and online but not seen on camera. Give a reason for anyone away. P, L and A on a keyboard mark and move on. All marks shows every session in one grid, like your records system, but you can press a mark to change it."],
   [184, "Press a session to take its register", "On the timetable, pressing a session opens the register for that group, on that day, at that time. Leaders change a session with its Change button. A red edge now says what's wrong: a clash, someone outside their hours, or nobody teaching."],

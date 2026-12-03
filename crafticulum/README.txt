@@ -2950,4 +2950,12 @@ VERSION 1.86: THE MENU FOLDS INTO GROUPS
   with the page you're on always opens. Each person's choice is kept
   on their device. Narrowed to icons, nothing folds.
 
+
+VERSION 1.87: SECOND MARKER READS A MUDDLED AI REPLY
+- Fixes "The AI check didn't complete: Expected ',' or ']' after array
+  element in JSON". Second Marker now mends the usual slips in the AI's
+  reply (quote marks inside quotes, line breaks, stray commas, a reply
+  cut short) and, if it still can't read it, asks once more with more
+  room. Only marker/sm.js changes.
+
 NO CHANGES TO config.php

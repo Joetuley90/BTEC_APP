@@ -2192,27 +2192,56 @@ function checkUserPrompt(contextBlock, criteriaText, nBriefs, nRefs) {
   const refText = nRefs ? `\n\nReference marked work: ${nRefs} example(s) titled "Reference example" are attached, each already graded by this assessor for this unit (grade and notes in each document's context). Use them only to calibrate how strictly to apply each criterion and command verb. Do not assess them, and do not quote or mention them in any comments, feedback or annotations. Annotations must quote only the learner submission.` : '';
   return `${contextBlock}\n\nTargeted criteria:\n${criteriaText}${briefText}${refText}\n\nAssess the document titled "Learner submission" and return the JSON.`;
 }
+
+// 1.87: the AI's JSON, read carefully. Takes off code fences, then tries as it is. If that fails, it mends the usual slips: a quote mark inside a
+// quote (a learner's words quoted in a comment), a raw line break inside a string, a comma before a closing bracket, or an answer cut off part way.
+function smMendJSON(t) {
+  let out = '', inStr = false, esc = false; const stack = [];
+  const nextSig = i => { for (let j = i + 1; j < t.length; j++) { const c = t[j]; if (c !== ' ' && c !== '\n' && c !== '\r' && c !== '\t') return c; } return ''; };
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inStr) {
+      if (esc) { out += c; esc = false; continue; }
+      if (c === '\\') { out += c; esc = true; continue; }
+      if (c === '"') { const n = nextSig(i); if (n === ',' || n === '}' || n === ']' || n === ':' || n === '') { inStr = false; out += c; } else out += '\\"'; continue; }
+      if (c === '\n') { out += '\\n'; continue; } if (c === '\r') continue; if (c === '\t') { out += '\\t'; continue; }
+      out += c; continue;
+    }
+    if (c === '"') { inStr = true; out += c; continue; }
+    if (c === '{' || c === '[') stack.push(c === '{' ? '}' : ']');
+    else if (c === '}' || c === ']') { out = out.replace(/,\s*$/, ''); stack.pop(); }
+    out += c;
+  }
+  if (inStr) out += '"';
+  out = out.replace(/,\s*$/, '').replace(/:\s*$/, ': null');
+  while (stack.length) { out = out.replace(/,\s*$/, ''); out += stack.pop(); }
+  return out;
+}
+function smParseJSON(raw) {
+  let t = String(raw || '').replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'); if (a < 0) throw new Error('The AI did not send back a result. Try again.');
+  const b = t.lastIndexOf('}'); const whole = b > a ? t.slice(a, b + 1) : t.slice(a);
+  try { return JSON.parse(whole); } catch (e1) {
+    try { return JSON.parse(smMendJSON(whole)); } catch (e2) {}
+    try { return JSON.parse(smMendJSON(t.slice(a))); } catch (e3) {}
+    const err = new Error('The AI sent back a result that could not be read.'); err.smBadJSON = true; throw err;
+  }
+}
+async function smAskJSON(body) {
+  for (let go = 0; go < 2; go++) {
+    const resp = await fetch('marker/api.php?a=ask', { method: 'POST', headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01', 'X-Requested-With': 'crafticulum' }, body: JSON.stringify(body) });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = (data.content || []).map(b => b.text || '').join('');
+    try { return smParseJSON(raw); } catch (e) {
+      if (go) throw new Error('The AI sent back a result that could not be read, twice. Press Try again, or grade without the AI check.');
+      /* once more: more room, and a reminder to send valid JSON */
+      body = Object.assign({}, body, { max_tokens: Math.max(body.max_tokens || 0, data.stop_reason === 'max_tokens' ? 16000 : 8000), system: (body.system || '') + '\n\nReturn only valid JSON. Escape any double quote inside a string as \\" and never put a raw line break inside a string. Keep comments short so the whole answer fits.' });
+    }
+  }
+}
 async function sendCheck(apiKey, systemPrompt, content) {
-  const resp = await fetch('marker/api.php?a=ask', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      
-      'anthropic-version': '2023-06-01',
-      'X-Requested-With': 'crafticulum'
-    },
-    body: JSON.stringify({
-      model: SMDOC.querySelector('input[name="model"]:checked').value,
-      max_tokens: 8000,
-      system: systemPrompt,
-      messages: [{ role: 'user', content }]
-    })
-  });
-  const data = await resp.json();
-  if (data.error) throw new Error(data.error.message);
-  const raw = data.content.map(b => b.text || '').join('');
-  const jsonText = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
-  return JSON.parse(jsonText);
+  return smAskJSON({ model: SMDOC.querySelector('input[name="model"]:checked').value, max_tokens: 8000, system: systemPrompt, messages: [{ role: 'user', content }] });
 }
 function normaliseCheck(parsed) {
   return {
@@ -4685,15 +4714,7 @@ async function ivAfterUpload() {
 async function ivAsk(system, content, maxTokens) {
   const key = getApiKey();
   if (!key) throw new Error('No API key set. Add it in Settings.');
-  const resp = await fetch('marker/api.php?a=ask', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01', 'X-Requested-With': 'crafticulum' },
-    body: JSON.stringify({ model: (SMDOC.querySelector('input[name="model"]:checked') || {}).value || 'claude-opus-5-5', max_tokens: maxTokens || 3000, system, messages: [{ role: 'user', content }] })
-  });
-  const data = await resp.json();
-  if (data.error) throw new Error(data.error.message);
-  const raw = (data.content || []).map(b => b.text || '').join('');
-  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+  return smAskJSON({ model: (SMDOC.querySelector('input[name="model"]:checked') || {}).value || 'claude-opus-5-5', max_tokens: maxTokens || 3000, system, messages: [{ role: 'user', content }] });
 }
 function ivPrivate() {
   const saved = [privacyMap, privacyReport];
