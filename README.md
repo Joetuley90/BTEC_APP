@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.84, 2 Dec 2026: Press a session on the timetable to open its register for that day and time, a Change button for leaders, and problems that say what they are). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.84.zip` and `crafticulum-release.zip`: the same files as one zip (4,478,442 bytes).
+- `crafticulum/`: every file of the current release (1.85, 3 Dec 2026: A quicker register with Present, Late, Absent and every code, reasons for absence, keyboard marking, and All marks: every session in one grid). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.85.zip` and `crafticulum-release.zip`: the same files as one zip (4,482,237 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

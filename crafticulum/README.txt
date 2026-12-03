@@ -2930,4 +2930,17 @@ VERSION 1.84: TIMETABLE SESSIONS OPEN THEIR REGISTER
 - A session with a problem says which: Clash, Outside their hours or
   Nobody teaching. Pointing at it shows the full reason.
 
+
+VERSION 1.85: A QUICKER REGISTER, REASONS, AND ALL MARKS
+- Take the register: Present, Late and Absent buttons, plus a code list
+  with every code (A authorised, S sick, R remote learning, Q online but
+  not seen on camera, V visit or placement, E left early).
+- A reason for anyone away (a short, general list), with a quick way to
+  make an absence authorised. Reasons go in the download too.
+- Everyone else absent, once some are marked.
+- Keyboard: P, L or A marks the learner and moves on; arrows move.
+- All marks: every learner against every session in one grid, with
+  references and attendance. Press a mark or date to open that register.
+- Existing marks are unchanged.
+
 NO CHANGES TO config.php
