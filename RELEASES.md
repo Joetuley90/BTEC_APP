@@ -3,6 +3,91 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.85 · 3 December 2026
+
+**A quicker register, reasons for absence, and every mark in one grid**
+
+You sent screenshots of the college's records system as a starting point and asked for the same, but better and easier to use. The register now works the same way, with fewer clicks, clearer colours and a few things the records system doesn't do.
+
+## Taking the register
+
+Each learner's row now has:
+- **Their initials in a circle.** It turns green, amber, red or grey as you mark them, so you can see at a glance who's done.
+- **Their reference number** under their name, if it's in Learners, plus their mark from last time as before.
+- **Present, Late and Absent** as big buttons with words.
+- **A code list** beside them with every code:
+  - / Present, L Late, O Absent
+  - A Authorised absence
+  - S Sick (counts as authorised)
+  - R Remote learning (counts as attending)
+  - Q Online, not seen on camera (counts as absent)
+  - V Visit or placement, and E Left early (both count as attending)
+
+A coloured bar above the list fills in as you go.
+
+**Reasons for absence.** Anyone absent, authorised, sick or not seen online gets a reason list. Examples: illness, medical or dental appointment, compassionate reasons, job interview, driving test, legal appointment, severe travel disruption and suspension. Once there's a reason, **Make it authorised** turns an O into an A in one press. I kept the reasons short and general. The records system's list includes things like police and Home Office appointments, and those are too personal to sit in a teacher's register. Anything like that is covered by "Legal appointment" or "Other".
+
+**Everyone else absent** appears once you've marked a few, and fills in the rest. It sits alongside Everyone present.
+
+**Quicker with a keyboard.** On a learner, press **P**, **L** or **A** to mark them and move straight to the next one. The up and down arrows move between learners without marking. You can take a whole register without touching the mouse.
+
+## All marks (new tab)
+
+Like the records system's grid: every learner down the side, every session across the top, oldest first. It also has:
+- **Colours:** green present, amber late, red absent, grey authorised.
+- **Each learner's attendance** next to their name and reference, in red or amber when it needs a look.
+- **A small dot** on any mark with a reason. Point at a mark to see the detail, such as "Absent: Illness, Thu 19 Nov 09:00".
+- **Press a mark** to open that register with that learner highlighted, ready to change.
+- **Press a date** to open that register.
+- **Press a name** to open their follow-up.
+- **Names stay on screen** when you scroll across a long term.
+- **Download and Print.** The download includes the reasons, for example "O (Illness)".
+
+## Things to know
+
+- Existing marks are unchanged, and nothing about learners goes to Crafticulum AI.
+- The four buttons are now three. Authorised absence moved into the code list, beside Sick, because it usually goes with a reason.
+- On a phone, the buttons show just the symbols (/ L O) to fit, with the code list beside them.
+
+**After updating:** nothing to change.
+
+**Tested:** pw186 has 26 checks:
+- initials, references, the three buttons and every code
+- P, L and A marking and moving on, and the arrows
+- the colour bar
+- reasons, Make it authorised, and the reason clearing when marked present
+- remote learning and not seen online counting the right way
+- Everyone else absent, and clearing a mark from the list
+- only ids and reasons saved, never names
+- All marks:
+  - rows, columns and colours
+  - reason dots and detail when you point
+  - names staying put when you scroll
+  - pressing a mark or a date
+  - the download with reasons
+  - a name opening follow-up
+- a phone, and no errors
+
+The other register, timetable, Learners, What's new and Menu suites pass too.
+
+### What was pushed
+
+- Commit `6234ab3` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.85.zip`, 4,482,237 bytes, no `config.php` inside.
+- Build number: 185 (shown to people as 1.85).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.84.zip` |
+| added | `crafticulum-v1.85.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.84 · 2 December 2026
 
 **Press a session on the timetable to take its register**
