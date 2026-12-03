@@ -2943,4 +2943,11 @@ VERSION 1.85: A QUICKER REGISTER, REASONS, AND ALL MARKS
   references and attendance. Press a mark or date to open that register.
 - Existing marks are unchanged.
 
+
+VERSION 1.86: THE MENU FOLDS INTO GROUPS
+- Teaching, Learners, AI, and Settings and help are headings that open
+  and close. Dashboard always shows. Teaching starts open; the group
+  with the page you're on always opens. Each person's choice is kept
+  on their device. Narrowed to icons, nothing folds.
+
 NO CHANGES TO config.php

@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.85, 3 Dec 2026: A quicker register with Present, Late, Absent and every code, reasons for absence, keyboard marking, and All marks: every session in one grid). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.85.zip` and `crafticulum-release.zip`: the same files as one zip (4,482,237 bytes).
+- `crafticulum/`: every file of the current release (1.86, 3 Dec 2026: The menu folds into groups: Teaching, Learners, AI, and Settings and help open and close, the page you're on always shows, and it remembers your choice). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.86.zip` and `crafticulum-release.zip`: the same files as one zip (4,483,838 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

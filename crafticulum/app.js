@@ -12191,6 +12191,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [186, "A shorter menu, in groups", "The menu folds into Teaching, Learners, AI, and Settings and help. Press a heading to open or close it. The group with the page you're on always opens, and it remembers what you like open."],
   [185, "A quicker register, and every mark in one grid", "Each learner has Present, Late and Absent to press, plus a list of every other code, including remote learning and online but not seen on camera. Give a reason for anyone away. P, L and A on a keyboard mark and move on. All marks shows every session in one grid, like your records system, but you can press a mark to change it."],
   [184, "Press a session to take its register", "On the timetable, pressing a session opens the register for that group, on that day, at that time. Leaders change a session with its Change button. A red edge now says what's wrong: a clash, someone outside their hours, or nobody teaching."],
   [183, "Passkeys, two-step for everyone, and your devices", "Sign in with a passkey, using your fingerprint, face or phone. Two-step codes now work for every way of signing in, including Google and Microsoft. Settings, Your account shows where you're signed in, lets you sign out any device, and lists recent security activity. Managers can require two-step and sign people out after a time without use."],
@@ -15877,6 +15878,39 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
     if(k === "go") return location.reload();
   }catch(err){ secMsg = err && err.code === "code" ? "That code isn't right. Check the time on your phone is set automatically." : "That didn't work. Try again."; secGateDraw(); } });
 /* a leader can see who uses two-step, in Team */
+/* ===== round 125 (1.86): the menu folds into groups. Each heading (Teaching, Learners, AI, Settings and help) opens and closes its group, the group with
+   the page you're on always opens, and each person's choice is remembered on that device. Dashboard always shows. When the menu is narrowed to icons,
+   nothing folds. ===== */
+const NG_DEF = {"Teaching": true};   // open the first time; everything else starts closed, apart from the group you're on
+const ngKey = () => "cc_navgrp_" + ((typeof me !== "undefined" && me && me.email) || "me");
+function ngLoad(){ try{ return JSON.parse(localStorage.getItem(ngKey()) || "null") || null; }catch{ return null; } }
+function ngSave(o){ try{ localStorage.setItem(ngKey(), JSON.stringify(o)); }catch{} }
+const ngName = c => c.textContent.trim();
+function ngItems(c){ const r = []; let n = c.nextElementSibling; while(n && !n.classList.contains("nav-cap")){ if(n.classList.contains("side-link")) r.push(n); n = n.nextElementSibling; } return r; }
+let ngLastView = "";
+function navGroups(){ try{
+  const side = document.querySelector(".side"); if(!side) return; const navs = side.querySelectorAll(".side-sec .side-nav"); if(navs.length < 2) return;
+  /* Settings and help: a heading for the bottom group */
+  const low = navs[navs.length - 1]; if(!low.querySelector(":scope > .ng-low")) low.insertAdjacentHTML("afterbegin", `<div class="side-cap nav-cap ng-low" data-was="Settings and help">Settings and help</div>`);
+  const st = ngLoad() || {}, caps = [...side.querySelectorAll(".side-nav .nav-cap")];
+  caps.forEach(c => { const name = ngName(c), items = ngItems(c), here = items.some(b => b.classList.contains("active") || b.getAttribute("aria-current") === "page");
+    if(!c.dataset.ng){ c.dataset.ng = "1"; c.setAttribute("role", "button"); c.tabIndex = 0; }
+    /* moving to a page in a closed group opens that group */
+    if(here && view !== ngLastView && st[name] === false){ st[name] = true; ngSave(st); }
+    const open = here || (name in st ? !!st[name] : !!NG_DEF[name]), id = "ng-" + name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    c.setAttribute("aria-expanded", String(open)); c.setAttribute("aria-controls", items.map((b, i) => { if(!b.id) b.id = id + "-" + i; return b.id; }).join(" ")); c.title = (open ? "Close " : "Open ") + name;
+    items.forEach(b => b.classList.toggle("nav-shut", !open)); });
+  ngLastView = view;
+}catch(e){ console.error(e); } }
+function ngToggle(c){ const st = ngLoad() || {}, name = ngName(c), open = c.getAttribute("aria-expanded") !== "true", items = ngItems(c);
+  if(!open && items.some(b => b.classList.contains("active"))){ /* the group you're on stays open */ c.classList.add("ng-nope"); setTimeout(() => c.classList.remove("ng-nope"), 400); return; }
+  st[name] = open; ngSave(st); navGroups(); }
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".side .nav-cap[data-ng]"); if(!c) return; e.preventDefault(); ngToggle(c); });
+document.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest(".side .nav-cap[data-ng]"); if(!c || (e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); ngToggle(c); });
+/* roomsNav hides a heading with nothing under it; a closed group still has things under it */
+if(typeof roomsNav === "function"){ const _rn125 = roomsNav; roomsNav = function(){ document.querySelectorAll(".side-link.nav-shut").forEach(b => b.classList.add("ng-tmp")); document.querySelectorAll(".side-link.ng-tmp").forEach(b => b.classList.remove("nav-shut")); const r = _rn125.apply(this, arguments); document.querySelectorAll(".side-link.ng-tmp").forEach(b => { b.classList.remove("ng-tmp"); b.classList.add("nav-shut"); }); return r; }; }
+{ const _syncShell125 = syncShell; syncShell = function(){ const r = _syncShell125.apply(this, arguments); navGroups(); return r; }; }
+setTimeout(navGroups, 0); setTimeout(navGroups, 1500);
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
