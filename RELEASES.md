@@ -3,6 +3,60 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.87 · 3 December 2026
+
+**Second Marker copes with a muddled AI reply**
+
+Second Marker couldn't mark "Teams and Tournaments" and showed: *The AI check didn't complete: Expected ',' or ']' after array element in JSON*.
+
+## What went wrong
+
+The AI sends back its marking as JSON, a strict format where quote marks start and end each piece of text. Sometimes, when it quotes the learner, it puts a quote mark inside a piece of text without marking it. Then the whole reply can't be read, even though the marking itself was fine. This piece of work quotes and names a lot of teams and events, so it set it off. It wasn't anything wrong with the file.
+
+## What it does now
+
+- **Mends the usual slips:**
+  - quote marks inside quotes
+  - line breaks in the middle of a comment
+  - stray commas
+  - code markers around the reply
+  - a reply that was cut off part way, which is read as far as it got
+- **Asks once more** if it still can't read the reply, with a reminder to send it properly and, if the reply ran out of room, twice the room.
+- **Only if that fails too** does it say so, with what to do: press Try again, or grade without the AI check.
+
+The same goes for the other AI steps in Second Marker, such as the IV checks.
+
+**After updating:** nothing to change. Only marker/sm.js changes, so you can upload just that file if you like.
+
+**Tested:** pwmarker has 4 new checks:
+- a reply with quote marks inside, a line break and stray commas being read correctly
+- a reply cut off part way being read as far as it goes
+- an unreadable reply being asked for again with more room
+- a reply with no result, twice, saying what to do
+
+All 38 Second Marker checks pass.
+
+Try "Teams and Tournaments" again after updating. If it still fails, send me a screenshot of the error.
+
+### What was pushed
+
+- Commit `dabb4ea` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.87.zip`, 4,484,849 bytes, no `config.php` inside.
+- Build number: 187 (shown to people as 1.87).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.86.zip` |
+| added | `crafticulum-v1.87.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/marker/sm.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.86 · 3 December 2026
 
 **A shorter menu, in groups that open and close**
