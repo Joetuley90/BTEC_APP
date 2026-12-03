@@ -3,6 +3,62 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.86 · 3 December 2026
+
+**A shorter menu, in groups that open and close**
+
+You said the menu was too long and asked for categories with dropdowns. It now folds.
+
+## How it works
+
+- **Dashboard** always shows at the top.
+- **Teaching, Learners, AI, and Settings and help** are now headings you press to open or close. Each has a small arrow showing which way it's set.
+  - **Teaching:** This week, Plain board, Timetable, Lessons, Planning and Library
+  - **Learners:** Learners, Register, Markbook, Results and Second Marker
+  - **AI:** AI Tools and Crafti
+  - **Settings and help:** Admin, Settings, Help and feedback and What's coming. This group is new and gathers what used to sit loose at the bottom.
+- **The first time,** only Teaching is open, so the menu is short.
+- **The group with the page you're on always opens,** and won't close while you're on that page. Going to Register from anywhere opens Learners.
+- **It remembers** what each person likes open, on that device.
+- **Narrowed to icons** (Collapse at the bottom), nothing folds, so every icon is still there.
+- **On a phone,** the full-screen Menu has the same headings.
+- **With a keyboard,** Tab to a heading and press Enter or Space. Screen readers hear whether each one is open.
+
+Pages that are switched off for someone still don't show, and a heading with nothing under it still hides.
+
+**After updating:** nothing to change.
+
+**Tested:** pw187 has 14 checks:
+- the four headings, and what starts open
+- headings telling screen readers whether they're open
+- opening, closing, and Enter on a heading
+- remembering across a reload
+- the group you're on staying open, and opening when you go to one of its pages
+- narrowed to icons
+- empty headings still hiding
+- a phone
+- no errors
+
+The phone menu, Learners, AI Tools, register, timetable, markbook, security, What's new and site suites pass too.
+
+### What was pushed
+
+- Commit `87c86b8` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.86.zip`, 4,483,838 bytes, no `config.php` inside.
+- Build number: 186 (shown to people as 1.86).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.85.zip` |
+| added | `crafticulum-v1.86.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.85 · 3 December 2026
 
 **A quicker register, reasons for absence, and every mark in one grid**
