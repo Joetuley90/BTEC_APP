@@ -3,6 +3,69 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.89 · 4 December 2026
+
+**Fixes from a full audit before the test**
+
+You asked for a full check of security, usability, functions and features before the test goes out, and said some menus, links and headings were buggy to click. I ran an automated sweep that pressed every menu item, heading, tab, link and button on a laptop, two tablet sizes and a phone, as a super admin and as a teacher. I also attacked the server as a teacher, as a signed-out visitor and with script-injection text. This release fixes what that found.
+
+## The menu bugs
+
+- **The menu was cut off on laptops.** With the groups open, the menu is taller than a laptop screen, and it didn't scroll. Anything below the bottom edge couldn't be reached or pressed: Settings, Help, What's coming, Collapse and Sign out. This is the main bug you were hitting. The menu now scrolls, and the page you're on is brought into view.
+- **A heading wouldn't close while you were on one of its pages.** It shook instead, which felt broken. Now every heading opens and closes when pressed. If you close the group you're in, its heading stays coloured so you can see where you are, and it opens again when you go to another of its pages.
+- **Narrowed to icons, the headings showed as cut-off words** ("LEARNE", "SETTIN AND HE"). They're now thin dividing lines.
+- **What's coming:** a quarter with nothing in it was a link that went nowhere. It's now plain text saying "nothing yet".
+- **Phones:** learner names and their remove buttons in Learners were too small to press reliably. They're bigger.
+
+## Security
+
+The sweep found the server in good shape. A teacher couldn't run any admin action, read or change another person's data, or step outside their own files. Signed-out visitors were refused everywhere they should be. Script-injection text never ran on any page. I tightened these:
+
+- **Changing your password signs your other devices out.** A reset by email link signs every device out. Before, someone who already had your old password stayed signed in. Both show in your security activity.
+- **Guesses from inside an account are counted and locked,** the same as sign-in. That covers the current password box and two-step codes when turning codes on or off.
+- **Files for whoever runs the site can't be fetched by visitors:** README.txt, config.example.php and any stray .md, .sh, .zip or .log file.
+- **Browsers are told to stay on https** once they've seen the site on it.
+
+## Things to check yourself
+
+- **config.php:** make sure it doesn't have `PASSWORD_BACKUP` set to true. That keeps the old shared admin password working, and it skips two-step.
+- After uploading, hard-refresh once (or close and reopen the app) so the new menu loads.
+
+**After updating:** nothing to change in config.php. The .htaccess changes, so upload the whole zip.
+
+**Tested:** pw189 has 16 checks:
+- the menu scrolling on a short laptop screen, with Settings, Collapse and the buttons under it all pressable
+- the page you're on brought into view
+- headings closing and opening on their own page, and opening when you go to one of their pages
+- thin lines when narrowed to icons
+- no dead link in What's coming
+- changing a password signing the other device out and keeping this one, with the activity logged
+- password guesses being locked
+- learner buttons on a phone
+- no errors
+
+The sweep itself pressed about 150 menu links across five screen sizes and two roles, around 300 buttons inside the pages, every Settings tab, and checked 50 public links on 21 public pages.
+
+### What was pushed
+
+- Commit `b6c7c77` on `main` (1 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.89.zip`, 4,487,810 bytes, no `config.php` inside.
+- Build number: 189 (shown to people as 1.89).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.88.zip` |
+| added | `crafticulum-v1.89.zip` |
+| changed | `crafticulum/.htaccess` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.88 · 4 December 2026
 
 **Sign-in fix, and a clear message when your account can't load**
