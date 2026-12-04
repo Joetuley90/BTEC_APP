@@ -8,6 +8,11 @@ AddCharset UTF-8 .html .php .txt
 </Files>
 Options -Indexes
 
+# 1.89: notes and examples that are for whoever runs the site, not for visitors
+<FilesMatch "^(README\.txt|RELEASES\.md|config\.example\.php|.*\.(md|sh|bak|old|orig|log|sql|zip))$">
+  Require all denied
+</FilesMatch>
+
 # Install as an app
 AddType application/manifest+json .webmanifest
 <IfModule mod_headers.c>
@@ -73,4 +78,6 @@ AddType application/manifest+json .webmanifest
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
   </FilesMatch>
+  # 1.89: once a browser has seen the site on https, it only ever uses https
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
 </IfModule>

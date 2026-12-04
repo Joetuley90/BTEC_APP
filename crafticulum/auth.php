@@ -351,6 +351,8 @@ if ($action === 'reset') {
     $u = $a['users'][$e] ?? ['role' => 'superadmin', 'dept' => (string) array_key_first($a['depts'])];
     $u['pass'] = password_hash($pass, PASSWORD_DEFAULT); $u['verified'] = true; $u['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['password'])));
     $a['users'][$e] = $u; ccSaveAccounts($a); ccPassed($e);
+    /* 1.89: a new password signs every device out, so anyone who had the old one is out too */
+    try { ccSecWrite($e, function ($j) { $j['before'] = time(); $j['sessions'] = []; return $j; }); ccSecEvent($e, 'Password reset by email link. Signed out everywhere'); } catch (Throwable $x) {}
     if (!ccActive($u) && !in_array($e, ccSupers(), true)) out(200, ['ok' => true, 'pending' => true]);
     if (ccHasSecond($u)) out(200, ['ok' => true, 'signin' => true]);
     signIn($e); out(200, ['ok' => true, 'me' => ccPublic(ccMe())]);
@@ -717,11 +719,14 @@ if ($action === 'leave') {
 $selfOk = $me['email'] !== 'admin@password';
 if ($action === 'setpass') {
     if (!$selfOk) out(400, ['error' => 'admin']);
+    if (ccLocked($me['email'])) out(429, ['error' => 'locked']);   // 1.89: guesses at the current password are counted, like sign-in
     if (!empty($mine['pass']) && !password_verify((string) ($body['current'] ?? ''), (string) $mine['pass'])) { ccFail($me['email']); out(401, ['error' => 'current']); }
     $p = (string) ($body['password'] ?? ''); if ($e = passOk($p, $me['email'])) out(400, ['error' => 'pass_' . $e]);
     $u = $a['users'][$me['email']] ?? ['role' => 'superadmin', 'dept' => $me['dept']];
     $u['pass'] = password_hash($p, PASSWORD_DEFAULT); $u['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['password'])));
-    $a['users'][$me['email']] = $u; ccSaveAccounts($a); out(200, ['ok' => true]);
+    $a['users'][$me['email']] = $u; ccSaveAccounts($a);
+    try { $sid = (string) ($_SESSION['sid'] ?? ''); $_SESSION['at'] = time() + 1; ccSecWrite($me['email'], function ($j) use ($sid) { $j['before'] = time(); foreach (array_keys($j['sessions']) as $k) if ($k !== $sid) unset($j['sessions'][$k]); if ($sid !== '' && isset($j['sessions'][$sid])) $j['sessions'][$sid]['at'] = time() + 1; return $j; }); ccSecEvent($me['email'], 'Password changed. Signed out everywhere else'); } catch (Throwable $x) {}
+    out(200, ['ok' => true]);
 }
 /* the department's rules, set by its head of department or subject leader: sign-off for teachers' changes, and a password for deleting lessons */
 if ($action === 'deptprefs') {
@@ -840,7 +845,8 @@ if ($action === 'totp_start') {
 }
 if ($action === 'totp_on') {
     $s = (string) ($_SESSION['totpNew'] ?? ''); if ($s === '' || !$selfOk) out(400, ['error' => 'start']);
-    if (!ccTotpOk($s, (string) ($body['code'] ?? ''))) out(400, ['error' => 'code']);
+    if (ccLocked($me['email'])) out(429, ['error' => 'locked']);
+    if (!ccTotpOk($s, (string) ($body['code'] ?? ''))) { ccFail($me['email']); out(400, ['error' => 'code']); }
     $codes = []; $hashes = [];
     for ($i = 0; $i < 8; $i++) { $c = substr(bin2hex(random_bytes(5)), 0, 10); $codes[] = substr($c, 0, 5) . '-' . substr($c, 5); $hashes[] = hash('sha256', $c); }
     $u = $a['users'][$me['email']] ?? ['role' => 'superadmin', 'dept' => $me['dept']];
@@ -850,8 +856,9 @@ if ($action === 'totp_on') {
 }
 if ($action === 'totp_off') {
     if (empty($mine['totp']['on'])) out(200, ['ok' => true]);
+    if (ccLocked($me['email'])) out(429, ['error' => 'locked']);
     $rc = (array) ($mine['totp']['recovery'] ?? []); $rh = hash('sha256', strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($body['code'] ?? ''))));
-    if (!ccTotpOk((string) $mine['totp']['secret'], (string) ($body['code'] ?? '')) && !in_array($rh, $rc, true) && !(!empty($mine['pass']) && password_verify((string) ($body['password'] ?? ''), (string) $mine['pass']))) out(401, ['error' => 'code']);
+    if (!ccTotpOk((string) $mine['totp']['secret'], (string) ($body['code'] ?? '')) && !in_array($rh, $rc, true) && !(!empty($mine['pass']) && password_verify((string) ($body['password'] ?? ''), (string) $mine['pass']))) { ccFail($me['email']); out(401, ['error' => 'code']); }
     $left = $mine; unset($left['totp']); if (ccMustSetup(ccSecPolicy($a, (string) $me['college']), $left + ['role' => $me['role']])) out(400, ['error' => 'needed']);   // the institution asks for two-step: keep it, or add a passkey first
     unset($a['users'][$me['email']]['totp']); ccSaveAccounts($a); ccSecEvent($me['email'], 'Turned off two-step codes'); out(200, ['ok' => true]);
 }

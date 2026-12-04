@@ -10537,7 +10537,7 @@ function rmCard(x){ const S = rmState;
 function rmHtml(){ const S = rmState, every = rmItems(), all = every.filter(x => !rmKind || x.kind === rmKind), out = all.filter(x => x.out), todo = all.filter(x => !x.out), allTodo = every.filter(x => !x.out), mine = allTodo.filter(x => x.mine).length, can = rmCanVote();
   const kinds = [["", "Everything", every.length], ...["tool", "feature", "ai", "link"].map(k => [k, {tool: "AI tools", feature: "Features", ai: "AI", link: "Works with"}[k], every.filter(x => x.kind === k).length])];
   const top = [...allTodo].filter(x => x.votes > 0).sort((a, b) => b.votes - a.votes || a.title.localeCompare(b.title)).slice(0, 5), most = top.length ? top[0].votes : 0;
-  const track = RM_Q.map(q => { const n = todo.filter(x => x.when === q[0]).length, sh = RM_SHORT[q[0]]; return `<a class="rm-tk${n ? "" : " empty"}" href="#rmq-${q[0]}" data-rm-jump="${q[0]}"><i aria-hidden="true"></i><b>${sh[0]}</b><span>${sh[1]}</span><em>${n} ${n === 1 ? "item" : "items"}</em></a>`; }).join("");
+  const track = RM_Q.map(q => { const n = todo.filter(x => x.when === q[0]).length, sh = RM_SHORT[q[0]]; return n ? `<a class="rm-tk" href="#rmq-${q[0]}" data-rm-jump="${q[0]}"><i aria-hidden="true"></i><b>${sh[0]}</b><span>${sh[1]}</span><em>${n} ${n === 1 ? "item" : "items"}</em></a>` : `<span class="rm-tk empty"><i aria-hidden="true"></i><b>${sh[0]}</b><span>${sh[1]}</span><em>nothing yet</em></span>`; }).join("");
   const byDate = RM_Q.map(q => { const xs = todo.filter(x => x.when === q[0]).sort((a, b) => b.votes - a.votes || a.title.localeCompare(b.title)); if(!xs.length) return ""; const sh = RM_SHORT[q[0]];
     return `<section class="rm-q rm-row" id="rmq-${q[0]}" aria-labelledby="rmqh-${q[0]}"><div class="rm-when" aria-hidden="true"><span class="rm-dot"></span><b>${sh[0]}</b><span>${sh[1]}</span></div><div class="rm-body"><h2 class="rm-q-h" id="rmqh-${q[0]}">${q[1]} <span>${xs.length}</span></h2><ul class="list-unstyled rm-grid">${xs.map(rmCard).join("")}</ul></div></section>`; }).join("");
   const byVotes = `<section class="rm-q"><h2 class="rm-q-h">Most wanted first</h2><ol class="list-unstyled rm-grid rm-ranked">${[...todo].sort((a, b) => b.votes - a.votes || RM_Q.findIndex(q => q[0] === a.when) - RM_Q.findIndex(q => q[0] === b.when) || a.title.localeCompare(b.title)).map(rmCard).join("")}</ol></section>`;
@@ -12201,6 +12201,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [189, "A full check before the test, and its fixes", "The menu now scrolls on smaller screens, so Settings and Sign out can always be reached. Menu headings always open and close when pressed. Changing or resetting your password signs your other devices out. Plus smaller fixes from a full check of every page."],
   [188, "A clear message if your account can't load", "If the app ever can't reach your account, it now says so with the reason, Try again and Sign out, instead of showing an empty app that looks as if your data has gone. The check that stops other websites making changes also now recognises your site through a proxy or with www."],
   [187, "Second Marker copes with a muddled AI reply", "Some pieces of work stopped the AI check with an error about JSON. Second Marker now reads a reply even when it has quote marks in the wrong place or is cut short, and asks once more if it really can't."],
   [186, "A shorter menu, in groups", "The menu folds into Teaching, Learners, AI, and Settings and help. Press a heading to open or close it. The group with the page you're on always opens, and it remembers what you like open."],
@@ -15899,7 +15900,7 @@ function ngLoad(){ try{ return JSON.parse(localStorage.getItem(ngKey()) || "null
 function ngSave(o){ try{ localStorage.setItem(ngKey(), JSON.stringify(o)); }catch{} }
 const ngName = c => c.textContent.trim();
 function ngItems(c){ const r = []; let n = c.nextElementSibling; while(n && !n.classList.contains("nav-cap")){ if(n.classList.contains("side-link")) r.push(n); n = n.nextElementSibling; } return r; }
-let ngLastView = "";
+let ngLastView = "", ngShut = "";
 function navGroups(){ try{
   const side = document.querySelector(".side"); if(!side) return; const navs = side.querySelectorAll(".side-sec .side-nav"); if(navs.length < 2) return;
   /* Settings and help: a heading for the bottom group */
@@ -15908,15 +15909,21 @@ function navGroups(){ try{
   caps.forEach(c => { const name = ngName(c), items = ngItems(c), here = items.some(b => b.classList.contains("active") || b.getAttribute("aria-current") === "page");
     if(!c.dataset.ng){ c.dataset.ng = "1"; c.setAttribute("role", "button"); c.tabIndex = 0; }
     /* moving to a page in a closed group opens that group */
-    if(here && view !== ngLastView && st[name] === false){ st[name] = true; ngSave(st); }
-    const open = here || (name in st ? !!st[name] : !!NG_DEF[name]), id = "ng-" + name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    if(here && view !== ngLastView){ if(st[name] === false){ st[name] = true; ngSave(st); } if(ngShut === name) ngShut = ""; }
+    c.classList.toggle("ng-here", here);
+    const open = ngShut === name ? false : (here || (name in st ? !!st[name] : !!NG_DEF[name])), id = "ng-" + name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
     c.setAttribute("aria-expanded", String(open)); c.setAttribute("aria-controls", items.map((b, i) => { if(!b.id) b.id = id + "-" + i; return b.id; }).join(" ")); c.title = (open ? "Close " : "Open ") + name;
     items.forEach(b => b.classList.toggle("nav-shut", !open)); });
+  if(view !== ngLastView){ const act = side.querySelector(".side-link.active:not(.nav-shut)"); if(act && !document.body.classList.contains("mnav-open")){ try{ const r = act.getBoundingClientRect(), sr = side.getBoundingClientRect(); if(r.top < sr.top || r.bottom > sr.bottom) act.scrollIntoView({block: "nearest"}); }catch{} } }
   ngLastView = view;
 }catch(e){ console.error(e); } }
 function ngToggle(c){ const st = ngLoad() || {}, name = ngName(c), open = c.getAttribute("aria-expanded") !== "true", items = ngItems(c);
-  if(!open && items.some(b => b.classList.contains("active"))){ /* the group you're on stays open */ c.classList.add("ng-nope"); setTimeout(() => c.classList.remove("ng-nope"), 400); return; }
-  st[name] = open; ngSave(st); navGroups(); }
+  /* 1.89: a heading always does what you press. Closing the group you're in is fine: its heading stays coloured so you can see where you are,
+     and it opens again when you go to another of its pages */
+  const mine = items.some(b => b.classList.contains("active"));
+  if(!open && mine) ngShut = name; else { if(ngShut === name) ngShut = ""; st[name] = open; ngSave(st); }
+  navGroups();
+  if(open){ const last = items.filter(b => !b.hidden).pop(); try{ (last || c).scrollIntoView({block: "nearest"}); }catch{} } }
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".side .nav-cap[data-ng]"); if(!c) return; e.preventDefault(); ngToggle(c); });
 document.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest(".side .nav-cap[data-ng]"); if(!c || (e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); ngToggle(c); });
 /* roomsNav hides a heading with nothing under it; a closed group still has things under it */

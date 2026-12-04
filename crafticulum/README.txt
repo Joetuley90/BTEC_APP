@@ -2971,4 +2971,20 @@ VERSION 1.88: SIGN-IN FIX FOR SITES BEHIND A PROXY, AND A CLEAR MESSAGE
 - If the app can't load your account it now says why, with Try again and
   Sign out (a plain link, auth.php?a=logout&go=1), instead of an empty app.
 
+
+VERSION 1.89: FIXES FROM A FULL AUDIT
+- The side menu scrolls when it's taller than the screen. Before, on a
+  laptop, anything below the bottom edge (Settings, Collapse, Sign out)
+  couldn't be reached.
+- Menu headings always open and close, including the one you're in.
+  Narrowed to icons, headings are thin lines instead of cut-off words.
+- What's coming: a quarter with nothing in it is no longer a dead link.
+- Changing your password signs your other devices out; a reset by email
+  signs every device out. Both go in your security activity.
+- Guesses at a current password or a two-step code from inside an
+  account are counted and locked, like sign-in.
+- .htaccess: README.txt, config.example.php and stray .md/.sh/.zip/.log
+  files can't be fetched; browsers are told to stay on https.
+- Phones: learner names and their remove buttons are bigger.
+
 NO CHANGES TO config.php
