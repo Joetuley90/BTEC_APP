@@ -3,6 +3,72 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.88 · 4 December 2026
+
+**Sign-in fix, and a clear message when your account can't load**
+
+You couldn't sign in or out, and the app looked empty, with "Hilltop College" in the corner where your institution should be. Your data hasn't gone. The server still has it (I checked: it's answering and lists MidKent's departments). The app page just couldn't reach your account.
+
+## What I think happened
+
+1.83 added a check that refuses changes sent from other websites. It compares where the browser says a request came from with the name your server reports for itself. On some hosts those two don't match, for example behind a proxy, a CDN, or www.crafticulum.co.uk against crafticulum.co.uk. When that happens, every sign-in, sign-out and save from your own site gets turned away. The app then can't load your account and falls back to an empty starter page. That's the "Hilltop College" you saw, which is only placeholder text.
+
+## What's fixed
+
+- **The check knows your site's other names.** It accepts:
+  - the address in the browser
+  - a proxy's forwarded name
+  - the server's own name
+  - your site's set address
+  - each of these with or without www
+
+  Requests from other websites are still refused. A refusal now goes in the PHP error log, with both names, so it's easy to spot.
+- **If your account can't load, the app says so** instead of showing an empty app. You get:
+  - the reason
+  - a line saying your data is safe
+  - **Try again**
+  - **Sign out**, a plain link that works even when nothing else does (auth.php?a=logout&go=1)
+
+## Things to know
+
+- **Upload the whole zip**, not just changed files, because sec-lib.php, auth.php and app.js all change. config.php isn't in it.
+- If it still won't let you in after updating, the new message shows exactly what the server said. **Screenshot it and send it to me.**
+- If you added two-step or a passkey to your account, you'll be asked for it when you sign in, as before.
+
+**Tested:** pw188 has 10 checks:
+- the same-site check:
+  - this site getting through
+  - another site being refused
+  - www and the bare name counting as the same
+  - a proxy's forwarded name counting
+  - a different port on the same name being fine
+- the clear message for a refused request and for a server error
+- Try again and Sign out showing, with the line about data being safe
+- Sign out working as a plain link
+- no errors
+
+The security, login, two-step, registration and Second Marker suites pass too.
+
+### What was pushed
+
+- Commit `a85869f` on `main` (1 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.88.zip`, 4,486,479 bytes, no `config.php` inside.
+- Build number: 188 (shown to people as 1.88).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.87.zip` |
+| added | `crafticulum-v1.88.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/sec-lib.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.87 · 3 December 2026
 
 **Second Marker copes with a muddled AI reply**
