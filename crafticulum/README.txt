@@ -2958,4 +2958,17 @@ VERSION 1.87: SECOND MARKER READS A MUDDLED AI REPLY
   cut short) and, if it still can't read it, asks once more with more
   room. Only marker/sm.js changes.
 
+
+VERSION 1.88: SIGN-IN FIX FOR SITES BEHIND A PROXY, AND A CLEAR MESSAGE
+- The check added in 1.83 that refuses changes sent from other websites
+  compared the browser's address with the name the server reported. On
+  some hosts (a proxy, a CDN, or www against the bare name) those differ,
+  so every sign-in, sign-out and save was refused and the app showed as
+  empty. It now accepts the site's own name however it's reported: the
+  browser address, a proxy's forwarded name, the server name or the
+  site's set address, with or without www. Other sites are still refused,
+  and a refusal is written to the PHP error log.
+- If the app can't load your account it now says why, with Try again and
+  Sign out (a plain link, auth.php?a=logout&go=1), instead of an empty app.
+
 NO CHANGES TO config.php

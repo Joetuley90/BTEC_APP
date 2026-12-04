@@ -16,8 +16,14 @@ function ccSecHeaders(): void { if (headers_sent()) return;
     if (ccHttps()) header('Strict-Transport-Security: max-age=15552000'); }
 /* a change sent from another website is refused: a browser always says where a request came from, and it has to be this site */
 function ccSameOrigin(): bool { if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') return true; $o = (string) ($_SERVER['HTTP_ORIGIN'] ?? ''); if ($o === '' || $o === 'null') { $r = (string) ($_SERVER['HTTP_REFERER'] ?? ''); if ($r === '') return true; $o = $r; }
-    $oh = strtolower((string) parse_url($o, PHP_URL_HOST)); $op = parse_url($o, PHP_URL_PORT); $h = strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')); $hh = preg_replace('/:\d+$/', '', $h); $hp = preg_match('/:(\d+)$/', $h, $m) ? (int) $m[1] : null;
-    return $oh !== '' && $oh === $hh && ($op === null || $hp === null || (int) $op === $hp); }
+    /* 1.88: the site's own names, however the host reports them: the address in the browser, a proxy's forwarded name, the server's name and the site's
+       set address, with or without www. A host behind a proxy or a CDN can report its name differently, and that turned every sign-in away. */
+    $bare = fn($h) => preg_replace('/^www\./', '', preg_replace('/:\d+$/', '', strtolower(trim((string) $h))));
+    $oh = $bare(parse_url($o, PHP_URL_HOST) ?? ''); if ($oh === '') return false;
+    $names = [$_SERVER['HTTP_HOST'] ?? '', explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? ''))[0], $_SERVER['SERVER_NAME'] ?? ''];
+    try { if (function_exists('ccAppUrl')) $names[] = parse_url(ccAppUrl(false), PHP_URL_HOST) ?? ''; } catch (Throwable $e) {}
+    foreach ($names as $n) if ($bare($n) !== '' && $bare($n) === $oh) return true;
+    error_log('Crafticulum: refused a change from ' . $oh . ' (this site is ' . $bare($_SERVER['HTTP_HOST'] ?? '') . ')'); return false; }
 
 /* ---------- the person's own security record: where they're signed in, their devices, what happened ---------- */
 function ccSecFile(string $email): string { $d = ccDataDir() . '/_sec'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d . '/' . substr(hash('sha256', strtolower($email) . '|' . ccSiteId()), 0, 32) . '.json'; }

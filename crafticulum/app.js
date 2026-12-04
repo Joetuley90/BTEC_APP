@@ -5374,13 +5374,23 @@ const permsRead = sel => { const o = {}; document.querySelectorAll(sel).forEach(
 async function authCall(a, body){
   const r = await fetch("auth.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})});
   const j = await r.json().catch(() => ({}));
-  if(r.status === 401) throw {code: "auth"}; if(!r.ok) throw {code: j.error || "server"};
+  if(r.status === 401) throw {code: "auth"}; if(!r.ok) throw {code: j.error || "server", status: r.status};
   return j;
 }
+/* 1.88: when your account can't be loaded, say so plainly, with what went wrong, a way to try again and a way to sign out,
+   rather than leaving an empty app that looks as if everything has gone. Nothing is lost: it just couldn't reach your account. */
+function ccLoadFail(e){ try{
+  const code = String((e && e.code) || "server"), st = (e && e.status) || 0, out = code === "signed_out";
+  const why = out ? "You're not signed in on this browser." : code === "origin" ? "The server turned the request away because it couldn't tell it came from this site. This usually means the site is reached through a different address or a proxy." : st >= 500 || code === "server" ? "The server had a problem loading your account." : `The server said: ${code}${st ? " (" + st + ")" : ""}.`;
+  document.getElementById("ccFail") && document.getElementById("ccFail").remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="ccFail" class="cc-fail" role="alertdialog" aria-modal="true" aria-labelledby="ccFailH"><div class="cc-fail-card"><h2 id="ccFailH" class="h4">${out ? "Please sign in" : "We couldn't load your account"}</h2>
+    <p>${esc(why)}</p>${out ? "" : `<p class="small text-body-secondary mb-2">Your lessons and data are safe on the server. This page just couldn't reach them.</p><p class="small text-body-secondary">Details for whoever looks after the site: <code>${esc(code)}${st ? " " + st : ""}</code> from auth.php?a=me</p>`}
+    <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-primary" href="${esc(location.href.split("#")[0])}">${out ? "Sign in" : "Try again"}</a><a class="btn btn-outline-secondary" href="auth.php?a=logout&go=1">Sign out</a></div></div></div>`);
+}catch{} }
 async function meLoad(){
   let j = null;
   try{ j = await authCall("me"); }
-  catch(e){ if(!e || (e.code !== "auth" && !/config\.php/.test(String(e.code)))) return false; if(!(await askLogin(undefined, true))) return false; try{ j = await authCall("me"); }catch{ return false; } }
+  catch(e){ if(!e || (e.code !== "auth" && !/config\.php/.test(String(e.code)))){ ccLoadFail(e); return false; } if(!(await askLogin(undefined, true))){ ccLoadFail({code: "signed_out"}); return false; } try{ j = await authCall("me"); }catch(e2){ ccLoadFail(e2); return false; } }
   me = j.me; meInfo = j;
   if(me && me.mustSetup2 && typeof secMustSetup === "function"){ secMustSetup(); return false; }   // 1.83: the institution asks for two-step, and this person hasn't set it up yet
   const sig = me.email + "|" + me.dept; let prev = null; try{ prev = localStorage.getItem("cc_user"); }catch{}
@@ -12191,6 +12201,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [188, "A clear message if your account can't load", "If the app ever can't reach your account, it now says so with the reason, Try again and Sign out, instead of showing an empty app that looks as if your data has gone. The check that stops other websites making changes also now recognises your site through a proxy or with www."],
   [187, "Second Marker copes with a muddled AI reply", "Some pieces of work stopped the AI check with an error about JSON. Second Marker now reads a reply even when it has quote marks in the wrong place or is cut short, and asks once more if it really can't."],
   [186, "A shorter menu, in groups", "The menu folds into Teaching, Learners, AI, and Settings and help. Press a heading to open or close it. The group with the page you're on always opens, and it remembers what you like open."],
   [185, "A quicker register, and every mark in one grid", "Each learner has Present, Late and Absent to press, plus a list of every other code, including remote learning and online but not seen on camera. Give a reason for anyone away. P, L and A on a keyboard mark and move on. All marks shows every session in one grid, like your records system, but you can press a mark to change it."],

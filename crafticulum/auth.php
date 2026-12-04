@@ -494,7 +494,8 @@ if ($action === 'pk_auth_finish') { $st = $_SESSION['pkAuth'] ?? null; unset($_S
     ccPassed('passkey'); $u = $a['users'][$email]; if (!ccActive($u) && !in_array($email, ccSupers(), true)) out(403, ['error' => 'pending']);
     $a['users'][$email]['passkeys'][$ix]['n'] = $r['n']; $a['users'][$email]['passkeys'][$ix]['last'] = time(); $a['users'][$email]['last'] = time(); $a['users'][$email]['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['passkey']))); ccSaveAccounts($a);
     signIn($email, true, $h !== '' ? ((string) ($_SESSION['halfVia'] ?? 'Crafticulum')) . ' and a passkey' : 'a passkey'); out(200, ['me' => ccPublic(ccMe())]); }
-if ($action === 'logout') { $lu = (string) ($_SESSION['uid'] ?? ''); $ls = (string) ($_SESSION['sid'] ?? ''); if ($lu !== '' && $ls !== '') { try { ccSecWrite($lu, function ($j) use ($ls) { unset($j['sessions'][$ls]); $j['revoked'][] = $ls; return $j; }); } catch (Throwable $e) {} } $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); out(200, ['ok' => true]); }
+if ($action === 'logout') { $goBack = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['go']);   // 1.88: a plain Sign out link works too, even when the app can't load
+    $lu = (string) ($_SESSION['uid'] ?? ''); $ls = (string) ($_SESSION['sid'] ?? ''); if ($lu !== '' && $ls !== '') { try { ccSecWrite($lu, function ($j) use ($ls) { unset($j['sessions'][$ls]); $j['revoked'][] = $ls; return $j; }); } catch (Throwable $e) {} } $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); if ($goBack) { header('Location: ' . ccAppUrl(true)); exit; } out(200, ['ok' => true]); }
 
 /* ---------- signed in ---------- */
 $me = ccMe();
