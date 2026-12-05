@@ -2999,4 +2999,15 @@ VERSION 1.90: "WE COULDN'T LOAD YOUR ACCOUNT" (SERVER 500) FIX
 - A signed-in person's error message now carries the fault itself
   (message, file name and line), and it's kept in Admin, Errors.
 
+
+VERSION 1.91: OPENING THE APP DURING AN UPDATE
+- The "server 500" on 5 December was "Call to undefined function": the
+  app was opened in the seconds while new files were being put on the
+  server, so one file was new and another only part-written. If that
+  happens now, the message says so and tries again by itself every five
+  seconds for two minutes, then loads.
+- Quickest and safest way to update: Admin, Updates, Check for updates.
+  It swaps the files in a blink. Uploading and unzipping by hand takes
+  longer, so do that when nobody is using the site.
+
 NO CHANGES TO config.php
