@@ -3,6 +3,52 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.91 · 5 December 2026
+
+**Opening the app during an update**
+
+Your screenshot from Admin, Errors shows the real cause of Saturday's "server 500": **Call to undefined function ccTempUrl()** at 20:55. That corrects what I said in 1.90.
+
+## What actually happened
+
+That function has been in Crafticulum for a long time, in a file called auth-lib.php. The only way the server can say it doesn't exist is if auth-lib.php was only part-written at that moment. That happens for a few seconds while new files are being put on the server: one file is already new and another is half-way there. You opened the app in that gap, most likely while 1.89 was uploading or unzipping.
+
+It wasn't the daily jobs, as I guessed in 1.90. Moving them out of the way was still worth doing, but it wasn't the cause. Friday's empty app was very likely the same thing during the 1.87 upload.
+
+Nothing was damaged. Once the files finished copying, everything was whole again.
+
+## What's changed
+
+- **The message now waits and loads by itself.** If the app can't load your account, it says this often means the site is being updated, then tries again every five seconds for two minutes. When the server answers, the app loads without you pressing anything.
+- 1.90's changes are all still in: the quiet retries, the exact fault shown in the message, and the daily jobs running separately.
+
+## How to update without this happening
+
+- **Use Admin, Updates, Check for updates** where you can. It swaps every file in a blink, so the gap is too short to hit.
+- **If you upload the zip by hand,** do it when nobody's using the site, and give it a minute after unzipping before you open the app. During the test week, update in the evening.
+
+**After updating:** nothing to change. This release includes 1.90, so you only need to upload this one.
+
+**Tested:** pw188 has 1 new check, 14 in all: with the server failing, the message appears, tries again by itself, and the app comes back without anything being pressed. What's new passes too.
+
+### What was pushed
+
+- Commit `39bb914` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.91.zip`, 4,489,734 bytes, no `config.php` inside.
+- Build number: 191 (shown to people as 1.91).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.90.zip` |
+| added | `crafticulum-v1.91.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.90 · 5 December 2026
 
 **"We couldn't load your account" on the first visit of the day**
