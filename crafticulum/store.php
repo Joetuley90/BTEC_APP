@@ -76,7 +76,7 @@ function kindOf(string $p): string {
     if (preg_match('#^data/users/[^/]+/settings/calendar$#', $p)) return 'dates';
     if (preg_match('#^data/users/[^/]+/settings/courses$#', $p)) return 'subjects';
     if (preg_match('#^data/users/[^/]+/settings/depttimetable$#', $p)) return 'timetable';   // the department's timetable: everyone reads it, its leaders change it
-    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
+    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs|regstatus)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
     if (preg_match('#^data/users/[^/]+/(settings/assignments$|hist/)#', $p)) return 'edit';
     if (strpos($p, 'data/users/') === 0) return 'own';
     return 'edit';

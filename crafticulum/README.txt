@@ -3010,4 +3010,18 @@ VERSION 1.91: OPENING THE APP DURING AN UPDATE
   It swaps the files in a blink. Uploading and unzipping by hand takes
   longer, so do that when nobody is using the site.
 
+
+VERSION 1.92: REGISTER, TIMETABLE AND COVER JOINED UP
+- Taking a register for a timetabled session records that it was taken
+  (session, date and counts only, no names) for the department to see.
+- Timetable cards say "Register taken, 12 of 14 in" or "Register not
+  taken". A list above the week shows what's still to do: your own on
+  My week, everyone's for leaders, with a way to email the teacher.
+- The register shows what the timetable knows: course, times, room,
+  teacher, who is covering and who is away.
+- A group you teach on the timetable is shared with your department by
+  itself (once), so cover has the list. Not when the institution keeps
+  learners anonymous. Stop sharing in Learners.
+- store.php changes (a new shared record, "regstatus").
+
 NO CHANGES TO config.php

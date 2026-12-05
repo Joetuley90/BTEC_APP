@@ -12209,6 +12209,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [192, "Register, timetable and cover joined up", "Timetable cards now say whether each register has been taken, with a list of what's still to do. The register shows the room, teacher and who's covering. A group you teach on the timetable is shared with your department, so whoever covers has the list."],
   [191, "Updates no longer show an error", "If you open the app in the few seconds while it's being updated, it now waits and loads by itself instead of stopping on an error."],
   [190, "No more server error on the first visit of the day", "The server's daily jobs now run on their own after the app has loaded, so a slow one can't stop you getting in. A brief server hiccup is retried quietly, and if something does go wrong the message says exactly what."],
   [189, "A full check before the test, and its fixes", "The menu now scrolls on smaller screens, so Settings and Sign out can always be reached. Menu headings always open and close when pressed. Changing or resetting your password signs your other devices out. Plus smaller fixes from a full check of every page."],
@@ -15043,8 +15044,8 @@ if(typeof rgHtml === "function"){ const _rgHtml116 = rgHtml; rgHtml = function()
    register (the marks come back to the teacher's own register) and a second marker can see its markbook. Colleagues can see who is in a shared
    group and copy it. Only the names and references in the list are shared: marks, notes and contacts stay with the teacher. Each shared thing
    belongs to the person who made it; only they or a leader can change it, and the server checks. ===== */
-const GL_COLS = ["sharedgroups", "coverregs", "markbooks", "secondmarks"];
-let glDocs = {sharedgroups: {}, coverregs: {}, markbooks: {}, secondmarks: {}}, glSub = false, glBusy = false, glAt = 0, glOpen = "", glTold = {}, glAfterT = 0, glN = -1;
+const GL_COLS = ["sharedgroups", "coverregs", "markbooks", "secondmarks", "regstatus"];
+let glDocs = {sharedgroups: {}, coverregs: {}, markbooks: {}, secondmarks: {}, regstatus: {}}, glSub = false, glBusy = false, glAt = 0, glOpen = "", glTold = {}, glAfterT = 0, glN = -1;
 const glDirty = new Set();
 const glSite = () => typeof sCall === "function" && !window.claude;
 const glMe = () => String((typeof me !== "undefined" && me && me.email) || "").toLowerCase();
@@ -15056,7 +15057,7 @@ function glTake(col, data){ let x = null; try{ x = JSON.parse(data.json); }catch
 function glPull(force){ if(!(typeof db !== "undefined" && db && myId)) return;
   if(!glSub){ glSub = true; GL_COLS.forEach(col => { try{ db.collection("data/users/" + myId + "/" + col).onSnapshot(s => { s.docs.forEach(d => glTake(col, d.data())); glAfter(); }); }catch(e){ console.error(e); } }); }
   if(force && glSite() && !glBusy && Date.now() - glAt > 8000){ glBusy = true; glAt = Date.now();
-    sCall("deptget").then(j => { const seen = {}; (j.docs || []).forEach(d => { const m = /\/(sharedgroups|coverregs|markbooks|secondmarks)\/([^/]+)$/.exec(d.path || ""); if(!m) return; (seen[m[1]] = seen[m[1]] || new Set()).add(m[2]); glTake(m[1], d.data || {}); });
+    sCall("deptget").then(j => { const seen = {}; (j.docs || []).forEach(d => { const m = /\/(sharedgroups|coverregs|markbooks|secondmarks|regstatus)\/([^/]+)$/.exec(d.path || ""); if(!m) return; (seen[m[1]] = seen[m[1]] || new Set()).add(m[2]); glTake(m[1], d.data || {}); });
       GL_COLS.forEach(col => Object.keys(glDocs[col]).forEach(id => { if(!(seen[col] && seen[col].has(id)) && !glDirty.has(col + "/" + id)) delete glDocs[col][id]; })); }).catch(() => {}).finally(() => { glBusy = false; glAfter(); }); } }
 /* saves of the same thing go one at a time, and a save asked for while one is on its way sends the newest version once it lands, so an older save can never arrive last */
 const glFly = {};
@@ -15940,6 +15941,63 @@ document.addEventListener("keydown", e => { const c = e.target.closest && e.targ
 if(typeof roomsNav === "function"){ const _rn125 = roomsNav; roomsNav = function(){ document.querySelectorAll(".side-link.nav-shut").forEach(b => b.classList.add("ng-tmp")); document.querySelectorAll(".side-link.ng-tmp").forEach(b => b.classList.remove("nav-shut")); const r = _rn125.apply(this, arguments); document.querySelectorAll(".side-link.ng-tmp").forEach(b => { b.classList.remove("ng-tmp"); b.classList.add("nav-shut"); }); return r; }; }
 { const _syncShell125 = syncShell; syncShell = function(){ const r = _syncShell125.apply(this, arguments); navGroups(); return r; }; }
 setTimeout(navGroups, 0); setTimeout(navGroups, 1500);
+/* ===== round 126 (1.92): the register, the timetable and cover talk to each other.
+   - Taking a register for a timetabled session tells the department it's been taken: the session, the date and the counts, never a learner's name.
+   - Timetable cards say "Register taken" or "Register not taken", and a short list at the top shows what's still to do, for you and for leaders.
+   - The register says what the timetable knows about the session: room, who teaches it, who's covering, who's away.
+   - A group you teach on the timetable is shared with the department by itself, so whoever covers it has the list. ===== */
+const jnL = s => String(s || "").trim().toLowerCase();
+const jnOn = () => typeof ttOn === "function" && ttOn() && typeof rgOn === "function" && rgOn();
+/* the timetabled session a register belongs to: same group, same date, same start */
+function jnSesFor(clsId, iso, time){ try{ const T = ttLive(), c = rgClasses().find(x => x.id === clsId); if(!c) return null; const key = g => typeof lnKey === "function" ? lnKey(g) : g;
+  return ttOn_(T, iso).find(s => s.start === time && (key(ttGroup(T, s)) === clsId || jnL(ttGroup(T, s)) === jnL(c.name))) || null; }catch{ return null; } }
+/* ---- registers taken: one small record a person, shared with the department ---- */
+let jnPushT = 0, jnPushAt = 0;
+function jnPush(){ try{ if(!jnOn() || !glSite() || !ttLive().sessions.length) return; const cut = rgIso(new Date(Date.now() - 45 * 864e5)), taken = {}, cs = rgClasses();
+  Object.values(rgBooks || {}).forEach(b => { if(!b || !b.sessions) return; Object.keys(b.sessions).forEach(k => { const iso = k.slice(0, 10), tm = k.slice(11); if(iso < cut) return; const s = b.sessions[k], m = Object.values((s && s.marks) || {}); if(!m.length || (s.by && jnL(s.by) !== glMe())) return;
+    const d = jnSesFor(b.id, iso, tm); if(!d) return; const cnt = x => m.filter(v => rgBase(v) === x).length, c = cs.find(x => x.id === b.id);
+    taken[d.id + "|" + iso] = {at: s.at || 0, n: c ? c.learners.length : m.length, d: m.length, p: cnt("p"), l: cnt("l"), a: cnt("a"), x: cnt("x")}; }); });
+  const id = glHash(glMe()), have = glDocs.regstatus[id]; if(have ? JSON.stringify(have.taken || {}) === JSON.stringify(taken) : !Object.keys(taken).length) return;
+  glSet("regstatus", {id, name: "Registers taken", taken, owner: glMe(), ownerName: glMyName()}); }catch(e){ console.error(e); } }
+const jnPushSoon = () => { clearTimeout(jnPushT); jnPushT = setTimeout(jnPush, 900); };
+function jnTaken(sid, iso){ let best = null; try{ Object.values(glDocs.regstatus || {}).forEach(d => { const t = d && d.taken && d.taken[sid + "|" + iso]; if(t && (!best || (t.at || 0) > (best.at || 0))) best = {...t, by: d.owner, byName: d.ownerName || d.owner}; }); }catch{} return best; }
+/* has this session started? Not taken only counts once it has, and only for the last two weeks */
+function jnDue(s, iso){ const today = rgToday(); if(iso > today || iso < rgIso(new Date(Date.now() - 14 * 864e5))) return false; if(iso < today) return true; const n = new Date(); return n.getHours() * 60 + n.getMinutes() >= rgMin(s.start) + 15; }
+function jnState(s, iso){ const t = jnTaken(s.id, iso); if(t) return {k: "done", t, text: `Register taken · ${t.p + t.l} of ${t.n} in`}; if(jnDue(s, iso)) return {k: "miss", text: "Register not taken"}; return null; }
+if(typeof ttCard === "function"){ const _ttCard126 = ttCard; ttCard = function(T, s, o, iso){ let h = _ttCard126.apply(this, arguments); try{ if(iso && jnOn()){ const st = jnState(s, iso); if(st) h = h.replace('<span class="tt-go">Register</span>', `<span class="tt-go tt-${st.k}">${esc(st.text)}</span>`); } }catch(e){ console.error(e); } return h; }; }
+/* ---- what's still to do: for you on My week, for the whole department if you lead ---- */
+function jnPanel(){ if(!jnOn() || !["mine", "dept", "cover"].includes(ttS.tab)) return ""; const T = ttLive(), lead = ttLead(), all = ttS.tab !== "mine" && lead, em = ttMe(), rows = []; let done = 0;
+  for(let i = 0; i < 7; i++){ const iso = rgIso(new Date(Date.now() - i * 864e5)); ttOn_(T, iso).forEach(s => { if(!all && s.takes !== em && s.staff !== em) return; const st = jnState(s, iso); if(!st) return; if(st.k === "done") done++; else rows.push({s, iso}); }); }
+  if(!done && !rows.length) return ""; rows.sort((a, b) => a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : rgMin(a.s.start) - rgMin(b.s.start));
+  const who = s => s.takes ? ttName(T, s.takes) : s.staff ? `${ttName(T, s.staff)} (away, no cover)` : "Nobody";
+  return `<section class="jn-reg${rows.length ? " miss" : ""}" aria-label="Registers, last 7 days"><div class="jn-top"><b>${all ? "Registers, last 7 days" : "Your registers, last 7 days"}</b><span>${done} of ${done + rows.length} taken${rows.length ? "" : ". All done."}</span></div>
+    ${rows.length ? `<ul class="jn-list">${rows.slice(0, 8).map(r => { const g = ttGroup(T, r.s), d = new Date(r.iso + "T12:00:00").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"}), mine = r.s.takes === em, to = r.s.takes && !mine && /@/.test(r.s.takes) ? r.s.takes : "";
+      return `<li><span class="jn-what"><b>${esc(g || "No group")}</b> ${esc(d)}, ${esc(r.s.start)}${all ? ` · ${esc(who(r.s))}` : ""}</span><span class="jn-do"><button type="button" class="btn btn-sm ${mine ? "btn-primary" : "btn-outline-secondary"}" data-tt="reg" data-id="${esc(r.s.id)}" data-iso="${esc(r.iso)}">${mine ? "Take it now" : "Open the register"}</button>${to ? `<a class="btn btn-sm btn-link" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("Register for " + g + ", " + d + " " + r.s.start)}&body=${encodeURIComponent("Hello,\n\nThe register for " + g + " on " + d + " at " + r.s.start + " hasn't been taken yet. Could you take it when you get a moment?\n\nThanks")}">Email them</a>` : ""}</span></li>`; }).join("")}</ul>${rows.length > 8 ? `<p class="small text-body-secondary mb-0">and ${rows.length - 8} more. Go back a week to see them on the timetable.</p>` : ""}` : ""}</section>`; }
+if(typeof ttDraw === "function"){ const _ttDraw126 = ttDraw; ttDraw = function(){ const r = _ttDraw126.apply(this, arguments); try{ const o = $("#out"); if(o && view === "timetable"){ const h = jnPanel(), at = o.querySelector(".tt-grid") || o.querySelector(".tt-cover, .tt-need"); if(h && at) at.insertAdjacentHTML("beforebegin", h); else if(h){ const tt = o.querySelector(".tt"); if(tt) tt.insertAdjacentHTML("beforeend", h); } }
+    if(Date.now() - jnPushAt > 30000){ jnPushAt = Date.now(); jnPushSoon(); jnShare(); } }catch(e){ console.error(e); } return r; }; }
+/* a colleague's record arriving redraws the timetable so the cards are right */
+if(typeof glAfter === "function"){ const _glAfter126 = glAfter; let n0 = ""; glAfter = function(){ const r = _glAfter126.apply(this, arguments); try{ const n = JSON.stringify(Object.values(glDocs.regstatus || {}).map(d => d.updatedAt)); if(n !== n0){ n0 = n; setTimeout(() => { const busy = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).nodeName || ""); if(busy) return; if(view === "timetable") ttDraw(); else if(view === "register" && rg.tab === "take" && !document.getElementById("rgFollow")) jnStrip(); }, 250); } }catch{} return r; }; }
+if(typeof rgFlush === "function"){ const _rgFlush126 = rgFlush; rgFlush = function(){ const r = _rgFlush126.apply(this, arguments); jnPushSoon(); return r; }; }
+/* ---- the register says what the timetable knows ---- */
+function jnStripHtml(){ const {cls} = rgCur(); if(!cls || !jnOn() || rg.tab !== "take") return ""; const T = ttLive(), em = ttMe(), s = jnSesFor(cls.id, rg.date, rg.time), bits = [], notes = [];
+  const meAway = typeof ttAway === "function" ? ttAway(em, rg.date) : null; if(meAway) notes.push(`<span class="jn-warn">You're marked away on this date${meAway.note ? " (" + esc(meAway.note) + ")" : ""}.</span>`);
+  if(!s){ if(!notes.length) return ""; return `<div class="jn-strip" id="jnStrip" role="note">${notes.join(" ")}</div>`; }
+  const c = ttCourse(T, s.course); bits.push(`<b>On the timetable:</b> ${esc(c ? c.name : ttGroup(T, s))}`, `${esc(s.start)} to ${esc(s.end)}`); if(s.room) bits.push(`Room ${esc(s.room)}`); if(s.staff) bits.push(`Taught by ${esc(ttName(T, s.staff))}`);
+  if(s.cov) notes.push(s.cov === em ? `<span class="jn-cov">You're covering this for ${esc(ttName(T, s.staff))}. The register goes back to them when you've taken it.</span>` : `<span class="jn-cov">${esc(ttName(T, s.cov))} is covering this for ${esc(ttName(T, s.staff))}.</span>`);
+  else if(s.away) notes.push(`<span class="jn-warn">${esc(ttName(T, s.staff))} is away and nobody is down to cover yet.</span>`);
+  const t = jnTaken(s.id, rg.date); if(t && jnL(t.by) !== em) notes.push(`<span class="jn-cov">${esc(t.byName)} has taken this register: ${t.p + t.l} of ${t.n} in.</span>`);
+  return `<div class="jn-strip" id="jnStrip" role="note"><span>${bits.join(" · ")}</span>${notes.join(" ")}<button type="button" class="btn btn-sm btn-link p-0" data-jn="tt">See it on the timetable</button></div>`; }
+function jnStrip(){ try{ const o = $("#out"); if(!o || view !== "register") return; const old = document.getElementById("jnStrip"); if(old) old.remove(); const h = jnStripHtml(), at = o.querySelector(".rg-prog") || o.querySelector(".rg-list") || o.querySelector(".rg-acts"); if(h && at) at.insertAdjacentHTML("beforebegin", h); }catch(e){ console.error(e); } }
+if(typeof rgDraw === "function"){ const _rgDraw126 = rgDraw; rgDraw = function(){ const r = _rgDraw126.apply(this, arguments); jnStrip(); return r; }; }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest('[data-jn="tt"]'); if(!t) return; ttS.tab = ttLead() ? "dept" : "mine"; ttS.week = ttMon(rg.date || rgToday()); setView("timetable"); });
+/* ---- a group you teach on the timetable is shared by itself, once, so cover and co-teachers have the list ---- */
+function jnShare(){ try{ if(!jnOn() || !glSite() || (typeof anonOn === "function" && anonOn())) return; const em = ttMe(), T = ttLive(), key = "cc_jnshared_" + em; let told = []; try{ told = JSON.parse(localStorage.getItem(key) || "[]"); }catch{}
+  const names = [...new Set(T.sessions.filter(s => s.staff === em).map(s => jnL(ttGroup(T, s))))]; let ch = false;
+  names.forEach(n => { const set = Object.values(lnSets || {}).find(x => x && jnL(x.name) === n && (x.learners || []).length); if(!set || told.includes(set.id)) return; told.push(set.id); ch = true; if(glIsShared(set)) return; glShare(set, true); toast(`${set.name} is now shared with your department, so whoever covers it has the list. You can stop sharing it in Learners.`); });
+  if(ch) try{ localStorage.setItem(key, JSON.stringify(told)); }catch{} }catch(e){ console.error(e); } }
+/* pressing a session you have no list for says why, and what to do */
+if(typeof ttReg === "function"){ const _ttReg126 = ttReg; ttReg = function(T, s, iso){ try{ const g = ttGroup(T, s), key = typeof lnKey === "function" ? lnKey(g) : g, cs = rgClasses(), c = cs.find(x => x.id === key) || cs.find(x => jnL(x.name) === jnL(g));
+    if(!c && s.staff && s.staff !== ttMe()) return toast(`${ttName(T, s.staff)} hasn't shared ${g || "this group"}'s learners with the department yet. It shares by itself the next time they open their timetable, or they can share it in Learners.`); }catch{} return _ttReg126.apply(this, arguments); }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
