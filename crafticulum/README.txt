@@ -2987,4 +2987,16 @@ VERSION 1.89: FIXES FROM A FULL AUDIT
   files can't be fetched; browsers are told to stay on https.
 - Phones: learner names and their remove buttons are bigger.
 
+
+VERSION 1.90: "WE COULDN'T LOAD YOUR ACCOUNT" (SERVER 500) FIX
+- The once-a-day and once-an-hour jobs (date reminders, clearing old
+  hand-ins and deleted departments, billing reminders) ran at the end of
+  the request that loads your account. On servers that can't finish the
+  answer first, a slow or failed job made that request a 500 for whoever
+  came first that day. They now run in their own request (auth.php?a=tick)
+  after the app has loaded. Each job is tried on its own and logged.
+- Loading your account is tried again twice, quietly, on a server error.
+- A signed-in person's error message now carries the fault itself
+  (message, file name and line), and it's kept in Admin, Errors.
+
 NO CHANGES TO config.php

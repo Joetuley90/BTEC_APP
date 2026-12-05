@@ -565,9 +565,17 @@ if ($action === 'errors' || $action === 'errclear') {
 }
 /* the demo account can look around and save lessons in its own department. It can't touch settings, people, email or sign-in */
 if (!empty($me['demo']) && !in_array($action, ['me', 'team', 'log', 'usage'], true)) out(403, ['error' => 'demo']);
+if ($action === 'tick') {   // the once-a-day and once-an-hour jobs: each on its own, so one failing doesn't stop the rest, and none of it can stop anyone getting in
+    if (!empty($me['demo'])) out(200, ['ok' => true]);
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close(); ignore_user_abort(true); @set_time_limit(120);
+    $ran = []; foreach (['ccPushDaily', 'ccDeletedPurge', 'ccHandinPurge', 'ccTick'] as $job) { try { if (function_exists($job)) { $job(); $ran[] = $job; } } catch (\Throwable $x) { ccErr('server', $job . ': ' . get_class($x) . ': ' . $x->getMessage(), ['where' => basename($x->getFile()) . ':' . $x->getLine()]); } }
+    out(200, ['ok' => true]);
+}
 if ($action === 'me') {
     $GLOBALS['ccSeenWho'] = empty($me['demo']) ? (string) $me['email'] : '';
-    register_shutdown_function(function () { try { if (session_status() === PHP_SESSION_ACTIVE) session_write_close(); if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request(); ccPushDaily(); ccDeletedPurge(); ccHandinPurge(); ccSeen((string) ($GLOBALS['ccSeenWho'] ?? '')); ccTick(); } catch (\Throwable $x) {} });
+    /* 1.90: the daily and hourly jobs moved to their own request (a=tick, below). They used to run at the end of this one, and on servers that can't
+       finish the answer first, a slow or failed job turned loading your account into a server error for whoever came first that day */
+    try { ccSeen((string) ($GLOBALS['ccSeenWho'] ?? '')); } catch (\Throwable $x) {}
     $o = ['me' => ccPublic($me) + ['methods' => (array) ($mine['methods'] ?? []), 'hasPass' => !empty($mine['pass']), 'totp' => !empty($mine['totp']['on']), 'passkeys' => pkPublic($mine), 'mustSetup2' => !empty($me['mustSetup2']), 'secPolicy' => ccSecPolicy($a, (string) $me['college']), 'recoveryLeft' => count((array) ($mine['totp']['recovery'] ?? [])), 'profile' => (object) (is_array($mine['profile'] ?? null) ? $mine['profile'] : []), 'added' => (int) ($mine['added'] ?? 0), 'lastSeen' => (int) ($mine['last'] ?? 0)],
           'google' => ccGoogleId() !== '', 'microsoft' => ccMsId() !== '', 'oidc' => ccOidcOn() ? ccOidcName() : null, 'mail' => ccMailReady(), 'passwordBackup' => ccPasswordAllowed(), 'prefs' => ccDeptPrefs($a, $me['dept']), 'marker' => ccMarker($a, $me['dept']) + ['can' => ccMarkerCan($me, $a), 'ns' => '.' . substr(sha1((string) $me['email']), 0, 10)], 'site' => !empty($me['demo']) ? ['plain' => true] + ccSitePublic($a) : (empty($me['inside'] ?? true) ? ccSitePublic($a) : ccSite($a, $me['college'])), 'url' => ccSiteUrl(), 'tempHost' => (string) parse_url(ccTempUrl(), PHP_URL_HOST)];
     $pl = ccPlanOf($a, (string) $me['college']); $o['billing'] = ccBillingOn(); $pu = ccPlanUsed((string) $me['college'], ccUsageRead()); $o['plan'] = ['id' => $pl['id'], 'name' => $pl['name'], 'builds' => $pl['builds'], 'checks' => $pl['checks'], 'usedBuilds' => $pu['builds'], 'usedChecks' => $pu['checks']]; if (!empty($pl['trial'])) $o['plan'] = array_merge($o['plan'], ['id' => 'free', 'trial' => (int) $pl['trialEnd'], 'trialPlan' => $pl['name'], 'trialPlanId' => $pl['id'], 'name' => 'Free trial']);

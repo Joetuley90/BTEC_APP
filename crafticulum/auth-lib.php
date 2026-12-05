@@ -278,7 +278,7 @@ function ccMe(): ?array {
     $u['demo'] = $uid === CC_DEMO_USER;
     if ($u['demo'] && !ccDemoOn()) return null;
     if (!$u['demo'] && $uid !== 'admin@password') {   // 1.83: signed out elsewhere, left too long, or two-step still to set up
-        $pol = ccSecPolicy($a, (string) $u['college']); if (!ccSecCheck($uid, $pol)) return null;
+        $pol = ccSecPolicy($a, (string) $u['college']); try { $okSec = ccSecCheck($uid, $pol); } catch (Throwable $x) { ccErr('server', 'security check: ' . get_class($x) . ': ' . $x->getMessage(), ['where' => basename($x->getFile()) . ':' . $x->getLine()]); $okSec = true; } if (!$okSec) return null;
         $u['mustSetup2'] = ccMustSetup($pol, ['role' => $u['role']] + ($a['users'][$uid] ?? []));
         if ($u['mustSetup2'] && !ccSetupAllowed()) return null; }
     return $u;
@@ -335,8 +335,11 @@ function ccErrAlert(string $kind): void {
 function ccErrRead(int $n = 200): array { $f = ccDataDir() . '/_errors.jsonl'; if (!is_file($f)) return [];
     $o = []; foreach (array_slice(@file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -$n) as $l) { $j = json_decode($l, true); if (is_array($j)) $o[] = $j; } return array_reverse($o); }
 /* anything PHP itself trips over on any page is written down too */
-set_exception_handler(function (Throwable $e) { ccErr('server', get_class($e) . ': ' . $e->getMessage(), ['where' => basename($e->getFile()) . ':' . $e->getLine()]); if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); } echo json_encode(['error' => 'server']); });
-register_shutdown_function(function () { $e = error_get_last(); if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) ccErr('server', (string) $e['message'], ['where' => basename((string) $e['file']) . ':' . $e['line']]); });
+set_exception_handler(function (Throwable $e) { ccErr('server', get_class($e) . ': ' . $e->getMessage(), ['where' => basename($e->getFile()) . ':' . $e->getLine()]); if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); } echo json_encode(['error' => 'server'] + ccErrDetail(get_class($e) . ': ' . $e->getMessage(), $e->getFile(), $e->getLine())); });
+/* 1.90: someone who is signed in is told what went wrong (the message, the file's name and the line, never a path), so a fault on the live server can be found */
+function ccErrDetail(string $msg, string $file, int $line): array { try { if (session_status() !== PHP_SESSION_ACTIVE || empty($_SESSION['uid'])) return []; $msg = preg_replace('#(/[\w.\-]+){2,}/#', '', $msg); return ['detail' => mb_substr(trim((string) $msg), 0, 220) . ' (' . basename($file) . ':' . $line . ')']; } catch (Throwable $x) { return []; } }
+register_shutdown_function(function () { $e = error_get_last(); if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) { $d = ccErrDetail((string) $e['message'], (string) $e['file'], (int) $e['line']); ccErr('server', (string) $e['message'], ['where' => basename((string) $e['file']) . ':' . $e['line']]);
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); while (ob_get_level() > 0) @ob_end_clean(); echo json_encode(['error' => 'server'] + $d); } } });
 
 /* ---------- messages from the contact page: kept for the super admin to read in Settings, and emailed on ---------- */
 function ccInboxFile(): string { return ccDataDir() . '/_inbox.json'; }

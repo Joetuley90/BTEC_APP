@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.89, 4 Dec 2026: Fixes from a full audit: the menu scrolls so everything can be reached, headings always open and close, and password changes sign other devices out). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.89.zip` and `crafticulum-release.zip`: the same files as one zip (4,487,810 bytes).
+- `crafticulum/`: every file of the current release (1.90, 5 Dec 2026: The server's daily jobs no longer run inside the request that loads your account, a server hiccup is retried quietly, and errors say what went wrong). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.90.zip` and `crafticulum-release.zip`: the same files as one zip (4,489,142 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

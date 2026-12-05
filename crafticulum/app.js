@@ -5374,7 +5374,7 @@ const permsRead = sel => { const o = {}; document.querySelectorAll(sel).forEach(
 async function authCall(a, body){
   const r = await fetch("auth.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})});
   const j = await r.json().catch(() => ({}));
-  if(r.status === 401) throw {code: "auth"}; if(!r.ok) throw {code: j.error || "server", status: r.status};
+  if(r.status === 401) throw {code: "auth"}; if(!r.ok) throw {code: j.error || "server", status: r.status, detail: j.detail || ""};
   return j;
 }
 /* 1.88: when your account can't be loaded, say so plainly, with what went wrong, a way to try again and a way to sign out,
@@ -5384,14 +5384,19 @@ function ccLoadFail(e){ try{
   const why = out ? "You're not signed in on this browser." : code === "origin" ? "The server turned the request away because it couldn't tell it came from this site. This usually means the site is reached through a different address or a proxy." : st >= 500 || code === "server" ? "The server had a problem loading your account." : `The server said: ${code}${st ? " (" + st + ")" : ""}.`;
   document.getElementById("ccFail") && document.getElementById("ccFail").remove();
   document.body.insertAdjacentHTML("beforeend", `<div id="ccFail" class="cc-fail" role="alertdialog" aria-modal="true" aria-labelledby="ccFailH"><div class="cc-fail-card"><h2 id="ccFailH" class="h4">${out ? "Please sign in" : "We couldn't load your account"}</h2>
-    <p>${esc(why)}</p>${out ? "" : `<p class="small text-body-secondary mb-2">Your lessons and data are safe on the server. This page just couldn't reach them.</p><p class="small text-body-secondary">Details for whoever looks after the site: <code>${esc(code)}${st ? " " + st : ""}</code> from auth.php?a=me</p>`}
+    <p>${esc(why)}</p>${out ? "" : `<p class="small text-body-secondary mb-2">Your lessons and data are safe on the server. This page just couldn't reach them.</p><p class="small text-body-secondary">Details for whoever looks after the site: <code>${esc(code)}${st ? " " + st : ""}</code> from auth.php?a=me${e && e.detail ? `<br><code>${esc(String(e.detail).slice(0, 300))}</code>` : ""}</p>`}
     <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-primary" href="${esc(location.href.split("#")[0])}">${out ? "Sign in" : "Try again"}</a><a class="btn btn-outline-secondary" href="auth.php?a=logout&go=1">Sign out</a></div></div></div>`);
 }catch{} }
 async function meLoad(){
   let j = null;
   try{ j = await authCall("me"); }
-  catch(e){ if(!e || (e.code !== "auth" && !/config\.php/.test(String(e.code)))){ ccLoadFail(e); return false; } if(!(await askLogin(undefined, true))){ ccLoadFail({code: "signed_out"}); return false; } try{ j = await authCall("me"); }catch(e2){ ccLoadFail(e2); return false; } }
+  catch(e0){ let e = e0;
+    /* 1.90: a server hiccup (500 and the like) gets two quiet tries before anyone is told, a moment apart */
+    for(let go = 0; go < 2 && e && e.code !== "auth" && (!e.status || e.status >= 500); go++){ await new Promise(r => setTimeout(r, 900 + go * 1200)); try{ j = await authCall("me"); e = null; }catch(e1){ e = e1; } }
+    if(e){ if(!e || (e.code !== "auth" && !/config\.php/.test(String(e.code)))){ ccLoadFail(e); return false; } if(!(await askLogin(undefined, true))){ ccLoadFail({code: "signed_out"}); return false; } try{ j = await authCall("me"); }catch(e2){ ccLoadFail(e2); return false; } } }
   me = j.me; meInfo = j;
+  /* the server's once-a-day and once-an-hour jobs are asked for on their own, after the app has loaded, so a slow or failed one can never stop anyone getting in */
+  setTimeout(() => { try{ fetch("auth.php?a=tick", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: "{}", keepalive: true}).catch(() => {}); }catch{} }, 4000);
   if(me && me.mustSetup2 && typeof secMustSetup === "function"){ secMustSetup(); return false; }   // 1.83: the institution asks for two-step, and this person hasn't set it up yet
   const sig = me.email + "|" + me.dept; let prev = null; try{ prev = localStorage.getItem("cc_user"); }catch{}
   if(prev !== sig){
@@ -12201,6 +12206,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [190, "No more server error on the first visit of the day", "The server's daily jobs now run on their own after the app has loaded, so a slow one can't stop you getting in. A brief server hiccup is retried quietly, and if something does go wrong the message says exactly what."],
   [189, "A full check before the test, and its fixes", "The menu now scrolls on smaller screens, so Settings and Sign out can always be reached. Menu headings always open and close when pressed. Changing or resetting your password signs your other devices out. Plus smaller fixes from a full check of every page."],
   [188, "A clear message if your account can't load", "If the app ever can't reach your account, it now says so with the reason, Try again and Sign out, instead of showing an empty app that looks as if your data has gone. The check that stops other websites making changes also now recognises your site through a proxy or with www."],
   [187, "Second Marker copes with a muddled AI reply", "Some pieces of work stopped the AI check with an error about JSON. Second Marker now reads a reply even when it has quote marks in the wrong place or is cut short, and asks once more if it really can't."],
