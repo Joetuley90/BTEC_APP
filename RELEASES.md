@@ -3,6 +3,78 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.92 · 5 December 2026
+
+**Register, timetable and cover joined up**
+
+You said the register, timetable and cover need to link and talk to each other. Some of that was already there: timetabled sessions appear in your register, cover shows as "(cover)", and a register taken for a colleague's group goes back to them. What was missing was each one knowing what had happened in the others. This release adds that.
+
+## The timetable knows about registers
+
+- **Every session card says where its register stands.** Once a session has started it shows **Register taken · 12 of 14 in** in green, or **Register not taken** in red. Before it starts, it just says Register.
+- **A list above the week shows what's still to do,** for the last 7 days:
+  - **My week:** your own registers, with **Take it now** on each.
+  - **Whole department and Cover, for leaders:** everyone's, with who should have taken it, a button to open it, and **Email them** to send a ready-written nudge.
+- It updates for everyone as registers are taken, without reloading.
+
+## The register knows about the timetable
+
+When you open a register for a timetabled session, a line above the learners shows what the timetable knows:
+- the course, times and room, and who teaches it
+- **"You're covering this for Dylan"** when you're the cover, and a note that the register goes back to them
+- **"Tia is covering this for Dylan"** when someone else is
+- **"Dylan is away and nobody is down to cover yet"** when that's the case
+- **"Joe has taken this register: 12 of 14 in"** when a colleague has already done it, so two people don't take the same one
+- **"You're marked away on this date"** if you are
+- **See it on the timetable,** which opens that week
+
+## Cover has the learners
+
+Cover only works if the person covering has the group's list. Until now that relied on the usual teacher remembering to share the group.
+
+- **A group you teach on the timetable is now shared with your department by itself,** the first time you open your timetable. You get a message saying so, and you can stop sharing it in Learners. It only does this once for each group, so if you stop sharing, it stays stopped.
+- If someone presses a session they have no list for, it now says whose list it is and what to do, instead of "no learners yet".
+
+## Things to know
+
+- **What the department is told is small:** the session, the date, and how many were present, late and absent. No learner's name or mark leaves the teacher's own register.
+- **Institutions that keep learners anonymous:** groups aren't shared automatically. That stays a choice.
+- **"Not taken" only goes back two weeks,** and each person's past registers fill in the first time they open the app after updating. So the first day may show a few as not taken that were.
+- A register only counts for a session when the group, the date and the start time match the timetable.
+
+**After updating:** nothing to change in config.php. store.php changes, so upload the whole zip, or use Check for updates.
+
+**Tested:** pw190 has 18 checks:
+- a timetabled group sharing itself
+- cards saying not taken and taken, with counts
+- the to-do list on My week, and Take it now opening the right register
+- the register's timetable line, and See it on the timetable
+- only the session and counts being shared, with no learner names
+- the leader's list for the whole department, with Email them
+- cover: the list arriving, "You're covering", the card updating for everyone
+- the absent teacher's register saying they're away, who covered and that it's taken, with the marks back in their own register
+- a teacher only seeing their own list
+- a phone, and no errors
+
+### What was pushed
+
+- Commit `0f935cc` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.92.zip`, 4,494,040 bytes, no `config.php` inside.
+- Build number: 192 (shown to people as 1.92).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.91.zip` |
+| added | `crafticulum-v1.92.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.91 · 5 December 2026
 
 **Opening the app during an update**
