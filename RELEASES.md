@@ -3,6 +3,60 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.90 · 5 December 2026
+
+**"We couldn't load your account" on the first visit of the day**
+
+You got "We couldn't load your account: server 500". Your data is fine, and pressing Try again will most likely have let you in. This release fixes what I believe caused it and makes sure the app can't be stopped that way again.
+
+## What I think happened
+
+I can't see your server's error log from here, so this is my best reading of the evidence, not a confirmed cause.
+
+When the app loads your account, the server also used to run its once-a-day jobs at the end of that same request: date reminders, clearing old hand-ins and deleted departments, and billing reminders. On hosting that can't send the answer before running them, a slow or failed job turns the whole request into a server error. That only hits whoever comes first that day, and it works on the next try.
+
+That matches both times it's happened: your first visit on Friday morning (the empty app I put down to something else in 1.88), and your first visit on Saturday evening. I now think Friday was the same fault, and 1.88 only looked like it fixed it.
+
+## What's changed
+
+- **The daily jobs run on their own,** in a separate request after the app has loaded. A slow or failed job can no longer stop anyone getting in. Each job is tried separately and any failure is logged.
+- **A server hiccup is retried quietly.** Loading your account tries twice more, a second or so apart, before showing any message.
+- **If it still fails, the message says exactly what went wrong:** the fault, the file and the line. It's only shown to someone who's signed in, and never includes server paths. The same detail is kept in Admin, Errors.
+- **A fault in the security check can't lock everyone out.** It's logged and the person is let through.
+
+## What I need from you
+
+1. Upload the whole zip. config.php isn't in it.
+2. Open **Admin, Errors** once you're in. Anything listed under "server" from the last two days will show the real cause. Send me a screenshot and I'll confirm or correct the above.
+3. If the message ever appears again, it'll now have a second line of detail. Screenshot that.
+
+**Tested:** pw188 has 3 new checks, 13 in all:
+- one server error being retried quietly, with the app loading
+- a lasting fault showing what the server said
+- the daily jobs being asked for on their own after the app loads
+
+The reminder, trial, billing, push, security and sign-in suites pass too.
+
+### What was pushed
+
+- Commit `dd12c9d` on `main` (1 added, 9 changed, 1 removed).
+- Zip: `crafticulum-v1.90.zip`, 4,489,142 bytes, no `config.php` inside.
+- Build number: 190 (shown to people as 1.90).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.89.zip` |
+| added | `crafticulum-v1.90.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.89 · 4 December 2026
 
 **Fixes from a full audit before the test**
