@@ -570,6 +570,17 @@ if ($action === 'overview') {
 }
 
 if ($action === 'deptget') { $docs = []; foreach (glob($ddir . '/*.json') ?: [] as $f) { $j = json_decode((string) @file_get_contents($f), true); if (is_array($j) && isset($j['path']) && is_string($j['path']) && array_key_exists('data', $j) && kindOf($j['path']) === 'dept') $docs[] = ['path' => $j['path'], 'data' => $j['data']]; } out(200, ['docs' => $docs]); }   // what the department shares, as it is now
+/* 1.93: the institution's manager sees every department at once: each one's timetable, who is away, cover, and which registers have been taken (counts only, no learners) */
+if ($action === 'oversee') {
+    if (empty($me['admin'])) out(403, ['error' => 'Only the institution\'s manager can see every department.']);
+    $ovHash = function (string $s): string { $h = 5381; $n = strlen($s); for ($i = 0; $i < $n; $i++) $h = (($h << 5) + $h + ord($s[$i])) & 0xFFFFFFFF; return base_convert((string) $h, 10, 36); };
+    $ids = ccCollegeDepts($acc, (string) ($me['college'] ?? '')); if (!in_array($dept, $ids, true)) $ids[] = $dept; $res = []; $emails = array_keys((array) ($acc['users'] ?? []));
+    foreach ($ids as $d) { $d = (string) $d; $dir = !empty($acc['depts'][$d]['legacy']) ? $base : $base . '/d/' . $d; $tt = readDoc($dir, 'data/users/teacher/settings/depttimetable'); $st = [];
+        foreach ($emails as $e) { $r = readDoc($dir, 'data/users/teacher/regstatus/' . $ovHash(strtolower((string) $e))); if (!$r || !is_array($r['data'] ?? null)) continue; $j = json_decode((string) ($r['data']['json'] ?? ''), true); if (is_array($j) && is_array($j['taken'] ?? null)) $st[] = ['owner' => (string) ($r['data']['owner'] ?? $e), 'ownerName' => (string) ($r['data']['ownerName'] ?? ''), 'taken' => $j['taken']]; }
+        $people = 0; foreach ((array) $acc['users'] as $u) if ((string) ($u['dept'] ?? '') === $d && ccActive($u)) $people++;
+        $res[] = ['id' => $d, 'name' => (string) (($acc['depts'][$d]['name'] ?? '') ?: 'Department'), 'people' => $people, 'tt' => $tt['data']['json'] ?? null, 'status' => $st]; }
+    out(200, ['depts' => $res, 'mine' => $dept, 'at' => time()]);
+}
 if ($action === 'ttget') { $d = readDoc($ddir, 'data/users/teacher/settings/depttimetable'); out(200, ['data' => $d['data'] ?? null]); }   // the department's timetable as it is now, for anyone in the department
 $path = (string) ($body['path'] ?? '');
 if (!preg_match('#^[A-Za-z0-9_\-/.]{1,300}$#', $path) || strpos($path, '..') !== false) out(400, ['error' => 'Bad path.']);

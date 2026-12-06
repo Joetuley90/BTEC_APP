@@ -3024,4 +3024,15 @@ VERSION 1.92: REGISTER, TIMETABLE AND COVER JOINED UP
   learners anonymous. Stop sharing in Learners.
 - store.php changes (a new shared record, "regstatus").
 
+
+VERSION 1.93: ALL DEPARTMENTS, FOR THE INSTITUTION'S MANAGER
+- Timetable has a new first tab, All departments, for the institution's
+  manager (and the super admin when inside the institution). For any day:
+  every department's sessions, registers taken and not taken, who is
+  away, what needs cover or is covered, clashes and unpublished changes,
+  plus registers not taken in the last 7 days with an email link.
+- Sessions, staff names and counts only. No learner is named.
+- New read-only request, store.php?a=oversee, refused for anyone who
+  doesn't run the institution.
+
 NO CHANGES TO config.php
