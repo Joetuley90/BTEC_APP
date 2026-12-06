@@ -3,6 +3,78 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.93 · 6 December 2026
+
+**All departments on one page, for the institution's manager**
+
+You asked for the college manager to be able to oversee everything: registers, cover and timetables. Until now a manager could only see one department at a time, by switching into it. This release gives them one page across the whole institution.
+
+## Where it is
+
+**Timetable** has a new first tab, **All departments**. It's there for whoever runs the institution: its manager, and you as super admin when you're inside it. A manager lands on it the first time they open Timetable in a visit. It's also in search (Ctrl K).
+
+Heads of department and teachers don't see it, and the server refuses them if they ask for it.
+
+## What it shows
+
+Pick any day with the arrows. It opens on today.
+
+**Across the top, for the whole institution:**
+- departments and sessions
+- registers taken, out of those that should have been by now
+- registers not taken
+- people away
+- sessions needing cover, and sessions covered
+
+**Then each department,** with flags so problems stand out: "2 not taken", "1 need cover", "1 clash to check", "changes not published", or "all registers in". Departments with a problem open by themselves. Inside each:
+- who's away, with the reason if one was given
+- every session that day: time, group, who's teaching or covering, room, and its register ("Taken · 12 of 14 in, 2 absent", "Not taken" or "Not started")
+- **Go to this department,** which switches you into it and opens its timetable on the same week, so you can arrange cover or take a register
+
+**At the bottom, registers not taken in the last 7 days** across every department, with the department, who should have taken it, and **Email them**.
+
+It shows when it was last checked, and Refresh fetches the latest.
+
+## Things to know
+
+- **No learner is named on this page.** It only uses sessions, staff names and register counts.
+- **It reads, it doesn't change.** To act on something, go to the department.
+- **Registers show as taken** once the person who took them has opened Crafticulum since 1.92. For the first day or two, some may show as not taken that were.
+- A department that hasn't published a timetable says so.
+
+**After updating:** nothing to change in config.php. store.php changes, so use Check for updates or upload the whole zip.
+
+**Tested:** pw191 has 15 checks:
+- the manager landing on All departments, as the first tab
+- the totals adding up across two departments
+- a department's sessions with who, where and the register
+- another department's absence and sessions needing cover
+- no learner named anywhere on the page
+- registers not taken listed across departments, with the email link
+- the day arrows, and a department folding away
+- Open its timetable, and Go to this department switching and landing on its timetable
+- a teacher having no tab and being refused by the server
+- a phone, and no errors
+
+### What was pushed
+
+- Commit `0653e0a` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.93.zip`, 4,498,985 bytes, no `config.php` inside.
+- Build number: 193 (shown to people as 1.93).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.92.zip` |
+| added | `crafticulum-v1.93.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.92 · 5 December 2026
 
 **Register, timetable and cover joined up**
