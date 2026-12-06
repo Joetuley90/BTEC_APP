@@ -3,6 +3,82 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.94 · 6 December 2026
+
+**Connections: check everything is joined up, on the live site**
+
+You said it still doesn't feel fully connected and that the tests need running on the live site. My tests only ever run on a copy with made-up data, and I can't sign in to crafticulum.co.uk from here. So this release puts the test inside the app. You run it on the live site, on your real data, and it tells you exactly what is and isn't linked.
+
+## Where it is
+
+**Timetable** has a new tab, **Connections**. Heads of department, the institution's manager and you see it. Teachers don't. It's also in search (Ctrl K) as "Connections check".
+
+It checks the department you're in. To check another, switch department and open it again.
+
+## What it checks
+
+Each line is **Fine**, **Worth a look** or **Not connected**, with the items it found, how to fix them, and a **Take me there** button.
+
+**Timetable**
+- a timetable is published, and nothing is waiting to be published
+- every course is linked to a subject (that's the link to lessons, planning and the markbook)
+- every course has a group (that's the link to Learners and the register)
+- every session has someone teaching it
+- everyone on the timetable has a real account, not just a typed name, so they get My week, the register and emails
+- no clashes or sessions outside working hours
+
+**Learners**
+- every timetabled group has a list of learners
+- every timetabled group is shared, so whoever covers has the list
+- groups in Learners that aren't on the timetable (usually a name that doesn't quite match)
+
+**Registers and cover**
+- registers taken against those due, last 7 days
+- every session with someone away in the next 2 weeks has cover
+- everyone down to cover has an account
+- your own register timetable doesn't repeat the department's
+
+**Markbook and subjects**
+- every markbook has a subject, and its group is on the timetable
+- every timetabled group has a markbook
+- every subject is taught somewhere on the timetable
+
+## What it doesn't do
+
+- It changes nothing. It only reads.
+- It names no learner, only groups, sessions and staff.
+- It reads what's loaded on your device, so a group a colleague hasn't shared shows as missing a list. That's the point: it's missing for you.
+
+## What I need from you
+
+Open **Timetable, Connections** on the live site, press **Copy the report**, and paste it here. That gives me the real picture, and I'll fix whatever it shows in the next release rather than guessing.
+
+## Uploading
+
+Only **app.js** and **app.css** changed since 1.93 (plus sw.js and index.html for the version). No server files and no config.php. If you haven't uploaded 1.93 yet, upload the whole zip, at a time nobody is on the site, or use Admin, Updates, Check for updates.
+
+## Tested
+
+20 new checks (pw192), plus the timetable, register, joined-up and all-departments suites.
+
+### What was pushed
+
+- Commit `f40809f` on `main` (1 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.94.zip`, 4,503,352 bytes, no `config.php` inside.
+- Build number: 194 (shown to people as 1.94).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.93.zip` |
+| added | `crafticulum-v1.94.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.93 · 6 December 2026
 
 **All departments on one page, for the institution's manager**
