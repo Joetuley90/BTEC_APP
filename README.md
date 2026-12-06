@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.93, 6 Dec 2026: The institution's manager gets All departments in Timetable: every department's sessions, registers, absences and cover for any day, on one page). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.93.zip` and `crafticulum-release.zip`: the same files as one zip (4,498,985 bytes).
+- `crafticulum/`: every file of the current release (1.94, 6 Dec 2026: Connections: a read-only check on your own data of whether timetable, learners, registers, cover and markbooks are joined up). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.94.zip` and `crafticulum-release.zip`: the same files as one zip (4,503,352 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

@@ -3035,4 +3035,13 @@ VERSION 1.93: ALL DEPARTMENTS, FOR THE INSTITUTION'S MANAGER
 - New read-only request, store.php?a=oversee, refused for anyone who
   doesn't run the institution.
 
+VERSION 1.94: CONNECTIONS, A CHECK YOU RUN ON YOUR OWN DATA
+- Timetable has a new tab for leaders, Connections. It reads your real
+  timetable, learners, registers, cover, markbooks and subjects and says
+  what is joined up, what is worth a look and what is not connected,
+  with how to fix each and a button to take you there.
+- It changes nothing and names no learner. Copy the report gives plain
+  text to paste into a message.
+- No server changes. Only app.js and app.css.
+
 NO CHANGES TO config.php

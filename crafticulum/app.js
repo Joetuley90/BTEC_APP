@@ -12209,6 +12209,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [194, "Connections: check everything is joined up", "Leaders have a new Connections tab in Timetable. It checks your real timetable, learners, registers, cover and markbooks, says what isn't linked and how to fix it, and changes nothing."],
   [193, "All departments on one page, for managers", "The institution's manager has a new first tab in Timetable: All departments. For any day it shows every department's sessions, registers taken and not taken, who is away, and what needs cover."],
   [192, "Register, timetable and cover joined up", "Timetable cards now say whether each register has been taken, with a list of what's still to do. The register shows the room, teacher and who's covering. A group you teach on the timetable is shared with your department, so whoever covers has the list."],
   [191, "Updates no longer show an error", "If you open the app in the few seconds while it's being updated, it now waits and loads by itself instead of stopping on an error."],
@@ -16050,6 +16051,75 @@ setTimeout(() => { try{ const wk = sessionStorage.getItem("cc_ov_go"); if(!wk) r
 /* the manager lands on All departments the first time they open Timetable in a visit, and it's in search */
 { let first = true; const _render127 = render; render = function(){ if(view === "timetable" && first && ovsCan() && ttS.tab === "mine"){ first = false; let multi = true; try{ multi = !sessionStorage.getItem("cc_ov_seen"); sessionStorage.setItem("cc_ov_seen", "1"); }catch{} if(multi) ttS.tab = "inst"; } return _render127.apply(this, arguments); }; }
 if(typeof cmdItems === "function"){ const _ci127 = cmdItems; cmdItems = function(){ const r = _ci127.apply(this, arguments); try{ if(ovsCan() && Array.isArray(r) && !r.some(x => x && x.t === "All departments")) r.push({g: "Pages", t: "All departments", s: "Registers, cover and timetables across your institution", k: "", run: () => { ttS.tab = "inst"; setView("timetable"); ttDraw(); }}); }catch{} return r; }; }
+/* ===== round 128 (1.94): Connections. A read-only check, run on your own live data, of whether the timetable, registers, cover, learners,
+   markbooks and subjects are joined up. Each line says what it looked at, what it found, and where to go to fix it. Nothing is changed.
+   It's a tab in Timetable for leaders, and the whole report can be copied to send to whoever looks after the site. ===== */
+let lkTeam = null, lkTeamAt = 0, lkRan = 0;
+const lkL = s => String(s || "").trim().toLowerCase();
+function lkTeamLoad(){ if(lkTeamAt) return; lkTeamAt = 1; authCall("team", {}).then(j => { lkTeam = (j.team || []).map(u => ({email: lkL(u.email), name: u.name || u.email, dept: u.dept, also: u.also || {}})); }).catch(() => { lkTeam = null; }).finally(() => { if(view === "timetable" && ttS.tab === "links") ttDraw(); }); }
+function lkChecks(){ const out = [], add = (area, title, bad, items, fix, go, warnOnly) => out.push({area, title, st: !bad ? "ok" : warnOnly ? "warn" : "bad", n: bad, items: (items || []).slice(0, 8), more: Math.max(0, (items || []).length - 8), fix: fix || "", go: go || ""});
+  const d = ttGet(), T = d.live || ttBlank(), D = d.draft || ttBlank(), em = ttMe(), today = rgToday(), has = T.sessions.length > 0;
+  /* -- timetable -- */
+  add("Timetable", "A timetable is published", has ? 0 : 1, has ? [] : ["Nothing is published for this department, so nobody has sessions, registers from the timetable, or cover."], "Add sessions or use Generate, then press Publish.", "dept");
+  let changed = false; try{ changed = JSON.stringify(D) !== JSON.stringify(T); }catch{}
+  add("Timetable", "Everything you've changed is published", changed && has ? 1 : 0, changed && has ? ["There are changes staff can't see yet."] : [], "Press Publish on Whole department.", "dept", true);
+  const noSubj = T.courses.filter(c => !(typeof ccCourseSubj === "function" ? ccCourseSubj(c) : c.subj));
+  add("Timetable", "Every course is linked to a subject", noSubj.length, noSubj.map(c => c.name), "Open Courses and dates and choose each course's subject. That's what links it to lessons, planning and the markbook.", "courses", true);
+  const noGroup = T.courses.filter(c => !String(c.group || "").trim());
+  add("Timetable", "Every course has a group", noGroup.length, noGroup.map(c => c.name), "Give each course its group in Courses and dates. The group is what joins the timetable to Learners and the register.", "courses");
+  const noStaff = T.sessions.filter(s => !s.staff);
+  add("Timetable", "Every session has someone teaching it", noStaff.length, noStaff.map(s => `${ttGroup(T, s)}, ${RG_DAYS[s.day]} ${s.start}`), "Press Change on the session and choose who teaches it.", "dept");
+  const typed = [...new Set(T.sessions.map(s => s.staff).filter(x => x && !/@/.test(x)))], ghosts = lkTeam ? [...new Set(T.sessions.map(s => lkL(s.staff)).filter(x => /@/.test(x) && !lkTeam.some(u => u.email === x)))] : [];
+  add("Timetable", "Everyone on the timetable has an account here", typed.length + ghosts.length, typed.map(x => `${ttName(T, x)} (a name only, no account)`).concat(ghosts.map(x => `${x} (not in this institution's team)`)), "Someone without an account can't see My week, take the register or be emailed. Add them in Settings, Team, then pick them in Staff and hours.", "staff");
+  let issues = []; try{ issues = ttIssues(T); }catch{}
+  add("Timetable", "No clashes or sessions outside working hours", issues.length, issues.map(x => x.t), "They're listed under things to check on Whole department.", "dept", true);
+  /* -- learners -- */
+  const groups = [...new Map(T.courses.filter(c => String(c.group || "").trim()).map(c => [lkL(c.group), c.group])).values()], cs = typeof rgClasses === "function" ? rgClasses() : [], shared = Object.values((glDocs && glDocs.sharedgroups) || {});
+  const hasList = g => cs.some(c => lkL(c.name) === lkL(g) && (c.learners || []).length) || shared.some(x => lkL(x.name) === lkL(g) && (x.learners || []).length);
+  const noList = groups.filter(g => !hasList(g));
+  add("Learners", "Every timetabled group has a list of learners you can see", noList.length, noList.map(g => { const t = T.sessions.find(s => lkL(ttGroup(T, s)) === lkL(g)); return `${g}${t && t.staff ? " (taught by " + ttName(T, t.staff) + ")" : ""}`; }), "The teacher adds the learners in Learners under exactly this group name. It then shares with the department by itself when they open their timetable.", "learners");
+  const notShared = groups.filter(g => hasList(g) && !shared.some(x => lkL(x.name) === lkL(g)));
+  add("Learners", "Every timetabled group is shared, so cover has the list", notShared.length, notShared, "Open Learners, choose the group and share it with the department.", "learners", true);
+  const mine = Object.values(lnSets || {}).filter(s => s && (s.learners || []).length && !groups.some(g => lkL(g) === lkL(s.name)));
+  add("Learners", "Your groups in Learners are all on the timetable", mine.length, mine.map(s => s.name), "A group that isn't on the timetable still works, but its registers won't show on the timetable. Check the name matches the course's group exactly.", "courses", true);
+  /* -- registers and cover -- */
+  let due = 0, miss = []; for(let i = 0; i < 7; i++){ const iso = rgIso(new Date(Date.now() - i * 864e5)); ttOn_(T, iso).forEach(s => { const st = typeof jnState === "function" ? jnState(s, iso) : null; if(!st) return; due++; if(st.k === "miss") miss.push(`${ttGroup(T, s)}, ${rgNice(iso)} ${s.start}, ${s.takes ? ttName(T, s.takes) : "nobody"}`); }); }
+  add("Registers", `Registers taken in the last 7 days (${due - miss.length} of ${due})`, miss.length, miss, "They're listed above the week on Whole department, with a button to email the teacher.", "dept", true);
+  const need = []; for(let i = 0; i < 14; i++){ const iso = rgIso(new Date(Date.now() + i * 864e5)); ttOn_(T, iso).forEach(s => { if(s.away && !s.cov) need.push(`${ttGroup(T, s)}, ${rgNice(iso)} ${s.start} (${ttName(T, s.staff)} away)`); }); }
+  add("Cover", "Every session with someone away in the next 2 weeks has cover", need.length, need, "Open the Cover tab and choose who covers each one.", "cover");
+  const badCover = (d.cover || []).filter(c => c.date >= today && c.by && lkTeam && /@/.test(c.by) && !lkTeam.some(u => u.email === lkL(c.by)));
+  add("Cover", "Everyone down to cover has an account", badCover.length, badCover.map(c => `${c.by} on ${rgNice(c.date)}`), "Choose someone from the team for that cover.", "cover");
+  let ptt = []; try{ ptt = (rgTTLoad().slots || []).filter(sl => T.sessions.some(s => s.day === sl.day && s.start === sl.start && (s.staff === em))); }catch{}
+  add("Registers", "Your own register timetable doesn't repeat the department's", ptt.length, ptt.map(sl => `${RG_DAYS[sl.day]} ${sl.start}`), "Open Register, Timetable and remove these. The department timetable already puts them in your register.", "", true);
+  /* -- markbook -- */
+  const books = Object.values((glDocs && glDocs.markbooks) || {}).filter(b => b && Array.isArray(b.comps)), bNoSubj = books.filter(b => !b.subj), bNoGrp = books.filter(b => { const c = cs.find(x => x.id === b.cls); const nm = c ? c.name : ""; return !nm || !groups.some(g => lkL(g) === lkL(nm)); });
+  add("Markbook", "Every markbook is linked to a subject", bNoSubj.length, bNoSubj.map(b => b.name), "Open the markbook and choose its subject, so its grades and units come from the right qualification.", "markbook", true);
+  add("Markbook", "Every markbook's group is on the timetable", bNoGrp.length, bNoGrp.map(b => b.name), "Open the markbook and choose the group, using the same name as the timetable's course.", "markbook", true);
+  const noBook = groups.filter(g => hasList(g) && !books.some(b => { const c = cs.find(x => x.id === b.cls); return c && lkL(c.name) === lkL(g); }));
+  add("Markbook", "Every timetabled group has a markbook", noBook.length, noBook, "Open Markbook and make one for the group. It isn't needed for registers or cover.", "markbook", true);
+  /* -- subjects -- */
+  let subs = []; try{ subs = ccSubjects(); }catch{}
+  const unused = subs.filter(sj => !T.courses.some(c => (typeof ccCourseSubj === "function" ? ccCourseSubj(c) : c.subj) === sj.key));
+  add("Subjects", "Every subject is taught somewhere on the timetable", has ? unused.length : 0, unused.map(x => x.label), "Add a course for it in Courses and dates, or leave it if it isn't running this year.", "courses", true);
+  return out; }
+function lkText(cks){ const dn = (typeof me !== "undefined" && me && (me.deptName || me.dept)) || ""; return [`Crafticulum connections check, ${new Date().toLocaleString("en-GB")}`, `Department: ${dn}. Version ${(typeof WHATS_NEW !== "undefined" && WHATS_NEW[0]) ? (WHATS_NEW[0][0] / 100).toFixed(2) : ""}`, ""].concat(cks.map(c => `[${c.st === "ok" ? "OK" : c.st === "warn" ? "CHECK" : "PROBLEM"}] ${c.area}: ${c.title}${c.n ? ` (${c.n})` : ""}${c.items.length ? "\n" + c.items.map(i => "   - " + i).join("\n") + (c.more ? `\n   - and ${c.more} more` : "") : ""}`)).join("\n"); }
+function lkHtml(){ lkTeamLoad(); let cks = []; try{ cks = lkChecks(); }catch(e){ console.error(e); return `<p class="tt-warn">The check couldn't finish: ${esc(e.message || String(e))}</p>`; } lkRan = Date.now(); window.lkLast = cks;
+  const n = k => cks.filter(c => c.st === k).length, areas = [...new Set(cks.map(c => c.area))], icon = {ok: "✓", warn: "!", bad: "✕"}, word = {ok: "Fine", warn: "Worth a look", bad: "Not connected"};
+  return `<div class="lk"><div class="lk-top"><div><h3 class="h5 mb-1">Is everything connected?</h3><p class="small text-body-secondary mb-0">This looks at your real timetable, learners, registers, cover and markbooks, and changes nothing. ${lkTeam ? "" : "Staff accounts are still being checked. "}</p></div><div class="lk-acts"><button type="button" class="btn btn-outline-secondary" data-lk="again">Check again</button><button type="button" class="btn btn-outline-secondary" data-lk="copy">Copy the report</button></div></div>
+    <div class="ovs-tiles"><div class="ovs-tile good"><b>${n("ok")}</b><span>fine</span></div><div class="ovs-tile${n("warn") ? "" : ""}"><b>${n("warn")}</b><span>worth a look</span></div><div class="ovs-tile${n("bad") ? " bad" : ""}"><b>${n("bad")}</b><span>not connected</span></div></div>
+    ${areas.map(a => `<section class="lk-area" aria-label="${esc(a)}"><h4 class="rg-h">${esc(a)}</h4><ul class="lk-list">${cks.filter(c => c.area === a).map(c => `<li class="lk-${c.st}"><span class="lk-ic" aria-hidden="true">${icon[c.st]}</span><div class="lk-body"><b>${esc(c.title)}</b> <span class="lk-st">${word[c.st]}${c.n ? `: ${c.n}` : ""}</span>${c.items.length ? `<ul class="lk-items">${c.items.map(i => `<li>${esc(i)}</li>`).join("")}${c.more ? `<li>and ${c.more} more</li>` : ""}</ul>` : ""}${c.st !== "ok" && c.fix ? `<p class="lk-fix">${esc(c.fix)}</p>` : ""}</div>${c.st !== "ok" && c.go ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-lk="go" data-v="${esc(c.go)}">Take me there</button>` : ""}</li>`).join("")}</ul></section>`).join("")}
+    <p class="rg-key small text-body-secondary">This checks the department you're in. It reads what's already loaded on this device, so groups that colleagues haven't shared can show as missing a list. Use Copy the report to paste the results into a message.</p></div>`; }
+if(typeof ttHtml === "function"){ const _ttHtml128 = ttHtml; ttHtml = function(){ if(!ttLead()){ if(ttS.tab === "links") ttS.tab = "mine"; return _ttHtml128.apply(this, arguments); }
+    const real = ttS.tab, ours = real === "links"; if(ours) ttS.tab = "cover"; let h; try{ h = _ttHtml128.apply(this, arguments); }finally{ ttS.tab = real; }
+    const btn = `<button type="button" role="tab" class="rg-tab" data-tt="tab" data-v="links" aria-selected="${ours}">Connections</button>`, cut = h.indexOf('</div><p class="rg-msg"'); if(cut > 0) h = h.slice(0, cut) + btn + h.slice(cut);
+    if(ours){ h = h.replace(/(data-v="cover") aria-selected="true"/, '$1 aria-selected="false"'); const i = h.indexOf('<div class="rg-body" role="tabpanel">'); let body = ""; try{ body = lkHtml(); }catch(e){ console.error(e); body = `<p class="tt-warn">Something went wrong drawing this.</p>`; } if(i > 0) h = h.slice(0, i) + `<div class="rg-body" role="tabpanel">${body}</div></div>`; }
+    return h; }; }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-lk]"); if(!t) return; const a = t.dataset.lk;
+  if(a === "again"){ lkTeamAt = 0; lkTeam = null; try{ glAt = 0; glPull(true); ttLoad(true); }catch{} toast("Checking again…"); setTimeout(() => { if(view === "timetable" && ttS.tab === "links") ttDraw('[data-lk="again"]'); }, 1800); return ttDraw('[data-lk="again"]'); }
+  if(a === "copy"){ const txt = lkText(window.lkLast || []); const done = () => toast("Copied. Paste it into a message."); try{ navigator.clipboard.writeText(txt).then(done, () => { lkShow(txt); }); }catch{ lkShow(txt); } return; }
+  if(a === "go"){ const v = t.dataset.v; if(v === "learners" || v === "markbook") return setView(v); ttS.tab = v; return ttDraw(`[data-tt="tab"][data-v="${v}"]`); } });
+function lkShow(txt){ const old = document.getElementById("lkTxt"); if(old) old.remove(); const at = document.querySelector(".lk-top"); if(at) at.insertAdjacentHTML("afterend", `<textarea id="lkTxt" class="form-control mb-3" rows="10" readonly aria-label="The report, to copy">${esc(txt)}</textarea>`); const el = document.getElementById("lkTxt"); if(el){ el.focus(); el.select(); } }
+if(typeof cmdItems === "function"){ const _ci128 = cmdItems; cmdItems = function(){ const r = _ci128.apply(this, arguments); try{ if(ttLead() && ttOn() && Array.isArray(r) && !r.some(x => x && x.t === "Connections check")) r.push({g: "Pages", t: "Connections check", s: "Is the timetable, register, cover and markbook joined up?", k: "", run: () => { ttS.tab = "links"; setView("timetable"); ttDraw(); }}); }catch{} return r; }; }
 /* ---------- student phone view (opened from the QR code) ---------- */
 function studentMode(id){
   document.querySelector(".wrap").hidden = true; $("#board").hidden = true; $("#fabBoard").hidden = true;
