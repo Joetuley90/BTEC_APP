@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.97, 8 Dec 2026: Student work: one shared Google Drive connection for all super admins). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.97.zip` and `crafticulum-release.zip`: the same files as one zip (4,517,209 bytes).
+- `crafticulum/`: every file of the current release (1.98, 8 Dec 2026: Save marked work to Google Drive from Second Marker: record, marked PDF and commented Word file into subject/level/unit/learner). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v1.98.zip` and `crafticulum-release.zip`: the same files as one zip (4,520,936 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

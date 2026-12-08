@@ -3080,4 +3080,16 @@ VERSION 1.97: STUDENT WORK IS ONE SHARED CONNECTION
   for all of them at once. Both are written to the security log.
 - Only drive.php, app.js and app.css changed.
 
+VERSION 1.98: SAVE MARKED WORK TO GOOGLE DRIVE (SUPER ADMINS)
+- Second Marker's export step has "Save all to Google Drive". It saves
+  the assessment record, the marked PDF and the Word file with comments
+  to: Crafticulum marked work / subject / level / unit / learner.
+- The app asks Google for one more permission, drive.file, which only
+  lets it write to files and folders it made itself. Students' work
+  stays read-only. PRESS CONNECT AGAIN in Student work and tick both
+  boxes, or saving is refused (browsing carries on working).
+- Saving again never overwrites: later copies get the date and time.
+- With anonymous learners the folder is the learner's number.
+- Only drive.php, app.js and app.css changed.
+
 NO CHANGES TO config.php
