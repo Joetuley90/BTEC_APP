@@ -2,8 +2,8 @@
 /*
  * Crafticulum: Google Drive, for looking at students' work (1.96). Super admins only, for now.
  *
- * A super admin connects their own Google account once and chooses one folder. From then on they can browse that folder
- * and what is inside it, open a file, and send it to Second Marker. It is read-only: nothing here can change, move or
+ * One super admin connects their Google account once and chooses one folder. From then on every super admin can browse that
+ * folder and what is inside it, open a file, and send it to Second Marker (1.97: one shared connection, not one each). It is read-only: nothing here can change, move or
  * delete anything in Drive. Every request checks that the file or folder asked for really is inside the chosen folder.
  * The sign-in tokens are kept encrypted in data/_drive and never sent to a browser. Files are passed straight through
  * to the super admin who asked and are not kept on this server.
@@ -22,8 +22,11 @@ function drDir(): string { $d = ccDataDir() . '/_drive'; if (!is_dir($d)) { @mkd
 function drKey(): string { $f = drDir() . '/.key'; $k = (string) @file_get_contents($f); if (strlen($k) !== 32) { $k = random_bytes(32); @file_put_contents($f, $k, LOCK_EX); @chmod($f, 0600); } return $k; }
 function drSeal(string $p): string { if ($p === '') return ''; $n = random_bytes(12); $tag = ''; $c = openssl_encrypt($p, 'aes-256-gcm', drKey(), OPENSSL_RAW_DATA, $n, $tag); return $c === false ? '' : 'v1:' . base64_encode($n . $tag . $c); }
 function drOpen(string $s): string { if (strncmp($s, 'v1:', 3) !== 0) return ''; $b = base64_decode(substr($s, 3), true); if (!is_string($b) || strlen($b) < 29) return ''; $p = openssl_decrypt(substr($b, 28), 'aes-256-gcm', drKey(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16)); return is_string($p) ? $p : ''; }
-function drFile(string $email): string { return drDir() . '/' . sha1(strtolower($email)) . '.json'; }
-function drLoad(string $email): array { $j = json_decode((string) @file_get_contents(drFile($email)), true); return is_array($j) ? $j : []; }
+/* 1.97: one connection for the whole site, shared by its super admins. A connection made in 1.96 (one file per person) is adopted the first time */
+function drFile(string $email = ''): string { return drDir() . '/shared.json'; }
+function drAdopt(): void { $f = drFile(); if (is_file($f)) return; $best = null; foreach (glob(drDir() . '/*.json') ?: [] as $o) { $j = json_decode((string) @file_get_contents($o), true); if (is_array($j) && !empty($j['refresh']) && (!$best || (int) ($j['at'] ?? 0) > (int) ($best[1]['at'] ?? 0))) $best = [$o, $j]; }
+    if ($best) { @file_put_contents($f, json_encode($best[1]), LOCK_EX); } foreach (glob(drDir() . '/*.json') ?: [] as $o) if ($o !== $f && $best) @unlink($o); }
+function drLoad(string $email): array { drAdopt(); $j = json_decode((string) @file_get_contents(drFile($email)), true); return is_array($j) ? $j : []; }
 function drSave(string $email, array $t): void { $t ? @file_put_contents(drFile($email), json_encode($t), LOCK_EX) : @unlink(drFile($email)); }
 function drRedirect(): string { return ccHereUrl() . 'drive.php?a=cb'; }
 function drHttp(string $method, string $url, ?array $form = null, string $bearer = ''): array {
@@ -72,12 +75,12 @@ if ($action === 'cb') {
     if (!$r['ok'] || empty($r['data']['access_token'])) { ccErr('integration', 'Google Drive would not finish connecting. ' . $r['error']); $page('Not connected', 'Google didn\'t accept it: ' . $r['error'] . ' Check this address is listed as a redirect URI in Google Cloud: ' . drRedirect(), false); }
     if (empty($r['data']['refresh_token'])) $page('Not connected', 'Google didn\'t give lasting access. Remove Crafticulum at myaccount.google.com/permissions, then press Connect again.', false);
     if (isset($r['data']['scope']) && strpos((string) $r['data']['scope'], 'drive.readonly') === false) $page('Not connected', 'The box to let Crafticulum see your Drive files wasn\'t ticked. Press Connect again and tick it.', false);
-    $t = drLoad($me['email']); $t['access'] = drSeal((string) $r['data']['access_token']); $t['refresh'] = drSeal((string) $r['data']['refresh_token']); $t['exp'] = time() + (int) ($r['data']['expires_in'] ?? 3000); $t['at'] = time(); drSave($me['email'], $t);
-    try { if (function_exists('ccSecEvent')) ccSecEvent((string) $me['email'], 'Google Drive connected'); } catch (\Throwable $x) {}
+    $t = drLoad($me['email']); $t['access'] = drSeal((string) $r['data']['access_token']); $t['refresh'] = drSeal((string) $r['data']['refresh_token']); $t['exp'] = time() + (int) ($r['data']['expires_in'] ?? 3000); $t['at'] = time(); $t['by'] = ['email' => (string) $me['email'], 'name' => (string) ($me['name'] ?? '')]; drSave($me['email'], $t);
+    try { if (function_exists('ccSecEvent')) ccSecEvent((string) $me['email'], 'Google Drive connected for all super admins'); } catch (\Throwable $x) {}
     header('Location: ' . ccAppUrl(true) . '#drive', true, 302); exit;
 }
-$known = (array) ($_SESSION['dr_known'] ?? []); $GLOBALS['drKnown'] = $known; session_write_close();
-function drRemember(): void { $n = (array) ($GLOBALS['drKnownNew'] ?? []); if (!$n) return; if (session_status() !== PHP_SESSION_ACTIVE) @session_start(); $k = (array) ($_SESSION['dr_known'] ?? []); foreach ($n as $id) $k[$id] = 1; if (count($k) > 600) $k = array_slice($k, -400, null, true); $_SESSION['dr_known'] = $k; session_write_close(); }
+$drRootNow = (string) ((drLoad('')['folder']['id'] ?? '')); $kn = (array) ($_SESSION['dr_known'] ?? []); $known = (($kn['root'] ?? '') === $drRootNow && $drRootNow !== '') ? (array) ($kn['ids'] ?? []) : []; $GLOBALS['drKnown'] = $known; $GLOBALS['drRootNow'] = $drRootNow; session_write_close();
+function drRemember(): void { $n = (array) ($GLOBALS['drKnownNew'] ?? []); if (!$n) return; if (session_status() !== PHP_SESSION_ACTIVE) @session_start(); $r = (string) ($GLOBALS['drRootNow'] ?? ''); $kn = (array) ($_SESSION['dr_known'] ?? []); $k = (($kn['root'] ?? '') === $r) ? (array) ($kn['ids'] ?? []) : []; foreach ($n as $id) $k[$id] = 1; if (count($k) > 600) $k = array_slice($k, -400, null, true); $_SESSION['dr_known'] = ['root' => $r, 'ids' => $k]; session_write_close(); }
 
 /* ---------- a file, passed straight through ---------- */
 if ($action === 'file') {
@@ -112,16 +115,16 @@ if (!$me) out(401, ['error' => 'login']); if (!$top) out(403, ['error' => 'noper
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['error' => 'post']);
 $body = json_decode((string) file_get_contents('php://input', false, null, 0, 20000) ?: '{}', true); if (!is_array($body)) $body = [];
 $email = (string) $me['email']; $t = drLoad($email);
-$status = function () use ($email) { $t = drLoad($email); return ['ready' => ccGoogleId() !== '' && ccGoogleSecret() !== '', 'connected' => !empty($t['refresh']), 'folder' => isset($t['folder']['id']) ? ['id' => (string) $t['folder']['id'], 'name' => (string) ($t['folder']['name'] ?? '')] : null, 'redirect' => drRedirect(), 'since' => (int) ($t['at'] ?? 0)]; };
+$status = function () use ($email) { $t = drLoad($email); return ['ready' => ccGoogleId() !== '' && ccGoogleSecret() !== '', 'connected' => !empty($t['refresh']), 'folder' => isset($t['folder']['id']) ? ['id' => (string) $t['folder']['id'], 'name' => (string) ($t['folder']['name'] ?? '')] : null, 'redirect' => drRedirect(), 'since' => (int) ($t['at'] ?? 0), 'by' => !empty($t['refresh']) ? (string) (($t['by']['name'] ?? '') ?: ($t['by']['email'] ?? '')) : '', 'mine' => !empty($t['refresh']) && strtolower((string) ($t['by']['email'] ?? $email)) === strtolower($email)]; };
 if ($action === 'status') out(200, $status());
-if ($action === 'off') { $rt = drOpen((string) ($t['refresh'] ?? '')); if ($rt !== '') drHttp('POST', drUrl('REVOKE'), ['token' => $rt]); drSave($email, []); try { if (function_exists('ccSecEvent')) ccSecEvent($email, 'Google Drive disconnected'); } catch (\Throwable $x) {} out(200, $status()); }
+if ($action === 'off') { $rt = drOpen((string) ($t['refresh'] ?? '')); if ($rt !== '') drHttp('POST', drUrl('REVOKE'), ['token' => $rt]); drSave($email, []); try { if (function_exists('ccSecEvent')) ccSecEvent($email, 'Google Drive disconnected for all super admins'); } catch (\Throwable $x) {} out(200, $status()); }
 $tok = drAccess($email); if ($tok === '') out(409, ['error' => 'connect', 'detail' => 'Google Drive needs connecting again.'] + $status());
 if ($action === 'folder') {
     if (array_key_exists('clear', $body)) { $t = drLoad($email); unset($t['folder']); drSave($email, $t); out(200, $status()); }
     $id = drId($body['id'] ?? ''); if ($id === '') out(400, ['error' => 'link', 'detail' => 'That doesn\'t look like a Drive folder link. Open the folder in Drive and copy the address from the top of the browser.']);
     $m = drMeta($tok, $id); if (!$m['ok']) out(400, ['error' => 'find', 'detail' => $m['code'] === 404 ? 'Google couldn\'t find that folder with the account you connected. Check it\'s shared with that account.' : $m['error']]);
     if (($m['data']['mimeType'] ?? '') !== DR_FOLDER || !empty($m['data']['trashed'])) out(400, ['error' => 'kind', 'detail' => 'That link is a file, not a folder.']);
-    $t = drLoad($email); $t['folder'] = ['id' => $id, 'name' => mb_substr((string) ($m['data']['name'] ?? 'Folder'), 0, 120)]; drSave($email, $t);
+    $t = drLoad($email); $t['folder'] = ['id' => $id, 'name' => mb_substr((string) ($m['data']['name'] ?? 'Folder'), 0, 120)]; $t['folderBy'] = $email; drSave($email, $t); try { if (function_exists('ccSecEvent')) ccSecEvent($email, 'Student work folder changed'); } catch (\Throwable $x) {}
     if (session_status() !== PHP_SESSION_ACTIVE) @session_start(); unset($_SESSION['dr_known']); session_write_close(); out(200, $status());
 }
 $root = (string) ($t['folder']['id'] ?? ''); if ($root === '') out(409, ['error' => 'folder', 'detail' => 'Choose a folder first.'] + $status());

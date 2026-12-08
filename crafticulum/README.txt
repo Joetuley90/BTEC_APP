@@ -3071,4 +3071,13 @@ VERSION 1.96: STUDENT WORK FROM GOOGLE DRIVE (SUPER ADMINS ONLY)
      use the site on; the app shows the exact one to copy).
   3. Admin, Site: make sure the Google client secret is saved.
 
+VERSION 1.97: STUDENT WORK IS ONE SHARED CONNECTION
+- Google Drive is now connected once for the site, not once per person.
+  One super admin connects and chooses the folder; every super admin
+  can then browse it and send files to Second Marker.
+- A connection made in 1.96 carries over by itself.
+- Any super admin can change the folder or disconnect, and it changes
+  for all of them at once. Both are written to the security log.
+- Only drive.php, app.js and app.css changed.
+
 NO CHANGES TO config.php
