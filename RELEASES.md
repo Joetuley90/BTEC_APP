@@ -3,6 +3,64 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.95 · 8 December 2026
+
+**Fix for "We couldn't load your account"**
+
+## What was going on
+
+It isn't the VPN. The page got through to the server fine, and the server answered with a real fault: `Call to undefined function ccTempUrl() (auth.php:580)`.
+
+That function lives in **auth-lib.php**. The error means the server was running a newer **auth.php** next to an older or incomplete **auth-lib.php**. Two ways that happens:
+
+- only some files from a zip were uploaded, or an upload was cut short
+- the server kept running a copy of the file it had remembered (PHP does this to be fast) after the file changed
+
+I checked the live site from here: both crafticulum.co.uk and your temporary address are serving **1.92**, so 1.93 and 1.94 haven't gone up yet either.
+
+## What 1.95 changes
+
+- **auth.php checks auth-lib.php is whole and current** before doing anything. If it isn't, it tells the server to forget its remembered copies, and the page retries by itself a few seconds later.
+- If the file really is incomplete, the message now says so in plain words: "auth-lib.php on the server is incomplete or from an older version. Upload auth-lib.php again from the latest zip."
+- **The temporary address built into the app is now** `https://active-gold-iguana.185-199-220-70.cpanel.site`. It was still the old hopeful-lime-horse one.
+
+## What to do
+
+1. Upload **every file** in `crafticulum-v1.95.zip`, overwriting. Not just the changed ones this time. There's no config.php in it, so your keys are safe.
+2. Open the site on the temporary address. If you see the error once, leave it: it retries by itself.
+3. Optional: if your config.php has `SITE_URL_TEMP` set to the hopeful-lime-horse address, change it to the active-gold-iguana one. Signing in works either way. It only affects links the app writes out.
+
+If it still fails after a full upload, the message will name the file and I'll know exactly what's wrong.
+
+## Also in this zip
+
+Everything from 1.93 (All departments for managers) and 1.94 (the Connections check), since the live site is on 1.92.
+
+## Tested
+
+Cut auth-lib.php short on the test server: the app answered with the new message and a 503, then loaded normally once the file was put back. Sign-in, security, timetable, register and connections suites re-run.
+
+### What was pushed
+
+- Commit `0dc3c89` on `main` (1 added, 10 changed, 1 removed).
+- Zip: `crafticulum-v1.95.zip`, 4,504,453 bytes, no `config.php` inside.
+- Build number: 195 (shown to people as 1.95).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.94.zip` |
+| added | `crafticulum-v1.95.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth-lib.php` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/config.example.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.94 · 6 December 2026
 
 **Connections: check everything is joined up, on the live site**
