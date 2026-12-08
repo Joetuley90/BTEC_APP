@@ -3,6 +3,82 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.96 · 8 December 2026
+
+**Student work from Google Drive (super admins only)**
+
+You asked for a way to get at a Google Drive folder of students' work, set up for super admins only for now, so files can be browsed, opened and sent into Second Marker.
+
+## What you get
+
+A new **Student work** link in the menu, under **Learners** next to Results and Second Marker, and in search (Ctrl K). Only super admins see it.
+
+1. **Connect Google Drive** with your Google account. It asks for read-only access.
+2. **Paste the link to one folder.** Everything inside it and its subfolders can be browsed. Nothing outside it can.
+3. **Browse.** Folders first, then files with their kind, size and date. Breadcrumbs to get back up, and Find to search the folder you're in.
+4. For each file:
+   - **Second Marker** (PDF, Word, Google Doc): fetches the file and attaches it in Second Marker. Choose the unit and learner as usual and it's waiting on the Submission step. A Google Doc is converted to Word on the way.
+   - **Open** (PDF, images, Google Docs, Slides and Sheets as PDF): opens in a new tab.
+   - **Download** for anything else.
+   - **In Drive** opens it in Google Drive itself.
+
+**Change folder** and **Disconnect** are at the bottom. Disconnect asks twice, forgets everything and tells Google to cancel the access.
+
+## What keeps it safe
+
+- **Read-only.** The app asks Google for read-only Drive access and nothing else. It can't change, move or delete anything.
+- **One folder.** The server checks every file and folder is inside your chosen folder before it answers. Asking for anything else is refused.
+- **Super admins only.** Managers, heads of department and teachers don't see it, and the server refuses them.
+- **Nothing is kept.** Files pass straight through to you and aren't stored on the site. Your Google tokens are kept encrypted on the server and never sent to a browser.
+- **Files that could run as a web page** (like .html) are download-only, never shown.
+- Learner names still don't go to the AI. A file sent to Second Marker goes through the same steps as one you upload by hand.
+
+## Setting it up (about five minutes, once)
+
+In the Google Cloud project your Google sign-in already uses:
+
+1. **APIs and services, Library:** find **Google Drive API** and press Enable.
+2. **Credentials, your OAuth client, Authorised redirect URIs:** add the address the app shows you when you open Student work. It ends in `drive.php?a=cb`. It's different for each address, so add it once from crafticulum.co.uk and once from the temporary address you use at work.
+3. In the app, **Admin, Site:** make sure the Google **client secret** is saved. If it isn't, Student work tells you.
+
+Then open Student work and press Connect.
+
+## Two things to know
+
+- **Google will say the app isn't verified.** That's normal for your own project. Press Advanced, then continue.
+- **If your Google consent screen is set to "Testing", Google ends the access after 7 days** and you'd need to press Connect again each week. Setting it to "In production" stops that (you still see the unverified warning, which is fine for just you). That's Google's rule as far as I know, so check what you see in practice.
+
+## Uploading
+
+There's a new file, **drive.php**, so use Admin, Updates, Check for updates, or upload every file from the zip. No config.php in it.
+
+## Not in this version
+
+It browses and opens. It doesn't yet match folders to your groups and learners, and it's for super admins only. Both can come later.
+
+## Tested
+
+32 new checks against a pretend Google Drive (pw193): connecting, saying no, bad links, browsing, Find, opening a PDF, a Google Doc arriving as Word in Second Marker, refusing anything outside the folder, refusing managers, teachers and signed-out visitors, phone layout and disconnecting. I couldn't test against real Google from here, so the first real connect is yours.
+
+### What was pushed
+
+- Commit `8309bee` on `main` (2 added, 7 changed, 1 removed).
+- Zip: `crafticulum-v1.96.zip`, 4,516,509 bytes, no `config.php` inside.
+- Build number: 196 (shown to people as 1.96).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.95.zip` |
+| added | `crafticulum-v1.96.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| added | `crafticulum/drive.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.95 · 8 December 2026
 
 **Fix for "We couldn't load your account"**
