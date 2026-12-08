@@ -3,6 +3,52 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.97 · 8 December 2026
+
+**Student work is one shared resource for all super admins**
+
+In 1.96 each super admin had to connect their own Google Drive and only saw their own folder. You wanted it the other way round: set it up once, and the other super admins just have it.
+
+## What changed
+
+- **One connection for the site.** One super admin connects Google Drive and chooses the folder. Every other super admin opens Student work and it's already there. They don't connect their own Google, and the folder doesn't need sharing with them in Drive.
+- **Your 1.96 connection carries over.** You don't need to connect again. The folder you chose becomes the shared one.
+- **It says who connected it** at the bottom: "Shared by all super admins. Connected by Joe."
+
+## Things to be aware of
+
+- **It runs on the Google account that connected it.** The other super admins see that folder through your access. So the folder has to be one your account can open, and if you ever disconnect, or Google ends the access, it stops for everyone until someone connects again.
+- **Any super admin can change the folder or disconnect.** It changes for all of them straight away, and the old folder is shut off at the same moment. Disconnect now warns that it's for everyone. Both are written to the security log with who did it.
+- **Still super admins only.** Managers, heads of department and teachers can't see or reach it.
+- **Still read-only, still one folder.** Nothing outside the chosen folder can be listed or opened by anyone.
+
+## Uploading
+
+Only **drive.php**, **app.js** and **app.css** changed (plus the version files). Use Admin, Updates, Check for updates. No config.php in the zip.
+
+## Tested
+
+41 checks (pw193), 9 of them new: a second super admin sees the folder without connecting, can browse and open, still can't reach outside it, a folder change applies to everyone and shuts the old one, there's one set of tokens, disconnect ends it for all, and a 1.96 connection carries over.
+
+### What was pushed
+
+- Commit `2bf102c` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.97.zip`, 4,517,209 bytes, no `config.php` inside.
+- Build number: 197 (shown to people as 1.97).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.96.zip` |
+| added | `crafticulum-v1.97.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.96 · 8 December 2026
 
 **Student work from Google Drive (super admins only)**
