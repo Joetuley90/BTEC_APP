@@ -3,6 +3,76 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.98 · 8 December 2026
+
+**Save marked work to Google Drive**
+
+You asked whether marked work could go up to Google Drive, in its own folder by subject, level, unit and student.
+
+## What you get
+
+On Second Marker's last step, next to the three download buttons, there's a fourth: **Save all to Google Drive**.
+
+One press builds the same three files and saves them:
+
+- the assessment record (Word)
+- the marked work (PDF)
+- the Word file with comments (when the work was a Word file)
+
+They go here, with folders made as needed:
+
+**Crafticulum marked work / Subject / Level / Unit / Learner**
+
+For example: `Crafticulum marked work / Esports / Level 2 / Unit 1: Esports Games, Teams and Tournaments / Sam Learner`
+
+When it's done it says where they went, with a link that opens the folder in Drive.
+
+## How it behaves
+
+- **Nothing is overwritten.** Save the same learner again and the new copies get the date and time on the end, next to the earlier ones.
+- **Anonymous marking is respected.** If learners are anonymous, the folder is the learner's number, not their name.
+- **If one file can't be built,** the others still save and it tells you which one was missed.
+- **It uses the shared connection,** so marked work from every super admin lands in the same Drive and the same tree.
+- Learner names go to your Google Drive as folder names, because that's what the folder is for. They still never go to the AI.
+
+## You need to connect once more
+
+Until now the app could only look at Drive. Saving needs one more permission, so:
+
+1. Open **Student work**. There's a note at the bottom: connect again and tick both boxes.
+2. Google shows two tick boxes this time. Tick both.
+
+Until you do, browsing carries on working and the Save button explains what's needed.
+
+**What the new permission allows:** only files and folders the app made itself. It still can't change, move or delete students' work or anything else in your Drive. That's why marked work goes into a folder the app creates (in My Drive) and not one you already had. Once it exists you can move it or share it with whoever needs it, and the app keeps saving into it.
+
+## Uploading
+
+Only **drive.php**, **app.js** and **app.css** changed. Use Admin, Updates, Check for updates. No config.php in the zip.
+
+## Tested
+
+11 new checks (pw194) running a learner right through Second Marker and saving: the three real files arrive, in the right five-deep folder, a second save adds dated copies, nothing is written outside the app's own folder, odd characters in names are cleaned, anonymous learners use the number, and anyone who isn't a super admin is refused. Plus 43 on browsing (pw193). All against a pretend Google Drive, so your first real save is the real test.
+
+### What was pushed
+
+- Commit `40a37ef` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.98.zip`, 4,520,936 bytes, no `config.php` inside.
+- Build number: 198 (shown to people as 1.98).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.97.zip` |
+| added | `crafticulum-v1.98.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.97 · 8 December 2026
 
 **Student work is one shared resource for all super admins**
