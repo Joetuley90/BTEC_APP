@@ -3056,4 +3056,19 @@ VERSION 1.95: "COULDN'T LOAD YOUR ACCOUNT" FIX
   signing in works either way).
 - UPLOAD EVERY FILE in the zip this time, not just the changed ones.
 
+VERSION 1.96: STUDENT WORK FROM GOOGLE DRIVE (SUPER ADMINS ONLY)
+- New file: drive.php. A super admin connects their own Google account,
+  chooses one Drive folder, and can browse it, open files and send a
+  PDF, Word file or Google Doc into Second Marker. Read-only.
+- It's in the menu as Student work (in the same group as Second Marker)
+  and in search. Nobody else sees it and the server refuses them.
+- Tokens are kept encrypted in data/_drive. Files are passed straight
+  through and not kept on the server.
+- TO SET UP, in the Google Cloud project your Google sign-in uses:
+  1. APIs and services, Library: enable "Google Drive API".
+  2. Credentials, your OAuth client, Authorised redirect URIs: add
+     https://YOUR-ADDRESS/drive.php?a=cb  (once for each address you
+     use the site on; the app shows the exact one to copy).
+  3. Admin, Site: make sure the Google client secret is saved.
+
 NO CHANGES TO config.php
