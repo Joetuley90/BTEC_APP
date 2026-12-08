@@ -19,6 +19,17 @@ declare(strict_types=1);
 if (!is_file(__DIR__ . '/config.php')) { header('Content-Type: application/json; charset=utf-8'); http_response_code(500); echo json_encode(['error' => 'config.php is missing.', 'setup' => true]); exit; }
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';
+/* 1.95: is the copy of auth-lib.php that PHP just loaded whole and current? If it's been half-uploaded, or the server is still running an old copy it
+   remembered (opcache), functions go missing and loading your account fails. Say exactly which, clear the server's memory of it, and let the page retry. */
+if (!defined('CC_LIB_END') || !function_exists('ccTempUrl') || !function_exists('ccSecHeaders')) {
+    $ccF = __DIR__ . '/auth-lib.php'; $ccSrc = (string) @file_get_contents($ccF); $ccWhole = strpos($ccSrc, 'const CC_LIB_END') !== false;
+    foreach (glob(__DIR__ . '/*.php') ?: [] as $ccP) { if (function_exists('opcache_invalidate')) @opcache_invalidate($ccP, true); } clearstatcache();
+    $ccD = $ccWhole ? 'The server was running an old remembered copy of auth-lib.php. It has been told to forget it, so this should clear by itself in a moment.'
+                    : 'auth-lib.php on the server is incomplete or from an older version (' . strlen($ccSrc) . ' bytes). Upload auth-lib.php again from the latest zip.';
+    @error_log('Crafticulum: ' . $ccD);
+    if (!headers_sent()) { http_response_code(503); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('Retry-After: 5'); }
+    echo json_encode(['error' => 'server', 'detail' => $ccD]); exit;
+}
 
 $action = $_GET['a'] ?? '';
 if (!in_array($action, ['ms_start', 'ms_cb', 'oidc_start', 'oidc_cb'], true)) { header('Content-Type: application/json; charset=utf-8'); }

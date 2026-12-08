@@ -173,7 +173,7 @@ SIGN IN WITH GOOGLE (optional, about 10 minutes)
 3. APIs & Services > Credentials > Create credentials > OAuth client ID.
    Type: Web application. Under Authorised JavaScript origins add your site's
    address with no folder and no slash at the end, e.g.
-   https://hopeful-lime-horse.185-199-220-70.cpanel.site
+   https://active-gold-iguana.185-199-220-70.cpanel.site
    No redirect URIs are needed. Press Create and copy the Client ID.
 4. In config.php set GOOGLE_CLIENT_ID to the Client ID.
 
@@ -183,7 +183,7 @@ SIGN IN WITH MICROSOFT (optional, about 10 minutes)
    any organisational directory and personal Microsoft accounts.
 2. Redirect URI: choose Web and enter your site's address followed by
    auth.php?a=ms_cb, e.g.
-   https://hopeful-lime-horse.185-199-220-70.cpanel.site/auth.php?a=ms_cb
+   https://active-gold-iguana.185-199-220-70.cpanel.site/auth.php?a=ms_cb
    (include the folder if Crafticulum is in one).
 3. Copy the Application (client) ID into MS_CLIENT_ID in config.php.
 4. Certificates & secrets > New client secret. Copy the Value (not the ID)
@@ -195,7 +195,7 @@ SIGN IN WITH OPENID CONNECT (optional: Okta, Auth0, Keycloak, OneLogin and other
 1. In your provider, create an application of type Web (OpenID Connect,
    authorisation code). Allow the scopes openid, email and profile.
 2. Sign-in redirect URI: your site's address followed by auth.php?a=oidc_cb, e.g.
-   https://hopeful-lime-horse.185-199-220-70.cpanel.site/auth.php?a=oidc_cb
+   https://active-gold-iguana.185-199-220-70.cpanel.site/auth.php?a=oidc_cb
 3. In config.php set:
      OIDC_ISSUER         the issuer URL, e.g. https://your-org.okta.com or
                          https://keycloak.example.com/realms/college
@@ -270,7 +270,7 @@ setup.php refuses to do anything once config.php exists.
 THE SITE'S ADDRESS
 ------------------
 Main address:       https://crafticulum.co.uk
-Temporary address:  https://hopeful-lime-horse.185-199-220-70.cpanel.site
+Temporary address:  https://active-gold-iguana.185-199-220-70.cpanel.site
 
 Both addresses open the same site. Links in emails and links given to students
 (lesson pages, class pages, quizzes, QR codes) use the main address as soon as
@@ -284,7 +284,7 @@ To change either address, use Settings, Site setup, Site address, or add these
 two lines to config.php:
 
   const SITE_URL = 'https://crafticulum.co.uk';
-  const SITE_URL_TEMP = 'https://hopeful-lime-horse.185-199-220-70.cpanel.site';
+  const SITE_URL_TEMP = 'https://active-gold-iguana.185-199-220-70.cpanel.site';
 
 An address saved in Settings is used before the one in config.php.
 
@@ -3043,5 +3043,17 @@ VERSION 1.94: CONNECTIONS, A CHECK YOU RUN ON YOUR OWN DATA
 - It changes nothing and names no learner. Copy the report gives plain
   text to paste into a message.
 - No server changes. Only app.js and app.css.
+
+VERSION 1.95: "COULDN'T LOAD YOUR ACCOUNT" FIX
+- auth.php now checks that the auth-lib.php the server loaded is whole
+  and current. If it isn't, it clears the server's remembered copy
+  (opcache), the page retries by itself, and the message names the file
+  to upload again if it really is incomplete.
+- The temporary address built in is now
+  https://active-gold-iguana.185-199-220-70.cpanel.site
+  If config.php has SITE_URL_TEMP set to the old hopeful-lime-horse
+  address, change it to this one (the only config.php edit, and optional:
+  signing in works either way).
+- UPLOAD EVERY FILE in the zip this time, not just the changed ones.
 
 NO CHANGES TO config.php

@@ -519,7 +519,7 @@ function ccTotpOk(string $secret, string $code): bool { $code = preg_replace('/\
    Links in emails and links given to students use the main address as soon as this same site answers there, and the address
    being used until then. Signing in always comes back to the address the person is on. */
 const CC_MAIN_URL = 'https://crafticulum.co.uk/';
-const CC_TEMP_URL = 'https://hopeful-lime-horse.185-199-220-70.cpanel.site/';
+const CC_TEMP_URL = 'https://active-gold-iguana.185-199-220-70.cpanel.site/';
 function ccUrlOk($u): string { $u = trim((string) $u); return preg_match('#^https?://[A-Za-z0-9.-]+(:\d+)?(/[^\s?\#]*)?$#', $u) ? rtrim($u, '/') . '/' : ''; }
 function ccMainUrl(): string { return ccUrlOk(ccConf('SITE_URL')) ?: CC_MAIN_URL; }
 function ccTempUrl(): string { return ccUrlOk(ccConf('SITE_URL_TEMP')) ?: CC_TEMP_URL; }
@@ -819,3 +819,5 @@ function ccSeen(string $email): void { if ($email === '') return; $fh = @fopen(c
 require_once __DIR__ . '/sec-lib.php';
 ccSecHeaders();
 if (!ccSameOrigin() && !in_array((string) ($_GET['a'] ?? ''), ['ms_cb', 'oidc_cb', 'g_cb'], true)) { http_response_code(403); header('Content-Type: application/json; charset=utf-8'); echo '{"error":"origin"}'; exit; }
+/* 1.95: the last line. auth.php checks it's here, so a half-uploaded or stale copy of this file is spotted and named instead of failing somewhere odd */
+const CC_LIB_END = 195;
