@@ -3106,4 +3106,10 @@ VERSION 1.99: MARKED WORK GOES BACK BESIDE THE ORIGINAL
   level / unit / learner, as in 1.98.
 - Only drive.php, app.js and app.css changed.
 
+VERSION 2.00: THE MARKED FOLDER HAS THE LEARNER'S ID
+- Marked work saved back to a learner's Drive folder now goes in
+  "Marked (their ID)", for example "Marked (12345678)". With no ID
+  entered it is plain "Marked", as in 1.99.
+- Only drive.php, app.js and app.css changed. No need to reconnect.
+
 NO CHANGES TO config.php

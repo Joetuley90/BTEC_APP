@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (1.99, 9 Dec 2026: Marked work goes back beside the original: Second Marker saves record, marked work and a copy of the original into a Marked folder in the learner's Drive folder). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v1.99.zip` and `crafticulum-release.zip`: the same files as one zip (4,522,435 bytes).
+- `crafticulum/`: every file of the current release (2.00, 9 Dec 2026: The Marked folder saved back to a learner's Drive folder now includes their ID). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v2.00.zip` and `crafticulum-release.zip`: the same files as one zip (4,522,825 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

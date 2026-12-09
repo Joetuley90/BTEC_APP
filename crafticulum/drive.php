@@ -144,17 +144,18 @@ function drChild(string $tok, string $parent, string $name, bool $folder): array
 function drMkdir(string $tok, string $parent, string $name): array { $r = drHttp('POST', drUrl('API') . '/files?' . http_build_query(['fields' => 'id,name,webViewLink', 'supportsAllDrives' => 'true']), null, $tok, ['name' => $name, 'mimeType' => DR_FOLDER] + ($parent !== '' ? ['parents' => [$parent]] : [])); return $r['ok'] ? $r['data'] : ['error' => $r['error']]; }
 function drDated(string $name): string { $d = (new DateTime('now', new DateTimeZone(@date_default_timezone_get() ?: 'UTC')))->format('j M Y H.i.s'); return preg_match('/\.[A-Za-z0-9]{1,5}$/', $name) ? preg_replace('/(\.[A-Za-z0-9]{1,5})$/', ' (' . $d . ')$1', $name) : $name . ' (' . $d . ')'; }
 /* 1.99: the "Marked" folder beside a learner's original file. The original must still be inside the chosen Student work folder */
-function drMarked(string $tok, array $t, string $from): array {
+function drMarkedName($sid): string { $sid = substr(preg_replace('/[^A-Za-z0-9_-]+/', '', (string) $sid), 0, 30); return $sid !== '' ? 'Marked (' . $sid . ')' : 'Marked'; }  /* 1.100: the learner's ID in the folder name */
+function drMarked(string $tok, array $t, string $from, string $sid = ''): array { $mn = drMarkedName($sid);
     $root = (string) ($t['folder']['id'] ?? ''); if ($root === '') out(409, ['error' => 'folder', 'detail' => 'Choose the Student work folder first.']);
     $m = drMeta($tok, $from); if (!$m['ok'] || !empty($m['data']['trashed']) || ($m['data']['mimeType'] ?? '') === DR_FOLDER || !drInside($tok, $from, $root, $m['data'])) out(403, ['error' => 'outside', 'detail' => 'The original file isn\'t in the Student work folder any more, so there\'s nowhere to save it back to.']);
     $par = (string) (($m['data']['parents'] ?? [])[0] ?? ''); if ($par === '') out(403, ['error' => 'outside', 'detail' => 'Google didn\'t say which folder the original is in.']);
     $pn = $par === $root ? (string) ($t['folder']['name'] ?? 'Folder') : (string) ((drMeta($tok, $par)['data']['name'] ?? '') ?: 'Folder');
-    $c = drChild($tok, $par, 'Marked', true); if (empty($c['id'])) { $c = drMkdir($tok, $par, 'Marked'); if (empty($c['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the Marked folder. ' . ($c['error'] ?? '')]); }
-    return [(string) $c['id'], [$pn, 'Marked'], $m['data']];
+    $c = drChild($tok, $par, $mn, true); if (empty($c['id'])) { $c = drMkdir($tok, $par, $mn); if (empty($c['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the Marked folder. ' . ($c['error'] ?? '')]); }
+    return [(string) $c['id'], [$pn, $mn], $m['data']];
 }
 $drNeedFull = fn() => out(409, ['error' => 'full', 'detail' => 'To save back into the learner\'s folder, Crafticulum needs full access to the connected Drive. Connect again and allow it.'] + $status());
 if ($action === 'copy') {
-    if (empty($t['full'])) $drNeedFull(); [$cur, $shown, $orig] = drMarked($tok, $t, drId($body['from'] ?? ''));
+    if (empty($t['full'])) $drNeedFull(); [$cur, $shown, $orig] = drMarked($tok, $t, drId($body['from'] ?? ''), (string) ($body['sid'] ?? ''));
     $name = drClean($orig['name'] ?? 'Original') ?: 'Original'; if (!empty(drChild($tok, $cur, $name, false)['id'])) $name = drDated($name);
     $r = drHttp('POST', drUrl('API') . '/files/' . rawurlencode((string) $orig['id']) . '/copy?' . http_build_query(['fields' => 'id,name,webViewLink', 'supportsAllDrives' => 'true']), null, $tok, ['name' => $name, 'parents' => [$cur]]);
     if (!$r['ok'] || empty($r['data']['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t copy the original. ' . $r['error']]);
@@ -168,7 +169,7 @@ if ($action === 'save') {
     if ((int) $f['size'] > DR_MAX) out(413, ['error' => 'big', 'detail' => 'That file is over 40 MB.']); $name = drClean($_POST['name'] ?? $f['name']); if ($name === '' || !preg_match('/\.(pdf|docx)$/i', $name)) out(400, ['error' => 'kind', 'detail' => 'Only PDF and Word files can be saved.']);
     $type = preg_match('/\.pdf$/i', $name) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     /* the app's own top folder: the one it made before if that's still there, otherwise a new one */
-    if ($from !== '') { [$cur, $shown] = drMarked($tok, $t, $from); } else {
+    if ($from !== '') { [$cur, $shown] = drMarked($tok, $t, $from, (string) ($_POST['sid'] ?? '')); } else {
     $top = (string) ($t['out'] ?? ''); if ($top !== '') { $m = drMeta($tok, $top); if (!$m['ok'] || !empty($m['data']['trashed']) || ($m['data']['mimeType'] ?? '') !== DR_FOLDER) $top = ''; }
     if ($top === '') { $n = drMkdir($tok, '', DR_OUT); if (empty($n['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the folder. ' . ($n['error'] ?? '')]); $top = (string) $n['id']; $t2 = drLoad($email); $t2['out'] = $top; drSave($email, $t2); }
     $cur = $top; foreach ($parts as $p) { $c = drChild($tok, $cur, $p, true); if (empty($c['id'])) { $c = drMkdir($tok, $cur, $p); if (empty($c['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the folder "' . $p . '". ' . ($c['error'] ?? '')]); } $cur = (string) $c['id']; }
