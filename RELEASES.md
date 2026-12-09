@@ -3,6 +3,64 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.00 · 9 December 2026
+
+**The Marked folder has the learner's ID**
+
+You asked for the student ID to be part of the Marked folder that's made when marked work goes back to Drive.
+
+## What changed
+
+The folder is now called **Marked (their ID)**, using the ID from Second Marker's learner details. For example:
+
+```
+Year 12 Media/
+  Teams essay.docx
+  Marked (12345678)/
+    12345678 - Sam Learner - BTEC Assessment Record.docx
+    12345678 - Sam Learner - marked.pdf
+    12345678 - Sam Learner - with comments.docx
+    Teams essay.docx
+```
+
+- If several learners' work sits in the same folder, each gets their own Marked folder.
+- Marking the same learner again reuses their folder and adds dated copies, as before.
+- If no ID has been entered, it falls back to plain **Marked**, and the note under the button suggests adding one.
+- Only letters, numbers, hyphens and underscores from the ID go into the folder name.
+
+A Marked folder made by 1.99 is left as it is. New saves go into the ID one.
+
+## Version number
+
+1.99 was followed by **2.00**. It's just the next number. Nothing big changed.
+
+## Uploading
+
+Only drive.php, app.js and app.css changed. Use Admin, Updates, Check for updates. No need to connect Google again.
+
+## Tested
+
+pw194, 21 checks, including the new folder name, the fallback to plain Marked with no ID, and stripping odd characters from an ID.
+
+### What was pushed
+
+- Commit `898ba98` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v2.00.zip`, 4,522,825 bytes, no `config.php` inside.
+- Build number: 200 (shown to people as 2.00).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.99.zip` |
+| added | `crafticulum-v2.00.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.99 · 9 December 2026
 
 **Marked work goes back beside the original**
