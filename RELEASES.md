@@ -3,6 +3,79 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.02 · 9 December 2026
+
+**The stuck Loading screen, properly fixed**
+
+2.01 didn't fix it. Your message showed why: the server's settings were already right (it checks for new files every time, and the app is allowed to clear its memory), yet it still ran an old copy of auth-lib.php. So the old copy isn't coming from where I thought, and asking the server to forget it was never going to work.
+
+## What 2.02 does instead
+
+It stops relying on the server getting this right.
+
+The shared code that every page loads now lives in files whose **names change whenever the code changes**: `cc-auth-….php`, `cc-sec-….php` and `cc-push-….php`, with a code on the end that's different for each version. Every page (auth.php, store.php and the rest) loads those names.
+
+A server can't be holding an old copy of a file name it has never seen. So whatever was keeping the old auth-lib.php alive, nothing loads that file any more, and the problem can't come back with future updates either.
+
+If something does still go wrong, the message now also says exactly which pieces were missing, which files were loaded and the PHP version, so I can see it straight away.
+
+## Getting it on
+
+Because the site is stuck, upload it by hand this once:
+
+1. In cPanel File Manager, upload `crafticulum-v2.02.zip` to the site's folder and extract it, overwriting.
+2. Check the three new `cc-` files are there next to auth.php.
+3. Reload the site.
+
+Do this on **both** addresses if they're separate folders: crafticulum.co.uk and the active-gold-iguana one. From here crafticulum.co.uk was answering normally and the temporary address was the one failing.
+
+After that, Admin, Updates works as normal. No config.php in the zip.
+
+## Tested
+
+Sign-in, security, Drive, Second Marker saving and the whole-app suite all pass with the new file names.
+
+### What was pushed
+
+- Commit `54fc280` on `main` (4 added, 27 changed, 1 removed).
+- Zip: `crafticulum-v2.02.zip`, 4,569,944 bytes, no `config.php` inside.
+- Build number: 202 (shown to people as 2.02).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v2.01.zip` |
+| added | `crafticulum-v2.02.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/ai.php` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/backup.php` |
+| changed | `crafticulum/billing.php` |
+| added | `crafticulum/cc-auth-ffac1dd6cf.php` |
+| added | `crafticulum/cc-push-ffac1dd6cf.php` |
+| added | `crafticulum/cc-sec-ffac1dd6cf.php` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/handin.php` |
+| changed | `crafticulum/inst.php` |
+| changed | `crafticulum/integrate.php` |
+| changed | `crafticulum/marker/api.php` |
+| changed | `crafticulum/money.php` |
+| changed | `crafticulum/photo.php` |
+| changed | `crafticulum/profile.php` |
+| changed | `crafticulum/register.php` |
+| changed | `crafticulum/roadmap.php` |
+| changed | `crafticulum/setup.php` |
+| changed | `crafticulum/share.php` |
+| changed | `crafticulum/speak.php` |
+| changed | `crafticulum/status.php` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/update.php` |
+| changed | `crafticulum/version.json` |
+
 ## 2.01 · 9 December 2026
 
 **No more stuck "Loading" after an update**
