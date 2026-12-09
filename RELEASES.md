@@ -3,6 +3,85 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.01 · 9 December 2026
+
+**No more stuck "Loading" after an update**
+
+You got the Loading screen again, with this behind it:
+
+> The server was running an old remembered copy of auth-lib.php…
+
+and sign-in and registering felt slow.
+
+## What was going on
+
+Your server keeps a remembered, ready-to-run copy of each PHP file so it's fast (PHP calls this opcache). After an update it kept running the **old** copy of auth-lib.php beside the **new** auth.php. The check I added in 1.95 spotted it and asked the server to forget the old copy, but your host doesn't let a site do that. So the page kept retrying every few seconds, which is the "takes forever".
+
+## What 2.01 changes
+
+- **Every PHP file now tells PHP to check for a newer copy before running.** This is a setting each file is allowed to change for itself, so the host doesn't need to allow anything. Once 2.01 is up, an update takes effect straight away.
+- **A new file, `.user.ini`,** sets the same thing for the whole site, as a backstop.
+- **If it still happens,** the message now also says what the server's settings are, so I can see exactly why.
+- **First sign-in on a new phone or computer is quicker.** The app used to reload itself once after signing in to clear another account's leftovers, even when there weren't any. Now it only reloads when there's something to clear.
+
+Locally, sign-in to the app being ready is about a seventh of a second. On your server the delay was the retrying, not the app.
+
+## Getting it on (this once)
+
+Admin, Updates may not open while it's stuck, so:
+
+1. Upload every file from `crafticulum-v2.01.zip` over the site in cPanel File Manager.
+2. **Include `.user.ini`.** It starts with a dot, so it's hidden: in File Manager press Settings (top right) and tick "Show hidden files".
+3. If it's still stuck after a minute, in cPanel go to **Select PHP Version** (or **MultiPHP Manager**), change the version and change it straight back, then save. That restarts PHP and clears every old copy.
+
+After that, future updates through Admin, Updates should apply cleanly. No config.php in the zip.
+
+## Tested
+
+The sign-in, security, Drive and suite checks all pass. The old-copy problem itself can't be recreated on the test server (it doesn't keep copies), so your upload is the real test.
+
+### What was pushed
+
+- Commit `c1d47a8` on `main` (2 added, 30 changed, 1 removed).
+- Zip: `crafticulum-v2.01.zip`, 4,525,282 bytes, no `config.php` inside.
+- Build number: 201 (shown to people as 2.01).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v2.00.zip` |
+| added | `crafticulum-v2.01.zip` |
+| changed | `crafticulum/.htaccess` |
+| added | `crafticulum/.user.ini` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/ai.php` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/auth.php` |
+| changed | `crafticulum/backup.php` |
+| changed | `crafticulum/billing.php` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/handin.php` |
+| changed | `crafticulum/inst.php` |
+| changed | `crafticulum/integrate.php` |
+| changed | `crafticulum/marker/api.php` |
+| changed | `crafticulum/money.php` |
+| changed | `crafticulum/page.php` |
+| changed | `crafticulum/photo.php` |
+| changed | `crafticulum/profile.php` |
+| changed | `crafticulum/register.php` |
+| changed | `crafticulum/roadmap.php` |
+| changed | `crafticulum/setup.php` |
+| changed | `crafticulum/share.php` |
+| changed | `crafticulum/speak.php` |
+| changed | `crafticulum/status.php` |
+| changed | `crafticulum/store.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/update-lib.php` |
+| changed | `crafticulum/update.php` |
+| changed | `crafticulum/version.json` |
+
 ## 2.00 · 9 December 2026
 
 **The Marked folder has the learner's ID**
