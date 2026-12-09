@@ -3092,4 +3092,18 @@ VERSION 1.98: SAVE MARKED WORK TO GOOGLE DRIVE (SUPER ADMINS)
 - With anonymous learners the folder is the learner's number.
 - Only drive.php, app.js and app.css changed.
 
+VERSION 1.99: MARKED WORK GOES BACK BESIDE THE ORIGINAL
+- Work opened from Student work and marked in Second Marker can be saved
+  back into the learner's own Drive folder, in a new "Marked" folder:
+  assessment record, marked PDF, Word file with comments, and a copy of
+  the original. Re-saving adds dated copies, nothing is overwritten.
+- Google only allows this with full Drive access, so the app now asks
+  for it. PRESS CONNECT AGAIN in Student work and allow it. drive.php
+  still never edits, moves or deletes anything; it only reads, makes
+  folders, uploads new files and copies, inside the chosen folder or its
+  own "Crafticulum marked work" folder.
+- Work loaded by hand still saves to Crafticulum marked work / subject /
+  level / unit / learner, as in 1.98.
+- Only drive.php, app.js and app.css changed.
+
 NO CHANGES TO config.php

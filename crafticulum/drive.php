@@ -16,7 +16,11 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';
 ccSession();
 $action = (string) ($_GET['a'] ?? '');
-const DR_SCOPE = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
+/* 1.99: full Drive access, so marked work can go back into the learner's own folder (Google only allows that with this one).
+   This file still only ever reads, makes folders, uploads new files and copies: it never edits, moves or deletes anything,
+   and every write is checked to be inside the chosen Student work folder or the app's own Crafticulum marked work folder. */
+const DR_SCOPE = 'https://www.googleapis.com/auth/drive';
+const DR_FULL = 'https://www.googleapis.com/auth/drive';
 const DR_OUT = 'Crafticulum marked work';
 const DR_FOLDER = 'application/vnd.google-apps.folder';
 const DR_MAX = 40 * 1024 * 1024;
@@ -78,8 +82,9 @@ if ($action === 'cb') {
     $r = drHttp('POST', drUrl('TOKEN'), ['grant_type' => 'authorization_code', 'code' => (string) $_GET['code'], 'redirect_uri' => drRedirect(), 'client_id' => ccGoogleId(), 'client_secret' => ccGoogleSecret()]);
     if (!$r['ok'] || empty($r['data']['access_token'])) { ccErr('integration', 'Google Drive would not finish connecting. ' . $r['error']); $page('Not connected', 'Google didn\'t accept it: ' . $r['error'] . ' Check this address is listed as a redirect URI in Google Cloud: ' . drRedirect(), false); }
     if (empty($r['data']['refresh_token'])) $page('Not connected', 'Google didn\'t give lasting access. Remove Crafticulum at myaccount.google.com/permissions, then press Connect again.', false);
-    if (isset($r['data']['scope']) && strpos((string) $r['data']['scope'], 'drive.readonly') === false) $page('Not connected', 'The box to let Crafticulum see your Drive files wasn\'t ticked. Press Connect again and tick it.', false);
-    $t = drLoad($me['email']); $t['access'] = drSeal((string) $r['data']['access_token']); $t['refresh'] = drSeal((string) $r['data']['refresh_token']); $t['exp'] = time() + (int) ($r['data']['expires_in'] ?? 3000); $t['at'] = time(); $t['write'] = strpos((string) ($r['data']['scope'] ?? ''), 'drive.file') !== false; if (empty($t['write'])) unset($t['out']); $t['by'] = ['email' => (string) $me['email'], 'name' => (string) ($me['name'] ?? '')]; drSave($me['email'], $t);
+    $sc = isset($r['data']['scope']) ? preg_split('/\s+/', (string) $r['data']['scope']) : [DR_FULL]; $full = in_array(DR_FULL, $sc, true);
+    if (!$full && !in_array('https://www.googleapis.com/auth/drive.readonly', $sc, true)) $page('Not connected', 'The box to let Crafticulum see your Drive files wasn\'t ticked. Press Connect again and tick it.', false);
+    $t = drLoad($me['email']); $t['access'] = drSeal((string) $r['data']['access_token']); $t['refresh'] = drSeal((string) $r['data']['refresh_token']); $t['exp'] = time() + (int) ($r['data']['expires_in'] ?? 3000); $t['at'] = time(); $t['full'] = $full; $t['write'] = $full || in_array('https://www.googleapis.com/auth/drive.file', $sc, true); if (empty($t['write'])) unset($t['out']); $t['by'] = ['email' => (string) $me['email'], 'name' => (string) ($me['name'] ?? '')]; drSave($me['email'], $t);
     try { if (function_exists('ccSecEvent')) ccSecEvent((string) $me['email'], 'Google Drive connected for all super admins'); } catch (\Throwable $x) {}
     header('Location: ' . ccAppUrl(true) . '#drive', true, 302); exit;
 }
@@ -119,7 +124,7 @@ if (!$me) out(401, ['error' => 'login']); if (!$top) out(403, ['error' => 'noper
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['error' => 'post']);
 $body = $action === 'save' ? [] : json_decode((string) file_get_contents('php://input', false, null, 0, 20000) ?: '{}', true); if (!is_array($body)) $body = [];
 $email = (string) $me['email']; $t = drLoad($email);
-$status = function () use ($email) { $t = drLoad($email); return ['ready' => ccGoogleId() !== '' && ccGoogleSecret() !== '', 'connected' => !empty($t['refresh']), 'folder' => isset($t['folder']['id']) ? ['id' => (string) $t['folder']['id'], 'name' => (string) ($t['folder']['name'] ?? '')] : null, 'redirect' => drRedirect(), 'since' => (int) ($t['at'] ?? 0), 'by' => !empty($t['refresh']) ? (string) (($t['by']['name'] ?? '') ?: ($t['by']['email'] ?? '')) : '', 'write' => !empty($t['refresh']) && !empty($t['write']), 'outName' => DR_OUT, 'mine' => !empty($t['refresh']) && strtolower((string) ($t['by']['email'] ?? $email)) === strtolower($email)]; };
+$status = function () use ($email) { $t = drLoad($email); return ['ready' => ccGoogleId() !== '' && ccGoogleSecret() !== '', 'connected' => !empty($t['refresh']), 'folder' => isset($t['folder']['id']) ? ['id' => (string) $t['folder']['id'], 'name' => (string) ($t['folder']['name'] ?? '')] : null, 'redirect' => drRedirect(), 'since' => (int) ($t['at'] ?? 0), 'by' => !empty($t['refresh']) ? (string) (($t['by']['name'] ?? '') ?: ($t['by']['email'] ?? '')) : '', 'write' => !empty($t['refresh']) && !empty($t['write']), 'full' => !empty($t['refresh']) && !empty($t['full']), 'outName' => DR_OUT, 'mine' => !empty($t['refresh']) && strtolower((string) ($t['by']['email'] ?? $email)) === strtolower($email)]; };
 if ($action === 'status') out(200, $status());
 if ($action === 'off') { $rt = drOpen((string) ($t['refresh'] ?? '')); if ($rt !== '') drHttp('POST', drUrl('REVOKE'), ['token' => $rt]); drSave($email, []); try { if (function_exists('ccSecEvent')) ccSecEvent($email, 'Google Drive disconnected for all super admins'); } catch (\Throwable $x) {} out(200, $status()); }
 $tok = drAccess($email); if ($tok === '') out(409, ['error' => 'connect', 'detail' => 'Google Drive needs connecting again.'] + $status());
@@ -137,22 +142,43 @@ function drQ(string $v): string { return str_replace(['\\', "'"], ['\\\\', "\\'"
 function drChild(string $tok, string $parent, string $name, bool $folder): array { $q = "name = '" . drQ($name) . "' and '" . $parent . "' in parents and trashed = false and mimeType " . ($folder ? '=' : '!=') . " '" . DR_FOLDER . "'";
     $r = drHttp('GET', drUrl('API') . '/files?' . http_build_query(['q' => $q, 'fields' => 'files(id,name,webViewLink)', 'pageSize' => '5', 'supportsAllDrives' => 'true', 'includeItemsFromAllDrives' => 'true']), null, $tok); return (array) (($r['data']['files'] ?? [])[0] ?? []); }
 function drMkdir(string $tok, string $parent, string $name): array { $r = drHttp('POST', drUrl('API') . '/files?' . http_build_query(['fields' => 'id,name,webViewLink', 'supportsAllDrives' => 'true']), null, $tok, ['name' => $name, 'mimeType' => DR_FOLDER] + ($parent !== '' ? ['parents' => [$parent]] : [])); return $r['ok'] ? $r['data'] : ['error' => $r['error']]; }
+function drDated(string $name): string { $d = (new DateTime('now', new DateTimeZone(@date_default_timezone_get() ?: 'UTC')))->format('j M Y H.i.s'); return preg_match('/\.[A-Za-z0-9]{1,5}$/', $name) ? preg_replace('/(\.[A-Za-z0-9]{1,5})$/', ' (' . $d . ')$1', $name) : $name . ' (' . $d . ')'; }
+/* 1.99: the "Marked" folder beside a learner's original file. The original must still be inside the chosen Student work folder */
+function drMarked(string $tok, array $t, string $from): array {
+    $root = (string) ($t['folder']['id'] ?? ''); if ($root === '') out(409, ['error' => 'folder', 'detail' => 'Choose the Student work folder first.']);
+    $m = drMeta($tok, $from); if (!$m['ok'] || !empty($m['data']['trashed']) || ($m['data']['mimeType'] ?? '') === DR_FOLDER || !drInside($tok, $from, $root, $m['data'])) out(403, ['error' => 'outside', 'detail' => 'The original file isn\'t in the Student work folder any more, so there\'s nowhere to save it back to.']);
+    $par = (string) (($m['data']['parents'] ?? [])[0] ?? ''); if ($par === '') out(403, ['error' => 'outside', 'detail' => 'Google didn\'t say which folder the original is in.']);
+    $pn = $par === $root ? (string) ($t['folder']['name'] ?? 'Folder') : (string) ((drMeta($tok, $par)['data']['name'] ?? '') ?: 'Folder');
+    $c = drChild($tok, $par, 'Marked', true); if (empty($c['id'])) { $c = drMkdir($tok, $par, 'Marked'); if (empty($c['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the Marked folder. ' . ($c['error'] ?? '')]); }
+    return [(string) $c['id'], [$pn, 'Marked'], $m['data']];
+}
+$drNeedFull = fn() => out(409, ['error' => 'full', 'detail' => 'To save back into the learner\'s folder, Crafticulum needs full access to the connected Drive. Connect again and allow it.'] + $status());
+if ($action === 'copy') {
+    if (empty($t['full'])) $drNeedFull(); [$cur, $shown, $orig] = drMarked($tok, $t, drId($body['from'] ?? ''));
+    $name = drClean($orig['name'] ?? 'Original') ?: 'Original'; if (!empty(drChild($tok, $cur, $name, false)['id'])) $name = drDated($name);
+    $r = drHttp('POST', drUrl('API') . '/files/' . rawurlencode((string) $orig['id']) . '/copy?' . http_build_query(['fields' => 'id,name,webViewLink', 'supportsAllDrives' => 'true']), null, $tok, ['name' => $name, 'parents' => [$cur]]);
+    if (!$r['ok'] || empty($r['data']['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t copy the original. ' . $r['error']]);
+    out(200, ['ok' => true, 'name' => (string) ($r['data']['name'] ?? $name), 'folder' => 'https://drive.google.com/drive/folders/' . $cur, 'path' => $shown]);
+}
 if ($action === 'save') {
-    if (empty($t['write'])) out(409, ['error' => 'write', 'detail' => 'Google Drive is connected for looking only. Connect it again and tick the box that lets Crafticulum save files it creates.'] + $status());
-    $parts = array_values(array_filter(array_map('drClean', (array) json_decode((string) ($_POST['path'] ?? '[]'), true)), fn($x) => $x !== '' && !preg_match('/^[.\s]+$/', $x))); if (count($parts) < 1 || count($parts) > 6) out(400, ['error' => 'path', 'detail' => 'The folder for this work couldn\'t be worked out. Check the unit and learner are filled in.']);
+    if (empty($t['write'])) out(409, ['error' => 'write', 'detail' => 'Google Drive is connected for looking only. Connect it again and allow Crafticulum to save files.'] + $status());
+    $from = drId($_POST['from'] ?? ''); if ($from !== '' && empty($t['full'])) $drNeedFull();
+    $parts = array_values(array_filter(array_map('drClean', (array) json_decode((string) ($_POST['path'] ?? '[]'), true)), fn($x) => $x !== '' && !preg_match('/^[.\s]+$/', $x))); if ($from === '' && (count($parts) < 1 || count($parts) > 6)) out(400, ['error' => 'path', 'detail' => 'The folder for this work couldn\'t be worked out. Check the unit and learner are filled in.']);
     $f = $_FILES['file'] ?? null; if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $f['tmp_name'])) out(400, ['error' => 'file', 'detail' => 'The file didn\'t arrive. It may be too big for this server.']);
     if ((int) $f['size'] > DR_MAX) out(413, ['error' => 'big', 'detail' => 'That file is over 40 MB.']); $name = drClean($_POST['name'] ?? $f['name']); if ($name === '' || !preg_match('/\.(pdf|docx)$/i', $name)) out(400, ['error' => 'kind', 'detail' => 'Only PDF and Word files can be saved.']);
     $type = preg_match('/\.pdf$/i', $name) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     /* the app's own top folder: the one it made before if that's still there, otherwise a new one */
+    if ($from !== '') { [$cur, $shown] = drMarked($tok, $t, $from); } else {
     $top = (string) ($t['out'] ?? ''); if ($top !== '') { $m = drMeta($tok, $top); if (!$m['ok'] || !empty($m['data']['trashed']) || ($m['data']['mimeType'] ?? '') !== DR_FOLDER) $top = ''; }
     if ($top === '') { $n = drMkdir($tok, '', DR_OUT); if (empty($n['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the folder. ' . ($n['error'] ?? '')]); $top = (string) $n['id']; $t2 = drLoad($email); $t2['out'] = $top; drSave($email, $t2); }
     $cur = $top; foreach ($parts as $p) { $c = drChild($tok, $cur, $p, true); if (empty($c['id'])) { $c = drMkdir($tok, $cur, $p); if (empty($c['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t make the folder "' . $p . '". ' . ($c['error'] ?? '')]); } $cur = (string) $c['id']; }
+    $shown = array_merge([DR_OUT], $parts); }
     /* never write over an earlier copy: a second save of the same name gets the date and time */
     if (!empty(drChild($tok, $cur, $name, false)['id'])) { $tz = new DateTimeZone(@date_default_timezone_get() ?: 'UTC'); $name = preg_replace('/(\.[A-Za-z]+)$/', ' (' . (new DateTime('now', $tz))->format('j M Y H.i.s') . ')$1', $name); }
     $bnd = 'cc' . bin2hex(random_bytes(12)); $body = "--$bnd\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" . json_encode(['name' => $name, 'parents' => [$cur]], JSON_UNESCAPED_UNICODE) . "\r\n--$bnd\r\nContent-Type: $type\r\n\r\n" . file_get_contents((string) $f['tmp_name']) . "\r\n--$bnd--";
     $r = drHttp('POST', drUrl('UPLOAD') . '/files?' . http_build_query(['uploadType' => 'multipart', 'fields' => 'id,name,webViewLink', 'supportsAllDrives' => 'true']), null, $tok, null, ['multipart/related; boundary=' . $bnd, $body]);
     if (!$r['ok'] || empty($r['data']['id'])) out(502, ['error' => 'google', 'detail' => 'Google wouldn\'t take the file. ' . $r['error']]);
-    out(200, ['ok' => true, 'name' => (string) ($r['data']['name'] ?? $name), 'link' => (string) ($r['data']['webViewLink'] ?? ''), 'folder' => 'https://drive.google.com/drive/folders/' . $cur, 'path' => array_merge([DR_OUT], $parts)]);
+    out(200, ['ok' => true, 'name' => (string) ($r['data']['name'] ?? $name), 'link' => (string) ($r['data']['webViewLink'] ?? ''), 'folder' => 'https://drive.google.com/drive/folders/' . $cur, 'path' => $shown]);
 }
 $root = (string) ($t['folder']['id'] ?? ''); if ($root === '') out(409, ['error' => 'folder', 'detail' => 'Choose a folder first.'] + $status());
 if ($action === 'list') {
