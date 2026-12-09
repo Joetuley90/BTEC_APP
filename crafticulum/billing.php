@@ -17,7 +17,7 @@ header('X-Content-Type-Options: nosniff');
 function out(int $code, array $data): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 if (!is_file(__DIR__ . '/config.php')) out(500, ['error' => 'setup']);
 require __DIR__ . '/config.php';
-require __DIR__ . '/auth-lib.php';
+require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 
 $action = (string) ($_GET['a'] ?? '');
 $raw = (string) file_get_contents('php://input', false, null, 0, 400000);

@@ -19,7 +19,7 @@ if (!is_file(__DIR__ . '/config.php')) {
     echo json_encode(['error' => 'config.php is missing. Copy config.example.php to config.php and add your API key and password.']); exit;
 }
 require __DIR__ . '/config.php';
-require __DIR__ . '/auth-lib.php';
+require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');

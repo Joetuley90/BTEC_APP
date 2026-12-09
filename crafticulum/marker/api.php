@@ -19,7 +19,7 @@ function out(int $code, array $data): void { http_response_code($code); echo jso
 function fail(int $code, string $msg): void { out($code, ['error' => ['message' => $msg]]); }
 if (!is_file(__DIR__ . '/../config.php')) fail(500, 'Crafticulum isn\'t set up yet.');
 require __DIR__ . '/../config.php';
-require __DIR__ . '/../auth-lib.php';
+require __DIR__ . '/../cc-auth-ffac1dd6cf.php';
 @ini_set('memory_limit', '512M');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'Use POST.');
 ccSession();

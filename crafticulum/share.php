@@ -38,7 +38,7 @@ $teacherActions = ['publish', 'unpublish', 'results', 'clear', 'settings', 'list
 $isTeacher = false;
 $me = null;
 if (in_array($action, $teacherActions, true)) {
-    require __DIR__ . '/auth-lib.php';
+    require __DIR__ . '/cc-auth-ffac1dd6cf.php';
     ccSession();
     $me = ccMe();
     if (!$me) out(401, ['error' => 'sign_in']);
@@ -276,7 +276,7 @@ if ($action === 'get') {
         $d['open'] = !empty($s['open']);
     }
     // the page carries the name, logo and colour of the institution whose teacher shared it
-    if (!function_exists('ccSite')) require __DIR__ . '/auth-lib.php';
+    if (!function_exists('ccSite')) require __DIR__ . '/cc-auth-ffac1dd6cf.php';
     $site = null; if (function_exists('ccSite')) { $acc = ccAccounts(); $sd = (string) ($s['dept'] ?? ''); $site = ccSite($acc, $sd !== '' && isset($acc['depts'][$sd]) ? ccCollegeOf($acc, $sd) : null); unset($site['conf']); }
     out(200, ['kind' => $s['kind'], 'data' => $d, 'updatedAt' => $s['updatedAt'] ?? 0, 'site' => $site]);
 }

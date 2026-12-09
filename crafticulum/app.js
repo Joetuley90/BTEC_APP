@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [202, "The stuck Loading screen, properly fixed", "The shared server files now get a new name whenever they change, so a server can never run an old remembered copy of them again."],
   [201, "Faster, steadier sign-in after an update", "Fixes the stuck Loading screen after an update, where the server kept running an old copy of a file. First sign-in on a new device is quicker too."],
   [200, "The Marked folder has the learner's ID", "Marked work saved back to a learner's Drive folder now goes in Marked (their ID), so two learners in one folder never share a Marked folder."],
   [199, "Marked work goes back beside the original", "When work came from Student work, Second Marker saves the assessment record, the marked work and a copy of the original into a new Marked folder in the learner's own Drive folder."],

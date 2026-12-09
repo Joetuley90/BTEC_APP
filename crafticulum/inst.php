@@ -8,7 +8,7 @@ declare(strict_types=1);
 @ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { http_response_code(500); exit; }
 require __DIR__ . '/config.php';
-require __DIR__ . '/auth-lib.php';
+require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 require __DIR__ . '/inst-lib.php';
 @ini_set('display_errors', '0');   // nothing but the answer goes out
 header('Content-Type: application/json; charset=utf-8'); header('X-Content-Type-Options: nosniff');

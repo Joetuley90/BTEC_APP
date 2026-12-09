@@ -20,7 +20,7 @@ require __DIR__ . '/config.php';
 
 function out(int $code, array $data): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_SLASHES); exit; }
 
-require __DIR__ . '/auth-lib.php';
+require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 
 $base = __DIR__ . '/data';
 $bdir = $base . '/backups';

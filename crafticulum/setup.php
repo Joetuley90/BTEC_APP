@@ -32,7 +32,7 @@ $php = "<?php\n/*\n * Crafticulum settings. Made by the first-time setup on " . 
 $fh = @fopen($cfg, 'x');   // fails if someone else got there first
 if (!$fh) out(403, ['error' => 'done']);
 fwrite($fh, $php); fclose($fh); @chmod($cfg, 0600);
-require $cfg; require __DIR__ . '/auth-lib.php';
+require $cfg; require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 ccEnsureData();
 $a = ccAccounts();
 $id = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($dept !== '' ? $dept : 'main')), '-') ?: 'main'; $id = substr($id, 0, 24);

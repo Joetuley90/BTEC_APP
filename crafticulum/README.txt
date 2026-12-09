@@ -3121,4 +3121,14 @@ VERSION 2.01: NO MORE STUCK "LOADING" AFTER AN UPDATE
 - First sign-in on a phone or computer no longer reloads the whole app
   when there's nothing from another account to clear.
 
+VERSION 2.02: THE STUCK LOADING SCREEN, PROPERLY FIXED
+- 2.01 didn't stop your server running an old copy of auth-lib.php.
+  Now the shared code lives in files whose names change whenever the
+  code does (cc-auth-....php, cc-sec-....php, cc-push-....php), and every
+  page loads those. A server can't have an old copy of a file name it
+  has never seen, so this can't happen again.
+- Old cc-....php files from earlier versions can be left; nothing uses
+  them. auth-lib.php, sec-lib.php and push-lib.php are still in the zip
+  but nothing loads them any more.
+
 NO CHANGES TO config.php

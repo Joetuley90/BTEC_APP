@@ -7,7 +7,7 @@ declare(strict_types=1);
 @ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { http_response_code(503); echo 'Not set up yet.'; exit; }
 require __DIR__ . '/config.php';
-require __DIR__ . '/auth-lib.php';
+require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 $action = (string) ($_GET['a'] ?? '');
 $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 function stChecks(): array {
