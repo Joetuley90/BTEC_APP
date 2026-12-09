@@ -3,6 +3,79 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 1.99 · 9 December 2026
+
+**Marked work goes back beside the original**
+
+You wanted marked work from Student work to go back into the learner's own Drive folder, in a new folder called **Marked**, with the assessment record, the marked work and the original file.
+
+## What happens now
+
+Open a learner's work from **Student work**, send it to **Second Marker**, mark it as usual. On the last step the Drive button now reads **Save to the learner's Drive folder**, and says exactly where it'll go.
+
+One press, and next to the learner's work you get:
+
+```
+Year 12 Media/
+  Teams essay.docx          ← the original, untouched
+  Marked/
+    … BTEC Assessment Record.docx
+    … marked.pdf
+    … with comments.docx    (when the work was a Word file)
+    Teams essay.docx        ← a copy of the original
+```
+
+- **Marked** is made the first time and reused after that.
+- **The original is copied, not moved.** It stays where the learner left it. A Google Doc is copied as a Google Doc.
+- **Nothing is overwritten.** Save again and every file gets a dated copy beside the first.
+- If you load a file by hand rather than from Student work, it saves to the 1.98 tree as before: Crafticulum marked work / subject / level / unit / learner.
+
+## You need to connect once more, and here's why
+
+Google only lets an app put files into a folder it didn't create if it has **full access** to the Drive. The narrower permission from 1.98 can't do this, however it's set up. So:
+
+1. Open **Student work**. The note at the bottom says to connect again.
+2. Google will ask to let Crafticulum "see, edit, create and delete all your Google Drive files". Allow it.
+
+Until you do, browsing and the 1.98 tree carry on working, and the button explains what's needed.
+
+**What the app actually does with that access** is the same small set of things as before, and the server checks every one:
+
+- it reads files inside the chosen Student work folder
+- it makes folders and uploads new files, only inside that folder or its own Crafticulum marked work folder
+- it copies the original into Marked
+
+It never edits, moves, renames or deletes anything. There's no code in it to do that. Every save is checked to come from a file still inside the Student work folder, so it can't be pointed anywhere else.
+
+It's still super admins only, on the one shared connection.
+
+## Uploading
+
+Only **drive.php**, **app.js** and **app.css** changed. Use Admin, Updates, Check for updates. No config.php in the zip.
+
+## Tested
+
+8 new checks (pw194, 20 in all): the button and note change for work from Student work, all four files land in one Marked folder beside the original, a second save reuses it with dated copies, the original is copied (twice, never changed), a Google Doc stays a Google Doc, a file outside the folder can't be used to write anywhere, a 1.98 connection is told to reconnect and nothing is written, and a file loaded by hand still goes to the 1.98 tree. Against a pretend Google Drive, so your first real save is the real test.
+
+### What was pushed
+
+- Commit `35702e9` on `main` (1 added, 8 changed, 1 removed).
+- Zip: `crafticulum-v1.99.zip`, 4,522,435 bytes, no `config.php` inside.
+- Build number: 199 (shown to people as 1.99).
+
+| | File |
+|---|---|
+| changed | `README.md` |
+| changed | `crafticulum-release.zip` |
+| removed | `crafticulum-v1.98.zip` |
+| added | `crafticulum-v1.99.zip` |
+| changed | `crafticulum/README.txt` |
+| changed | `crafticulum/app.html` |
+| changed | `crafticulum/app.js` |
+| changed | `crafticulum/drive.php` |
+| changed | `crafticulum/sw.js` |
+| changed | `crafticulum/version.json` |
+
 ## 1.98 · 8 December 2026
 
 **Save marked work to Google Drive**
