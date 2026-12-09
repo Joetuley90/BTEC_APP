@@ -8,6 +8,7 @@
  * Nothing private is used: only what is already on the public pages.
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 header('X-Content-Type-Options: nosniff');
 $p = (string) ($_GET['p'] ?? '');
 $dir = __DIR__;

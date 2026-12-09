@@ -16,6 +16,7 @@
  *   deptadd, deptset, deptdel                                        (super admins)
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { header('Content-Type: application/json; charset=utf-8'); http_response_code(500); echo json_encode(['error' => 'config.php is missing.', 'setup' => true]); exit; }
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';
@@ -23,8 +24,8 @@ require __DIR__ . '/auth-lib.php';
    remembered (opcache), functions go missing and loading your account fails. Say exactly which, clear the server's memory of it, and let the page retry. */
 if (!defined('CC_LIB_END') || !function_exists('ccTempUrl') || !function_exists('ccSecHeaders')) {
     $ccF = __DIR__ . '/auth-lib.php'; $ccSrc = (string) @file_get_contents($ccF); $ccWhole = strpos($ccSrc, 'const CC_LIB_END') !== false;
-    foreach (glob(__DIR__ . '/*.php') ?: [] as $ccP) { if (function_exists('opcache_invalidate')) @opcache_invalidate($ccP, true); } clearstatcache();
-    $ccD = $ccWhole ? 'The server was running an old remembered copy of auth-lib.php. It has been told to forget it, so this should clear by itself in a moment.'
+    foreach (glob(__DIR__ . '/*.php') ?: [] as $ccP) { if (function_exists('opcache_invalidate')) @opcache_invalidate($ccP, true); } if (function_exists('opcache_reset')) @opcache_reset(); clearstatcache();
+    $ccD = $ccWhole ? 'The server was running an old remembered copy of auth-lib.php. It has been told to forget it, so this should clear by itself in a moment. (opcache: timestamps ' . ini_get('opcache.validate_timestamps') . ', every ' . ini_get('opcache.revalidate_freq') . 's, api ' . (ini_get('opcache.restrict_api') ? 'restricted' : 'open') . ')'
                     : 'auth-lib.php on the server is incomplete or from an older version (' . strlen($ccSrc) . ' bytes). Upload auth-lib.php again from the latest zip.';
     @error_log('Crafticulum: ' . $ccD);
     if (!headers_sent()) { http_response_code(503); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('Retry-After: 5'); }

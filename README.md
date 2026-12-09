@@ -5,8 +5,8 @@ Feedback AI
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
 
-- `crafticulum/`: every file of the current release (2.00, 9 Dec 2026: The Marked folder saved back to a learner's Drive folder now includes their ID). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
-- `crafticulum-v2.00.zip` and `crafticulum-release.zip`: the same files as one zip (4,522,825 bytes).
+- `crafticulum/`: every file of the current release (2.01, 9 Dec 2026: Stops the stuck Loading after an update (PHP told to check for newer files; .user.ini added); first sign-in no longer reloads when there's nothing to clear). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum-v2.01.zip` and `crafticulum-release.zip`: the same files as one zip (4,525,282 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

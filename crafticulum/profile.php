@@ -3,6 +3,7 @@
    Signed-in colleagues from the same institution see how to reach them. Anyone else sees it only if that person has switched their public profile on,
    and then only who they are and what they teach: never an email address, phone number, room or where they are today. */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { http_response_code(404); exit; }
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';

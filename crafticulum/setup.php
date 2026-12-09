@@ -7,6 +7,7 @@
  * Everything else (Claude's API key, Google and Microsoft sign-in, email) is then set on screen in Settings, Site setup.
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function out(int $code, array $data): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }

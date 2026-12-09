@@ -5404,10 +5404,11 @@ async function meLoad(){
   const sig = me.email + "|" + me.dept; let prev = null; try{ prev = localStorage.getItem("cc_user"); }catch{}
   if(prev !== sig){
     const keep = prev === null && me.role === "superadmin";   // the first super admin keeps what this browser already had
+    let had = false; try{ had = ACCOUNT_KEYS.some(k => localStorage.getItem(k) !== null); }catch{}   // 2.01: nothing from anyone else in this browser, so no need to reload
     let stored = false; try{ if(!keep) ACCOUNT_KEYS.forEach(k => localStorage.removeItem(k)); localStorage.setItem("cc_user", sig); stored = localStorage.getItem("cc_user") === sig; }catch{}
     // start clean for this person, but only once: if the browser can't remember that it happened, carry on instead of reloading for ever
     let again = false; try{ const t = +sessionStorage.getItem("cc_reloaded") || 0; again = Date.now() - t < 20000; if(!again) sessionStorage.setItem("cc_reloaded", String(Date.now())); again = again || +sessionStorage.getItem("cc_reloaded") < 1; }catch{ again = true; }
-    if(!keep && stored && !again){ location.reload(); return false; }
+    if(!keep && had && stored && !again){ location.reload(); return false; }
   }
   applyRole(); return true;
 }
@@ -12209,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [201, "Faster, steadier sign-in after an update", "Fixes the stuck Loading screen after an update, where the server kept running an old copy of a file. First sign-in on a new device is quicker too."],
   [200, "The Marked folder has the learner's ID", "Marked work saved back to a learner's Drive folder now goes in Marked (their ID), so two learners in one folder never share a Marked folder."],
   [199, "Marked work goes back beside the original", "When work came from Student work, Second Marker saves the assessment record, the marked work and a copy of the original into a new Marked folder in the learner's own Drive folder."],
   [198, "Save marked work to Google Drive", "Second Marker has a new button, Save all to Google Drive. It puts the assessment record, the marked PDF and the Word file with comments into a folder for the subject, level, unit and learner. Super admins only for now."],

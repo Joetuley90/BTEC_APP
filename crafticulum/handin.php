@@ -8,6 +8,7 @@
  * and is only ever sent back to a signed-in member of the same department, as a download.
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); echo json_encode(['error' => 'config']); exit; }
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';

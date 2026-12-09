@@ -10,6 +10,7 @@
  * The Stripe keys are set in Settings, Site setup (super admin). Prices and limits are set in Settings, Plans and payments.
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');

@@ -3112,4 +3112,13 @@ VERSION 2.00: THE MARKED FOLDER HAS THE LEARNER'S ID
   entered it is plain "Marked", as in 1.99.
 - Only drive.php, app.js and app.css changed. No need to reconnect.
 
+VERSION 2.01: NO MORE STUCK "LOADING" AFTER AN UPDATE
+- Some servers keep running old remembered copies of PHP files after
+  they're replaced (opcache). Every PHP file now tells PHP to check for
+  a newer copy first, and a new file, .user.ini, says the same for the
+  whole site. Upload .user.ini too (it starts with a dot, so turn on
+  "show hidden files" in cPanel File Manager to see it).
+- First sign-in on a phone or computer no longer reloads the whole app
+  when there's nothing from another account to clear.
+
 NO CHANGES TO config.php

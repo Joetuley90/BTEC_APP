@@ -10,6 +10,7 @@
  *   const UPDATE_OFF = true;                          // switch updating off altogether
  */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 function ccUpRepo(): string { return defined('UPDATE_REPO') ? (string) UPDATE_REPO : 'Joetuley90/BTEC_APP'; }
 function ccUpBase(string $ref, bool $old = false): string { if (defined('UPDATE_BASE')) return rtrim((string) UPDATE_BASE, '/') . ($old ? '/old/' . $ref : ''); return 'https://raw.githubusercontent.com/' . ccUpRepo() . '/' . $ref; }   // UPDATE_BASE is for the test bench
 function ccUpDir(): string { return ccDataDir() . '/_update'; }

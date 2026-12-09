@@ -6,6 +6,9 @@ AddCharset UTF-8 .html .php .txt
 <Files "config.php">
   Require all denied
 </Files>
+<Files ".user.ini">
+  Require all denied
+</Files>
 Options -Indexes
 
 # 1.89: notes and examples that are for whoever runs the site, not for visitors

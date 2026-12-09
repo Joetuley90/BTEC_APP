@@ -1,6 +1,7 @@
 <?php
 /* staff photos: only for people who are signed in, never public */
 declare(strict_types=1);
+@ini_set('opcache.validate_timestamps', '1'); @ini_set('opcache.revalidate_freq', '0');   /* 2.01: always run the newest copy of each file after an update */
 if (!is_file(__DIR__ . '/config.php')) { http_response_code(404); exit; }
 require __DIR__ . '/config.php';
 require __DIR__ . '/auth-lib.php';
