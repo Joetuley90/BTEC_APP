@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (2.33, 11 Dec 2026: Crafti is back, Planning has its own page, and tidier settings). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v2.33.zip` and `crafticulum-release.zip`: the same files as one zip (4,791,296 bytes).
+- `crafticulum/`: every file of the current release (2.34, 11 Dec 2026: a brighter Today page, combined units in marking, and fuller registers). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v2.34.zip` and `crafticulum-release.zip`: the same files as one zip (4,798,039 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

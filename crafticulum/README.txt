@@ -3406,4 +3406,9 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Institution settings always uses the light look, so there are no dark gaps or faint text when the computer is in dark mode. The site overview figures are colour tiles, and the purple Claude box is dark with a coral circle (settings-art.css).
 - The Next Level Labs logo at the foot of the public pages is the dark version, since those pages are always light.
 
+2.34 - A BRIGHTER TODAY PAGE, COMBINED UNITS IN MARKING, AND FULLER REGISTERS
+- Today: a bigger coral header with the day's mood, Take a register and Build a lesson, Crafti (tap him to chat) and a quote of the day that changes each day, with a button for another. The four figures are colour tiles.
+- Second Marker: "+ Combine with another unit" under the unit. Criteria from every unit are listed under their unit, with the unit number in front (U4 A.P1) so codes don't clash. The check, grade, assessment record and saved folder cover all the units.
+- Registers: Present, Late, Absent and Authorised buttons with words (letters on phones), a progress bar, Mark all as (present, late, absent, remote, placement, or clear), Copy last register, Only not marked, a search for big groups, and what the lesson covered. The dots button on each learner opens other marks (sick, remote, placement, left early, online not on camera), minutes late, an absence reason (choosing one makes an absence authorised), and a staff note. P, L and A keys mark and move to the next learner. History shows what each lesson covered.
+
 NO CHANGES TO config.php

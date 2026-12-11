@@ -1,5 +1,5 @@
 /* Today: what's on, which registers need taking, and anything that needs you. */
-import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS} from "./core.js?v=233";
+import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg} from "./core.js?v=234";
 export const autoRefresh = true;
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -11,13 +11,55 @@ export function needs(){ const T = live(), out = []; if(!T) return out; const t 
   classes().forEach(c => stats(c).filter(x => x.run >= 3).forEach(x => out.push({kind: "flag", c, l: x.l, text: `${x.l.name} absent ${x.run} in a row`, sub: c.name})));
   return out; }
 
+const QUOTES = [
+  ["Education is not the filling of a pail, but the lighting of a fire.", "After Plutarch"],
+  ["It always seems impossible until it's done.", "Nelson Mandela"],
+  ["The expert in anything was once a beginner.", "Helen Hayes"],
+  ["What we learn with pleasure we never forget.", "Alfred Mercier"],
+  ["Tell me and I forget, teach me and I may remember, involve me and I learn.", "After Xunzi"],
+  ["The beautiful thing about learning is that nobody can take it away from you.", "B.B. King"],
+  ["Well done is better than well said.", "Benjamin Franklin"],
+  ["We are what we repeatedly do.", "After Aristotle"],
+  ["Start where you are. Use what you have. Do what you can.", "Arthur Ashe"],
+  ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"],
+  ["The best way to predict the future is to create it.", "Peter Drucker"],
+  ["A journey of a thousand miles begins with a single step.", "Lao Tzu"],
+  ["Live as if you were to die tomorrow. Learn as if you were to live forever.", "Attributed to Gandhi"],
+  ["Every expert was a learner who didn't quit.", "Crafti"],
+  ["One good lesson can change somebody's whole year.", "Crafti"],
+  ["Progress beats perfect. Ship the lesson, then polish it.", "Crafti"],
+  ["The learner who's quietest today might need you the most.", "Crafti"],
+  ["Small wins stack up. Count them.", "Crafti"],
+  ["You don't have to be brilliant every lesson. Just be there, and be kind.", "Crafti"],
+  ["Feedback is a gift. Wrap it nicely.", "Crafti"],
+  ["Plan the lesson, then leave room for the magic.", "Crafti"],
+  ["Mistakes are proof someone's trying.", "Crafti"],
+  ["Curiosity is the best behaviour policy.", "Crafti"],
+  ["Take the register, then take a breath.", "Crafti"],
+  ["Make it clear, make it fun, make it stick.", "Crafti"],
+  ["Every learner is one great teacher away from flying.", "Crafti"],
+  ["Rest is part of the plan too.", "Crafti"],
+  ["Ask one more question than you think you need to.", "Crafti"],
+  ["Celebrate effort as loudly as you celebrate results.", "Crafti"],
+  ["Today's distinction starts with today's pass.", "Crafti"],
+  ["Done is a great feeling. Go and get some.", "Crafti"]
+];
+const quoteFor = (n) => { const d = new Date(), y = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return QUOTES[(y + n) % QUOTES.length]; };
+const VIBE = ["Sunday reset", "Fresh week, fresh start", "Tuesday, let's go", "Halfway there", "Nearly Friday", "Friday feeling", "Weekend mode"];
+let qShift = 0;
 export function render(){ const T = live(), t = today(), m = S.me || {}, first = String(m.name || "").split(" ")[0];
   const list = T ? on(T, t).filter(s => mine(s) || (isLead() && s.away && !s.cov)) : [], need = needs(); S.need = need.length;
   const done = list.filter(s => stateOf(T, s, t) === "done").length, flagged = classes().reduce((n, c) => n + stats(c).filter(x => x.flag).length, 0);
-  const head = `<div class="cover"><div class="pgicon" style="background:#D4461E">${icon("today", 28, "#fff")}</div></div>
-  <div class="ph"><div><h1>${hello()}${first ? ", " + esc(first) : ""}</h1><div class="props"><span class="prop"><i style="background:#D4461E"></i>${esc(nice(t, {weekday: "long", day: "numeric", month: "long"}))}</span>${m.deptName ? `<span class="prop">${esc(m.deptName)}</span>` : ""}<span class="prop">${list.length} lesson${list.length === 1 ? "" : "s"} today</span></div></div>
-  <a class="btn pri" href="#registers">${icon("register", 15)} Take a register</a></div>`;
-  const kpis = `<div class="kpis"><div class="kpi"><b>${list.length}</b><span>Lessons today</span></div><div class="kpi"><b>${done}/${list.length}</b><span>Registers taken</span></div>
+  const [q, who] = quoteFor(qShift), wd = new Date().getDay();
+  const head = `<section class="thero">
+    <span class="hb h1"></span><span class="hb h2"></span><span class="hb h3"></span><span class="hs s1">✦</span><span class="hs s2">✦</span><span class="hs s3">●</span>
+    <svg class="hsq" viewBox="0 0 120 30" aria-hidden="true"><path d="M2 20 Q17 2 32 16 T62 16 T92 16 T118 10" fill="none" stroke="#FFC94D" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="thero-l"><span class="hvibe">${VIBE[wd]}</span><h1>${hello()}${first ? ", " + esc(first) : ""}!</h1>
+      <div class="hprops"><span>${esc(nice(t, {weekday: "long", day: "numeric", month: "long"}))}</span>${m.deptName ? `<span>${esc(m.deptName)}</span>` : ""}<span>${list.length} lesson${list.length === 1 ? "" : "s"} today</span></div>
+      <div class="hbtns"><a class="btn hbtn" href="#registers">${icon("register", 15)} Take a register</a><a class="btn hbtn2" href="#build">${icon("lessons", 15)} Build a lesson</a></div></div>
+    <div class="thero-r"><figure class="hquote"><blockquote>${esc(q)}</blockquote><figcaption>${esc(who)}<button class="hnext" data-qnext title="Another one">↻</button></figcaption></figure><a class="hcr" href="#crafti" title="Chat with Crafti" aria-label="Chat with Crafti">${craftiSvg(104, true)}</a></div>
+  </section>`;
+  const kpis = `<div class="kpis fun"><div class="kpi"><b>${list.length}</b><span>Lessons today</span></div><div class="kpi"><b>${done}/${list.length}</b><span>Registers taken</span></div>
     <div class="kpi"><b style="color:${need.filter(x => x.kind === "miss").length ? "var(--red)" : "inherit"}">${need.filter(x => x.kind === "miss").length}</b><span>Missed this week</span></div><div class="kpi"><b>${flagged}</b><span>Learners flagged</span></div></div>`;
   let table;
   if(!T) table = `<div class="empty"><b>No timetable yet</b>Once your department's timetable is published, your day shows here. You can still take a register for any group.<p><a class="btn" href="#registers">Open registers</a></p></div>`;
@@ -34,3 +76,6 @@ export function render(){ const T = live(), t = today(), m = S.me || {}, first =
   return head + kpis + `<div class="grid2"><div class="card"><div class="card-h"><h2>Your day</h2><a class="btn sm" href="#timetable">Whole week</a></div>${table}</div>
     <div class="stack"><div class="card"><div class="card-h"><h2>Needs you</h2>${need.length ? `<span class="pill red">${need.length}</span>` : ""}</div>${needHtml}</div>${week ? `<div class="card"><div class="card-h"><h2>Coming up</h2></div>${week}</div>` : ""}</div></div>`;
 }
+export function after(){ const b = document.querySelector("[data-qnext]"); if(!b) return;
+  b.addEventListener("click", () => { qShift++; const [q, who] = quoteFor(qShift), f = b.closest(".hquote"); f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop");
+    f.querySelector("blockquote").textContent = q; f.querySelector("figcaption").firstChild.textContent = who; }); }
