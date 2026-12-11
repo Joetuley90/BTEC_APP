@@ -1,5 +1,5 @@
 /* Today: what's on, which registers need taking, and anything that needs you. */
-import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS} from "./core.js?v=214";
+import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS} from "./core.js?v=215";
 export const autoRefresh = true;
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -7,6 +7,7 @@ const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good mor
 export function needs(){ const T = live(), out = []; if(!T) return out; const t = today();
   for(let i = 7; i >= 0; i--){ const d = addDays(t, -i); if(dow(d) > 4) continue; on(T, d).filter(mine).forEach(s => { if(stateOf(T, s, d) === "miss") out.push({kind: "miss", s, d, text: `Register missed: ${groupOf(T, s)}`, sub: `${nice(d)}, ${s.start}`}); }); }
   if(isLead()) for(let i = 0; i < 7; i++){ const d = addDays(t, i); if(dow(d) > 4) continue; on(T, d).filter(s => s.away && !s.cov).forEach(s => out.push({kind: "cover", s, d, text: `Needs cover: ${groupOf(T, s)}`, sub: `${nice(d)}, ${s.start}, ${staffName(T, s.staff)} is away`})); }
+  if(isLead()) Object.keys(S.docs).filter(p => /^lessons\/[^/]+$/.test(p) && S.docs[p].pending).forEach(p => out.push({kind: "sign", id: p.slice(8), text: `Waiting for sign-off: ${S.docs[p].title || "a lesson"}`, sub: "A teacher changed a department lesson"}));
   classes().forEach(c => stats(c).filter(x => x.run >= 3).forEach(x => out.push({kind: "flag", c, l: x.l, text: `${x.l.name} absent ${x.run} in a row`, sub: c.name})));
   return out; }
 
@@ -26,8 +27,8 @@ export function render(){ const T = live(), t = today(), m = S.me || {}, first =
     const href = st === "cover" ? "#timetable" : `#registers/${encodeURIComponent(c ? c.id : "")}?d=${t}&t=${s.start}&g=${encodeURIComponent(g)}`;
     return `<tr><td><b>${esc(s.start)}</b><div class="small muted">${esc(s.end)}</div></td><td><div class="grp"><span class="strip" style="background:${colourOf(g)}"></span><span>${esc(g)}${live ? ' <span class="pill red">Now</span>' : ""}<small>${esc(c ? c.learners.length + " learners" : "No class list yet")}</small></span></div></td>
       <td class="hide-sm">${esc(s.room || "")}</td><td class="hide-sm">${esc(s.cov ? staffName(T, s.cov) + " (cover)" : staffName(T, s.staff))}</td><td><a class="st ${STATE[st][1]}" href="${href}">${STATE[st][0]}</a></td></tr>`; }).join("")}</tbody></table></div>`;
-  const dot = {miss: "var(--red)", cover: "var(--purple)", flag: "var(--orange)"};
-  const needHtml = need.length ? need.slice(0, 12).map(x => { const href = x.kind === "miss" ? `#registers/${encodeURIComponent((classFor(T, x.s) || {}).id || "")}?d=${x.d}&t=${x.s.start}&g=${encodeURIComponent(groupOf(T, x.s))}` : x.kind === "cover" ? `#timetable?w=${x.d}` : `#learners/${encodeURIComponent(x.c.id)}?l=${encodeURIComponent(x.l.id)}`;
+  const dot = {miss: "var(--red)", cover: "var(--purple)", flag: "var(--orange)", sign: "var(--green)"};
+  const needHtml = need.length ? need.slice(0, 12).map(x => { const href = x.kind === "miss" ? `#registers/${encodeURIComponent((classFor(T, x.s) || {}).id || "")}?d=${x.d}&t=${x.s.start}&g=${encodeURIComponent(groupOf(T, x.s))}` : x.kind === "cover" ? `#timetable?w=${x.d}` : x.kind === "sign" ? `#approve/${encodeURIComponent(x.id)}` : `#learners/${encodeURIComponent(x.c.id)}?l=${encodeURIComponent(x.l.id)}`;
     return `<a class="need" href="${href}" style="text-decoration:none;color:inherit"><span class="dot" style="background:${dot[x.kind]}"></span><div><b>${esc(x.text)}</b><span>${esc(x.sub)}</span></div>${icon("next", 16)}</a>`; }).join("") : `<div class="empty"><b>All clear</b>Nothing needs you right now.</div>`;
   const week = T ? [0, 1, 2, 3, 4].map(i => { const d = addDays(t, i); return d; }).filter(d => dow(d) <= 4).slice(0, 4).map(d => { const n = on(T, d).filter(mine).length; return `<div class="need"><span class="dot" style="background:${d === t ? "var(--coral)" : "var(--chip)"}"></span><div><b>${esc(d === t ? "Today" : DAYS[dow(d)])}</b><span>${n} lesson${n === 1 ? "" : "s"}</span></div></div>`; }).join("") : "";
   return head + kpis + `<div class="grid2"><div class="card"><div class="card-h"><h2>Your day</h2><a class="btn sm" href="#timetable">Whole week</a></div>${table}</div>

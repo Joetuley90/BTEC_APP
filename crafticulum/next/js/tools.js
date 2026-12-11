@@ -1,10 +1,11 @@
 /* Tools: every Crafticulum AI tool from the classic app (same prompts), the free tools, and seating plans.
    What a tool makes is saved as a resource, the same as the classic app, so it shows in both libraries. */
-import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, seats, saveSeats, book, BASE, today, isLead} from "./core.js?v=214";
-import {TK_TOOLS} from "./tools-data.js?v=214";
-import {subjects} from "./subjects.js?v=214";
-import {recordDocx} from "./docx.js?v=214";
-import {go} from "./main.js?v=214";
+import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, seats, saveSeats, book, BASE, today, isLead} from "./core.js?v=215";
+import {TK_TOOLS} from "./tools-data.js?v=215";
+import {subjects} from "./subjects.js?v=215";
+import {recordDocx} from "./docx.js?v=215";
+import {go} from "./main.js?v=215";
+import {loadRm, toolLive} from "./roadmap.js?v=215";
 
 const CATS = [["plan", "Planning", "#DCF2EF", "#2FA39A"], ["res", "Resources", "#DCE7FB", "#2F6FDB"], ["comms", "Reports and emails", "#FCE6DC", "#D4461E"], ["send", "Support and SEND", "#EEE3FA", "#7E3FBF"], ["lead", "Leading a department", "#FBE9D6", "#C25E00"]];
 const FREE = [["Classroom screen", "../classroom-screen.html", "📺", "#FFF3C8"], ["Seating plan", "#tools?seat=1", "🪑", "#DCE7FB"], ["Exam countdown", "../exam-countdown.html", "📅", "#FBE9D6"], ["Quiz maker", "../quiz-maker.html", "✅", "#DDF1E6"], ["Teaching board", "#library?t=lesson", "⏱️", "#FCE6DC"], ["All free tools", "../free-tools.html", "🧰", "#EEE3FA"]];
@@ -18,7 +19,7 @@ const RULES = `Rules:
 const scrub = (s, name) => { let t = String(s || ""); if(name && name.trim().length > 1) t = t.replace(new RegExp("\\b" + name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:'s|’s)?\\b", "gi"), "[Name]");
   return t.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]").replace(/(?:\+44\s?7\d{3}|\b07\d{3})\s?\d{3}\s?\d{3}\b/g, "[phone]").replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/g, "[postcode]"); };
 const inl = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
-function md(src){ const L = String(src || "").replace(/\r/g, "").split("\n"); let out = "", i = 0; const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+export function md(src){ const L = String(src || "").replace(/\r/g, "").split("\n"); let out = "", i = 0; const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
   while(i < L.length){ const l = L[i]; if(!l.trim()){ i++; continue; }
     if(/^\s*\|.*\|\s*$/.test(l)){ const rows = []; while(i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rows.push(L[i++]); const sep = rows.length > 1 && /^\s*\|[\s:|-]+\|\s*$/.test(rows[1]), head = sep ? cells(rows[0]) : null, body = rows.slice(sep ? 2 : 0).map(cells);
       out += `<table>${head ? `<thead><tr>${head.map(c => `<th>${inl(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${body.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; continue; }
@@ -28,7 +29,7 @@ function md(src){ const L = String(src || "").replace(/\r/g, "").split("\n"); le
     const p = []; while(i < L.length && L[i].trim() && !/^\s*(\||#|[-*•]\s|\d+[.)]\s)/.test(L[i])) p.push(inl(L[i++].trim())); out += `<p>${p.join("<br>")}</p>`; }
   return out; }
 const TAGS = {P: 1, H3: 1, H4: 1, UL: 1, OL: 1, LI: 1, STRONG: 1, B: 1, EM: 1, I: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1, BR: 1};
-function clean(html){ const d = new DOMParser().parseFromString("<div>" + String(html || "") + "</div>", "text/html"), root = d.body.firstChild;
+export function clean(html){ const d = new DOMParser().parseFromString("<div>" + String(html || "") + "</div>", "text/html"), root = d.body.firstChild;
   const walk = n => [...n.childNodes].forEach(c => { if(c.nodeType === 3) return; if(c.nodeType !== 1){ c.remove(); return; } if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|SVG|MATH|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/i.test(c.nodeName)){ c.remove(); return; } walk(c);
     if(!TAGS[c.nodeName]){ while(c.firstChild) c.parentNode.insertBefore(c.firstChild, c); c.remove(); return; } [...c.attributes].forEach(a => c.removeAttribute(a.name)); }); walk(root); return root.innerHTML; }
 
@@ -44,11 +45,12 @@ In "body" use only: paragraphs, "- " bullets, "1. " numbered lists, **bold**, an
 
 export function render(r){ if(r.id){ const x = resources().find(z => z.id === r.id); if(x && (!doc || doc.id !== x.id)) doc = {...x, saved: true}; else if(!x && doc && doc.id !== r.id) doc = null; return docView(); }
   if(r.q.get("seat")) return seatView();
-  const open = r.q.get("tool"); if(open && tool(open) && tool(open).ask) return form(tool(open), r);
+  if(!S.rm){ loadRm().then(() => { if(location.hash.startsWith("#tools")) go("tools", r.id || "", Object.fromEntries(r.q)); }); }
+  const open = r.q.get("tool"); if(open && tool(open) && tool(open).ask){ if(!toolLive(open)) return `<div class="empty"><b>${esc(tool(open).name)} isn't out yet</b>It's on the roadmap. Vote for it to bring it sooner.<p><a class="btn" href="#roadmap">See the roadmap</a></p></div>`; return form(tool(open), r); }
   const tile = t => { const c = CATS.find(x => x[0] === t.cat); return `<a class="atile" href="${t.go ? (t.go === "seq" ? "#week" : "#build") : "#tools?tool=" + t.id}" style="background:${c[2]}"><span style="background:${c[3]}"></span><b>${esc(t.name)}</b><small>${esc(t.desc || "")}</small><em style="color:${c[3]}">${t.go ? (t.go === "seq" ? "Plan a unit" : "Build a lesson") : "Make one"} →</em></a>`; };
   return `<div class="cover grey"><div class="pgicon" style="background:#676E7E">${icon("tools", 28, "#fff")}</div></div><div class="ph"><div><h1>Tools</h1><div class="props"><span class="prop"><i style="background:#D4461E"></i>Crafticulum AI</span><span class="prop">Free tools</span><span class="prop">Seating plans</span></div></div><a class="btn" href="#library">Your library</a></div>
-  ${CATS.map(([k, n, , c]) => { const ts = TK_TOOLS.filter(t => t.cat === k && (k !== "lead" || isLead())); return ts.length ? `<div class="sec"><span style="background:${c}"></span><h2>${n}</h2></div><div class="agrid">${ts.map(tile).join("")}</div>` : ""; }).join("")}
-  <div class="sec"><span style="background:#0F7C86"></span><h2>Free tools</h2><p>Free for anyone on the website too</p></div><div class="fgrid">${FREE.map(([n, h, e, bg]) => `<a class="ftile" href="${h}" style="background:${bg}"${h.startsWith("../") ? ' target="_blank" rel="noopener"' : ""}><span aria-hidden="true">${e}</span>${n}</a>`).join("")}</div>`;
+  ${CATS.map(([k, n, , c]) => { const ts = TK_TOOLS.filter(t => t.cat === k && (k !== "lead" || isLead()) && toolLive(t.id)); return ts.length ? `<div class="sec"><span style="background:${c}"></span><h2>${n}</h2></div><div class="agrid">${ts.map(tile).join("")}</div>` : ""; }).join("")}
+  <p class="small muted" style="margin:14px 0 0">More tools are on the way. <a href="#roadmap">See what's coming and vote</a>.</p><div class="sec"><span style="background:#0F7C86"></span><h2>Free tools</h2><p>Free for anyone on the website too</p></div><div class="fgrid">${FREE.map(([n, h, e, bg]) => `<a class="ftile" href="${h}" style="background:${bg}"${h.startsWith("../") ? ' target="_blank" rel="noopener"' : ""}><span aria-hidden="true">${e}</span>${n}</a>`).join("")}</div>`;
 }
 function field(f, v){ const val = v[f.k] ?? f.def ?? "", id = "tf_" + f.k;
   if(f.type === "select") return `<label class="field">${esc(f.label)}<select class="in" id="${id}" data-f="${f.k}">${f.opts.map(o => `<option ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;

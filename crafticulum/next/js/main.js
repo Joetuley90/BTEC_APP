@@ -1,42 +1,48 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=214";
-import * as today from "./today.js?v=214";
-import * as registers from "./registers.js?v=214";
-import * as timetable from "./timetable.js?v=214";
-import * as learners from "./learners.js?v=214";
-import * as marking from "./marking.js?v=214";
-import * as week from "./week.js?v=214";
-import * as build from "./build.js?v=214";
-import * as lesson from "./lesson.js?v=214";
-import * as board from "./board.js?v=214";
-import * as library from "./library.js?v=214";
-import * as tools from "./tools.js?v=214";
-import * as markbook from "./markbook.js?v=214";
-import * as results from "./results.js?v=214";
-import * as flags from "./flags.js?v=214";
-import * as reports from "./reports.js?v=214";
-import * as settings from "./settings.js?v=214";
-import * as team from "./team.js?v=214";
-import * as admin from "./admin.js?v=214";
-import * as billing from "./billing.js?v=214";
-import * as connections from "./connections.js?v=214";
-import * as vt from "./vt.js?v=214";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=215";
+import * as today from "./today.js?v=215";
+import * as registers from "./registers.js?v=215";
+import * as timetable from "./timetable.js?v=215";
+import * as learners from "./learners.js?v=215";
+import * as marking from "./marking.js?v=215";
+import * as week from "./week.js?v=215";
+import * as build from "./build.js?v=215";
+import * as lesson from "./lesson.js?v=215";
+import * as board from "./board.js?v=215";
+import * as library from "./library.js?v=215";
+import * as tools from "./tools.js?v=215";
+import * as markbook from "./markbook.js?v=215";
+import * as results from "./results.js?v=215";
+import * as flags from "./flags.js?v=215";
+import * as reports from "./reports.js?v=215";
+import * as settings from "./settings.js?v=215";
+import * as team from "./team.js?v=215";
+import * as admin from "./admin.js?v=215";
+import * as billing from "./billing.js?v=215";
+import * as connections from "./connections.js?v=215";
+import * as vt from "./vt.js?v=215";
+import * as subjectsui from "./subjectsui.js?v=215";
+import * as ttedit from "./ttedit.js?v=215";
+import * as crafti from "./crafti.js?v=215";
+import * as handin from "./handin.js?v=215";
+import * as approve from "./approve.js?v=215";
+import * as roadmap from "./roadmap.js?v=215";
 
-export const VERSION = "2.14";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt};
+export const VERSION = "2.15";
+const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
-  "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"],
+  "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"],
   "Tracking", ["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"], ["marking", "Marking", "#C25E00", "marking"],
-  "Running it", ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["settings", "Settings", "#4A5060", "settings"]];
-const LEADS = new Set(["team", "admin", "billing", "connections"]);
-const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners"};
+  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
+const LEADS = new Set(["team", "admin", "billing", "connections", "approve"]);
+const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners", crafti: "assistant", handin: "handin"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };
 const ITEMS = NAV.filter(x => Array.isArray(x));
-const PARENT = {lesson: "library", board: "library", vt: "markbook"};
+const PARENT = {lesson: "library", board: "library", vt: "markbook", ttedit: "timetable"};
 function side(){
   const m = S.me || {}, cur = route().screen, mk = canMark();
-  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}</a>`;
+  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#D4461E"/><path d="M20 10.5h-6.5a4.5 4.5 0 0 0 0 9H20" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="21.5" cy="8.5" r="2.5" fill="#FFC94D"/></svg><span><b>crafticulum</b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Find a learner or group" autocomplete="off"></label>
   <nav class="nav" aria-label="Main">${NAV.filter(n => !Array.isArray(n) || ((n[0] !== "marking" || mk) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]))).map(n => Array.isArray(n) ? item(n) : `<h2>${n}</h2>`).join("")}

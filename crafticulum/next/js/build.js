@@ -1,7 +1,7 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice} from "./core.js?v=214";
-import {subjects} from "./subjects.js?v=214";
-import {go} from "./main.js?v=214";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes} from "./core.js?v=215";
+import {subjects} from "./subjects.js?v=215";
+import {go} from "./main.js?v=215";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -19,6 +19,7 @@ export function render(r){ const sig = location.hash; if(!F || F._sig !== sig){ 
   return `<div class="cover teal"><div class="pgicon" style="background:#2FA39A">${icon("lessons", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Build a lesson</h1><div class="props">${F.g ? `<span class="prop"><i style="background:#2FA39A"></i>${esc(F.g)}${F.d ? " · " + esc(nice(F.d)) : ""}</span>` : ""}${F.seq ? `<span class="prop">Lesson ${F.seq.n} of ${F.seq.total} in the unit plan</span>` : ""}<span class="prop">Learners' names are never sent</span></div></div><a class="btn" href="#library">Saved lessons</a></div>
   <div class="grid2" style="grid-template-columns:minmax(0,420px) minmax(0,1fr)"><div class="card card-b">
+    ${F.slot ? "" : `<label class="field">Group <span class="muted small">(its learner needs are built in)</span><select class="in" id="bGroup"><option value="">No particular group</option>${classes().map(c => `<option ${c.name === F.g ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>`}
     <label class="field">Unit<select class="in" id="bUnit">${subj.map(sl => `<optgroup label="${esc(sl)}">${us.filter(x => x.L.s + " · " + x.L.l === sl).map(x => `<option value="${x.id}" ${x.id === F.unit ? "selected" : ""}>${esc(x.u.t)}</option>`).join("")}</optgroup>`).join("")}</select></label>
     <div class="field">Criteria this lesson works towards<div class="cchips">${crit || '<span class="muted small">Choose a unit first</span>'}</div></div>
     <label class="field">What do you want them to get out of it?<textarea class="in" rows="3" id="bAim" placeholder="For example: explain four tournament formats and pick the right one for an event">${esc(F.aim)}</textarea></label>
@@ -40,7 +41,7 @@ Criteria being covered (use these codes and this wording exactly; do not invent 
 ${crit.map(c => c[0] + " " + c[1]).join("\n")}
 Lesson length: ${F.length}
 Lesson type: ${F.kind}
-Extra context: ${F.notes || "none"}
+Extra context: ${F.notes || "none"}${needsBlock(F.g)}
 ${s ? `\nThis is lesson ${s.n} of ${s.total} in the unit's sequence of learning.\nPlanned lesson: "${s.title}"${s.before.length ? `\nEarlier lessons in the sequence (already taught, do not repeat them): ${s.before.join("; ")}` : ""}${s.after ? `\nThe next lesson will be: ${s.after}` : ""}\nKeep to the planned focus. Use the planned title unless a clearer one fits.\n` : ""}
 Write a practical, engaging lesson. Rules:
 - UK spelling. Plain, student-friendly language. No em dashes.
@@ -80,6 +81,6 @@ const paint = () => { if(location.hash.startsWith("#build")) $("#main").innerHTM
 
 export function after(){ const main = $("#main");
   main.onclick = e => { const b = e.target.closest("button"); if(!b) return; if(b.dataset.c){ const c = b.dataset.c; F.codes = F.codes.includes(c) ? F.codes.filter(x => x !== c) : [...F.codes, c]; return paint(); } if(b.id === "bGo") build(); };
-  main.onchange = e => { const x = e.target; if(x.id === "bUnit"){ F.unit = x.value; F.codes = []; return paint(); } if(x.id === "bLen") F.length = x.value; if(x.id === "bKind") F.kind = x.value; };
+  main.onchange = e => { const x = e.target; if(x.id === "bUnit"){ F.unit = x.value; F.codes = []; return paint(); } if(x.id === "bLen") F.length = x.value; if(x.id === "bGroup") F.g = x.value; if(x.id === "bKind") F.kind = x.value; };
   main.oninput = e => { const x = e.target; if(x.id === "bAim") F.aim = x.value; if(x.id === "bNotes") F.notes = x.value; };
 }

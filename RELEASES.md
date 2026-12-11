@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.15 Everything is in the new app now
+Crafti chat, hand-in links, sign-off, roadmap with tool gating, timetable builder, subjects from a specification, learner needs and term dates.
+
 ## 2.14 · 11 December 2026
 
 **The rest of the classic app, in the new one**

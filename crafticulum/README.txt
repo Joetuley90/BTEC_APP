@@ -3308,4 +3308,13 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Connections: choose the Student work folder for Google Drive.
 - Upload the whole next folder again, plus app.js, app.html and sw.js.
 
+2.15 - EVERYTHING IS IN THE NEW APP NOW
+- Crafti, the assistant: chat about planning, teaching and marking. Learners' names, emails and phone numbers are taken out before anything is sent.
+- Hand-in links: make, share, close and delete links, download what's handed in. Heads of department can switch them on.
+- Sign-off: heads of department see department lessons waiting, look at the change, sign it off or turn it down, and switch sign-off on or off.
+- Roadmap: what's coming, votes and ideas. Super admins can release items. Tools only show once released, as in the classic app.
+- Build the timetable: sessions, courses and dates, staff and days, clash checks, publish and undo.
+- Subjects: add a subject by typing criteria or pasting a specification for Crafticulum AI to read.
+- Settings: learner needs for each group (used by Build a lesson) and term dates.
+
 NO CHANGES TO config.php

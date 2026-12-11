@@ -1,0 +1,30 @@
+/* The roadmap list, the same as the classic app (copied from app.js). The site's own state (released, votes, dates) comes from roadmap.php */
+const RM_Q = [["2027-Q1", "January to March 2027"], ["2027-Q2", "April to June 2027"], ["2027-Q3", "July to September 2027"], ["2027-Q4", "October to December 2027"], ["2028-Q1", "January to March 2028"], ["2028-Q2", "April to June 2028"], ["later", "After that"]];
+const RM_LIVE = ["lesson", "scheme", "curric", "worksheet", "quiz", "slides", "report", "differ"];   // the three ways in to planning, and the five tools
+const RM_TOOL_WHEN = {starter: "2027-Q1", homework: "2027-Q1", feedback: "2027-Q1", flash: "2027-Q1", parent: "2027-Q2", revision: "2027-Q2", scaffold: "2027-Q2", assess: "2027-Q2", organiser: "2027-Q3", activity: "2027-Q3", reading: "2027-Q3", eal: "2027-Q3", interv: "2027-Q4", access: "2027-Q4", email: "2027-Q4", meeting: "2027-Q4", behaviour: "2028-Q1", ehcp: "2028-Q1", observe: "2028-Q1", cpd: "2028-Q1", dip: "2028-Q2", sar: "2028-Q2", qa: "2028-Q2", policy: "2028-Q2"};
+const RM_KIND = {tool: "AI tool", link: "Works with", ai: "AI", feature: "Feature"};
+const RM_FEATURES = [
+  {id: "f-classroom", kind: "link", when: "2027-Q1", title: "Google Classroom", blurb: "Set a lesson, its student page and its quiz as an assignment in a class, and bring your class lists in from Classroom."},
+  {id: "f-cover", kind: "feature", when: "2027-Q1", title: "Cover lesson packs", blurb: "One press turns any lesson into a pack a cover teacher can pick up cold: what to say, what to hand out, what to collect."},
+  {id: "f-teams", kind: "link", when: "2027-Q2", title: "Microsoft Teams", blurb: "Share lessons and assignments to a class team, and bring class lists in from Teams."},
+  {id: "f-video", kind: "ai", when: "2027-Q2", early: true, title: "Video lessons from your slides", blurb: "Early preview, out now. Crafti presents a lesson as a narrated video, talking through each slide, pausing for the tasks. Open a lesson and press Video lesson. For learners who were away, for cover, and for revision."},
+  {id: "f-retrieval", kind: "ai", when: "2027-Q2", title: "Quizzes that come back", blurb: "Short retrieval quizzes that bring last week's and last month's topics round again, built from the lessons you've already taught."},
+  {id: "f-seating", kind: "feature", when: "2027-Q2", title: "Seating plans and groups", blurb: "Drag a seating plan together from your class list, and make groups for a task by mixing or matching on progress."},
+  {id: "f-discord", kind: "link", when: "2027-Q3", title: "Discord", blurb: "More than the lesson links it posts today: reminders, hand-in nudges and quiz links in the channels your learners already use."},
+  {id: "f-calendar", kind: "link", when: "2027-Q3", title: "Calendar and timetable", blurb: "Your timetable from Google or Outlook, so This week knows which class is when and lessons land on the right day."},
+  {id: "f-portal", kind: "feature", when: "2027-Q3", title: "A page for each learner to sign in to", blurb: "Learners see their own lessons, quizzes, targets and feedback in one place, without seeing anyone else's."},
+  {id: "f-homework", kind: "feature", when: "2027-Q3", title: "Homework set and marked online", blurb: "Set a task with a date, collect it, and have the quiz parts marked for you. Late and missing work shows on the learner's profile."},
+  {id: "f-markplus", kind: "ai", when: "2027-Q3", title: "Second Marker for photos and handwriting", blurb: "Check a photo of handwritten work or a practical against the criteria, and check a whole class set in one go."},
+  {id: "f-mis", kind: "link", when: "2027-Q4", title: "Your institution's records system", blurb: "Class lists and attendance from the system your institution already uses, so nothing is typed twice."},
+  {id: "f-parents", kind: "feature", when: "2027-Q4", title: "Progress reports for parents and carers", blurb: "A termly report for each learner from what's already recorded, checked by you before it goes anywhere."},
+  {id: "f-dash", kind: "feature", when: "2027-Q4", title: "A dashboard for leaders", blurb: "Every department on one page: what's planned, what's been taught, progress against criteria and where verification stands."},
+  {id: "f-voice", kind: "ai", when: "2027-Q4", title: "Spoken feedback and read aloud", blurb: "Record feedback by talking and have it written up, and let learners have any page read to them."},
+  {id: "f-moodle", kind: "link", when: "2028-Q1", title: "Moodle and Canvas", blurb: "Send a lesson, its resources and its quiz straight into a course in your learning platform."},
+  {id: "f-translate", kind: "ai", when: "2028-Q1", title: "Lessons in other languages", blurb: "A student page or worksheet in a learner's home language beside the English, with the key terms kept in both."},
+  {id: "f-attend", kind: "feature", when: "2028-Q1", title: "A register in the app", blurb: "Take the register from the board at the start of a lesson. Attendance then fills itself in on each learner's profile."},
+  {id: "f-observe", kind: "feature", when: "2028-Q1", title: "Observations and learning walks", blurb: "Record an observation on a phone, agree actions and follow them up, with the record kept on the staff profile."},
+  {id: "f-share", kind: "feature", when: "2028-Q1", title: "Swap lessons between institutions", blurb: "Offer a lesson or a whole unit to teachers of the same course elsewhere, and pick up theirs. Nothing is shared unless you choose to."},
+  {id: "f-app", kind: "feature", when: "2028-Q2", title: "Apps for iPhone and Android", blurb: "Crafticulum from the app shop, with notifications that go straight to the right lesson or hand-in."},
+  {id: "f-offline", kind: "feature", when: "2028-Q2", title: "Teach without the internet", blurb: "Open a lesson on the board when the network is down, and have quiz tallies catch up when it's back."},
+  {id: "f-cpdlog", kind: "feature", when: "2028-Q2", title: "A CPD record", blurb: "Log training and reading against your own targets, ready for appraisal, and see it on your staff profile."}];
+export {RM_Q, RM_LIVE, RM_TOOL_WHEN, RM_KIND, RM_FEATURES};
