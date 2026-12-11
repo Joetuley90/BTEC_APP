@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (2.39, 11 Dec 2026: official assessment records and IV forms from the new Second Marker). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v2.39.zip` and `crafticulum-release.zip`: the same files as one zip (4,865,431 bytes).
+- `crafticulum/`: every file of the current release (2.40, 11 Dec 2026: phone fixes across the app). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v2.40.zip` and `crafticulum-release.zip`: the same files as one zip (4,866,256 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

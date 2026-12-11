@@ -3439,4 +3439,13 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - IV sampling fills the Internal Verification of Assessment Decisions form (BTEC_IV_TEMPLATES.decisions, IV_DEC_IDS): programme, assessor, IV, unit, assignment, learner, criteria awarded by band and grade, the seven checklist answers and the overall answer, actions (one per line) with a target date two weeks on, comments, and the IV's signature and date when the overall answer is yes. The checklist is worked out from the agree/disagree answers and the IV grade, and each answer can be changed. The IV record downloads even if the IV plan doesn't take the sample.
 - Single uploads take the learner's name from the file name, and file names no longer repeat the name.
 
+2.40 - PHONE FIXES ACROSS THE APP
+- Checked every page of the app on iPhone 13 and iPhone 14 Pro Max sizes, for anything wider than the screen, and clicked through the buttons on each page.
+- Pages laid out in two columns with a fixed width (Settings, Build a lesson, Reports, Tools, Markbook, Flags) now stack on phones and tablets. This was the Settings page squashed to one side.
+- Menus (Planning's Download, Share with students and More, and a lesson's Download and Share) open as a sheet at the bottom of the screen on phones, instead of running off the side.
+- Wide tables (Team and others) scroll sideways inside their card. Hidden labels inside tables no longer stretch the page, which was zooming the Team page out.
+- Long buttons wrap instead of pushing the page wider (Crafti's suggestions).
+- Crafti's corner button hides while a side panel, window or menu is open.
+- Planning's lesson rows had the same class name as the rows in Settings and Admin, changing how those looked. Planning's are now their own (sqrow).
+
 NO CHANGES TO config.php

@@ -1,7 +1,7 @@
 /* The department's subjects: the built-in ones plus any added from a specification, the same list the classic app uses. */
-import {S} from "./core.js?v=239";
-import {UNITS as BUILTIN} from "./units.js?v=239";
-import {BRIEFS} from "./briefs.js?v=239";
+import {S} from "./core.js?v=240";
+import {UNITS as BUILTIN} from "./units.js?v=240";
+import {BRIEFS} from "./briefs.js?v=240";
 const ok = x => x && typeof x.s === "string" && x.s && typeof x.l === "string" && Array.isArray(x.u) && x.u.length && x.u.every(u => u && typeof u.t === "string" && Array.isArray(u.c));
 export function subjects(){ let cfg = null; const p = Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)); try{ cfg = p ? JSON.parse(S.docs[p].json) : null; }catch{}
   const list = ((cfg && cfg.list) || []).filter(ok); let plain = !!(S.conf && S.conf.site && S.conf.site.plain); try{ if(localStorage.getItem("cc_plain") === "1") plain = true; }catch{}

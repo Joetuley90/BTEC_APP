@@ -2,11 +2,11 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, opened in a window over this page. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=239";
-import {subjects, assignmentsFor} from "./subjects.js?v=239";
-import {buildRow} from "./build.js?v=239";
-import {openWin} from "./full.js?v=239";
-import {go} from "./main.js?v=239";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=240";
+import {subjects, assignmentsFor} from "./subjects.js?v=240";
+import {buildRow} from "./build.js?v=240";
+import {openWin} from "./full.js?v=240";
+import {go} from "./main.js?v=240";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -94,11 +94,11 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
   const q = UI.queue, busyRow = i => q.length && q[0].key === s.key && q[0].i === i, queued = i => q.some(j => j.key === s.key && j.i === i);
   const notes = gOf(s, g).notes || {};
   const rowHtml = (x, i) => { const lid = b[i], isT = !!(x.id && taught.has(x.id)), ed = UI.edit;
-    if(ed) return `<div class="srow edit" data-row="${i}"><span class="snum">${i + 1}</span><div class="sbody">
+    if(ed) return `<div class="sqrow edit" data-row="${i}"><span class="snum">${i + 1}</span><div class="sbody">
       <input class="in" data-se="title" data-i="${i}" value="${esc(x.title)}" aria-label="Lesson title"><input class="in" data-se="focus" data-i="${i}" value="${esc(x.focus || "")}" placeholder="What learners will be able to do" aria-label="Focus" style="margin-top:6px">
-      <div class="srow-ed"><select class="in" data-se="kind" data-i="${i}" aria-label="Kind">${KINDS.map(k => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select><div class="ccs">${u.c.map(([c, d]) => `<button class="cc tg" data-crit="${esc(c)}" data-i="${i}" aria-pressed="${(x.criteria || []).includes(c)}" title="${esc(d)}">${esc(c)}</button>`).join("")}</div></div></div>
+      <div class="sqrow-ed"><select class="in" data-se="kind" data-i="${i}" aria-label="Kind">${KINDS.map(k => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select><div class="ccs">${u.c.map(([c, d]) => `<button class="cc tg" data-crit="${esc(c)}" data-i="${i}" aria-pressed="${(x.criteria || []).includes(c)}" title="${esc(d)}">${esc(c)}</button>`).join("")}</div></div></div>
       <div class="sact"><button class="btn sm" data-mv="-1" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move earlier">↑</button><button class="btn sm" data-mv="1" data-i="${i}" ${i < s.rows.length - 1 ? "" : "disabled"} aria-label="Move later">↓</button><button class="btn sm" data-del="${i}" style="color:var(--red)">${UI.arm === "del" + i ? "Remove?" : "Remove"}</button></div></div>`;
-    return `<div class="srow ${lid ? "built" : ""} ${isT ? "taught" : ""}"><span class="snum">${i + 1}</span><div class="sbody"><div class="st1"><b>${esc(x.title)}</b><span class="kpill" style="--k:${KCOL[x.kind] || "#676E7E"}">${esc(x.kind || "Lesson")}</span></div>
+    return `<div class="sqrow ${lid ? "built" : ""} ${isT ? "taught" : ""}"><span class="snum">${i + 1}</span><div class="sbody"><div class="st1"><b>${esc(x.title)}</b><span class="kpill" style="--k:${KCOL[x.kind] || "#676E7E"}">${esc(x.kind || "Lesson")}</span></div>
       ${x.focus && x.focus !== x.title ? `<p>${esc(x.focus)}</p>` : ""}${(x.criteria || []).length ? `<div class="ccs">${x.criteria.map(c => `<span class="cc">${esc(c)}</span>`).join("")}</div>` : ""}
       ${x.activity || x.check ? `<div class="sline">${x.activity ? `<span><i>Main activity</i>${esc(x.activity)}</span>` : ""}${x.check ? `<span><i>Check</i>${esc(x.check)}</span>` : ""}</div>` : ""}
       ${isT ? `<label class="snote"><span>Note for the next lesson</span><input class="in" data-note="${esc(x.id)}" value="${esc(notes[x.id] || "")}" placeholder="For example: fire drill, finish Task 2 next time"></label>` : ""}</div>
@@ -192,7 +192,7 @@ export function after(){ const main = $("#main"), o = cur(); remember(o);
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
       if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=239"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=240"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }

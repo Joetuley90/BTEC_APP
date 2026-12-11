@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.40 Phone fixes across the app
+Two-column pages stack on phones, bottom-sheet menus, tables scroll in their card, Planning row class clash fixed.
+
 ## 2.39 Official assessment records and IV forms from the new Second Marker
 Pearson assessment record and IV decisions form filled from the new Second Marker, IV checklist and actions.
 
