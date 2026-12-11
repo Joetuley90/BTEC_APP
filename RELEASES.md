@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.29 A tidier menu, and Institution settings
+Folding menu sections (Teaching, Tracking, Department, Institution), Roadmap and Settings at the foot; More settings renamed Institution settings.
+
 ## 2.28 More settings, all in the app
 More settings page with tabs showing the remaining classic Settings sections (tool=settings panel, settings-art.css); install as an app.
 

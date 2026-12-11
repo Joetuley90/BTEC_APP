@@ -3380,4 +3380,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Each tab shows those settings from the same code as before (app.html?tool=settings, styled by the new settings-art.css), so they behave exactly as they did. The panel grows to fit.
 - Install as an app: Settings, How it looks. The app now links the site's manifest.
 
+2.29 - A TIDIER MENU, AND INSTITUTION SETTINGS
+- The menu: Today, This week, Timetable and Registers at the top, then sections that fold away (Teaching; Tracking, with Second Marker; Department; Institution), then Roadmap and Settings at the foot. The section you're in always opens; the others remember how you left them on this device. A folded section shows a count when something needs you.
+- More settings is renamed Institution settings, and sits in the Institution section with Admin, Billing and Connections.
+
 NO CHANGES TO config.php

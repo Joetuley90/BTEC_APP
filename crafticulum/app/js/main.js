@@ -1,47 +1,51 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=228";
-import * as today from "./today.js?v=228";
-import * as registers from "./registers.js?v=228";
-import * as timetable from "./timetable.js?v=228";
-import * as learners from "./learners.js?v=228";
-import * as marking from "./marking.js?v=228";
-import * as week from "./week.js?v=228";
-import * as build from "./build.js?v=228";
-import * as lesson from "./lesson.js?v=228";
-import * as board from "./board.js?v=228";
-import * as library from "./library.js?v=228";
-import * as tools from "./tools.js?v=228";
-import * as markbook from "./markbook.js?v=228";
-import * as results from "./results.js?v=228";
-import * as flags from "./flags.js?v=228";
-import * as reports from "./reports.js?v=228";
-import * as settings from "./settings.js?v=228";
-import * as team from "./team.js?v=228";
-import * as admin from "./admin.js?v=228";
-import * as billing from "./billing.js?v=228";
-import * as connections from "./connections.js?v=228";
-import * as vt from "./vt.js?v=228";
-import * as subjectsui from "./subjectsui.js?v=228";
-import * as ttedit from "./ttedit.js?v=228";
-import * as crafti from "./crafti.js?v=228";
-import * as handin from "./handin.js?v=228";
-import * as approve from "./approve.js?v=228";
-import * as roadmap from "./roadmap.js?v=228";
-import * as people from "./people.js?v=228";
-import * as engine from "./engine.js?v=228";
-import * as manage from "./manage.js?v=228";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=229";
+import * as today from "./today.js?v=229";
+import * as registers from "./registers.js?v=229";
+import * as timetable from "./timetable.js?v=229";
+import * as learners from "./learners.js?v=229";
+import * as marking from "./marking.js?v=229";
+import * as week from "./week.js?v=229";
+import * as build from "./build.js?v=229";
+import * as lesson from "./lesson.js?v=229";
+import * as board from "./board.js?v=229";
+import * as library from "./library.js?v=229";
+import * as tools from "./tools.js?v=229";
+import * as markbook from "./markbook.js?v=229";
+import * as results from "./results.js?v=229";
+import * as flags from "./flags.js?v=229";
+import * as reports from "./reports.js?v=229";
+import * as settings from "./settings.js?v=229";
+import * as team from "./team.js?v=229";
+import * as admin from "./admin.js?v=229";
+import * as billing from "./billing.js?v=229";
+import * as connections from "./connections.js?v=229";
+import * as vt from "./vt.js?v=229";
+import * as subjectsui from "./subjectsui.js?v=229";
+import * as ttedit from "./ttedit.js?v=229";
+import * as crafti from "./crafti.js?v=229";
+import * as handin from "./handin.js?v=229";
+import * as approve from "./approve.js?v=229";
+import * as roadmap from "./roadmap.js?v=229";
+import * as people from "./people.js?v=229";
+import * as engine from "./engine.js?v=229";
+import * as manage from "./manage.js?v=229";
 
-export const VERSION = "2.28";
+export const VERSION = "2.29";
 const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
-const NAV = [
-  ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
-  "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"],
-  "Tracking", ["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"], ["marking", "Marking", "#C25E00", "marking"],
-  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["manage", "More settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
+/* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
+const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
+const GROUPS = [
+  ["teach", "Teaching", [["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"]]],
+  ["track", "Tracking", [["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["marking", "Second Marker", "#C25E00", "marking"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"]]],
+  ["dept", "Department", [["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"]]],
+  ["inst", "Institution", [["admin", "Admin", "#1F2330", "admin"], ["manage", "Institution settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"]]]];
+const FOOT = [["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
+const NAV = [...TOP, ...GROUPS.flatMap(g => g[2]), ...FOOT];
 const LEADS = new Set(["team", "admin", "billing", "connections", "approve", "manage"]);
 const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners", crafti: "assistant", handin: "handin"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };
-const ITEMS = NAV.filter(x => Array.isArray(x));
+const ITEMS = NAV;
 const PARENT = {lesson: "library", board: "library", vt: "markbook", ttedit: "timetable"};
 /* the department you're working in: for anyone in more than one, and for managers and super admins inside an institution */
 function deptPick(){ const D = S.depts || []; if(D.length < 2) return ""; const cur = D.find(d => d.mine) || D[0];
@@ -49,13 +53,19 @@ function deptPick(){ const D = S.depts || []; if(D.length < 2) return ""; const 
 document.addEventListener("change", async e => { if(e.target.id !== "deptSel") return; const v = e.target.value, D = S.depts || [], cur = D.find(d => d.mine); if(cur && cur.id === v) return;
   const d = D.find(x => x.id === v); toast(`Switching to ${d ? d.name : "that department"}…`); e.target.disabled = true;
   try{ await auth("dept", {id: v}); const r = route(); location.hash = ["lesson", "board", "vt", "approve"].includes(r.screen) ? "#today" : location.hash; location.reload(); }catch{ e.target.disabled = false; toast("Couldn't switch. Try again.", true); } });
+const navOpen = () => { try{ return JSON.parse(localStorage.getItem("cc_nav_open") || "{}") || {}; }catch{ return {}; } };
+document.addEventListener("toggle", e => { const d = e.target; if(!d.classList || !d.classList.contains("ngrp")) return; const o = navOpen(); o[d.dataset.ng] = d.open; try{ localStorage.setItem("cc_nav_open", JSON.stringify(o)); }catch{} }, true);
+const badge = id => id === "today" ? (S.need || 0) : id === "flags" ? (S.flagN || 0) : id === "approve" ? approve.count() : 0;
 function side(){
-  const m = S.me || {}, cur = route().screen, mk = canMark();
+  const m = S.me || {}, cur = route().screen, mk = canMark(), ok = n => (n[0] !== "marking" || mk) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]);
   const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#4f46e5"/><path d="M64 8 L92 36 H64 Z" fill="#a5b4fc"/></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   ${deptPick()}
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Search learners" aria-label="Find a learner or group" autocomplete="off"></label>
-  <nav class="nav" aria-label="Main">${NAV.filter(n => !Array.isArray(n) || ((n[0] !== "marking" || mk) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]))).map(n => Array.isArray(n) ? item(n) : `<h2>${n}</h2>`).join("")}
+  <nav class="nav" aria-label="Main">${TOP.filter(ok).map(item).join("")}
+    ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
+      return `<details class="ngrp" data-ng="${k}" ${open ? "open" : ""}><summary><span>${t}</span>${!open && n ? `<span class="n">${n}</span>` : ""}<i class="chev" aria-hidden="true"></i></summary>${its.map(item).join("")}</details>`; }).join("")}
+    <div class="nfoot">${FOOT.filter(ok).map(item).join("")}</div>
     </nav>
   <div class="side-foot"><a class="me" href="#people/me" title="My profile" aria-label="My profile: ${esc(m.name || m.email || "")}"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></a>
     <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a>
