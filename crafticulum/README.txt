@@ -3374,4 +3374,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - index.html has a new layout: headline with the lesson outputs (plan, slides, worksheets, quiz, student page) floating on coral, yellow and teal circles, a Build it box, a Built for strip, How it works, colour tiles for everything a lesson needs, a dark section for registers, markbooks and Second Marker, free tools, pricing and the call to action. Styles are in art.css.
 - The sign-in and register page (app.html) has the new look from a new file, auth-art.css: a dark panel with coral and yellow circles, a white card, Lexend headings, Nunito text, coral buttons and pill tabs.
 
+2.28 - MORE SETTINGS, ALL IN THE APP
+- New page: More settings (Running it, for heads of department, managers and super admins), with tabs:
+  Documents (lesson plan form and PowerPoint template), Institution (requests to join, house rules for the AI, anonymous learners, assignment dates, your institution's data, give a month get a month), People (add several at once, all users, institutions, merging), Integrations (Discord, Teams and webhooks), Usage (usage and cost, activity), Data (backup, automatic backups, student data) and, for super admins, Site (overview, messages, invoices, error log, institution directory, status page, uptime monitor).
+- Each tab shows those settings from the same code as before (app.html?tool=settings, styled by the new settings-art.css), so they behave exactly as they did. The panel grows to fit.
+- Install as an app: Settings, How it looks. The app now links the site's manifest.
+
 NO CHANGES TO config.php

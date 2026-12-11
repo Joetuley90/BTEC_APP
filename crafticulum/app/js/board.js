@@ -1,8 +1,8 @@
 /* The teaching board: the lesson's slides big on the screen, with a timer, Pick a name and a noise meter beside them.
    Learners' names only ever show in the room. Nothing here is sent anywhere. */
-import {S, $, esc, icon, lessonById, classes, book, BASE, today} from "./core.js?v=226";
-import {slidesOf} from "./lesson.js?v=226";
-import * as eng from "./engine.js?v=226";
+import {S, $, esc, icon, lessonById, classes, book, BASE, today} from "./core.js?v=228";
+import {slidesOf} from "./lesson.js?v=228";
+import * as eng from "./engine.js?v=228";
 
 let at = 0, lid = "", reveal = false, T = {left: 0, total: 0, run: false, h: 0}, pick = {cls: "", name: "", used: []}, noise = {on: false, level: 0, stream: null, raf: 0};
 /* live: students' pages follow the slide and task shown here (share.php "live", the same as before) */

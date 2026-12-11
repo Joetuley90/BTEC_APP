@@ -1,43 +1,44 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=226";
-import * as today from "./today.js?v=226";
-import * as registers from "./registers.js?v=226";
-import * as timetable from "./timetable.js?v=226";
-import * as learners from "./learners.js?v=226";
-import * as marking from "./marking.js?v=226";
-import * as week from "./week.js?v=226";
-import * as build from "./build.js?v=226";
-import * as lesson from "./lesson.js?v=226";
-import * as board from "./board.js?v=226";
-import * as library from "./library.js?v=226";
-import * as tools from "./tools.js?v=226";
-import * as markbook from "./markbook.js?v=226";
-import * as results from "./results.js?v=226";
-import * as flags from "./flags.js?v=226";
-import * as reports from "./reports.js?v=226";
-import * as settings from "./settings.js?v=226";
-import * as team from "./team.js?v=226";
-import * as admin from "./admin.js?v=226";
-import * as billing from "./billing.js?v=226";
-import * as connections from "./connections.js?v=226";
-import * as vt from "./vt.js?v=226";
-import * as subjectsui from "./subjectsui.js?v=226";
-import * as ttedit from "./ttedit.js?v=226";
-import * as crafti from "./crafti.js?v=226";
-import * as handin from "./handin.js?v=226";
-import * as approve from "./approve.js?v=226";
-import * as roadmap from "./roadmap.js?v=226";
-import * as people from "./people.js?v=226";
-import * as engine from "./engine.js?v=226";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=228";
+import * as today from "./today.js?v=228";
+import * as registers from "./registers.js?v=228";
+import * as timetable from "./timetable.js?v=228";
+import * as learners from "./learners.js?v=228";
+import * as marking from "./marking.js?v=228";
+import * as week from "./week.js?v=228";
+import * as build from "./build.js?v=228";
+import * as lesson from "./lesson.js?v=228";
+import * as board from "./board.js?v=228";
+import * as library from "./library.js?v=228";
+import * as tools from "./tools.js?v=228";
+import * as markbook from "./markbook.js?v=228";
+import * as results from "./results.js?v=228";
+import * as flags from "./flags.js?v=228";
+import * as reports from "./reports.js?v=228";
+import * as settings from "./settings.js?v=228";
+import * as team from "./team.js?v=228";
+import * as admin from "./admin.js?v=228";
+import * as billing from "./billing.js?v=228";
+import * as connections from "./connections.js?v=228";
+import * as vt from "./vt.js?v=228";
+import * as subjectsui from "./subjectsui.js?v=228";
+import * as ttedit from "./ttedit.js?v=228";
+import * as crafti from "./crafti.js?v=228";
+import * as handin from "./handin.js?v=228";
+import * as approve from "./approve.js?v=228";
+import * as roadmap from "./roadmap.js?v=228";
+import * as people from "./people.js?v=228";
+import * as engine from "./engine.js?v=228";
+import * as manage from "./manage.js?v=228";
 
-export const VERSION = "2.26";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people};
+export const VERSION = "2.28";
+const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
   "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"],
   "Tracking", ["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"], ["marking", "Marking", "#C25E00", "marking"],
-  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
-const LEADS = new Set(["team", "admin", "billing", "connections", "approve"]);
+  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["manage", "More settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
+const LEADS = new Set(["team", "admin", "billing", "connections", "approve", "manage"]);
 const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners", crafti: "assistant", handin: "handin"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };
 const ITEMS = NAV.filter(x => Array.isArray(x));
@@ -89,6 +90,8 @@ export async function refresh(){ if(busy) return; busy = true; try{ await loadAl
 setInterval(() => { if(document.visibilityState === "visible") refresh(); }, 60000);
 
 settings.applyLook();
+/* install as an app: the browser offers it once, and Settings keeps the offer for a button */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.ccInstall = e; });
 (async function start(){
   try{ await loadMe(); }catch(e){ if(e.status === 401 || e.code === "sign_in"){ location.replace("../app.html#signin"); return; } }
   if(!S.me){ location.replace("../app.html#signin"); return; }

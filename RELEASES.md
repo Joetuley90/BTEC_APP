@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.28 More settings, all in the app
+More settings page with tabs showing the remaining classic Settings sections (tool=settings panel, settings-art.css); install as an app.
+
 ## 2.27 A new front page and sign-in page
 index.html redesigned (lp- sections in art.css), sign-in/register restyled with auth-art.css.
 

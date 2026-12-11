@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [228, "More settings, all in the app", "Everything else from the old Settings is in the app under More settings, in the new look: your institution's documents (lesson plan form and PowerPoint template), requests to join, house rules for Crafticulum AI, anonymous learners, assignment dates, adding several people at once, institutions, integrations, usage and cost, activity, backups, student data, and for super admins the site overview, messages, error log, status page, uptime monitor, invoices and the institution directory. Install as an app is in Settings, How it looks."],
   [227, "A new front page and sign-in page", "The front page is redesigned: a bold headline with the lesson outputs floating beside it, a Build it box, what it's built for, colour tiles for everything a lesson needs, and a dark section for registers, markbooks and Second Marker. The sign-in and register page has the same look: a dark panel with coral and yellow circles and a clean white card."],
   [226, "Download and Share, rebuilt", "Download and Share on a lesson are rebuilt in the new look. Files download straight away with a progress card in the corner (PowerPoint, lesson plan form, worksheets, support worksheets, cover lesson pack). Share opens a clean panel with the link, a QR code, copy buttons, update and stop sharing, and for the quiz: taking answers, show answers and the results. Go live is on the board itself."],
   [225, "Downloads and sharing are back on every lesson", "A lesson now has Download (PowerPoint, lesson plan form, worksheets, cover lesson pack, brief support version) and Share (student page, quiz for students, cover teacher view, go live on the board). Each opens in a panel over the lesson."],
@@ -16769,3 +16770,28 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
   let n = 0; const t = setInterval(() => { if(++n > 200){ clearInterval(t); post({ccTool: "fail", text: "The lesson couldn't be opened for downloads. Reload and try again."}); return; }
     if(typeof view === "undefined" || view !== "lesson" || typeof current === "undefined" || !current || (id && current.id !== id)) return; clearInterval(t);
     setTimeout(() => post({ccTool: "ready", ...ids()}), 1500); }, 250); })();
+
+/* ===== 2.28: the app shows some of the old Settings inside its own pages: app.html?tool=settings&secs=stTpl,stUsage
+   Only the parts asked for are shown, in the app's look (settings-art.css), and the panel grows to fit ===== */
+(function(){ const q = new URLSearchParams(location.search); if(q.get("tool") !== "settings") return;
+  const want = (q.get("secs") || "").split(",").map(x => x.trim()).filter(x => /^st[A-Za-z]+$/.test(x)); if(!want.length) return;
+  document.documentElement.classList.add("cc-tool", "cc-panel");
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=1"; document.head.appendChild(l);
+  const st = document.createElement("style"); st.textContent = `html.cc-panel .side,html.cc-panel .topbar,html.cc-panel #ccNewPill,html.cc-panel #saBar,html.cc-panel #cfRoot,html.cc-panel .skip-link,html.cc-panel #wnBox,html.cc-panel .mob-nav,html.cc-panel .bottom-nav{display:none!important}
+    html.cc-panel #out>.hero,html.cc-panel #out>nav.st-jump,html.cc-panel #out .st-sec,html.cc-panel #stLegal,html.cc-panel #out>p,html.cc-panel #out>footer,html.cc-panel #out .made-by{display:none!important}${want.map(id => `html.cc-panel #out #${id}`).join(",")}{display:block!important}`; document.head.appendChild(st);
+  try{ stTab = "all"; }catch{}
+  const O = location.origin, post = o => { try{ parent.postMessage(o, O); }catch{} };
+  let n = 0; const t = setInterval(() => { if(++n > 200){ clearInterval(t); post({ccPanel: "fail"}); return; }
+    if(typeof me === "undefined" || !me || !me.email || typeof renderSettings !== "function") return; clearInterval(t);
+    try{ stTab = "all"; if(typeof view !== "undefined" && view !== "settings") setView("settings"); else renderSettings(); }catch(e){ console.error(e); }
+    setTimeout(report, 600); }, 250);
+  const report = () => { const present = want.filter(id => { const el = document.getElementById(id); return el && el.offsetHeight > 0; }); post({ccPanel: "secs", present}); };
+  const hNow = () => { let b = 0; document.querySelectorAll("#out .st-sec").forEach(el => { if(el.offsetHeight) b = Math.max(b, el.getBoundingClientRect().bottom + window.scrollY); }); const open = document.querySelector(".modal.show,.offcanvas.show,#shareModal:not([hidden])"); return Math.ceil(open ? Math.max(b, 700) : b) + 8; };
+  let lastH = 0; const sendH = () => { const h = hNow(); if(Math.abs(h - lastH) > 2){ lastH = h; post({ccPanel: "h", h}); } };
+  new ResizeObserver(sendH).observe(document.body); setInterval(sendH, 800);
+  setInterval(report, 4000);
+  /* stepping into another department or institution changes the whole app, so the app reloads */
+  if(typeof colSwitch === "function"){ colSwitch = async function(dept){ try{ await authCall("dept", {id: dept}); post({ccPanel: "switched"}); }catch{ toast("Couldn't switch. Try again.", {bad: true}); } }; }
+  /* a link inside that would open another part of the old app goes to the app instead */
+  const _sv = setView; setView = function(v){ if(v === "settings") return _sv.apply(this, arguments); post({ccPanel: "go", view: v}); };
+})();
