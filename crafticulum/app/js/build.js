@@ -1,7 +1,7 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=237";
-import {subjects, assignmentsFor} from "./subjects.js?v=237";
-import {go} from "./main.js?v=237";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=238";
+import {subjects, assignmentsFor} from "./subjects.js?v=238";
+import {go} from "./main.js?v=238";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -69,15 +69,18 @@ Reply with only this JSON:
  "stretch": string, "support": string,
  "plenary": {"title": string, "prompt": string, "instructions": [string]}}`; }
 
-async function build(){ const cur = units().find(x => x.id === F.unit); if(!cur || busy) return; busy = true; err = ""; paint();
-  try{ const r = json(await ai(promptFor(cur), {tool: "lesson", mins: 45})); if(!r || !r.starter || !r.objectives || !Array.isArray(r.plan)) throw new Error("Crafticulum AI's lesson came back incomplete. Try again.");
+/* build one lesson of a unit's sequence without opening the form (Planning's "Build all") */
+export async function buildRow(key, i, length){ const keep = F; try{ start({q: new URLSearchParams({seq: key, i: String(i)})}); if(length) F.length = length; const cur = units().find(x => x.id === F.unit); if(!cur) throw new Error("That unit isn't in your subjects."); return await make(cur); } finally { F = keep; } }
+async function make(cur){ const r = json(await ai(promptFor(cur), {tool: "lesson", mins: 45})); if(!r || !r.starter || !r.objectives || !Array.isArray(r.plan)) throw new Error("Crafticulum AI's lesson came back incomplete. Try again.");
     if(!F.codes.length){ const valid = new Set(cur.u.c.map(c => c[0])); F.codes = (Array.isArray(r.criteria) ? r.criteria : []).map(String).filter(c => valid.has(c)); if(!F.codes.length) F.codes = [...new Set((r.plan || []).map(x => String(x.criteria || "")).filter(c => valid.has(c)))]; }
     const crit = cur.u.c.filter(c => F.codes.includes(c[0]));
     const L = {id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       meta: {course: cur.L.s, level: cur.L.l, unit: cur.u.t, aim: F.aim, length: F.length, kind: F.kind, criteria: F.codes.slice(), critText: crit.map(c => c[0] + " " + c[1]).join("\n"), notes: F.notes, seq: F.seq ? {key: F.seq.key, i: F.seq.i, week: F.seq.week} : null, status: "draft", author: {name: (S.me && S.me.name) || S.me.email, email: S.me.email}},
       title: r.title || (F.seq && F.seq.title) || "Lesson", starter: {instructions: [], ...r.starter}, objectives: r.objectives, steps: r.steps || [], doneBy: r.doneBy || [], plan: r.plan, studentPlan: r.studentPlan || [], howTo: r.howTo || [],
       tasks: Array.isArray(r.tasks) ? r.tasks : [], quiz: Array.isArray(r.quiz) ? r.quiz.filter(q => q && q.q && Array.isArray(q.options)) : [], study: r.study || null, stretch: r.stretch || "", support: r.support || "", plenary: {instructions: [], ...(r.plenary || {title: "Plenary", prompt: ""})}};
-    await saveLesson(L);
+    await saveLesson(L); return L; }
+async function build(){ const cur = units().find(x => x.id === F.unit); if(!cur || busy) return; busy = true; err = ""; paint();
+  try{ const L = await make(cur);
     if(F.slot){ const m = myBits(); m.slots[F.slot] = L.id; await saveBits(m); }
     busy = false; F = null; toast("Lesson built. Have a look and change anything you like."); go("lesson", L.id);
   }catch(e){ busy = false; err = e.message || String(e); paint(); } }

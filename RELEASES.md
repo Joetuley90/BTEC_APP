@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.38 Planning redesigned, Today tidied, and the whole Second Marker in the new page
+Native Planning, Today two-column layout, Second Marker class sets, briefs, resubmissions and IV sampling.
+
 ## 2.37 Lesson improvements, the full Start page, tracker and IV plan, markbook reports, new icons
 Improve a lesson with AI and versions, Today with every Start page part, tracker and IV plan, markbook reports, coral icons, loading skeletons.
 

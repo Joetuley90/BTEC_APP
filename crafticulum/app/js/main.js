@@ -1,39 +1,39 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=237";
-import * as today from "./today.js?v=237";
-import * as planning from "./planning.js?v=237";
-import {frame as fullFrame} from "./full.js?v=237";
-import * as registers from "./registers.js?v=237";
-import * as timetable from "./timetable.js?v=237";
-import * as learners from "./learners.js?v=237";
-import * as marking from "./marking.js?v=237";
-import * as week from "./week.js?v=237";
-import * as build from "./build.js?v=237";
-import * as lesson from "./lesson.js?v=237";
-import * as board from "./board.js?v=237";
-import * as library from "./library.js?v=237";
-import * as tools from "./tools.js?v=237";
-import * as markbook from "./markbook.js?v=237";
-import * as results from "./results.js?v=237";
-import * as flags from "./flags.js?v=237";
-import * as reports from "./reports.js?v=237";
-import * as settings from "./settings.js?v=237";
-import * as team from "./team.js?v=237";
-import * as admin from "./admin.js?v=237";
-import * as billing from "./billing.js?v=237";
-import * as connections from "./connections.js?v=237";
-import * as vt from "./vt.js?v=237";
-import * as subjectsui from "./subjectsui.js?v=237";
-import * as ttedit from "./ttedit.js?v=237";
-import * as crafti from "./crafti.js?v=237";
-import * as handin from "./handin.js?v=237";
-import * as approve from "./approve.js?v=237";
-import * as roadmap from "./roadmap.js?v=237";
-import * as people from "./people.js?v=237";
-import * as engine from "./engine.js?v=237";
-import * as manage from "./manage.js?v=237";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=238";
+import * as today from "./today.js?v=238";
+import * as planning from "./planning.js?v=238";
+import {frame as fullFrame} from "./full.js?v=238";
+import * as registers from "./registers.js?v=238";
+import * as timetable from "./timetable.js?v=238";
+import * as learners from "./learners.js?v=238";
+import * as marking from "./marking.js?v=238";
+import * as week from "./week.js?v=238";
+import * as build from "./build.js?v=238";
+import * as lesson from "./lesson.js?v=238";
+import * as board from "./board.js?v=238";
+import * as library from "./library.js?v=238";
+import * as tools from "./tools.js?v=238";
+import * as markbook from "./markbook.js?v=238";
+import * as results from "./results.js?v=238";
+import * as flags from "./flags.js?v=238";
+import * as reports from "./reports.js?v=238";
+import * as settings from "./settings.js?v=238";
+import * as team from "./team.js?v=238";
+import * as admin from "./admin.js?v=238";
+import * as billing from "./billing.js?v=238";
+import * as connections from "./connections.js?v=238";
+import * as vt from "./vt.js?v=238";
+import * as subjectsui from "./subjectsui.js?v=238";
+import * as ttedit from "./ttedit.js?v=238";
+import * as crafti from "./crafti.js?v=238";
+import * as handin from "./handin.js?v=238";
+import * as approve from "./approve.js?v=238";
+import * as roadmap from "./roadmap.js?v=238";
+import * as people from "./people.js?v=238";
+import * as engine from "./engine.js?v=238";
+import * as manage from "./manage.js?v=238";
 
-export const VERSION = "2.37";
+export const VERSION = "2.38";
 const SCREENS = {planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -82,7 +82,6 @@ export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + enco
 let drawing = 0, last = "";
 /* every page with more in the classic version gets a switch to it, so nothing from before is missing */
 const FULL = {week: ["week", "Week from before", "weekly plan download, add your week to your calendar"],
-  marking: ["marker", "Full Second Marker", "class sets, IV sampling, resubmissions and briefs"],
   results: ["results", "Every report", "by grade, assessor and objective, progress across units, interventions, moderation pack"],
   team: ["team", "Team tools", "meetings, agreed actions, rooms, who can do what"],
   markbook: ["markbook", "Markbook from before", "retakes, working grades, placement hours, spreadsheets"],

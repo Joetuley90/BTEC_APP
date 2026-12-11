@@ -1,7 +1,7 @@
 /* Results, HubSpot style: how a group is doing against the criteria, its grades, and its attendance week by week. */
-import {S, $, esc, icon, classes, stats, book, BASE, gradeFrom, GRADE_COL, monday, addDays, nice, today} from "./core.js?v=237";
-import {unitOf} from "./subjects.js?v=237";
-import {unitsOf} from "./markbook.js?v=237";
+import {S, $, esc, icon, classes, stats, book, BASE, gradeFrom, GRADE_COL, monday, addDays, nice, today} from "./core.js?v=238";
+import {unitOf} from "./subjects.js?v=238";
+import {unitsOf} from "./markbook.js?v=238";
 
 export function render(r){ const cs = classes(); if(!cs.length) return `<div class="empty"><b>No groups yet</b><p><a class="btn pri" href="#learners?new=">Add a group</a></p></div>`;
   const c = cs.find(x => x.id === r.id) || cs[0], keys = unitsOf(c), uk = r.q.get("u") || keys[0] || "", U = uk ? unitOf(uk) : null, s = S.sets[c.id] || {}, rows = (U && s.marks && s.marks[uk]) || {};

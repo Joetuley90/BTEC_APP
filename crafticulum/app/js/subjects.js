@@ -1,7 +1,7 @@
 /* The department's subjects: the built-in ones plus any added from a specification, the same list the classic app uses. */
-import {S} from "./core.js?v=237";
-import {UNITS as BUILTIN} from "./units.js?v=237";
-import {BRIEFS} from "./briefs.js?v=237";
+import {S} from "./core.js?v=238";
+import {UNITS as BUILTIN} from "./units.js?v=238";
+import {BRIEFS} from "./briefs.js?v=238";
 const ok = x => x && typeof x.s === "string" && x.s && typeof x.l === "string" && Array.isArray(x.u) && x.u.length && x.u.every(u => u && typeof u.t === "string" && Array.isArray(u.c));
 export function subjects(){ let cfg = null; const p = Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)); try{ cfg = p ? JSON.parse(S.docs[p].json) : null; }catch{}
   const list = ((cfg && cfg.list) || []).filter(ok); let plain = !!(S.conf && S.conf.site && S.conf.site.plain); try{ if(localStorage.getItem("cc_plain") === "1") plain = true; }catch{}
@@ -14,5 +14,7 @@ export function assignmentsFor(L, u){ let cfg = null; const p = Object.keys(S.do
   let plain = !!(S.conf && S.conf.site && S.conf.site.plain); try{ if(localStorage.getItem("cc_plain") === "1") plain = true; }catch{}
   const k = (String(u.t).match(/^Unit (\d+)/) ? "U" + String(u.t).match(/^Unit (\d+)/)[1] : (String(u.t).match(/^(CSDF\d)/) || [, ""])[1]); if(!k) return [];
   const own = ((cfg && cfg.briefs) || []).filter(b => b && Array.isArray(b.u) && Array.isArray(b.c));
-  return [...(plain ? [] : BRIEFS), ...own].filter(b => b.s === L.s && b.l === L.l && b.u.includes(k)).map(b => ({a: b.a, t: b.t || "", codes: b.c.filter(c => c[0] === k).map(c => c[1]), multi: b.u.length > 1}))
+  return [...(plain ? [] : BRIEFS), ...own].filter(b => b.s === L.s && b.l === L.l && b.u.includes(k)).map(b => { const tasks = {}; b.c.filter(c => c[0] === k).forEach(c => { const t = c[2] || "Task"; (tasks[t] = tasks[t] || []).push(c[1]); });
+      const d = re => { const m = String(b.x || "").match(re); return m ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) + "-" + String(+m[2]).padStart(2, "0") + "-" + String(+m[1]).padStart(2, "0") : ""; };
+      return {id: b.id || "", a: b.a, t: b.t || "", codes: b.c.filter(c => c[0] === k).map(c => c[1]), multi: b.u.length > 1, tasks, out: b.out || d(/Hand\s*-?\s*Out\s+Date:\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/i), due: b.due || d(/Hand\s*-?\s*In\s+Deadline:\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/i)}; })
     .filter(b => b.codes.length).sort((x, y) => String(x.a).localeCompare(String(y.a), undefined, {numeric: true})); }
