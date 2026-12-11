@@ -3,6 +3,18 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.08 · 11 December 2026
+
+**The new app, stage one**
+
+The start of the full rebuild. A new front end in `crafticulum/next/`, written from scratch as plain ES modules (no build step: the files served are the source), running alongside the classic app on the same server, data, accounts and Drive connection. It reads and writes the same records through store.php (registers, class lists, the department timetable, registers-taken status), auth.php and drive.php, so both apps stay in step.
+
+Screens: Today (your day with Monday-style register cells, Needs you, Coming up), Timetable (week cards, Mine or Department, a panel per lesson, cover and away for leaders), Registers (session chips, P/L/A and the other marks, everyone else present, history), Learners (groups, attendance, criteria progress, flags, a profile panel, new groups, search from the side menu), Marking (three panes: Student work from Drive or an upload, the work with Crafticulum AI's comments in the margin beside the quoted passages, criteria with the AI verdict and the assessor's Y or N). Marking reuses the classic engine in marker/sm.js for reading Word and PDF files, the marking rules, name hiding and the marked PDF; it saves the marked PDF, an assessment record (.docx, written by next/js/docx.js) and a copy of the original into the learner's "Marked (StudentID)" folder, or into Crafticulum marked work for uploads.
+
+Reached from Display, "Try the new app" (super admins). Also fixes a console error in 2.07 (the Look row asked for ppCan before it was set up).
+
+Files: next/ (new: index.html, next.css, js/main.js, core.js, today.js, registers.js, timetable.js, learners.js, marking.js, subjects.js, units.js, docx.js), app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.07 · 11 December 2026
 
 **The new look**

@@ -3184,4 +3184,26 @@ VERSION 2.07: THE NEW LOOK
   device only). Classic is unchanged. The 2.03 Paper look is gone.
 - New file look-new.css; look-paper.css is no longer used.
 
+VERSION 2.08: THE NEW APP, STAGE ONE
+- The first part of the rebuilt Crafticulum, in a new folder called
+  next. It runs beside the app you have now, with the same sign-in,
+  data and Google Drive, so you can go back and forth at any time.
+- Today: your lessons, their registers in solid colours, and Needs you
+  (missed registers, cover, learners absent three times in a row).
+- Timetable: the week as cards, a panel for each lesson, and cover or
+  away for heads of department and subject leaders.
+- Registers: tap P, L or A, or More for the other marks, "Everyone else
+  present", and the history for each group.
+- Learners: each group with attendance, progress against the criteria
+  and flags, and a profile for each learner. Add groups here too.
+- Marking: Second Marker in three panes. Student work from Drive (or an
+  upload) on the left, the work in the middle with Crafticulum AI's
+  comments in the margin, the criteria and your Y or N on the right.
+  Learners' names are hidden from Crafticulum AI. Save puts the marked
+  PDF, the assessment record and a copy of the original in the
+  learner's "Marked (Student ID)" folder.
+- Open it from Display, "Try the new app" (super admins for now), or go
+  to your site address followed by /next/.
+- Upload the whole next folder as well as app.js, app.html and sw.js.
+
 NO CHANGES TO config.php
