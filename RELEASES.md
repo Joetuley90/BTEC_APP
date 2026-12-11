@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.41 Swipe, slide and touch on phones
+Bottom tab bar, edge-swipe menu, pull to refresh, swipe registers, board, tabs, panels and sheets, page and card motion.
+
 ## 2.40 Phone fixes across the app
 Two-column pages stack on phones, bottom-sheet menus, tables scroll in their card, Planning row class clash fixed.
 

@@ -1,6 +1,6 @@
 /* Registers: take one in a few taps, see the history for a group. Same records as the classic app. */
-import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=240";
-import {go} from "./main.js?v=240";
+import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=241";
+import {go} from "./main.js?v=241";
 
 let tab = "take", openRow = "", onlyTodo = false, find = "";
 const REASONS = ["Medical appointment", "Illness", "Hospital stay or visit", "Counselling", "Driving test", "Job interview", "Exam elsewhere", "University or college visit", "Work placement or trip", "Significant outside activity", "Religious holiday", "Funeral", "Compassionate reasons", "Personal or family problems", "Meeting with a social worker", "Meeting with a solicitor", "Court attendance", "Jury service", "Probation meeting", "Severe transport disruption", "Suspension", "Other (see note)"];
@@ -48,7 +48,7 @@ export function render(r){ const {T, cs, c, d, t, g, slots} = pick(r);
         ${["a", "x"].includes(base) ? `<label class="field">Reason${base === "a" ? " (choosing one makes it authorised)" : ""}<select class="in" data-why="${esc(l.id)}"><option value="">Choose a reason</option>${REASONS.map(x => `<option ${x === why ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}
         <label class="field">Note<input class="in" data-note="${esc(l.id)}" value="${esc(note)}" placeholder="Only staff see this" autocomplete="off"></label>
         <div style="display:flex;gap:8px;align-items:flex-end"><a class="btn sm" href="#learners/${esc(c.id)}?l=${encodeURIComponent(l.id)}">Open learner</a>${m ? `<button class="btn sm" data-l="${esc(l.id)}" data-m="" data-clear>Clear mark</button>` : ""}</div></div>` : ""}</div>`; }).join("") || `<div class="empty"><b>${onlyTodo ? "Everyone's marked" : "No one matches"}</b>${onlyTodo ? "Nice one." : "Try another name."}</div>`;
-  return head(c, d, t) + chips + controls + sum + `<div class="card reglist">${rows}</div>` + (c.mine ? "" : `<p class="small muted">${esc(c.owner || "A colleague")} shares this group with you.</p>`);
+  return head(c, d, t) + chips + controls + sum + `<p class="swipe-tip">Swipe a learner right for Present, left for Absent.</p><div class="card reglist">${rows}</div>` + (c.mine ? "" : `<p class="small muted">${esc(c.owner || "A colleague")} shares this group with you.</p>`);
 }
 function head(c, d, t){ return `<div class="cover green"><div class="pgicon" style="background:#0B8A4C">${icon("register", 28, "#fff")}</div></div><div class="ph"><div><h1>${esc(c ? c.name : "Registers")}</h1><div class="props"><span class="prop"><i style="background:#0B8A4C"></i>${esc(nice(d, {weekday: "long", day: "numeric", month: "long"}))}</span><span class="prop">${esc(t)}</span>${c ? `<span class="prop">${c.learners.length} learners</span>` : ""}</div></div></div>`; }
 function history(c, b){ const keys = Object.keys(b.sessions || {}).filter(k => Object.keys((b.sessions[k] || {}).marks || {}).length).sort().reverse();

@@ -1,39 +1,40 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=240";
-import * as today from "./today.js?v=240";
-import * as planning from "./planning.js?v=240";
-import {frame as fullFrame} from "./full.js?v=240";
-import * as registers from "./registers.js?v=240";
-import * as timetable from "./timetable.js?v=240";
-import * as learners from "./learners.js?v=240";
-import * as marking from "./marking.js?v=240";
-import * as week from "./week.js?v=240";
-import * as build from "./build.js?v=240";
-import * as lesson from "./lesson.js?v=240";
-import * as board from "./board.js?v=240";
-import * as library from "./library.js?v=240";
-import * as tools from "./tools.js?v=240";
-import * as markbook from "./markbook.js?v=240";
-import * as results from "./results.js?v=240";
-import * as flags from "./flags.js?v=240";
-import * as reports from "./reports.js?v=240";
-import * as settings from "./settings.js?v=240";
-import * as team from "./team.js?v=240";
-import * as admin from "./admin.js?v=240";
-import * as billing from "./billing.js?v=240";
-import * as connections from "./connections.js?v=240";
-import * as vt from "./vt.js?v=240";
-import * as subjectsui from "./subjectsui.js?v=240";
-import * as ttedit from "./ttedit.js?v=240";
-import * as crafti from "./crafti.js?v=240";
-import * as handin from "./handin.js?v=240";
-import * as approve from "./approve.js?v=240";
-import * as roadmap from "./roadmap.js?v=240";
-import * as people from "./people.js?v=240";
-import * as engine from "./engine.js?v=240";
-import * as manage from "./manage.js?v=240";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=241";
+import * as today from "./today.js?v=241";
+import * as planning from "./planning.js?v=241";
+import {frame as fullFrame} from "./full.js?v=241";
+import * as touch from "./touch.js?v=241";
+import * as registers from "./registers.js?v=241";
+import * as timetable from "./timetable.js?v=241";
+import * as learners from "./learners.js?v=241";
+import * as marking from "./marking.js?v=241";
+import * as week from "./week.js?v=241";
+import * as build from "./build.js?v=241";
+import * as lesson from "./lesson.js?v=241";
+import * as board from "./board.js?v=241";
+import * as library from "./library.js?v=241";
+import * as tools from "./tools.js?v=241";
+import * as markbook from "./markbook.js?v=241";
+import * as results from "./results.js?v=241";
+import * as flags from "./flags.js?v=241";
+import * as reports from "./reports.js?v=241";
+import * as settings from "./settings.js?v=241";
+import * as team from "./team.js?v=241";
+import * as admin from "./admin.js?v=241";
+import * as billing from "./billing.js?v=241";
+import * as connections from "./connections.js?v=241";
+import * as vt from "./vt.js?v=241";
+import * as subjectsui from "./subjectsui.js?v=241";
+import * as ttedit from "./ttedit.js?v=241";
+import * as crafti from "./crafti.js?v=241";
+import * as handin from "./handin.js?v=241";
+import * as approve from "./approve.js?v=241";
+import * as roadmap from "./roadmap.js?v=241";
+import * as people from "./people.js?v=241";
+import * as engine from "./engine.js?v=241";
+import * as manage from "./manage.js?v=241";
 
-export const VERSION = "2.40";
+export const VERSION = "2.41";
 const SCREENS = {planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -97,18 +98,20 @@ export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n 
   let fab = $("#crFab"); const showFab = roomOk("crafti") && !["crafti", "board", "today"].includes(r.screen);
   if(showFab && !fab){ document.body.insertAdjacentHTML("beforeend", `<a href="#crafti" class="cr-fab" id="crFab" aria-label="Chat with Crafti" title="Chat with Crafti">${craftiSvg(58, true)}</a>`); } else if(!showFab && fab) fab.remove();
   try{ if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
-    else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) mod.after(r); } }
+    else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) mod.after(r); }
+    try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
   document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }
 
 document.addEventListener("click", e => {
   const t = e.target.closest("#menuBtn"); if(t){ const s = $("#side"), on = !s.classList.contains("on"); s.classList.toggle("on", on); t.setAttribute("aria-expanded", on); return; }
 
-  if(!e.target.closest("#side") && !e.target.closest("#menuBtn")) $("#side")?.classList.remove("on");
+  if(!e.target.closest("#side") && !e.target.closest("#menuBtn") && !e.target.closest("#tabMenu")) $("#side")?.classList.remove("on");
 });
 /* find a learner or group from anywhere */
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "find"){ const q = e.target.value.trim(); if(q) go("learners", "", {q}); } if(e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.nodeName)){ e.preventDefault(); $("#find")?.focus(); } });
 window.addEventListener("hashchange", draw);
+touch.init();
 
 /* refresh in the background so registers taken elsewhere show up */
 let busy = false;

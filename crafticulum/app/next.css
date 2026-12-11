@@ -680,3 +680,58 @@ body.teaching .cr-fab{display:none}
 }
 .vh{left:0;top:0}
 body:has(#panel.on) .cr-fab,body:has(.bwin) .cr-fab,body:has(.pmenu[open]) .cr-fab,body:has(.ddm[open]) .cr-fab{display:none}
+/* 2.41 motion and touch */
+html{-webkit-tap-highlight-color:transparent}
+.btn,.impb,.asgb,.qs-s,.need,.tile,.rcard,.sess,.mk,.tick,.chipb,.segb,.tabbar a,.tabbar button,.file{transition:transform .12s ease,box-shadow .15s ease,background-color .15s ease,border-color .15s ease}
+.btn:active,.impb:active,.asgb:active,.qs-s:active,.need:active,.tile:active,.rcard:active,.sess:active,.chipb:active,.tabbar a:active,.tabbar button:active,.file:active{transform:scale(.97)}
+.mk:active,.tick:active{transform:scale(.92)}
+/* pages come in */
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pgL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes pgR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+#main.pg-in>*{animation:pgIn .32s cubic-bezier(.2,.8,.2,1) both}
+#main.pg-in.pg-l>*{animation-name:pgL}#main.pg-in.pg-r>*{animation-name:pgR}
+#main.pg-in>*:nth-child(2){animation-delay:.03s}#main.pg-in>*:nth-child(3){animation-delay:.06s}#main.pg-in>*:nth-child(4){animation-delay:.09s}#main.pg-in>*:nth-child(5){animation-delay:.12s}#main.pg-in>*:nth-child(n+6){animation-delay:.15s}
+.kpis>.kpi{animation:pgIn .4s cubic-bezier(.2,.8,.2,1) both}.kpis>.kpi:nth-child(2){animation-delay:.05s}.kpis>.kpi:nth-child(3){animation-delay:.1s}.kpis>.kpi:nth-child(4){animation-delay:.15s}
+/* folding sections open smoothly */
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+details[open]>:not(summary){animation:dropIn .22s ease both}
+.pm-list,.ddm-p{animation:dropIn .18s ease backwards}
+@media (max-width:700px){ @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}} .pm-list,.ddm-p{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1) backwards;border-radius:18px!important;padding-top:18px!important}
+  .pm-list::before,.ddm-p::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;border-radius:4px;background:#D5D8E1;transform:translateX(-50%)} }
+.panel{transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s}
+/* menu */
+.side-scrim{position:fixed;inset:0;background:rgba(31,35,48,.35);z-index:39;opacity:0;pointer-events:none;transition:opacity .2s}.side-scrim.on{opacity:1;pointer-events:auto}
+@media (min-width:992px){ .side-scrim{display:none} }
+@media (max-width:991px){ .side{transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s} }
+/* tab bar on phones */
+.tabbar{display:none}
+@media (max-width:991px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .tabbar[hidden]{display:none}
+  .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;border-radius:12px;color:var(--muted);text-decoration:none;font:inherit;font-size:11px;font-weight:700;font-family:var(--head);cursor:pointer}
+  .tabbar a.on{color:#D4461E;background:#FFF1EC}
+  .tabbar svg{width:20px;height:20px}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .cr-fab{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  .toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.teaching .tabbar{display:none}
+}
+/* pull to refresh */
+.pull-ind{position:fixed;top:8px;left:50%;z-index:70;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(31,35,48,.18);display:grid;place-items:center;color:var(--muted);opacity:0;transform:translate(-50%,0);pointer-events:none}
+.pull-ind.ready{color:#D4461E}.pull-ind.spinning svg{animation:spinr .7s linear infinite}.pull-ind.done{opacity:0!important;transition:opacity .2s}
+@keyframes spinr{to{transform:rotate(360deg)}}
+/* swipe a learner on a register */
+.reglist .lrow{position:relative;touch-action:pan-y;transition:transform .2s cubic-bezier(.2,.8,.2,1);background:#fff}
+.reglist .lrow.swiping{transition:none}
+.reglist .lrow[data-sw="p"]{box-shadow:inset 6px 0 0 var(--green);background:#EEF9F2}.reglist .lrow[data-sw="a"]{box-shadow:inset -6px 0 0 var(--red);background:#FFF0F0}
+.swipe-tip{font-size:12px;color:var(--muted);margin:0 0 8px;display:none}
+@media (hover:none){ .swipe-tip{display:block} }
+/* things that scroll sideways snap on touch */
+@media (max-width:991px){
+  .strip-slides,.sessions,.tiles,.mtabs,.stabs,.utabs{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .strip-slides>*,.sessions>*,.tiles>*{scroll-snap-align:start}
+  .tiles{display:flex!important;overflow-x:auto;gap:10px;padding-bottom:4px}.tiles>.tile{flex:0 0 42%}
+  .mtabs{flex-wrap:nowrap;overflow-x:auto}.mtabs a{white-space:nowrap}
+}
+html.calm .tabbar a,html.calm #main.pg-in>*{animation:none!important}

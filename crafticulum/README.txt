@@ -3448,4 +3448,16 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Crafti's corner button hides while a side panel, window or menu is open.
 - Planning's lesson rows had the same class name as the rows in Settings and Admin, changing how those looked. Planning's are now their own (sqrow).
 
+2.41 - SWIPE, SLIDE AND TOUCH ON PHONES
+- New file app/js/touch.js.
+- Tab bar along the bottom on phones and tablets: Today, Week, Register, Planning and More (opens the menu). Hidden on the board.
+- Menu: swipe in from the left edge to open it, swipe it left or tap the shade to close it.
+- Pull down at the top of any page to refresh its data.
+- Registers: swipe a learner right for Present, left for Absent (the row tints as you go, and Android phones give a short buzz). A tip says so on touch screens.
+- Board: swipe left and right for the next and previous slide.
+- Pages with tabs (Settings, Second Marker, Institution settings, markbooks): swipe left and right to move between tabs.
+- Side panels (timetable lesson, learner) close with a swipe to the right; menus that open as a sheet close with a swipe down, and have a handle.
+- Motion: pages fade and slide in (in the direction you swiped), cards and figures come in one after another, folding sections and menus open smoothly, buttons press in. Sideways lists (slides, lessons, library tiles, tabs) snap as they scroll.
+- All movement is off when the device asks for reduced motion, or the calm look is on in Settings.
+
 NO CHANGES TO config.php
