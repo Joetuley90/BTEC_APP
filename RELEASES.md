@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.10 · 11 December 2026
+
+**The new app, stage three (tracking)**
+
+From the stage 3 designs. markbook.js: the classic learners `marks[unitKey][learnerId][code]` (a, w, n, r) as a Monday-style grid, clicking cycles the mark, saved through saveSet; grade so far from the unit's P, M and D criteria (gradeFrom in core.js); shared groups are read-only; V and T Level markbooks still open in classic. results.js: KPIs, a bar per criterion, grades so far, attendance for the last 8 weeks from the register book. flags.js: flags worked out from registers and marks by rules (absent 3 in a row, below 80%, below 90% off by default, late 4 times in 2 weeks, not yet on 3 or more criteria) plus manual flags; stage, notes, rules and manual flags in the person's own `settings/nextapp`. reports.js: attendance, progress, and a department overview (leaders; store.php deptlearners plus registers-taken status; numbers only), print and Word download. The side menu has section headings and a count of new flags.
+
+Files: next/ (index.html, next.css, js/main.js, core.js, new markbook.js, results.js, flags.js, reports.js; imports now ?v=210), app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.09 · 11 December 2026
 
 **The new app, stage two (teaching)**

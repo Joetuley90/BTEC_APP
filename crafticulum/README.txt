@@ -3228,4 +3228,22 @@ VERSION 2.09: THE NEW APP, STAGE TWO
   resources and seating plans.
 - Upload the whole next folder again, plus app.js, app.html and sw.js.
 
+VERSION 2.10: THE NEW APP, STAGE THREE
+- Tracking is in the new app now (the next folder).
+- Markbook: learners down the side, the unit's criteria across, every
+  cell a solid colour (achieved, working towards, not yet, resubmission).
+  Click to change. A grade so far for each learner and the group at a
+  glance. Same marks as the classic Learners screen.
+- Results: for each group, how many have each criterion, the grades so
+  far, and attendance week by week.
+- Flags: learners who need a look, raised from the registers and the
+  markbook (absent 3 in a row, attendance below 80%, late a lot, not
+  yet on 3 or more criteria). Move them along: New, Contacted, Plan in
+  place, Sorted. Add your own, add notes, switch rules on or off.
+- Reports: attendance and progress for a group, and a department
+  overview for heads of department with numbers only, nobody named.
+  Print, save as PDF or download as Word.
+- The side menu is grouped: day to day, Teaching and Tracking.
+- Upload the whole next folder again, plus app.js, app.html and sw.js.
+
 NO CHANGES TO config.php

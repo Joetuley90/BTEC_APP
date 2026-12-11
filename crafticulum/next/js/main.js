@@ -1,29 +1,35 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark} from "./core.js?v=209";
-import * as today from "./today.js?v=209";
-import * as registers from "./registers.js?v=209";
-import * as timetable from "./timetable.js?v=209";
-import * as learners from "./learners.js?v=209";
-import * as marking from "./marking.js?v=209";
-import * as week from "./week.js?v=209";
-import * as build from "./build.js?v=209";
-import * as lesson from "./lesson.js?v=209";
-import * as board from "./board.js?v=209";
-import * as library from "./library.js?v=209";
-import * as tools from "./tools.js?v=209";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark} from "./core.js?v=210";
+import * as today from "./today.js?v=210";
+import * as registers from "./registers.js?v=210";
+import * as timetable from "./timetable.js?v=210";
+import * as learners from "./learners.js?v=210";
+import * as marking from "./marking.js?v=210";
+import * as week from "./week.js?v=210";
+import * as build from "./build.js?v=210";
+import * as lesson from "./lesson.js?v=210";
+import * as board from "./board.js?v=210";
+import * as library from "./library.js?v=210";
+import * as tools from "./tools.js?v=210";
+import * as markbook from "./markbook.js?v=210";
+import * as results from "./results.js?v=210";
+import * as flags from "./flags.js?v=210";
+import * as reports from "./reports.js?v=210";
 
-export const VERSION = "2.09";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools};
+export const VERSION = "2.10";
+const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
-  ["learners", "Learners", "#7E3FBF", "learners"], ["build", "Build a lesson", "#2FA39A", "lessons"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["marking", "Marking", "#C25E00", "marking"]];
+  "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"],
+  "Tracking", ["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"], ["marking", "Marking", "#C25E00", "marking"]];
+const ITEMS = NAV.filter(x => Array.isArray(x));
 const PARENT = {lesson: "library", board: "library"};
 function side(){
   const m = S.me || {}, cur = route().screen, mk = canMark();
-  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}</a>`;
+  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#D4461E"/><path d="M20 10.5h-6.5a4.5 4.5 0 0 0 0 9H20" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="21.5" cy="8.5" r="2.5" fill="#FFC94D"/></svg><span><b>crafticulum</b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Find a learner or group" autocomplete="off"></label>
-  <nav class="nav" aria-label="Main">${NAV.filter(n => n[0] !== "marking" || mk).map(item).join("")}
+  <nav class="nav" aria-label="Main">${NAV.filter(n => !Array.isArray(n) || n[0] !== "marking" || mk).map(n => Array.isArray(n) ? item(n) : `<h2>${n}</h2>`).join("")}
     </nav>
   <div class="side-foot"><div class="me"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></div>
     <a class="btn sm" href="../app.html" data-classic>${icon("classic", 14)} Back to the classic app</a>
@@ -37,12 +43,12 @@ export function route(){ const h = decodeURIComponent(location.hash.slice(1)), [
 export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + encodeURIComponent(id) : "") + (q ? "?" + new URLSearchParams(q) : ""); if(location.hash === s) draw(); else location.hash = s; };
 
 let drawing = 0, last = "";
-export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen;
-  $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((NAV.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b><a class="btn sm" href="../app.html" data-classic>Classic</a>`;
+export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen;
+  $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b><a class="btn sm" href="../app.html" data-classic>Classic</a>`;
   $("#side").classList.remove("on");
   try{ const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = html; if(mod.after) mod.after(r); }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
-  document.title = ((NAV.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }
+  document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }
 
 document.addEventListener("click", e => {
   const t = e.target.closest("#menuBtn"); if(t){ const s = $("#side"), on = !s.classList.contains("on"); s.classList.toggle("on", on); t.setAttribute("aria-expanded", on); return; }

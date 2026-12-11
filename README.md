@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (2.09, 11 Dec 2026: the new app, stage two, teaching, in the `next` folder; open it from Display, "Try the new app"). Upload the contents of this folder over the live site, including `.htaccess`.
-- `crafticulum-v2.09.zip` and `crafticulum-release.zip`: the same files as one zip (4,668,298 bytes).
+- `crafticulum/`: every file of the current release (2.10, 11 Dec 2026: the new app, stage three, tracking, in the `next` folder; open it from Display, "Try the new app"). Upload the contents of this folder over the live site, including `.htaccess`.
+- `crafticulum-v2.10.zip` and `crafticulum-release.zip`: the same files as one zip (4,681,910 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 
