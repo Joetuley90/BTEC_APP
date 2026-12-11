@@ -1,7 +1,7 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=234";
-import {subjects} from "./subjects.js?v=234";
-import {go} from "./main.js?v=234";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=235";
+import {subjects, assignmentsFor} from "./subjects.js?v=235";
+import {go} from "./main.js?v=235";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -15,14 +15,16 @@ function start(r){ const us = units(), seqKey = r.q.get("seq"), si = +r.q.get("i
 
 export function render(r){ loadEp(); const sig = location.hash; if(!F || F._sig !== sig){ start(r); F._sig = sig; err = ""; }
   const us = units(), cur = us.find(x => x.id === F.unit), subj = [...new Set(us.map(x => x.L.s + " · " + x.L.l))];
-  const crit = cur ? cur.u.c.map(([c, d]) => `<button class="cchip" data-c="${esc(c)}" aria-pressed="${F.codes.includes(c)}" title="${esc(d)}">${esc(c)}</button>`).join("") : "";
+  const asg = cur ? assignmentsFor(cur.L, cur.u) : []; window.__ccAsg = asg; const asgOf = c => asg.filter(a => a.codes.includes(c)).map(a => String(a.a).replace(/^Assignment\s*/i, "A"));
+  const crit = cur ? cur.u.c.map(([c, d]) => { const t = asgOf(c); return `<button class="cchip" data-c="${esc(c)}" aria-pressed="${F.codes.includes(c)}" title="${esc(d)}${t.length ? " · " + esc(t.join(", ")) : ""}">${esc(c)}${t.length ? `<small class="casg">${esc(t.join(" "))}</small>` : ""}</button>`; }).join("") : "";
+  const asgHtml = asg.length ? `<div class="field">Assignments for this unit<div class="asgs">${asg.map((a, i) => { const on = a.codes.every(c => F.codes.includes(c)); return `<button class="asgb" data-asg="${i}" aria-pressed="${on}"><b>${esc(a.a)}</b>${a.t ? `<span>${esc(a.t)}</span>` : ""}<small>${esc(a.codes.join(", "))}${a.multi ? " · shared with another unit" : ""}</small></button>`; }).join("")}</div><span class="small muted">Pick an assignment to choose all of its criteria, or pick criteria one by one below.</span></div>` : "";
   const sel = cur ? cur.u.c.filter(c => F.codes.includes(c[0])) : [];
   return `<div class="cover teal"><div class="pgicon" style="background:#2FA39A">${icon("lessons", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Build a lesson</h1><div class="props">${F.g ? `<span class="prop"><i style="background:#2FA39A"></i>${esc(F.g)}${F.d ? " · " + esc(nice(F.d)) : ""}</span>` : ""}${F.seq ? `<span class="prop">Lesson ${F.seq.n} of ${F.seq.total} in the unit plan</span>` : ""}<span class="prop">Learners' names are never sent</span></div></div><a class="btn" href="#library">Saved lessons</a></div>
   <div class="grid2" style="grid-template-columns:minmax(0,420px) minmax(0,1fr)"><div class="card card-b">
     ${F.slot ? "" : `<label class="field">Group <span class="muted small">(its learner needs are built in)</span><select class="in" id="bGroup"><option value="">No particular group</option>${classes().map(c => `<option ${c.name === F.g ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>`}
     <label class="field">Unit<select class="in" id="bUnit">${subj.map(sl => `<optgroup label="${esc(sl)}">${us.filter(x => x.L.s + " · " + x.L.l === sl).map(x => `<option value="${x.id}" ${x.id === F.unit ? "selected" : ""}>${esc(x.u.t)}</option>`).join("")}</optgroup>`).join("")}</select></label>
-    <div class="field">Criteria this lesson works towards<div class="cchips">${crit || '<span class="muted small">Choose a unit first</span>'}</div></div>
+    ${asgHtml}<div class="field">Criteria this lesson works towards<div class="cchips">${crit || '<span class="muted small">Choose a unit first</span>'}</div></div>
     <label class="field">What do you want them to get out of it?<textarea class="in" rows="3" id="bAim" placeholder="For example: explain four tournament formats and pick the right one for an event">${esc(F.aim)}</textarea></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="field">How long<select class="in" id="bLen">${LENGTHS.map(x => `<option ${x === F.length ? "selected" : ""}>${x}</option>`).join("")}</select></label><label class="field">Kind of lesson<select class="in" id="bKind">${KINDS.map(x => `<option ${x === F.kind ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
     <label class="field">Anything else it should know<textarea class="in" rows="2" id="bNotes" placeholder="Optional: kit you have, what they did last time">${esc(F.notes)}</textarea></label>
@@ -36,7 +38,7 @@ export function render(r){ loadEp(); const sig = location.hash; if(!F || F._sig 
 function promptFor(cur){ const picked = cur.u.c.filter(c => F.codes.includes(c[0])), crit = picked.length ? picked : cur.u.c, s = F.seq;
   return `You are an experienced UK further education teacher planning a lesson for a ${cur.L.l} ${cur.L.s} group (programme: ${cur.L.l}).
 
-Unit: ${cur.u.t}
+Unit: ${cur.u.t}${(() => { const a = assignmentsFor(cur.L, cur.u).filter(x => x.codes.some(c => F.codes.includes(c))); return a.length ? `\nAssignment this works towards: ${a.map(x => x.a + (x.t ? " (" + x.t + ")" : "")).join("; ")}. Prepare learners for it, but never write their evidence for them.` : ""; })()}
 Learning aim: ${F.aim || "(not given)"}
 ${picked.length ? "Criteria being covered (use these codes and this wording exactly; do not invent other criteria):" : "The unit's criteria. The teacher hasn't picked any, so choose the 1 to 3 that best fit one lesson (earliest Pass criteria first unless the aim says otherwise). Use these codes and this wording exactly; do not invent other criteria:"}
 ${crit.map(c => c[0] + " " + c[1]).join("\n")}
@@ -82,7 +84,8 @@ async function build(){ const cur = units().find(x => x.id === F.unit); if(!cur 
 const paint = () => { if(location.hash.startsWith("#build")) $("#main").innerHTML = render({q: new URLSearchParams(location.hash.split("?")[1] || "")}); };
 
 export function after(){ const main = $("#main");
-  main.onclick = e => { const b = e.target.closest("button"); if(!b) return; if(b.dataset.c){ const c = b.dataset.c; F.codes = F.codes.includes(c) ? F.codes.filter(x => x !== c) : [...F.codes, c]; return paint(); } if(b.id === "bGo") build(); };
+  main.onclick = e => { const b = e.target.closest("button"); if(!b) return; if(b.dataset.asg !== undefined){ const a = (window.__ccAsg || [])[+b.dataset.asg]; if(a){ const on = a.codes.every(c => F.codes.includes(c)); F.codes = on ? F.codes.filter(c => !a.codes.includes(c)) : [...new Set([...F.codes, ...a.codes])]; } return paint(); }
+    if(b.dataset.c){ const c = b.dataset.c; F.codes = F.codes.includes(c) ? F.codes.filter(x => x !== c) : [...F.codes, c]; return paint(); } if(b.id === "bGo") build(); };
   main.onchange = e => { const x = e.target; if(x.id === "bUnit"){ F.unit = x.value; F.codes = []; return paint(); } if(x.id === "bLen") F.length = x.value; if(x.id === "bGroup"){ F.g = x.value; const k = groupSubj(F.g), u = k && units().find(y => y.L.s + "|" + y.L.l === k); if(u && !units().find(y => y.id === F.unit && y.L.s + "|" + y.L.l === k)){ F.unit = u.id; F.codes = []; return paint(); } } if(x.id === "bKind") F.kind = x.value; };
   main.oninput = e => { const x = e.target; if(x.id === "bAim") F.aim = x.value; if(x.id === "bNotes") F.notes = x.value; };
 }

@@ -1,6 +1,7 @@
 /* The department's subjects: the built-in ones plus any added from a specification, the same list the classic app uses. */
-import {S} from "./core.js?v=234";
-import {UNITS as BUILTIN} from "./units.js?v=234";
+import {S} from "./core.js?v=235";
+import {UNITS as BUILTIN} from "./units.js?v=235";
+import {BRIEFS} from "./briefs.js?v=235";
 const ok = x => x && typeof x.s === "string" && x.s && typeof x.l === "string" && Array.isArray(x.u) && x.u.length && x.u.every(u => u && typeof u.t === "string" && Array.isArray(u.c));
 export function subjects(){ let cfg = null; const p = Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)); try{ cfg = p ? JSON.parse(S.docs[p].json) : null; }catch{}
   const list = ((cfg && cfg.list) || []).filter(ok); let plain = !!(S.conf && S.conf.site && S.conf.site.plain); try{ if(localStorage.getItem("cc_plain") === "1") plain = true; }catch{}
@@ -8,3 +9,10 @@ export function subjects(){ let cfg = null; const p = Object.keys(S.docs).find(k
 export const unitKey = (L, u) => (L.s + "|" + L.l + "|" + u.t).slice(0, 160);
 export function unitOf(k){ for(const L of subjects()) for(const u of (L.u || [])) if(unitKey(L, u) === k) return {L, u}; return null; }
 export const LN = {a: ["Achieved", "#0B8A4C"], w: ["Working towards", "#C25E00"], n: ["Not yet", "#C8102E"], r: ["Resubmission", "#7E3FBF"]};
+/* the assignments for a unit: built-in ones (unless the site is plain) plus the department's own, each with the criteria it assesses */
+export function assignmentsFor(L, u){ let cfg = null; const p = Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)); try{ cfg = p ? JSON.parse(S.docs[p].json) : null; }catch{}
+  let plain = !!(S.conf && S.conf.site && S.conf.site.plain); try{ if(localStorage.getItem("cc_plain") === "1") plain = true; }catch{}
+  const k = (String(u.t).match(/^Unit (\d+)/) ? "U" + String(u.t).match(/^Unit (\d+)/)[1] : (String(u.t).match(/^(CSDF\d)/) || [, ""])[1]); if(!k) return [];
+  const own = ((cfg && cfg.briefs) || []).filter(b => b && Array.isArray(b.u) && Array.isArray(b.c));
+  return [...(plain ? [] : BRIEFS), ...own].filter(b => b.s === L.s && b.l === L.l && b.u.includes(k)).map(b => ({a: b.a, t: b.t || "", codes: b.c.filter(c => c[0] === k).map(c => c[1]), multi: b.u.length > 1}))
+    .filter(b => b.codes.length).sort((x, y) => String(x.a).localeCompare(String(y.a), undefined, {numeric: true})); }

@@ -1,6 +1,6 @@
 /* The engine behind Download and Share: a hidden copy of the sign-in page's lesson tools (app.html?tool=engine) that makes the
    PowerPoint, the Word files and the share links with the same code as always. It's never shown; what it's doing shows in a card here. */
-import {$, esc, icon, loadAll} from "./core.js?v=234";
+import {$, esc, icon, loadAll} from "./core.js?v=235";
 
 let E = null, card = null, hideT = 0;
 const O = location.origin;

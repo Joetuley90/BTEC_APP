@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.35 Planning as it was, library filters, assignments when building, and timetable groups linked to class lists
+Classic planning page inside the app, library filters, assignment picker on Build, timetable group to class list links.
+
 ## 2.34 A brighter Today page, combined units in marking, and fuller registers
 Today hero with quote of the day, combine units in Second Marker, registers with reasons, minutes late, notes, mark all, copy last, topic.
 

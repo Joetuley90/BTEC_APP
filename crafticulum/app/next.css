@@ -552,3 +552,20 @@ body.teaching .cr-fab{display:none}
 .chipb{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--head)}
 .chipb[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 @media (max-width:820px){ .reglist .mk .lg{display:none} .reglist .mk .sm{display:inline} .reglist .marks{width:100%} .reglist .mk{flex:1} .rmore{grid-template-columns:1fr;padding-left:0} }
+/* 2.35 library filters */
+.libf{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:12px 14px;margin:0 0 16px}
+.libf .lf{display:flex;flex-direction:column;gap:3px;min-width:150px;flex:1 1 150px;max-width:260px}
+.libf .lf span{font-size:12px;font-weight:700;color:var(--muted);font-family:var(--head)}
+.libf .lf select{width:100%}
+/* 2.35 planning, as it was */
+.planwrap{position:relative;min-height:420px}
+.plload{position:absolute;inset:0 0 auto 0;padding:40px;text-align:center;color:var(--muted);font-weight:700}
+#planFrame{width:100%;height:600px;border:0;display:block;opacity:0;transition:opacity .2s;background:transparent;color-scheme:light}
+#planFrame.on{opacity:1}
+/* 2.35 assignments in build */
+.asgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:6px 0 4px}
+.asgb{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit}
+.asgb b{font-family:var(--head);font-size:14px}.asgb span{font-size:13px;color:var(--ink)}.asgb small{font-size:12px;color:var(--muted)}
+.asgb[aria-pressed=true]{border-color:#2FA39A;background:#E6F5F3;box-shadow:inset 0 0 0 1px #2FA39A}
+.cchip .casg{display:block;font-size:10px;font-weight:700;color:var(--muted);line-height:1.1;margin-top:1px}
+.cchip[aria-pressed=true] .casg{color:inherit;opacity:.85}

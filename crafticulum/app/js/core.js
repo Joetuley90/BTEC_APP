@@ -63,7 +63,7 @@ export const keyOf = g => "g" + (String(g || "my class").toLowerCase().replace(/
 export function classes(){ const out = Object.values(S.sets).filter(x => x && Array.isArray(x.learners)).map(x => ({id: x.id, name: x.name, learners: x.learners, mine: true}));
   S.shared.filter(g => String(g.owner || "").toLowerCase() !== meEmail() && Array.isArray(g.learners) && !out.some(o => o.name.toLowerCase() === String(g.name).toLowerCase())).forEach(g => out.push({id: g.gid ? keyOf(g.name) : g.id, name: g.name, learners: g.learners, mine: false, owner: g.ownerName || g.owner}));
   return out.sort((a, b) => a.name.localeCompare(b.name)); }
-export const classFor = (T, s) => { const g = groupOf(T, s), k = keyOf(g); return classes().find(c => c.id === k) || classes().find(c => c.name.toLowerCase() === g.toLowerCase()) || null; };
+export const classFor = (T, s) => { const g = groupOf(T, s), k = keyOf(g), ln = ((myBits() || {}).links || {})[k]; const linked = ln && classes().find(c => c.id === ln); if(linked) return linked; return classes().find(c => c.id === k) || classes().find(c => c.name.toLowerCase() === g.toLowerCase()) || null; };
 export const book = id => S.books[id] || (S.books[id] = {id, sessions: {}, updatedAt: 0});
 export const BASE = {p: "p", l: "l", a: "a", x: "x", s: "x", q: "a", v: "p", e: "p", r: "p"};
 export const MARK = {p: ["Present", "#0B8A4C"], l: ["Late", "#C25E00"], a: ["Absent", "#C8102E"], x: ["Authorised", "#2F6FDB"]};

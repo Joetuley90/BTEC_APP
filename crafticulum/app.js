@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [235, "Planning as it was, and more joined up", "Planning is back to the full page you had before: pick the course, level and unit, see the year planner and each week's lessons, build them, write the sequence with Crafticulum AI, download the sequence of learning, lesson pack and assessment plan, and share the unit page or end of unit assessment with students. The library has filters for course, level, unit, who made it and status, and can sort by unit. Build a lesson shows the unit's assignments, so one tap picks all of an assignment's criteria, and each criterion shows which assignment it's in. In the timetable, open a lesson to choose which of your groups is in it, so registers use the right class list."],
   [234, "A brighter Today page, combined units in marking, and fuller registers", "Today has a bigger, brighter header with Crafti and a new quote every day (tap the arrow for another). Second Marker can combine units, so one piece of work is checked against two or more units at once. Registers have full Present, Late, Absent and Authorised buttons, Mark all as, Copy last register, minutes late, absence reasons, notes for each learner, Only not marked, a search, and a note of what the lesson covered. Press P, L or A on a learner's buttons to mark and move to the next."],
   [233, "Crafti is back, Planning has its own page, and tidier settings", "Crafti is back as a character in the app's colours: in the menu, beside his replies, and in a button in the corner of every page. Planning (each unit's sequence of learning) is in the menu under Teaching. Institution settings no longer goes dark when your computer is in dark mode, the site overview figures are colour tiles, and the Next Level Labs logo is the dark version on light pages."],
   [232, "Admin is for super admins", "Admin now sits under Roadmap at the foot of the menu, and only super admins see it. The institution's name, logo, colour, departments and who can use each part of Crafticulum are in Institution settings, Profile and departments."],
@@ -16814,3 +16815,22 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
   /* the page has to say it's light too, or the browser paints dark gaps behind it inside the app */
   document.querySelectorAll('meta[name="color-scheme"]').forEach(m => m.setAttribute("content", "light")); r.style.colorScheme = "light";
   document.querySelectorAll('source[srcset*="nll-logo-white"]').forEach(x => x.remove()); })();
+
+/* ===== 2.35: Planning inside the app: app.html?tool=planning shows the full sequence of learning page (unit picker, year planner,
+   week by week lessons, build, downloads, share with students), with the app's look. Opening a lesson goes to the app's lesson page ===== */
+(function(){ const q = new URLSearchParams(location.search); if(q.get("tool") !== "planning") return;
+  const r = document.documentElement; r.classList.add("cc-tool", "cc-plan");
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=3"; document.head.appendChild(l);
+  const st = document.createElement("style"); st.textContent = `html.cc-plan .side,html.cc-plan .topbar,html.cc-plan #ccNewPill,html.cc-plan #saBar,html.cc-plan #cfRoot,html.cc-plan .skip-link,html.cc-plan #wnBox,html.cc-plan .mob-nav,html.cc-plan .bottom-nav,html.cc-plan #out>footer,html.cc-plan #out .made-by,html.cc-plan .app-foot{display:none!important}
+    html.cc-plan body,html.cc-plan .wrap.app,html.cc-plan .app-main,html.cc-plan #out{background:transparent!important}html.cc-plan .app-main{padding:0!important;margin:0!important;max-width:none!important}html.cc-plan #out{padding:2px!important;max-width:none!important}html.cc-plan #appShell,html.cc-plan .app-body{display:block!important;width:100%!important}html.cc-plan .app-main{width:100%!important}html.cc-plan .app-main>.row>[class*=col-lg-7]{width:100%!important;flex:0 0 100%!important;max-width:100%!important}html.cc-plan .app-main>.row>[class*=col-lg-5]{display:none!important}`; document.head.appendChild(st);
+  const O = location.origin, post = o => { try{ parent.postMessage(o, O); }catch{} };
+  let n = 0; const t = setInterval(() => { if(++n > 250){ clearInterval(t); post({ccPlan: "fail"}); return; }
+    if(typeof me === "undefined" || !me || !me.email || typeof renderSeq !== "function" || typeof setView !== "function") return; clearInterval(t);
+    try{ _sv("seq"); }catch(e){ console.error(e); } setTimeout(() => post({ccPlan: "ready"}), 300); }, 120);
+  const _sv = setView; setView = function(v){ if(v === "seq" || v === "settings") return _sv.apply(this, arguments); if(v === "lesson" && typeof current !== "undefined" && current && current.id) return post({ccPlan: "lesson", id: current.id}); post({ccPlan: "go", view: v}); };
+  if(typeof showLesson === "function"){ showLesson = function(L){ if(L && L.id) post({ccPlan: "lesson", id: L.id}); }; }
+  const hNow = () => { const o = document.getElementById("out"); let b = o ? o.getBoundingClientRect().bottom + window.scrollY : document.body.scrollHeight; const m = document.querySelector(".modal.show,.offcanvas.show,.dropdown-menu.show"); if(m) b = Math.max(b, m.getBoundingClientRect().bottom + window.scrollY + 20); return Math.ceil(b) + 12; };
+  let lastH = 0; const sendH = () => { const h = hNow(); if(Math.abs(h - lastH) > 2){ lastH = h; post({ccPlan: "h", h}); } };
+  new ResizeObserver(sendH).observe(document.body); setInterval(sendH, 700);
+  window.addEventListener("message", e => { if(e.origin !== O || !e.data || !e.data.ccPlanY) return; window.scrollTo(0, 0); });
+})();

@@ -1,6 +1,6 @@
 /* Registers: take one in a few taps, see the history for a group. Same records as the classic app. */
-import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=234";
-import {go} from "./main.js?v=234";
+import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=235";
+import {go} from "./main.js?v=235";
 
 let tab = "take", openRow = "", onlyTodo = false, find = "";
 const REASONS = ["Medical appointment", "Illness", "Hospital stay or visit", "Counselling", "Driving test", "Job interview", "Exam elsewhere", "University or college visit", "Work placement or trip", "Significant outside activity", "Religious holiday", "Funeral", "Compassionate reasons", "Personal or family problems", "Meeting with a social worker", "Meeting with a solicitor", "Court attendance", "Jury service", "Probation meeting", "Severe transport disruption", "Suspension", "Other (see note)"];

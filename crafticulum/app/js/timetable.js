@@ -1,6 +1,6 @@
 /* Timetable: the week as cards, a panel for each lesson, and cover for leaders. Reads and writes the department timetable. */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins} from "./core.js?v=234";
-import {go} from "./main.js?v=234";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=235";
+import {go} from "./main.js?v=235";
 export const autoRefresh = true;
 
 let who = "mine";
@@ -25,6 +25,10 @@ function panel(sid, d){ const T = live(), s = on(T, d).find(x => x.id === sid); 
   const cv = (S.tt.cover || []).find(x => x.ses === s.id && x.date === d), canCover = isLead();
   const p = $("#panel"); p.innerHTML = `<div class="panel-h"><span class="strip" style="background:${colourOf(g)};height:28px"></span><h2>${esc(g)}</h2><button class="btn sm ghost" data-close aria-label="Close">${icon("x", 16)}</button></div>
   <div class="panel-b"><dl class="kv"><dt>When</dt><dd>${esc(nice(d, {weekday: "long", day: "numeric", month: "long"}))}, ${esc(s.start)} to ${esc(s.end)}</dd><dt>Room</dt><dd>${esc(s.room || "Not set")}</dd><dt>Teacher</dt><dd>${esc(staffName(T, s.staff))}${s.away ? ' <span class="pill red">Away</span>' : ""}</dd>${s.cov ? `<dt>Cover</dt><dd>${esc(staffName(T, s.cov))}</dd>` : ""}<dt>Class list</dt><dd>${c ? c.learners.length + " learners" : "Not added yet"}</dd><dt>Register</dt><dd>${STATE[st][0]}</dd></dl>
+  <div class="cllink"><h3 style="font-size:15px;margin:18px 0 6px">Class list for ${esc(g)}</h3>${(() => { const cs = classes(), ln = ((myBits() || {}).links || {})[keyOf(g)] || "";
+    return cs.length ? `<label class="field" style="margin:0">Which group's learners are in this lesson<select class="in" id="clsLink" data-g="${esc(g)}"><option value="">${c && !ln ? "Matched by name: " + esc(c.name) : "Choose a group"}</option>${cs.map(x => `<option value="${esc(x.id)}" ${x.id === ln ? "selected" : ""}>${esc(x.name)} (${x.learners.length})${x.mine ? "" : " · shared"}</option>`).join("")}</select></label>
+      <p class="small muted" style="margin:6px 0 0">Registers, Today and This week use this group for ${esc(g)}. <a href="#learners?new=${encodeURIComponent(g)}">Make a new group called ${esc(g)}</a></p>`
+      : `<p class="small muted" style="margin:0">You've no groups yet. <a href="#learners?new=${encodeURIComponent(g)}">Make one called ${esc(g)}</a> and add its learners.</p>`; })()}</div>
   <a class="btn pri" style="width:100%" href="#registers/${encodeURIComponent(c ? c.id : "")}?d=${d}&t=${s.start}&g=${encodeURIComponent(g)}">${icon("register", 15)} ${st === "done" ? "Open the register" : "Take the register"}</a>
   ${canCover ? `<h3 style="font-size:15px;margin:22px 0 8px">Cover</h3>${cv ? `<p class="small">${esc(staffName(T, cv.by))} is covering this lesson.</p><button class="btn sm" data-uncover="${esc(cv.id)}">Remove cover</button>` : (() => { const f = free(T, s, d); return f.length ? `<label class="field">Who can cover<select class="in" id="covBy">${f.map(x => `<option value="${esc(x.id)}">${esc(x.name || x.id)}</option>`).join("")}</select></label><button class="btn dark" data-cover="${esc(s.id)}" data-d="${d}">Arrange cover</button>` : `<p class="small muted">Nobody else on the timetable is free then.</p>`; })()}
   ${!s.away && s.staff ? `<p style="margin-top:18px"><button class="btn sm" data-away="${esc(s.staff)}" data-d="${d}">Mark ${esc(staffName(T, s.staff).split(" ")[0])} away this day</button></p>` : ""}` : ""}</div>`;
@@ -40,5 +44,6 @@ export function after(r){ const main = $("#main");
     if(x.dataset.cover){ const by = $("#covBy").value, sid = x.dataset.cover, d = x.dataset.d; await change(tt => { tt.cover = (tt.cover || []).filter(c => !(c.ses === sid && c.date === d)); tt.cover.push({id: newId("c"), ses: sid, date: d, by}); }, "Cover arranged"); shut(); return go("timetable", "", {w: d}); }
     if(x.dataset.uncover){ const id = x.dataset.uncover; await change(tt => { tt.cover = (tt.cover || []).filter(c => c.id !== id); }, "Cover removed"); shut(); return go("timetable", "", r.q.get("w") ? {w: r.q.get("w")} : null); }
     if(x.dataset.away){ const st = x.dataset.away, d = x.dataset.d; await change(tt => { (tt.away = tt.away || []).push({id: newId("a"), staff: st, from: d, to: d, note: ""}); }, "Marked away. Their lessons now need cover."); shut(); return go("timetable", "", {w: d}); } };
+  main.onchange = async e => { const x = e.target; if(x.id !== "clsLink") return; const m = myBits(); m.links = m.links || {}; const k = keyOf(x.dataset.g); if(x.value) m.links[k] = x.value; else delete m.links[k]; await saveBits(m); toast(x.value ? "Linked. Registers for this lesson use that group." : "Link removed."); shut(); return go("timetable", "", r.q.get("w") ? {w: r.q.get("w")} : null); };
   document.onkeydown = e => { if(e.key === "Escape") shut(); };
 }
