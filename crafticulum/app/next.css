@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .made{font-size:12px;color:var(--muted);padding:0 6px}.made a{color:var(--muted)}
 .body{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{display:none}
-main{flex:1;padding:24px 32px 60px;width:100%;min-width:0}
+main{flex:1;padding:24px 32px 32px;width:100%;min-width:0}
 main:focus{outline:none}
 .boot{padding:60px 0;text-align:center;color:var(--muted)}
 
@@ -218,7 +218,7 @@ select.in{padding-right:28px}
   .side.on{transform:none;visibility:visible}
   .top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
   .top b{font-weight:800;flex:1}
-  main{padding:16px 14px 90px}
+  main{padding:16px 14px 24px}
   .grid2{grid-template-columns:minmax(0,1fr)}
   .week{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -231,7 +231,7 @@ select.in{padding-right:28px}
   .hide-sm{display:none!important}
 }
 @media (max-width:560px){ .lrow{flex-wrap:wrap} .marks{width:100%} .mk{flex:1} .mk.more{flex:1.4} .tbl td,.tbl th{padding:8px} }
-@media print{ .side,.top,.btn{display:none!important} main{padding:0} }
+@media print{ .side,.top,.btn,.pfoot{display:none!important} main{padding:0} }
 
 /* ---------- 2.09: stage 2 ---------- */
 .nav a{font-weight:600}.nav a[aria-current=page]{font-weight:700}
@@ -712,7 +712,8 @@ details[open]>:not(summary){animation:dropIn .22s ease both}
   .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;border-radius:12px;color:var(--muted);text-decoration:none;font:inherit;font-size:11px;font-weight:700;font-family:var(--head);cursor:pointer}
   .tabbar a.on{color:#D4461E;background:#FFF1EC}
   .tabbar svg{width:20px;height:20px}
-  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  main{padding-bottom:20px!important}
+  .pfoot{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   .cr-fab{bottom:calc(78px + env(safe-area-inset-bottom))!important}
   .toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
   body.teaching .tabbar{display:none}
@@ -769,3 +770,9 @@ body.is-offline #offBar{background:#C25E00}
 /* 2.43 planning panels */
 .shqr{margin-top:12px}.shqr img,.shqr canvas{width:132px;height:132px}
 #plPanel{z-index:80}#plScrim{z-index:79}
+
+/* 2.44 footer at the bottom of every page */
+.pfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:14px 32px 24px;border-top:1px solid var(--line);margin:0 32px;padding-left:0;padding-right:0;font-size:12px;color:var(--muted)}
+.pfoot{padding-right:96px!important}.pfoot a{color:var(--muted);font-weight:600}.pfoot a:hover{color:var(--ink)}.pfoot[hidden]{display:none}
+@media (max-width:700px){.pfoot{margin:0 16px;flex-direction:column;align-items:center;text-align:center;padding-left:56px!important;padding-right:56px!important}}
+.pfoot{align-items:center}.pf-r{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}.pf-nll{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500!important}.pf-nll img{height:20px;width:auto;display:block;opacity:.85;transition:opacity .2s}.pf-nll:hover img{opacity:1}.pf-v{opacity:.8}

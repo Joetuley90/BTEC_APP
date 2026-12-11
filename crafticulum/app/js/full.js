@@ -1,7 +1,7 @@
 /* A full page from the classic app shown inside the app (Planning, the full Second Marker, every report, team meetings,
    the lesson's extra tools). Links inside go to the app's own pages. */
-import {$, loadAll, toast} from "./core.js?v=243";
-import {go} from "./main.js?v=243";
+import {$, loadAll, toast} from "./core.js?v=244";
+import {go} from "./main.js?v=244";
 
 let wired = false;
 export function frame(v, id, label){ const src = v === "seq" ? "../app.html?tool=planning" : `../app.html?tool=view&v=${encodeURIComponent(v)}${id ? "&id=" + encodeURIComponent(id) : ""}`;

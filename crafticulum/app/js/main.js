@@ -1,42 +1,42 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=243";
-import * as today from "./today.js?v=243";
-import * as planning from "./planning.js?v=243";
-import {frame as fullFrame} from "./full.js?v=243";
-import * as touch from "./touch.js?v=243";
-import * as registers from "./registers.js?v=243";
-import * as timetable from "./timetable.js?v=243";
-import * as learners from "./learners.js?v=243";
-import * as marking from "./marking.js?v=243";
-import * as week from "./week.js?v=243";
-import * as build from "./build.js?v=243";
-import * as lesson from "./lesson.js?v=243";
-import * as board from "./board.js?v=243";
-import * as library from "./library.js?v=243";
-import * as tools from "./tools.js?v=243";
-import * as markbook from "./markbook.js?v=243";
-import * as results from "./results.js?v=243";
-import * as flags from "./flags.js?v=243";
-import * as reports from "./reports.js?v=243";
-import * as settings from "./settings.js?v=243";
-import * as team from "./team.js?v=243";
-import * as admin from "./admin.js?v=243";
-import * as billing from "./billing.js?v=243";
-import * as connections from "./connections.js?v=243";
-import * as vt from "./vt.js?v=243";
-import * as subjectsui from "./subjectsui.js?v=243";
-import * as ttedit from "./ttedit.js?v=243";
-import * as crafti from "./crafti.js?v=243";
-import * as handin from "./handin.js?v=243";
-import * as approve from "./approve.js?v=243";
-import * as roadmap from "./roadmap.js?v=243";
-import * as people from "./people.js?v=243";
-import * as engine from "./engine.js?v=243";
-import * as manage from "./manage.js?v=243";
-import * as meetings from "./meetings.js?v=243";
-import * as importer from "./importer.js?v=243";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=244";
+import * as today from "./today.js?v=244";
+import * as planning from "./planning.js?v=244";
+import {frame as fullFrame} from "./full.js?v=244";
+import * as touch from "./touch.js?v=244";
+import * as registers from "./registers.js?v=244";
+import * as timetable from "./timetable.js?v=244";
+import * as learners from "./learners.js?v=244";
+import * as marking from "./marking.js?v=244";
+import * as week from "./week.js?v=244";
+import * as build from "./build.js?v=244";
+import * as lesson from "./lesson.js?v=244";
+import * as board from "./board.js?v=244";
+import * as library from "./library.js?v=244";
+import * as tools from "./tools.js?v=244";
+import * as markbook from "./markbook.js?v=244";
+import * as results from "./results.js?v=244";
+import * as flags from "./flags.js?v=244";
+import * as reports from "./reports.js?v=244";
+import * as settings from "./settings.js?v=244";
+import * as team from "./team.js?v=244";
+import * as admin from "./admin.js?v=244";
+import * as billing from "./billing.js?v=244";
+import * as connections from "./connections.js?v=244";
+import * as vt from "./vt.js?v=244";
+import * as subjectsui from "./subjectsui.js?v=244";
+import * as ttedit from "./ttedit.js?v=244";
+import * as crafti from "./crafti.js?v=244";
+import * as handin from "./handin.js?v=244";
+import * as approve from "./approve.js?v=244";
+import * as roadmap from "./roadmap.js?v=244";
+import * as people from "./people.js?v=244";
+import * as engine from "./engine.js?v=244";
+import * as manage from "./manage.js?v=244";
+import * as meetings from "./meetings.js?v=244";
+import * as importer from "./importer.js?v=244";
 
-export const VERSION = "2.43";
+export const VERSION = "2.44";
 const SCREENS = {import: importer, meetings, planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -74,7 +74,7 @@ function side(){
     </nav>
   <div class="side-foot"><a class="me" href="#people/me" title="My profile" aria-label="My profile: ${esc(m.name || m.email || "")}"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></a>
     <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a>
-    <div class="made">Version ${VERSION} · Created by <a href="https://nlb.visualize.agency" target="_blank" rel="noopener">Next Level Labs</a></div></div>`;
+</div>`;
 }
 const roleName = m => ({superadmin: "Super admin", owner: "Manager", hod: "Head of department"}[m.role] || (m.isLead ? "Subject leader" : "Teacher"));
 
@@ -95,6 +95,7 @@ export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n 
   if(showFab && !fab){ document.body.insertAdjacentHTML("beforeend", `<a href="#crafti" class="cr-fab" id="crFab" aria-label="Chat with Crafti" title="Chat with Crafti">${craftiSvg(58, true)}</a>`); } else if(!showFab && fab) fab.remove();
   try{ if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
     else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) mod.after(r); }
+    const pf = $("#pfoot"); if(pf){ pf.hidden = r.screen === "board"; if(!pf.innerHTML) pf.innerHTML = `<span>© ${new Date().getFullYear()} Crafticulum. All rights reserved.</span><span class="pf-r"><a class="pf-nll" href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Powered by</span><img src="../assets/nll-logo.svg?v=2" width="126" height="20" alt="Next Level Labs"></a><span class="pf-v">Version ${VERSION}</span></span>`; }
     try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
   document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }

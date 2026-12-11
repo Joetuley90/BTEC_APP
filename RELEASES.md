@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.44 A footer on every page
+- A footer at the bottom of every page: the copyright, Powered by Next Level Labs with its logo, and the version. It's no longer in the menu. The board stays full screen with no footer.
+
 ## 2.43 The last old windows are gone
 - Planning: Assignment dates, Student page for the unit, End of unit assessment and Fill in my own master document open in a panel in the new look. Nothing from the old app shows any more.
 - Assignment dates: change the hand-out and hand-in dates for your groups, add a resubmission date, or go back to the brief's dates. Your dates now also show on lessons and the board in the new app.

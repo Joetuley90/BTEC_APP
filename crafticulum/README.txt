@@ -3483,4 +3483,8 @@ New files app/js/meetings.js, importer.js, ttgen.js, results2.js, lntools.js, br
 - Assignment dates: change the hand-out and hand-in dates for your groups, add a resubmission date, or go back to the brief's dates. Your dates now also show on lessons and the board in the new app.
 - End of unit assessment: write the questions, copy the link or a message, QR code, taking answers on or off, show answers, results with the hardest questions, download the results, stop sharing.
 
+
+2.44 - A FOOTER ON EVERY PAGE
+- A footer at the bottom of every page: the copyright, Powered by Next Level Labs with its logo, and the version. It's no longer in the menu. The board stays full screen with no footer.
+
 NO CHANGES TO config.php
