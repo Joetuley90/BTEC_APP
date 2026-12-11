@@ -1,6 +1,7 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=225";
-import {go} from "./main.js?v=225";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=226";
+import {go} from "./main.js?v=226";
+import * as eng from "./engine.js?v=226";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};
@@ -15,18 +16,70 @@ export function slidesOf(L){ const out = [], o = L.objectives || {};
 
 let draftL = null;
 const PLAN_COL = ["#FFC94D", "#2F6FDB", "#0B8A4C", "#7E3FBF", "#0F7C86", "#D4461E", "#C25E00"];
-/* downloads and sharing: the same ones as always, opened in a panel over the lesson */
-const DL = [["deck", "PowerPoint", "On your institution's template, with the quiz QR"], ["lp", "Lesson plan form", "The institution's Word form, filled in from this lesson"], ["sheets", "Worksheets", "Task sheets, standard and support versions (Word)"], ["cover", "Cover lesson pack", "A word-for-word script a cover teacher can follow"], ["brief", "Brief support version", "Step-by-step brief with a to-do list and grade guide"]];
-const SH = [["student", "Student page", "The tasks and independent study, as a link and QR code"], ["quiz", "Quiz for students", "The exit quiz as a link, marked straight away"], ["coverlink", "Cover teacher view", "Plan, answers, worksheets and a board view, read-only"], ["live", "Go live on the board", "Students' pages follow the slide you show"]];
-function menus(L){ const item = ([k, t, d]) => `<button class="mi" data-tool="${k}"><b>${t}</b><small>${d}</small></button>`;
-  return `<details class="ddm"><summary class="btn">${icon("download", 15)} Download</summary><div class="ddm-p">${DL.filter(x => x[0] !== "sheets" || (L.tasks || []).length).map(item).join("")}</div></details>
-    <details class="ddm"><summary class="btn">${icon("share", 15)} Share</summary><div class="ddm-p">${SH.filter(x => x[0] !== "quiz" || (L.quiz || []).length).map(item).join("")}</div></details>`; }
-function toolSheet(id, k){ const all = [...DL, ...SH], t = all.find(x => x[0] === k); $("#toolSheet")?.remove();
-  document.body.insertAdjacentHTML("beforeend", `<div class="tsheet" id="toolSheet" role="dialog" aria-modal="true" aria-label="${esc(t ? t[1] : "Lesson")}"><div class="tsheet-in"><div class="tsheet-h"><b>${esc(t ? t[1] : "")}</b><span class="small muted" id="toolSay"><span class="spin"></span> Getting it ready…</span><button class="btn sm" id="toolClose" aria-label="Close">Close</button></div><iframe src="../app.html?tool=${encodeURIComponent(k)}#lesson=${encodeURIComponent(id)}" title="${esc(t ? t[1] : "Lesson")}"></iframe></div></div>`);
-  const close = () => { $("#toolSheet")?.remove(); document.removeEventListener("keydown", esc2); }; const esc2 = e => { if(e.key === "Escape") close(); };
-  $("#toolClose").onclick = close; $("#toolSheet").onclick = e => { if(e.target.id === "toolSheet") close(); }; document.addEventListener("keydown", esc2); }
+/* ---------- Download and Share. The files and links are made by the same code as always (engine.js); everything you see is here ---------- */
+const DL = [["deck", "PowerPoint", "On your institution's template, with the quiz QR", "slides"], ["lp", "Lesson plan form", "Your institution's Word form, filled in from this lesson", "doc"], ["sheets", "Worksheets", "A task sheet for each task, in Word", "doc"], ["support", "Support worksheets", "Simpler steps and sentence starters, in Word", "doc"], ["cover", "Cover lesson pack", "A word-for-word script a cover teacher can follow, in Word", "doc"]];
+const SH = [["lesson", "Student page", "The objectives, tasks and independent study, with the downloads. A link and a QR code."], ["lquiz", "Quiz for students", "The exit quiz as a link. Marked straight away, with every result here."], ["cover", "Cover teacher view", "Your plan, the answers, worksheets and a simple board view. Read-only, and not for students."], ["live", "Go live on the board", "Students' pages follow the slide and task you're showing."]];
+function menus(L){ const has = k => k === "sheets" || k === "support" ? (L.tasks || []).length : k === "lquiz" ? (L.quiz || []).length : true;
+  const item = (k, t, d, kind) => `<button class="mi" data-${kind}="${k}"><b>${t}</b><small>${d}</small></button>`;
+  return `<details class="ddm"><summary class="btn">${icon("download", 15)} Download</summary><div class="ddm-p">${DL.filter(x => has(x[0])).map(x => item(x[0], x[1], x[2], "dl")).join("")}</div></details>
+    <details class="ddm"><summary class="btn">${icon("share", 15)} Share</summary><div class="ddm-p">${SH.filter(x => has(x[0])).map(x => item(x[0], x[1], x[2], "sh")).join("")}</div></details>`; }
+const DONE_RX = /saved|couldn'?t|didn'?t|blocked|isn'?t available|failed|not accepted/i;
+async function download(id, k){ const t = DL.find(x => x[0] === k), j = eng.job(t[1], k === "deck" ? "Building the PowerPoint…" : k === "cover" ? "Writing the cover lesson pack. This can take up to a minute…" : "Making the Word file…");
+  let last = ""; const obs = new MutationObserver(() => { last = ($("#jobSay") || {}).textContent || ""; if(waiting && DONE_RX.test(last)){ obs.disconnect(); j.end(!/couldn'?t|didn'?t|blocked|isn'?t|failed|not accepted/i.test(last)); } });
+  let waiting = false; const box = $("#jobSay"); if(box) obs.observe(box, {childList: true, characterData: true, subtree: true});
+  try{ const out = await eng.run(id, k === "support" ? "sheets" : k, k === "support" ? {support: true} : {});
+    if(!out.ok){ obs.disconnect(); return j.end(false, out.msg || "That didn't work. Try again."); }
+    if(out.later && !DONE_RX.test(last)){ waiting = true; setTimeout(() => { if(waiting){ obs.disconnect(); j.end(true, DONE_RX.test(last) ? "" : "Your download should have started."); } }, 90000); return; }
+    obs.disconnect(); j.end(!/couldn'?t|didn'?t|failed|not accepted/i.test(last), DONE_RX.test(last) ? "" : t[1] + " saved."); if(k === "support") eng.refreshLater(); }
+  catch(e){ obs.disconnect(); j.end(false, e.message || "That didn't work."); } }
+
+/* the share panel */
+let SS = null;
+function qrInto(box, text){ if(!box || !text) return; const draw = () => { box.innerHTML = ""; try{ new window.QRCode(box, {text, width: 168, height: 168}); }catch{ box.textContent = ""; } };
+  if(window.QRCode) return draw(); const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload = draw; document.head.appendChild(sc); }
+const shareCall = async (a, id, body) => { const r = await fetch("../share.php?a=" + a + "&id=" + encodeURIComponent(id), {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || "share"); return j; };
+function shareHtml(){ const s = SS, t = SH.find(x => x[0] === s.kind), I = eng.info() || {}, url = (I.urls || {})[s.kind] || "", quiz = s.kind === "lquiz";
+  const msg = s.msg ? `<p class="small" style="margin:10px 0 0;color:${s.bad ? "var(--red)" : "var(--green)"}" role="status">${esc(s.msg)}</p>` : "";
+  let body;
+  if(s.busy) body = `<div class="empty"><span class="spin"></span><b style="margin-top:10px">${esc(s.busyText || "Making the link…")}</b></div>`;
+  else if(!url) body = `<div class="empty"><b>${s.draft ? "Not shared yet" : "No link yet"}</b>${esc(s.msg || "")}${s.draft ? "" : `<p><button class="btn pri" data-sx="make">Make the link</button></p>`}</div>`;
+  else body = `<div class="sh-grid"><div><label class="field">The link<div class="hurl" style="margin:4px 0 0"><input class="in" readonly value="${esc(url)}" aria-label="The link"><button class="btn sm pri" data-sx="copy">Copy</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Open</a></div></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-sx="msg">Copy a message with it</button><button class="btn sm" data-sx="make">Update the page</button><button class="btn sm ${s.arm ? "danger" : "ghost"}" data-sx="stop">${s.arm ? "Press again to stop sharing" : "Stop sharing"}</button></div>
+      ${quiz ? `<div class="srow" style="margin-top:10px"><div><b>Taking answers</b><small>Turn off to stop hand-ins</small></div><label class="switch" style="border:0;padding:0"><span class="vh">Taking answers</span><input type="checkbox" id="sxOpen" ${I.quizOpen !== false ? "checked" : ""}><i></i></label></div>
+      <div class="srow"><div><b>Show the right answers after handing in</b></div><label class="switch" style="border:0;padding:0"><span class="vh">Show the right answers</span><input type="checkbox" id="sxShow" ${I.quizShowAnswers ? "checked" : ""}><i></i></label></div>` : ""}</div>
+      <div class="sh-qr"><div id="sxQr"></div><small class="muted">Put this on the board</small></div></div>
+    ${quiz ? `<div class="sh-rh"><b>Results</b><span class="muted small">${s.results ? s.results.length : 0} handed in</span><span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-sx="refresh">Refresh</button>${(s.results || []).length ? `<button class="btn sm" data-sx="csv">Download</button><button class="btn sm ${s.armClear ? "danger" : "ghost"}" data-sx="clear">${s.armClear ? "Press again to clear" : "Clear"}</button>` : ""}</span></div>
+      ${(s.results || []).length ? `<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>Handed in</th></tr></thead><tbody>${s.results.map(r => `<tr><td>${esc(r.name)}</td><td><b>${r.score}</b> / ${r.of}</td><td class="small muted">${esc(new Date(r.at * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">Nobody has handed in yet.</p>`}` : ""}`;
+  return `<div class="smodal-in"><div class="tsheet-h"><div style="flex:1"><b>${esc(t[1])}</b><div class="small muted">${esc(t[2])}</div></div><button class="btn sm" id="sxClose">Close</button></div><div class="smodal-b">${body}${msg}</div></div>`; }
+function sharePaint(){ const m = $("#shareSheet"); if(!m || !SS) return; m.innerHTML = shareHtml(); const I = eng.info() || {}, url = (I.urls || {})[SS.kind]; if(url && !SS.busy) qrInto($("#sxQr"), url);
+  $("#sxClose").onclick = closeShare; }
+function closeShare(){ $("#shareWrap")?.remove(); SS = null; }
+async function publish(){ const s = SS; s.busy = true; s.busyText = s.kind === "lesson" ? "Getting the PowerPoint and worksheets ready for students…" : s.kind === "cover" ? "Getting the plan, answers and downloads ready…" : "Making the link…"; s.msg = ""; sharePaint();
+  const out = await eng.run(s.lid, "publish", {kind: s.kind}); s.busy = false; s.bad = !out.ok; s.draft = !!out.draft; s.msg = out.ok ? "" : out.msg || "Couldn't make the link."; if(out.ok) eng.refreshLater(); sharePaint(); if(out.ok && s.kind === "lquiz") results(); }
+async function results(){ const I = eng.info() || {}; if(!SS || !I.quizShareId) return; try{ const r = await shareCall("results", I.quizShareId); SS.results = r.results || []; }catch{ SS.results = SS.results || []; } sharePaint(); }
+async function openShare(id, kind){ closeShare(); SS = {lid: id, kind, busy: true, busyText: "Opening…", msg: "", results: null};
+  document.body.insertAdjacentHTML("beforeend", `<div class="tsheet" id="shareWrap" role="dialog" aria-modal="true"><div class="smodal" id="shareSheet"></div></div>`);
+  const wrap = $("#shareWrap"); wrap.onclick = e => { if(e.target.id === "shareWrap") closeShare(); };
+  wrap.addEventListener("click", shareClick); wrap.addEventListener("change", shareChange); sharePaint();
+  try{ await eng.prepare(id); }catch(e){ SS.busy = false; SS.bad = true; SS.msg = e.message; return sharePaint(); }
+  const I = eng.info() || {}; SS.busy = false;
+  if(!(I.urls || {})[kind] || kind === "lquiz") return publish();   // a quiz is always sent fresh, so its questions match the lesson
+  sharePaint(); }
+async function shareClick(e){ const b = e.target.closest("[data-sx]"); if(!b || !SS) return; const s = SS, k = b.dataset.sx, I = eng.info() || {}, url = (I.urls || {})[s.kind] || "", L = (lessonById(s.lid) || {get: () => ({})}).get() || {};
+  if(k === "make") return publish();
+  if(k === "copy" || k === "msg"){ const text = k === "copy" ? url : s.kind === "cover" ? `Cover for "${L.title}". The plan, answers, worksheets and a board view are all here:\n${url}` : s.kind === "lesson" ? `Here's today's lesson, "${L.title}", with the tasks and independent study:\n${url}` : `Here's the quiz for "${L.title}". Type your name, answer every question and hand in:\n${url}`;
+    try{ await navigator.clipboard.writeText(text); s.msg = k === "copy" ? "Link copied." : "Message copied."; s.bad = false; }catch{ s.msg = "Select the link and copy it."; s.bad = true; } return sharePaint(); }
+  if(k === "stop"){ if(!s.arm){ s.arm = true; sharePaint(); setTimeout(() => { if(SS === s && s.arm){ s.arm = false; sharePaint(); } }, 4000); return; } s.arm = false; s.busy = true; s.busyText = "Stopping…"; sharePaint();
+    const out = await eng.run(s.lid, "stop", {kind: s.kind}); s.busy = false; s.msg = out.ok ? "Sharing stopped. The old link no longer works." : out.msg; s.bad = !out.ok; eng.refreshLater(); return sharePaint(); }
+  if(k === "refresh") return results();
+  if(k === "csv"){ const rows = [["Name", "Score", "Out of", "Handed in"], ...(s.results || []).map(r => [r.name, r.score, r.of, new Date(r.at * 1000).toLocaleString("en-GB")])];
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = (L.title || "Quiz") + " results.csv"; a.click(); return; }
+  if(k === "clear"){ if(!s.armClear){ s.armClear = true; sharePaint(); setTimeout(() => { if(SS === s && s.armClear){ s.armClear = false; sharePaint(); } }, 4000); return; } s.armClear = false;
+    try{ await shareCall("clear", I.quizShareId); s.results = []; s.msg = "Results cleared."; s.bad = false; }catch{ s.msg = "Couldn't clear the results."; s.bad = true; } return sharePaint(); } }
+async function shareChange(e){ if(!SS || !["sxOpen", "sxShow"].includes(e.target.id)) return; const body = e.target.id === "sxOpen" ? {open: e.target.checked} : {showAnswers: e.target.checked};
+  const out = await eng.run(SS.lid, "settings", {body}); SS.msg = out.ok ? (e.target.id === "sxOpen" ? (e.target.checked ? "Taking answers again." : "Closed. Students can't hand in until you open it.") : (e.target.checked ? "Students will see the right answers after handing in." : "Right answers are hidden.")) : "Couldn't change that."; SS.bad = !out.ok; sharePaint(); }
+document.addEventListener("keydown", e => { if(e.key === "Escape" && SS) closeShare(); });
 document.addEventListener("click", e => { if(!e.target.closest(".ddm")) $$(".ddm[open]").forEach(d => d.removeAttribute("open")); });
-window.addEventListener("message", e => { if(e.origin !== location.origin || !e.data || e.data.ccTool !== "status") return; const s = $("#toolSay"); if(s) s.textContent = e.data.text === "ready" ? "" : e.data.text; });
 export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b>It may have been deleted, or it belongs to another department.<p><a class="btn" href="#library">Go to the library</a></p></div>`;
   const L = it.get(); if(!L) return `<div class="empty"><b>That lesson couldn't be read</b></div>`; const m = L.meta || {}, o = L.objectives || {}, st = m.status || "", bits = myBits(), prep = bits.prep[L.id] || [];
   const prop = (k, v) => `<div class="prow"><span>${k}</span><div>${v}</div></div>`;
@@ -49,7 +102,8 @@ export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; 
   </div></article>`;
 }
 export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = $("#main"), it = lessonById(r.id); if(!it) return;
-  main.addEventListener("click", e => { const b = e.target.closest("[data-tool]"); if(!b) return; b.closest("details")?.removeAttribute("open"); toolSheet(it.id, b.dataset.tool); });
+  main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh]"); if(!b) return; b.closest("details")?.removeAttribute("open");
+    if(b.dataset.dl) return download(it.id, b.dataset.dl); if(b.dataset.sh === "live") return go("board", it.id, {live: 1}); openShare(it.id, b.dataset.sh); });
   main.onclick = async e => { const b = e.target.closest("button[data-st]"); if(!b) return; const L = it.get(); L.meta = L.meta || {}; L.meta.status = b.dataset.st === "draft" ? "draft" : "";
     try{ await saveLesson(L); toast(b.dataset.st === "draft" ? "Marked as a draft" : "Marked as ready"); go("lesson", r.id); }catch(err){ toast(err.status === 403 ? "Only the person who made it, or someone who can edit lessons, can change it." : "Couldn't save that.", true); } };
   main.onchange = async e => { const x = e.target; if(x.dataset.prep == null) return; const m = myBits(), list = m.prep[r.id] || []; if(list[+x.dataset.prep]) list[+x.dataset.prep].done = x.checked; m.prep[r.id] = list; await saveBits(m).catch(() => toast("Couldn't save that.", true)); };

@@ -1,15 +1,29 @@
 /* The teaching board: the lesson's slides big on the screen, with a timer, Pick a name and a noise meter beside them.
    Learners' names only ever show in the room. Nothing here is sent anywhere. */
-import {S, $, esc, icon, lessonById, classes, book, BASE, today} from "./core.js?v=225";
-import {slidesOf} from "./lesson.js?v=225";
+import {S, $, esc, icon, lessonById, classes, book, BASE, today} from "./core.js?v=226";
+import {slidesOf} from "./lesson.js?v=226";
+import * as eng from "./engine.js?v=226";
 
 let at = 0, lid = "", reveal = false, T = {left: 0, total: 0, run: false, h: 0}, pick = {cls: "", name: "", used: []}, noise = {on: false, level: 0, stream: null, raf: 0};
+/* live: students' pages follow the slide and task shown here (share.php "live", the same as before) */
+const LV = {on: false, busy: false, key: "", lid: "", prev: "", h: 0, msg: ""};
+function liveState(){ const it = lessonById(LV.lid); if(!it) return null; const L = it.get(), sl = slidesOf(L), s = sl[at] || {}, ti = sl.slice(0, at + 1).filter(x => x.k === "task").length - 1;
+  const slide = {title: "students", obj: "objectives", starter: "starter", steps: "plan", task: "tasks", quiz: "quiz", plenary: "plenary"}[s.k] || "", t = (L.tasks || [])[Math.max(0, ti)];
+  const timed = s.k === "starter" || s.k === "task"; return {slide, task: Math.max(0, ti), taskTitle: s.k === "task" && t ? t.title : "", left: timed && (T.run || T.left !== T.total) ? T.left : null, running: timed && T.run}; }
+async function liveSend(force, off){ if(!LV.key) return; const st = off ? {on: false} : {on: true, ...(liveState() || {})}, sig = JSON.stringify({...st, left: st.running ? Math.round((st.left || 0) / 10) : st.left});
+  if(!force && !off && sig === LV.prev && Date.now() - (LV.at || 0) < 40000) return; LV.prev = sig; LV.at = Date.now();
+  try{ await fetch("../share.php?a=live", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify({key: LV.key, ...st})}); }catch{} }
+async function liveStart(id){ if(LV.busy) return; LV.busy = true; LV.msg = "Getting the student page ready…"; redraw();
+  const out = await eng.run(id, "golive"); LV.busy = false;
+  if(!out.ok || !out.liveKey){ LV.msg = out.msg || "Couldn't go live. Try again."; redraw(); return; }
+  LV.on = true; LV.key = out.liveKey; LV.lid = id; LV.url = (out.urls || {}).lesson || ""; LV.msg = ""; LV.prev = ""; clearInterval(LV.h); LV.h = setInterval(() => liveSend(false), 1000); liveSend(true); redraw(); eng.refreshLater(); }
+function liveStop(){ if(!LV.on) return; liveSend(true, true); clearInterval(LV.h); LV.on = false; LV.key = ""; LV.msg = ""; }
 export function render(r){ const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b><p><a class="btn" href="#library">Go to the library</a></p></div>`;
   const L = it.get(), sl = slidesOf(L); if(lid !== r.id){ lid = r.id; at = 0; reveal = false; } if(r.q.has("s")) at = Math.max(0, Math.min(sl.length - 1, +r.q.get("s") || 0)); const s = sl[at];
   if(s.timer && !T.run && T.total !== s.timer){ T.total = T.left = s.timer; }
   const cs = classes(); if(!pick.cls && cs[0]) pick.cls = cs[0].id;
   document.body.classList.add("teaching");
-  return `<div class="board"><div class="board-top"><span><b>${esc(L.title)}</b> · slide ${at + 1} of ${sl.length}</span><span style="display:flex;gap:8px"><button class="btn sm" data-b="full">${icon("expand", 14)} Full screen</button><a class="btn sm" href="#lesson/${encodeURIComponent(r.id)}" data-b="stop">Stop teaching</a></span></div>
+  return `<div class="board"><div class="board-top"><span><b>${esc(L.title)}</b> · slide ${at + 1} of ${sl.length}</span><span style="display:flex;gap:8px">${LV.on && LV.lid === r.id ? `<span class="pill green" title="${esc(LV.url || "")}">● Live</span><button class="btn sm" data-b="liveoff">Stop live</button>` : `<button class="btn sm" data-b="live" ${LV.busy ? "disabled" : ""}>${LV.busy ? '<span class="spin"></span> Going live…' : "Go live"}</button>`}${LV.msg && !LV.busy ? `<span class="small" style="color:var(--red);align-self:center">${esc(LV.msg)}</span>` : ""}<button class="btn sm" data-b="full">${icon("expand", 14)} Full screen</button><a class="btn sm" href="#lesson/${encodeURIComponent(r.id)}" data-b="stop">Stop teaching</a></span></div>
   <div class="board-main"><section class="slide" style="--c:${s.bg}" aria-live="polite">${slideHtml(s)}</section>
   <aside class="widgets"><div class="wg timer" style="background:var(--coral)"><small>${esc(s.k === "starter" ? "Starter" : s.k === "task" ? "Task" : "Timer")}</small><b id="tLeft">${fmt(T.left)}</b><div class="wg-row">${[60, 300, 600].map(n => `<button data-t="${n}">${n / 60}m</button>`).join("")}<button data-b="go">${T.run ? "Pause" : "Start"}</button></div></div>
     <div class="wg"><small>Pick a name</small><b id="pickName">${esc(pick.name || "Ready")}</b><div class="wg-row"><select id="pickCls" aria-label="Group">${cs.map(c => `<option value="${esc(c.id)}" ${c.id === pick.cls ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select><button data-b="pick">Pick</button></div><small class="hint">${pick.used.length ? pick.used.length + " picked so far. Absent learners are skipped." : "Absent learners are skipped."}</small></div>
@@ -34,14 +48,15 @@ async function listen(){ if(noise.on){ noise.on = false; cancelAnimationFrame(no
 const alertish = m => { const e = $("#nLvl"); if(e) e.parentElement.insertAdjacentHTML("afterend", `<small class="hint" style="color:#FFC94D">${esc(m)}</small>`); };
 let route = null; const redraw = () => { if(route && location.hash.startsWith("#board")){ $("#main").innerHTML = render(route); } };
 
-export function after(r){ route = {...r, q: new URLSearchParams()}; const main = $("#main"); tick();
+export function after(r){ const wantLive = r.q.get("live") === "1"; route = {...r, q: new URLSearchParams()}; const main = $("#main"); tick(); if(wantLive && !(LV.on && LV.lid === r.id) && !LV.busy){ history.replaceState(null, "", "#board/" + encodeURIComponent(r.id)); liveStart(r.id); }
   main.onclick = e => { const b = e.target.closest("button, a[data-b]"); if(!b) return; const L = lessonById(r.id).get(), n = slidesOf(L).length;
     if(b.dataset.go != null){ at = +b.dataset.go; reveal = false; T.run = false; T.total = 0; return redraw(); }
     if(b.dataset.t){ T.total = T.left = +b.dataset.t; T.run = false; tick(); return redraw(); }
     switch(b.dataset.b){ case "prev": at = Math.max(0, at - 1); reveal = false; T.run = false; T.total = 0; return redraw(); case "next": at = Math.min(n - 1, at + 1); reveal = false; T.run = false; T.total = 0; return redraw();
+      case "live": return liveStart(r.id); case "liveoff": liveStop(); return redraw();
       case "reveal": reveal = !reveal; return redraw(); case "go": if(!T.left) T.left = T.total || 300; T.run = !T.run; tick(); return redraw(); case "pick": choose(); return redraw(); case "noise": return listen();
       case "full": return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); case "stop": T.run = false; clearInterval(T.h); if(noise.on) listen(); document.body.classList.remove("teaching"); return; } };
   main.onchange = e => { if(e.target.id === "pickCls"){ pick.cls = e.target.value; pick.used = []; pick.name = ""; redraw(); } };
   document.onkeydown = e => { if(!location.hash.startsWith("#board") || /INPUT|SELECT|TEXTAREA/.test(e.target.nodeName)) return; if(e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); main.querySelector('[data-b="next"]')?.click(); } if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); main.querySelector('[data-b="prev"]')?.click(); } };
 }
-export function leave(){ document.body.classList.remove("teaching"); T.run = false; clearInterval(T.h); if(noise.on) listen(); }
+export function leave(){ liveStop(); document.body.classList.remove("teaching"); T.run = false; clearInterval(T.h); if(noise.on) listen(); }

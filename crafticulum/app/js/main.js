@@ -1,35 +1,36 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=225";
-import * as today from "./today.js?v=225";
-import * as registers from "./registers.js?v=225";
-import * as timetable from "./timetable.js?v=225";
-import * as learners from "./learners.js?v=225";
-import * as marking from "./marking.js?v=225";
-import * as week from "./week.js?v=225";
-import * as build from "./build.js?v=225";
-import * as lesson from "./lesson.js?v=225";
-import * as board from "./board.js?v=225";
-import * as library from "./library.js?v=225";
-import * as tools from "./tools.js?v=225";
-import * as markbook from "./markbook.js?v=225";
-import * as results from "./results.js?v=225";
-import * as flags from "./flags.js?v=225";
-import * as reports from "./reports.js?v=225";
-import * as settings from "./settings.js?v=225";
-import * as team from "./team.js?v=225";
-import * as admin from "./admin.js?v=225";
-import * as billing from "./billing.js?v=225";
-import * as connections from "./connections.js?v=225";
-import * as vt from "./vt.js?v=225";
-import * as subjectsui from "./subjectsui.js?v=225";
-import * as ttedit from "./ttedit.js?v=225";
-import * as crafti from "./crafti.js?v=225";
-import * as handin from "./handin.js?v=225";
-import * as approve from "./approve.js?v=225";
-import * as roadmap from "./roadmap.js?v=225";
-import * as people from "./people.js?v=225";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=226";
+import * as today from "./today.js?v=226";
+import * as registers from "./registers.js?v=226";
+import * as timetable from "./timetable.js?v=226";
+import * as learners from "./learners.js?v=226";
+import * as marking from "./marking.js?v=226";
+import * as week from "./week.js?v=226";
+import * as build from "./build.js?v=226";
+import * as lesson from "./lesson.js?v=226";
+import * as board from "./board.js?v=226";
+import * as library from "./library.js?v=226";
+import * as tools from "./tools.js?v=226";
+import * as markbook from "./markbook.js?v=226";
+import * as results from "./results.js?v=226";
+import * as flags from "./flags.js?v=226";
+import * as reports from "./reports.js?v=226";
+import * as settings from "./settings.js?v=226";
+import * as team from "./team.js?v=226";
+import * as admin from "./admin.js?v=226";
+import * as billing from "./billing.js?v=226";
+import * as connections from "./connections.js?v=226";
+import * as vt from "./vt.js?v=226";
+import * as subjectsui from "./subjectsui.js?v=226";
+import * as ttedit from "./ttedit.js?v=226";
+import * as crafti from "./crafti.js?v=226";
+import * as handin from "./handin.js?v=226";
+import * as approve from "./approve.js?v=226";
+import * as roadmap from "./roadmap.js?v=226";
+import * as people from "./people.js?v=226";
+import * as engine from "./engine.js?v=226";
 
-export const VERSION = "2.25";
+export const VERSION = "2.26";
 const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
@@ -66,7 +67,7 @@ export function route(){ const h = decodeURIComponent(location.hash.slice(1)), [
 export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + encodeURIComponent(id) : "") + (q ? "?" + new URLSearchParams(q) : ""); if(location.hash === s) draw(); else location.hash = s; };
 
 let drawing = 0, last = "";
-export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen;
+export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen; if(!["lesson", "board"].includes(r.screen)) engine.stop();
   $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b>`;
   $("#side").classList.remove("on");
   try{ const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = html; if(mod.after) mod.after(r); }

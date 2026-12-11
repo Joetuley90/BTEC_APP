@@ -1,9 +1,9 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=225";
-import {subjects} from "./subjects.js?v=225";
-import {recordDocx} from "./docx.js?v=225";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=226";
+import {subjects} from "./subjects.js?v=226";
+import {recordDocx} from "./docx.js?v=226";
 
 const M = {file: null, blocks: [], unit: null, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;

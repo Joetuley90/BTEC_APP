@@ -3364,4 +3364,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - A lesson in the app has Download (PowerPoint, lesson plan form, worksheets, cover lesson pack, brief support version) and Share (student page, quiz for students, cover teacher view, go live on the board).
 - Each opens in a panel over the lesson. The panel uses the same, tested code as before (app.html?tool=...), so your templates, the quiz QR and share links all work as they did. What it's doing shows at the top of the panel.
 
+2.26 - DOWNLOAD AND SHARE, REBUILT
+- No more classic-looking panel. Download on a lesson starts the file straight away, with a progress card in the bottom corner: PowerPoint, lesson plan form, worksheets, support worksheets (written first if the lesson has none), cover lesson pack.
+- Share opens a panel in the new look: the link, a QR code, Copy, Open, Copy a message with it, Update the page and Stop sharing. The quiz panel also has Taking answers, Show the right answers, and the results (refresh, download as a spreadsheet, clear).
+- Go live is on the board: Go live, a Live label and Stop live. Students' pages follow the slide and task, and the timer.
+- The files and links are still made by the same tested code as before, run out of sight (app.html?tool=engine), so templates, the quiz QR and student pages are unchanged.
+
 NO CHANGES TO config.php

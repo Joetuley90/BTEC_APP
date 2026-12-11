@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [226, "Download and Share, rebuilt", "Download and Share on a lesson are rebuilt in the new look. Files download straight away with a progress card in the corner (PowerPoint, lesson plan form, worksheets, support worksheets, cover lesson pack). Share opens a clean panel with the link, a QR code, copy buttons, update and stop sharing, and for the quiz: taking answers, show answers and the results. Go live is on the board itself."],
   [225, "Downloads and sharing are back on every lesson", "A lesson now has Download (PowerPoint, lesson plan form, worksheets, cover lesson pack, brief support version) and Share (student page, quiz for students, cover teacher view, go live on the board). Each opens in a panel over the lesson."],
   [224, "Your name opens your profile", "Press your name at the bottom of the menu to open My profile."],
   [223, "Site keys fold away", "In Admin, each group of site keys (Crafticulum AI, Google, Microsoft, email and so on) is a block that opens and closes, with a label saying whether it's set up."],
@@ -16730,18 +16731,40 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
     const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""), m = location.hash.match(/^#lesson=([^&]+)/);
     location.replace(base + "app/" + (m ? "#lesson/" + m[1] : "")); }, 250); })();
 
-/* ===== 2.25: the app's lesson page opens this page in a panel for its downloads and sharing: app.html?tool=deck#lesson=ID.
-   It shows only the lesson, opens it, then does the one thing asked for (PowerPoint, lesson plan form, task sheets, cover pack, student page, quiz link, cover link, live lesson) ===== */
-(function(){ const q = new URLSearchParams(location.search), tool = q.get("tool"), m = location.hash.match(/^#lesson=([^&]+)/); if(!tool) return;
+/* ===== 2.26: the engine behind the app's Download and Share. The app loads this page hidden (app.html?tool=engine#lesson=ID)
+   and asks it to make files and links with the same code as always. Nothing of this page is ever shown. ===== */
+(function(){ const q = new URLSearchParams(location.search), tool = q.get("tool"), m = location.hash.match(/^#lesson=([^&]+)/); if(tool !== "engine") return;
   document.documentElement.classList.add("cc-tool");
-  const st = document.createElement("style"); st.textContent = `html.cc-tool .side,html.cc-tool .topbar,html.cc-tool #ccNewPill,html.cc-tool .mob-nav,html.cc-tool .bottom-nav,html.cc-tool .skip-link,html.cc-tool #wnBox,html.cc-tool .tour,html.cc-tool [data-tour]{display:none!important}html.cc-tool .wrap.app{display:block!important;padding:0!important}html.cc-tool main,html.cc-tool #out{margin:0!important;max-width:none!important}html.cc-tool #saBar,html.cc-tool #cfRoot,html.cc-tool .ph-lesson .row.g-4>.col-lg-5{display:none!important}html.cc-tool .ph-lesson .row.g-4>.col-lg-7{flex:0 0 100%!important;max-width:100%!important;width:100%!important}html.cc-tool body{padding-top:0!important}`; document.head.appendChild(st);
-  const id = m ? decodeURIComponent(m[1]) : ""; let n = 0;
-  const say = t => { try{ parent.postMessage({ccTool: "status", text: t}, location.origin); }catch{} };
-  const t = setInterval(() => { if(++n > 160){ clearInterval(t); say("That lesson didn't open here. Close this and try again."); return; }
-    if(typeof view === "undefined" || view !== "lesson" || typeof current === "undefined" || !current || (id && current.id !== id)) return;
-    const pick = {deck: "#deckBtn", lp: "[data-lp-open]", sheets: "#openSheetsX", cover: "#coverBtn", student: '[data-share="lesson"]', quiz: '[data-share="lquiz"]', coverlink: '[data-share="cover"]', live: "[data-golive]", brief: "[data-bmode-go]", board: '[data-copy="board"]', splan: '[data-copy="student"]', tplan: '[data-copy="plan"]'}[tool];
-    const el = pick && document.querySelector(pick); if(!el) return; clearInterval(t);
-    setTimeout(() => { const e2 = document.querySelector(pick) || el; e2.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true})); say("ready"); }, 2000); }, 250);   // a moment for the institution's templates to load first
-  /* what the page says while it works (building, saved, couldn't) is shown at the top of the app's panel too */
-  if(typeof toast === "function"){ const _t = toast; toast = function(msg){ try{ say(String(msg || "")); }catch{} return _t.apply(this, arguments); }; }
-  const watch = setInterval(() => { const dm = document.getElementById("deckMsg"); if(!dm) return; clearInterval(watch); new MutationObserver(() => { if(dm.textContent.trim()) say(dm.textContent.trim()); }).observe(dm, {childList: true, characterData: true, subtree: true}); }, 400); })();
+  const id = m ? decodeURIComponent(m[1]) : "", O = location.origin;
+  const post = o => { try{ parent.postMessage(o, O); }catch{} }, say = t => { t = String(t || "").trim(); if(t) post({ccTool: "status", text: t}); };
+  if(typeof toast === "function"){ const _t = toast; toast = function(msg){ say(msg); return _t.apply(this, arguments); }; }
+  const watchMsg = sel => { const w = setInterval(() => { const el = document.querySelector(sel); if(!el) return; clearInterval(w); new MutationObserver(() => say(el.textContent)).observe(el, {childList: true, characterData: true, subtree: true}); }, 400); };
+  ["#deckMsg", "#shMsg"].forEach(watchMsg);
+  const wait = (ok, ms) => new Promise(res => { const t0 = Date.now(), h = setInterval(() => { let v = false; try{ v = ok(); }catch{} if(v || Date.now() - t0 > ms){ clearInterval(h); res(!!v); } }, 300); });
+  const ids = () => { const d = current || {}; return {shareId: d.shareId || "", quizShareId: d.quizShareId || "", coverId: d.coverId || "", liveKey: d.liveKey || "", quizOpen: d.quizOpen, quizShowAnswers: d.quizShowAnswers,
+    urls: {lesson: d.shareId ? shareUrl(d.shareId) : "", lquiz: d.quizShareId ? shareUrl(d.quizShareId) : "", cover: d.coverId ? shareUrl(d.coverId) : ""}}; };
+  const draft = () => current && current.meta && current.meta.status === "draft";
+  const ACT = {
+    info: async () => ({ok: true}),
+    deck: async () => { await exportDeck(); return {ok: true}; },
+    lp: async () => { const el = document.querySelector("[data-lp-open]"); if(!el) return {ok: false, msg: "The lesson plan form isn't available here."}; el.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true})); return {ok: true, later: true}; },
+    cover: async () => { await coverPack(); return {ok: true}; },
+    sheets: async o => { if(!tasksOf(current).length) return {ok: false, msg: "This lesson has no tasks to make worksheets from."}; openSheets();
+      if(o && o.support && !hasSupport(current)){ say("Writing the support versions. This can take up to a minute..."); $("#shMake").click(); if(!await wait(() => hasSupport(current), 150000)) return {ok: false, msg: "The support versions didn't come back. Try again."}; }
+      sheetVer = o && o.support ? "support" : "standard"; renderSheets(); $("#shWord").click(); return {ok: true, later: true}; },
+    publish: async o => { const kind = o.kind; if(kind === "lesson" && draft()) return {ok: false, draft: true, msg: "This lesson is a draft. Mark it Ready (or have it signed off), then share it."};
+      shareModal(); shareSt = {kind, ref: undefined, busy: false, msg: "", bad: false, results: null, n: 15, arm: ""}; const st = shareSt; await sharePublish(); const r = {ok: !st.bad, msg: st.bad ? st.msg : ""}; shareSt = null; return r; },
+    settings: async o => { const d = current, r = await shareCall("settings", o.body, d.quizShareId); d.quizOpen = r.open; d.quizShowAnswers = r.showAnswers; saveRecent(d); return {ok: true}; },
+    stop: async o => { const d = current, kind = o.kind, sid = kind === "cover" ? d.coverId : kind === "lesson" ? d.shareId : d.quizShareId; if(!sid) return {ok: true};
+      try{ await shareCall("unpublish", {}, sid); }catch{}
+      if(kind === "lesson"){ const k = d.meta && d.meta.seq && d.meta.seq.key; if(!(k && seqs[k] && seqs[k].shareUnit)) await dropFiles(d); delete d.shareId; } else if(kind === "cover") delete d.coverId; else delete d.quizShareId;
+      saveRecent(d); return {ok: true}; },
+    golive: async () => { const d = current; if(draft()) return {ok: false, draft: true, msg: "This lesson is a draft. Mark it Ready (or have it signed off), then go live."}; if(!d.liveKey) d.liveKey = rid12();
+      const r = await shareCall("publish", {kind: "lesson", data: await withFiles(d), id: d.shareId || ""}); d.shareId = r.id; saveRecent(d); return {ok: true}; }
+  };
+  window.addEventListener("message", async e => { if(e.origin !== O || !e.data || !e.data.ccRun) return; const {rid, act, opts} = e.data; let out;
+    try{ out = ACT[act] ? await ACT[act](opts || {}) : {ok: false, msg: "Unknown job."}; }catch(err){ console.error(err); out = {ok: false, msg: (err && (err.message || err.msg)) || "That didn't work. Try again."}; }
+    post({ccTool: "done", rid, ...out, ...ids()}); });
+  let n = 0; const t = setInterval(() => { if(++n > 200){ clearInterval(t); post({ccTool: "fail", text: "The lesson couldn't be opened for downloads. Reload and try again."}); return; }
+    if(typeof view === "undefined" || view !== "lesson" || typeof current === "undefined" || !current || (id && current.id !== id)) return; clearInterval(t);
+    setTimeout(() => post({ccTool: "ready", ...ids()}), 1500); }, 250); })();

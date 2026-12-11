@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.26 Download and Share, rebuilt
+Native Download (progress card) and Share panels, live on the board; the old export code runs hidden as an engine.
+
 ## 2.25 Downloads and sharing are back on every lesson
 Download and Share menus on the lesson page, opening the existing exports in a panel (app.html?tool=...).
 
