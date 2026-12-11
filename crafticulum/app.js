@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [207, "The new look", "Super admins can switch on the new look in Display: warmer colours, a coloured chip for every part of the app, solid status colours, and a Today page at the top of the start screen with your sessions, their registers and what needs you."],
   [206, "The version number by the credit", "The version you're on now shows next to Created by Next Level Labs, in Settings and at the foot of the public pages."],
   [205, "Google single sign-on", "Your institution can sign people in with Google automatically, with no account picker, and only let its own Google Workspace accounts in. Admin, Site, Sign in with Google."],
   [204, "Signing in on your server, fixed", "When the server loads the shared code without one of its small address helpers, Crafticulum now puts it back and carries on instead of stopping at the door."],
@@ -16633,3 +16634,68 @@ if(typeof cmdItems === "function"){ const _ci203 = cmdItems; cmdItems = function
 const CC_VER_TXT = (() => { try{ return "Version " + (WHATS_NEW[0][0] / 100).toFixed(2); }catch{ return ""; } })();
 { const _rs206 = renderSettings; renderSettings = function(){ const r = _rs206.apply(this, arguments); try{ const m = document.getElementById("stMadeBy"); if(m && CC_VER_TXT && !m.querySelector(".cc-ver")) m.insertAdjacentHTML("beforeend", `<span class="cc-ver">${CC_VER_TXT}</span>`); }catch(e){ console.error(e); } return r; }; }
 { const st = document.createElement("style"); st.textContent = ".made-by-app{align-items:center;gap:12px;flex-wrap:wrap}.made-by-app .cc-ver{font-size:.8rem;color:var(--bs-secondary-color);border-left:1px solid var(--cc-line);padding-left:12px}"; document.head.appendChild(st); }
+
+/* ===== 2.07: the new look. Classic or New, chosen in Display (super admins while it's tried), kept on this device.
+   Restyles the whole app (look-new.css) and adds a Today page at the top of the start screen: your sessions today with their
+   register status, and what needs you. Everything underneath is the same app, so nothing works differently. ===== */
+const NX_FONTS = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap";
+const nxOn = () => document.documentElement.getAttribute("data-look") === "new";
+function nxSet(on){ try{ on ? localStorage.setItem("cc_look", "new") : localStorage.removeItem("cc_look"); }catch{}
+  const r = document.documentElement; if(on){ if(!document.getElementById("nxFonts")){ const l = document.createElement("link"); l.rel = "stylesheet"; l.id = "nxFonts"; l.href = NX_FONTS; document.head.appendChild(l); } r.setAttribute("data-look", "new"); if(r.getAttribute("data-bs-theme") !== "light") r.setAttribute("data-bs-theme", "light"); }
+  else { r.removeAttribute("data-look"); try{ syncBsTheme(); }catch{} }
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", on ? "#FFFFFF" : "#4f46e5"); nxRow(); try{ render(current); }catch{} }
+/* the Paper switch from 2.03 is replaced by this one */
+ppRow = function(){ const o = document.getElementById("ppRow"); if(o) o.remove(); nxRow(); };
+function nxRow(){ const p = document.getElementById("dispPanel"), host = p && p.querySelector(".card-body"); if(!host) return; let row = document.getElementById("nxRow");
+  if(!ppCan()){ if(row) row.remove(); return; }
+  if(!row){ const after = document.getElementById("dTheme"); (after ? after.parentElement : host.firstElementChild).insertAdjacentHTML("afterend", `<div id="nxRow"><div class="form-label small fw-semibold">Look <span class="badge text-bg-warning ms-1">New</span></div><div class="btn-group btn-group-sm w-100" role="group" aria-label="Look"><button type="button" class="btn btn-outline-primary" data-nx="classic">Classic</button><button type="button" class="btn btn-outline-primary" data-nx="new">New</button></div><div class="form-text">Only on this device. Only super admins can see this switch while the new look is tried.</div></div>`); row = document.getElementById("nxRow"); }
+  row.querySelectorAll("[data-nx]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.nx === "new") === nxOn()))); }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nx]"); if(b) nxSet(b.dataset.nx === "new"); });
+new MutationObserver(() => { const r = document.documentElement; if(nxOn() && r.getAttribute("data-bs-theme") !== "light") r.setAttribute("data-bs-theme", "light"); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-bs-theme"]});
+if(typeof cmdItems === "function"){ const _ci207 = cmdItems; cmdItems = function(){ let r = _ci207.apply(this, arguments); try{ if(Array.isArray(r)){ r = r.filter(x => !(x && /Paper look|Classic look/.test(x.t || ""))); if(ppCan()) r.push({g: "Pages", t: nxOn() ? "Switch to the Classic look" : "Switch to the New look", s: "Try the new design on this device. Switch back any time.", k: "", run: () => nxSet(!nxOn())}); } }catch{} return r; }; }
+if(nxOn()){ const r = document.documentElement; if(r.getAttribute("data-bs-theme") !== "light") r.setAttribute("data-bs-theme", "light"); }
+
+/* ---- Today: sessions, register status and what needs you, at the top of the start screen ---- */
+const NX_COLS = ["#2F6FDB", "#7E3FBF", "#0F7C86", "#D4461E", "#0B8A4C", "#C25E00"];
+const nxCol = name => { let h = 0; String(name || "").split("").forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return NX_COLS[h % NX_COLS.length]; };
+let nxTTAsked = 0;
+function nxData(){ let T = null; try{ if(typeof ttGet === "function"){ const d = ttGet(); T = d.live; } }catch{}
+  if(!T && typeof ttLoad === "function" && typeof me !== "undefined" && me && me.email && Date.now() - nxTTAsked > 8000){ nxTTAsked = Date.now(); try{ ttLoad(true); }catch{} let n = 0; const t = setInterval(() => { const got = (() => { try{ return !!ttGet().live || (n > 2 && !ttBusy); }catch{ return true; } })(); if(got || ++n > 40){ clearInterval(t); if(view === "home" && nxOn()) try{ nxTodayDraw(); }catch{} } }, 250); }
+  const em = ttMe(), today = rgToday(), lead = ttLead(), now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  if(!T || !Array.isArray(T.sessions)) return {T: null, mine: [], miss: [], cover: [], today, lead};
+  const isMine = s => (s.takes || s.staff) === em || s.cov === em;
+  const mine = ttOn_(T, today).filter(isMine).map(s => { const st = typeof jnState === "function" ? jnState(s, today) : null, live = rgMin(s.start) <= mins + 10 && mins <= rgMin(s.end);
+    const k = st && st.k === "done" ? "done" : st && st.k === "miss" ? "miss" : live ? "now" : rgMin(s.end) < mins ? "now" : "later";
+    return {s, k, text: {done: "Register taken", now: "Take register", miss: "Register missed", later: "Later"}[k], group: ttGroup(T, s), col: nxCol(ttGroup(T, s)), course: (ttCourse(T, s.course) || {}).name || ""}; });
+  const miss = [], cover = [];
+  for(let i = 1; i <= 7; i++){ const iso = rgIso(new Date(Date.now() - i * 864e5)); ttOn_(T, iso).filter(isMine).forEach(s => { const st = typeof jnState === "function" ? jnState(s, iso) : null; if(st && st.k === "miss") miss.push({s, iso}); }); }
+  if(lead) for(let i = 0; i < 7; i++){ const iso = rgIso(new Date(Date.now() + i * 864e5)); ttOn_(T, iso).forEach(s => { if(s.away && !s.cov) cover.push({s, iso}); }); }
+  return {T, mine, miss, cover, today, lead}; }
+function nxTodayHtml(){ const D = nxData(), day = new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}), first = String((me && (me.name || me.email)) || "").split(/[\s@]/)[0];
+  const due = D.mine.filter(x => x.k === "now" || x.k === "miss").length, done = D.mine.filter(x => x.k === "done").length, hr = new Date().getHours();
+  const cover = `<div class="nx-cover" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid slice"><circle cx="80" cy="28" r="42" fill="#FFC94D"/><rect x="250" y="64" width="66" height="66" rx="14" fill="#D4461E" transform="rotate(12 283 97)"/><path d="M420 40c40-30 80 30 120 0s80 30 120 0" fill="none" stroke="#2F6FDB" stroke-width="10" stroke-linecap="round"/><circle cx="760" cy="92" r="28" fill="none" stroke="#7E3FBF" stroke-width="10"/><path d="M880 18l40 70h-80z" fill="#0B8A4C"/><rect x="1010" y="18" width="120" height="26" rx="13" fill="#FFFFFF"/><circle cx="1150" cy="100" r="18" fill="#D4461E"/></svg></div>`;
+  const rows = D.mine.length ? `<div class="nx-tw"><table class="nx-table"><thead><tr><th>Session</th><th>Room</th><th style="width:150px;text-align:center">Register</th></tr></thead><tbody>${D.mine.map(x => `<tr><td><div class="nx-ses"><i style="background:${x.col}"></i><div><b>${esc(x.group || x.course || "Session")}</b><small>${esc(x.s.start)} to ${esc(x.s.end)}${x.course && x.course !== x.group ? " · " + esc(x.course) : ""}</small></div></div></td><td>${esc((typeof tgRooms === "function" ? ((tgRooms(D.T) || []).find(r => r.id === x.s.room) || {}).name : "") || x.s.room || "")}</td><td><button type="button" class="nx-st ${x.k}" data-nxreg="${esc(x.s.id)}" data-iso="${esc(D.today)}">${x.text}</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="nx-empty">${D.T ? "Nothing on your timetable today." : (typeof ttLoaded !== "undefined" && !ttLoaded) ? "Getting your timetable…" : "Your department's timetable isn't published yet, so there's nothing to show here."}</div>`;
+  const needs = [];
+  if(D.miss.length) needs.push(`<button type="button" class="nx-need" data-nxgo="miss"><span class="n" style="background:#C8102E">${D.miss.length}</span><span><b>Register${D.miss.length === 1 ? "" : "s"} missed</b><small>${esc(rgNice(D.miss[0].iso))}, ${esc(ttGroup(D.T, D.miss[0].s))}${D.miss.length > 1 ? " and more" : ""}</small></span></button>`);
+  if(D.cover.length) needs.push(`<button type="button" class="nx-need" data-nxgo="cover"><span class="n" style="background:#7E3FBF">${D.cover.length}</span><span><b>Cover needed</b><small>${esc(rgNice(D.cover[0].iso))} ${esc(D.cover[0].s.start)}, ${esc(ttGroup(D.T, D.cover[0].s))}</small></span></button>`);
+  if(typeof drCan === "function" && drCan()) needs.push(`<button type="button" class="nx-need" data-dr="open"><span class="n" style="background:#C25E00"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span><b>Student work</b><small>Open the Drive folder and mark</small></span></button>`);
+  needs.push(`<button type="button" class="nx-need" data-nxgo="week"><span class="n" style="background:#2F6FDB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg></span><span><b>This week</b><small>Your lessons, day by day</small></span></button>`);
+  return `<section class="nx-today" aria-label="Today">${cover}<div class="nx-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2330" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/><path d="M8 14h3v3H8z" fill="#1F2330"/></svg></div>
+    <h1 class="nx-h">${esc(day)}</h1><div class="nx-props"><span class="nx-prop">${hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"}${first ? ", " + esc(first) : ""}</span><span class="nx-prop">${D.mine.length} session${D.mine.length === 1 ? "" : "s"} today</span>${done ? `<span class="nx-prop ok">${done} register${done === 1 ? "" : "s"} taken</span>` : ""}${due ? `<span class="nx-prop due">${due} register${due === 1 ? "" : "s"} to take</span>` : ""}</div>
+    <div class="nx-cols"><div class="nx-main"><div class="nx-gh"><i></i><h2>Today</h2><span>${D.mine.length} session${D.mine.length === 1 ? "" : "s"}</span></div>${rows}</div><aside class="nx-side" aria-label="Needs you"><h2 class="h6 mb-0" style="font-weight:800">Needs you</h2>${needs.join("")}</aside></div>
+    <div class="nx-build-h"><i></i><h2>Build a lesson</h2></div></section>`; }
+function nxTodayDraw(){ const o = document.getElementById("out"); if(!o || view !== "home" || !nxOn()) return; const h = o.querySelector(".home"); if(!h) return; const old = o.querySelector(".nx-today"); const html = nxTodayHtml();
+  if(old) old.outerHTML = html; else h.insertAdjacentHTML("afterbegin", html); }
+if(typeof renderHome === "function"){ const _rh207 = renderHome; renderHome = function(){ const r = _rh207.apply(this, arguments); try{ nxTodayDraw(); }catch(e){ console.error(e); } return r; }; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nxreg],[data-nxgo]"); if(!b) return;
+  if(b.dataset.nxreg){ try{ const T = ttGet().live, s = T.sessions.find(x => x.id === b.dataset.nxreg); if(s) ttReg(T, s, b.dataset.iso); }catch(err){ console.error(err); toast("Couldn't open that register."); } return; }
+  const g = b.dataset.nxgo;
+  if(g === "miss"){ try{ const D = nxData(); if(D.miss[0]) return ttReg(D.T, D.miss[0].s, D.miss[0].iso); }catch{} return; }
+  if(g === "cover"){ try{ ttS.tab = "cover"; }catch{} return setView("timetable"); }
+  if(g === "week") return setView("week"); });
+/* the register: a coloured bar of how it's going, above the list */
+if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ let h = _rgh207.apply(this, arguments); try{ if(!nxOn() || rg.tab !== "take") return h; const {cls, ses} = rgCur(); if(!cls || !cls.learners || !cls.learners.length) return h;
+    const marks = (ses && ses.marks) || {}, base = l => rgBase(marks[l.id] || ""), n = cls.learners.length, c = k => cls.learners.filter(l => base(l) === k).length, P = c("p"), L = c("l"), A = c("a"), X = n - P - L - A;
+    const bar = `<div class="nx-regsum" aria-label="How the register is going"><div class="nx-bat" aria-hidden="true"><span style="flex:${P};background:#0B8A4C"></span><span style="flex:${L};background:#C25E00"></span><span style="flex:${A};background:#C8102E"></span><span style="flex:${X};background:#D9DCE5"></span></div><div class="k"><span><strong style="color:#0B8A4C">${P}</strong> present</span><span><strong style="color:#C25E00">${L}</strong> late</span><span><strong style="color:#C8102E">${A}</strong> absent</span><span><strong>${X}</strong> to mark</span></div></div>`;
+    const i = h.indexOf('<div class="rg-body"'); if(i > 0) h = h.slice(0, i) + bar + h.slice(i); }catch(e){ console.error(e); } return h; }; }

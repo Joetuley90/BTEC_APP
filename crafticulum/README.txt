@@ -3170,4 +3170,18 @@ VERSION 2.06: THE VERSION NUMBER BY THE CREDIT
   version.json, so it's always the version that's actually installed).
 - Only app.js, pages.js, pages.css and the pages that load them changed.
 
+VERSION 2.07: THE NEW LOOK
+- A new look for the whole app, from the redesign mockups: warm coral
+  and yellow brand, the Figtree font, a coloured chip for every part of
+  the app in the side menu, solid colours for statuses (present, late,
+  absent, register taken, take now), segmented tabs, rounded cards.
+- A Today page at the top of the start screen: today's sessions with
+  their register status (one click takes the register), and "Needs
+  you": missed registers this week, cover needed, Student work, This
+  week. "Build a lesson" carries on underneath, as before.
+- The register gets a coloured bar of how it's going above the list.
+- Switch it on in Display, Look: New (super admins only for now, this
+  device only). Classic is unchanged. The 2.03 Paper look is gone.
+- New file look-new.css; look-paper.css is no longer used.
+
 NO CHANGES TO config.php

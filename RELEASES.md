@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.07 · 11 December 2026
+
+**The new look**
+
+From the redesign mockups (canvas "Crafticulum redesign"). `look-new.css` restyles the whole app when `<html data-look="new">`: Figtree, coral #D4461E and yellow #FFC94D brand, coloured icon chips per side-menu item, solid status colours (green present/taken, orange late/take now, red absent/missed, purple cover), segmented dark tabs, 12px cards without shadows. app.js adds the Today section at the top of the home view (sessions today from the published department timetable where the person teaches or covers, status from jnState, a click opens the register through ttReg; Needs you: missed registers in the last 7 days, cover needed in the next 7 days for leaders, Student work for super admins, This week), and a present/late/absent bar above the register list. Switch: Display, Look (super admins, this device, `cc_look = "new"`). The 2.03 Paper look and look-paper.css are removed. Tested locally with a seeded timetable, learners and registers, desktop and phone.
+
+Files: app.js, app.html, sw.js, look-new.css (new), look-paper.css (removed), version.json, README.txt.
+
 ## 2.06 · 11 December 2026
 
 **The version number by the credit**

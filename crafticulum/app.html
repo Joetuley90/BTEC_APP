@@ -2446,9 +2446,9 @@ nav.st-jump.st-sticky{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-wi
 .mnav-btn{border-radius:6px}
 body:not(.mnav-open) .side .side-link[data-search]{border-radius:6px!important}
 </style>
-<link rel="stylesheet" href="look-paper.css?v=203">
-<script>/* 2.03: the paper look, if this device has it switched on. Set before the page draws so it never flashes */
-try{ if(localStorage.getItem("cc_look") === "paper"){ document.documentElement.setAttribute("data-look", "paper"); var l = document.createElement("link"); l.rel = "stylesheet"; l.id = "ppFonts"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&family=Silkscreen&display=swap"; document.head.appendChild(l); } }catch(e){}
+<link rel="stylesheet" href="look-new.css?v=207">
+<script>/* 2.07: the new look, if this device has it switched on. Set before the page draws so it never flashes */
+try{ if(localStorage.getItem("cc_look") === "new"){ document.documentElement.setAttribute("data-look", "new"); var l = document.createElement("link"); l.rel = "stylesheet"; l.id = "nxFonts"; l.href = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"; document.head.appendChild(l); } else if(localStorage.getItem("cc_look") === "paper") localStorage.removeItem("cc_look"); }catch(e){}
 </script>
 
 <a class="skip-link" href="#out">Skip to the main content</a>
@@ -2795,6 +2795,6 @@ try{ if(localStorage.getItem("cc_look") === "paper"){ document.documentElement.s
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="app.js?v=3007bb80da99"></script>
+<script src="app.js?v=2af0df0e302b"></script>
 
 </html>
