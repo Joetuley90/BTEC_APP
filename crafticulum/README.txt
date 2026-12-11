@@ -3206,4 +3206,26 @@ VERSION 2.08: THE NEW APP, STAGE ONE
   to your site address followed by /next/.
 - Upload the whole next folder as well as app.js, app.html and sw.js.
 
+VERSION 2.09: THE NEW APP, STAGE TWO
+- Teaching is in the new app now (the next folder), built from the
+  signed-off designs.
+- This week: your week's lessons as cards in four columns, Needs a
+  lesson, Draft, Ready and Taught. Click one to build or open it.
+- Planning: each unit's lessons in order as coloured cells (built,
+  taught, not built yet). "Plan a unit" sets one out from the criteria.
+- Build a lesson: pick the unit and criteria, say what they should get
+  out of it, and Crafticulum AI writes the whole lesson.
+- Lesson page: properties, the aims, the slides, the plan you can open
+  and close, a checklist for before the lesson, and quick links to make
+  a worksheet or quiz for it. "Edit in full" opens it in the classic app.
+- Teaching board: the slides big on the screen with a timer, Pick a
+  name (absent learners skipped) and a noise meter.
+- Library: search, a tile for each kind of resource, cards with a
+  preview. Tools: every Crafticulum AI tool, the free tools, and
+  seating plans (shuffle, swap, absent today shown in red).
+- A rounder, bolder font (Fredoka and Nunito) and 16px text throughout.
+- Everything is shared with the classic app: same lessons, plans,
+  resources and seating plans.
+- Upload the whole next folder again, plus app.js, app.html and sw.js.
+
 NO CHANGES TO config.php

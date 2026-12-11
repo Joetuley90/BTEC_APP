@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.09 · 11 December 2026
+
+**The new app, stage two (teaching)**
+
+New screens in `crafticulum/next/`, from the approved stage 2 designs: This week (week.js: the person's timetabled sessions as HubSpot-style columns, Needs a lesson / Draft / Ready / Taught; a lesson is linked to a session in the person's own `settings/nextapp` doc), Planning (the unit sequences in `seqs/`, same format as classic, cells coloured by built and taught; Plan a unit makes a starting sequence from the criteria), Build a lesson (build.js: the classic lesson prompt and lesson shape, saved to `lessons/` so classic opens it), the lesson page (lesson.js, Notion style, status, before-the-lesson checklist), the teaching board (board.js: slides from the lesson, timer, pick a name from the register, noise meter), the library (library.js, Twinkl style, lessons and resources) and Tools (tools.js: all 32 classic tools from TK_TOOLS copied into tools-data.js with the same prompts and rules, saved as resources in the classic format; free tools; seating plans on the classic `settings/seats` doc). core.js gained the lesson, plan, resource, seating and AI job helpers. Fonts: Fredoka for headings and Nunito at 16px for body. Module imports carry ?v=209 so browsers fetch the new code. Classic app.js: `app.html#lesson=<id>` opens a lesson (for "Edit in full").
+
+Files: next/ (index.html, next.css, js/*: new week.js, build.js, lesson.js, board.js, library.js, tools.js, tools-data.js), app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.08 · 11 December 2026
 
 **The new app, stage one**

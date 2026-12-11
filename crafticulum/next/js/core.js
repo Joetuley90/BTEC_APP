@@ -92,8 +92,36 @@ export function stats(c){ const b = book(c.id), keys = Object.keys(b.sessions ||
 export function toast(msg, bad){ const t = $("#toasts"); if(!t) return; const d = document.createElement("div"); d.className = "toast" + (bad ? " bad" : ""); d.textContent = msg; t.appendChild(d); setTimeout(() => d.classList.add("out"), 2400); setTimeout(() => d.remove(), 2800); }
 const IC = {today: "M4 5h16v15H4zM4 10h16M9 3v4M15 3v4", timetable: "M4 4h16v16H4zM4 9h16M4 14h16M10 4v16", register: "M6 4h12v16H6zM9 9l2 2 4-4M9 15h6",
   learners: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 0 0 0-6M17 15c2 .5 4 2 4 5", marking: "M5 19l4-1 10-10-3-3L6 15zM14 6l3 3",
-  lessons: "M4 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0zM12 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0", planning: "M4 5h16M4 12h16M4 19h10", classic: "M4 12h16M10 6l-6 6 6 6",
+  lessons: "M4 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0zM12 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0", planning: "M4 5h16M4 12h16M4 19h10", classic: "M4 12h16M10 6l-6 6 6 6", week: "M4 5h16v15H4zM4 10h16M8 14h3M13 14h3", library: "M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 .8-3.6 14.4-3-.8z", tools: "M14 7l3-3 3 3-3 3M4 20l9-9M7 4v6M4 7h6", play: "M7 5l12 7-12 7z", expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", seat: "M6 10V5h12v5M4 10h16v4H4zM6 14v6M18 14v6",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", menu: "M4 6h16M4 12h16M4 18h16", x: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", back: "M15 6l-6 6 6 6", next: "M9 6l6 6-6 6"};
 export const icon = (n, size = 16, col = "currentColor") => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || ""}"/></svg>`;
 export const ini = n => String(n || "?").replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
 export const AV = ["#FFC94D", "#BFD7FF", "#E4D3FA", "#C8EBDA", "#FBD3C6"];
+
+/* ---------- stage 2: lessons, plans, resources, seating, and my own bits ---------- */
+export const lessons = () => Object.keys(S.docs).filter(p => /^lessons\/[^/]+$/.test(p)).map(p => { const d = S.docs[p] || {}; let L = null; const get = () => L || (L = (() => { try{ return JSON.parse(d.lesson); }catch{ return null; } })());
+  return {id: p.slice(8), title: d.title || "Lesson", unit: d.unit || "", level: d.level || "", course: d.course || "", status: d.status || "", author: d.author || "", at: d.updatedAt || 0, pending: !!d.pendingMine, get}; }).sort((a, b) => b.at - a.at);
+export const lessonById = id => lessons().find(x => x.id === id) || null;
+export async function saveLesson(L){ L.meta = L.meta || {}; if(!L.meta.author) L.meta.author = {name: (S.me && S.me.name) || meEmail(), email: meEmail()};
+  const doc = {title: L.title || "Lesson", unit: L.meta.unit || "", level: L.meta.level || "", course: L.meta.course || "", updatedAt: Date.now(), lesson: JSON.stringify(L), author: L.meta.author.name, by: ME};
+  S.docs["lessons/" + L.id] = {...doc, status: L.meta.status || ""}; await store("set", {path: "lessons/" + L.id, data: doc}); }
+export const seqs = () => { const out = {}; Object.keys(S.docs).filter(p => /^data\/users\/[^/]+\/seqs\/[^/]+$/.test(p)).forEach(p => { try{ const s = JSON.parse(S.docs[p].json); if(s && s.key && Array.isArray(s.rows)) out[s.key] = s; }catch{} }); return out; };
+export const seqDocId = key => key.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+export async function saveSeq(s){ s.rows.forEach(r => { if(!r.id) r.id = Math.random().toString(16).slice(2, 10); }); s.updatedAt = Date.now(); const p = "data/users/" + ME + "/seqs/" + seqDocId(s.key), data = {key: s.key, json: JSON.stringify(s), updatedAt: s.updatedAt}; S.docs[p] = data; await store("set", {path: p, data}); }
+export const resources = () => Object.keys(S.docs).filter(p => /^(resources|data\/users\/[^/]+\/resources)\/[^/]+$/.test(p)).map(p => { try{ const x = JSON.parse(S.docs[p].json); return x && x.id && Array.isArray(x.sections) ? {...x, shared: p.startsWith("resources/")} : null; }catch{ return null; } }).filter(Boolean).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+export async function saveRes(r, shared){ r.updatedAt = Date.now(); const p = (shared ? "resources/" : "data/users/" + ME + "/resources/") + r.id, data = {json: JSON.stringify({...r, shared: !!shared}), title: r.title, updatedAt: r.updatedAt}; S.docs[p] = data; await store("set", {path: p, data}); }
+const docOf = (name, def) => { const p = Object.keys(S.docs).find(k => new RegExp("^data/users/[^/]+/settings/" + name + "$").test(k)); try{ return p ? JSON.parse(S.docs[p].json) : def; }catch{ return def; } };
+export const myBits = () => docOf("nextapp", {slots: {}, prep: {}}) || {slots: {}, prep: {}};
+export async function saveBits(m){ const p = "data/users/" + ME + "/settings/nextapp", data = {json: JSON.stringify(m), updatedAt: Date.now()}; S.docs[p] = data; await store("set", {path: p, data}); }
+export const seats = () => { const s = docOf("seats", null) || {}; return {rooms: [], plans: {}, rules: {}, classes: [], room: "", cls: "", ticked: [], at: 0, ...s}; };
+export async function saveSeats(s){ s.at = Date.now(); const p = "data/users/" + ME + "/settings/seats", data = {json: JSON.stringify(s), updatedAt: s.at}; S.docs[p] = data; await store("set", {path: p, data}); }
+/* Crafticulum AI through ai.php: started as a job, then checked every few seconds, the same as the classic app */
+export async function ai(prompt, meta){ const post = (a, b) => fetch("../ai.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(b)});
+  const fail = (r, j) => { if(r.status === 429) throw new Error("You've reached this hour's limit for Crafticulum AI. Try again in a little while."); if(r.status === 403) throw new Error("Crafticulum AI isn't switched on for you."); throw new Error(j.error || "Crafticulum AI didn't answer (" + r.status + ")."); };
+  const r = await post("ask", {job: 1, prompt, ...(meta && meta.tool ? {tool: meta.tool, mins: meta.mins || 0} : {})}); let j = {}; try{ j = await r.json(); }catch{}
+  if(!(r.ok && j.job)){ if(!r.ok) fail(r, j); return j.text || ""; }
+  const t0 = Date.now(); let wait = 600, miss = 0;
+  for(;;){ await new Promise(ok => setTimeout(ok, wait)); wait = Math.min(2500, wait + 400); if(Date.now() - t0 > 7 * 60000) throw new Error("Crafticulum AI took too long. Try again.");
+    let p; try{ p = await post("poll", {job: j.job}); }catch{ if(++miss > 30) throw new Error("No connection to the server."); continue; }
+    let pj = {}; try{ pj = await p.json(); }catch{} if(p.ok && pj.working) continue; if(!p.ok) fail(p, pj); return pj.text || ""; } }
+export function json(text){ let t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, ""); try{ return JSON.parse(t); }catch{} const a = t.indexOf("{"), b = t.lastIndexOf("}"); if(a >= 0 && b > a){ try{ return JSON.parse(t.slice(a, b + 1)); }catch{} } throw new Error("Crafticulum AI's answer couldn't be read. Try again."); }

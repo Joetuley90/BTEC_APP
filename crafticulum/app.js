@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [209, "The new app, stage two", "The new app now has This week (your lessons as cards: needs a lesson, draft, ready, taught), Planning for each unit, Build a lesson, a lesson page with a teaching board (timer, pick a name, noise meter), a Twinkl-style library, every Crafticulum AI tool and seating plans. A friendlier, bolder font and bigger text too."],
   [208, "The new app, stage one", "Super admins can try the rebuilt Crafticulum from Display: a new side menu, Today, Timetable with cover, Registers, Learners with a profile for each learner, and Marking in three panes with comments in the margin and saving to the learner's Drive folder. It uses the same data and sign-in as this app, so you can go back and forth."],
   [207, "The new look", "Super admins can switch on the new look in Display: warmer colours, a coloured chip for every part of the app, solid status colours, and a Today page at the top of the start screen with your sessions, their registers and what needs you."],
   [206, "The version number by the credit", "The version you're on now shows next to Created by Next Level Labs, in Settings and at the foot of the public pages."],
@@ -16700,3 +16701,8 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
     const marks = (ses && ses.marks) || {}, base = l => rgBase(marks[l.id] || ""), n = cls.learners.length, c = k => cls.learners.filter(l => base(l) === k).length, P = c("p"), L = c("l"), A = c("a"), X = n - P - L - A;
     const bar = `<div class="nx-regsum" aria-label="How the register is going"><div class="nx-bat" aria-hidden="true"><span style="flex:${P};background:#0B8A4C"></span><span style="flex:${L};background:#C25E00"></span><span style="flex:${A};background:#C8102E"></span><span style="flex:${X};background:#D9DCE5"></span></div><div class="k"><span><strong style="color:#0B8A4C">${P}</strong> present</span><span><strong style="color:#C25E00">${L}</strong> late</span><span><strong style="color:#C8102E">${A}</strong> absent</span><span><strong>${X}</strong> to mark</span></div></div>`;
     const i = h.indexOf('<div class="rg-body"'); if(i > 0) h = h.slice(0, i) + bar + h.slice(i); }catch(e){ console.error(e); } return h; }; }
+
+/* ===== 2.09: the new app's "Edit in full" opens a lesson here, by app.html#lesson=<id>, once the library has loaded ===== */
+(function(){ const m = /^#lesson=([A-Za-z0-9_-]{1,80})$/.exec(location.hash || ""); if(!m) return; const id = m[1]; let n = 0;
+  const t = setInterval(async () => { if(++n > 120) return clearInterval(t); if(typeof libState === "undefined" || libState !== "ready") return; clearInterval(t);
+    try{ const L = await fetchLesson(id); if(L){ showLesson(L); history.replaceState(null, "", location.pathname + location.search); } }catch(e){ console.error(e); } }, 500); })();

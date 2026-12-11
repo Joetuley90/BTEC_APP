@@ -1,6 +1,6 @@
 /* Registers: take one in a few taps, see the history for a group. Same records as the classic app. */
-import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins} from "./core.js";
-import {go} from "./main.js";
+import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins} from "./core.js?v=209";
+import {go} from "./main.js?v=209";
 
 let tab = "take";
 function pick(r){ const T = live(), cs = classes(); let c = cs.find(x => x.id === r.id) || null; const g = r.q.get("g") || "";
