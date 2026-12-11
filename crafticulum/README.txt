@@ -3246,4 +3246,15 @@ VERSION 2.10: THE NEW APP, STAGE THREE
 - The side menu is grouped: day to day, Teaching and Tracking.
 - Upload the whole next folder again, plus app.js, app.html and sw.js.
 
+VERSION 2.11: SUPER ADMINS START IN THE NEW APP
+- Super admins go straight to the new app (the next folder) when they
+  open Crafticulum. Everyone else still gets the classic app.
+- "Back to the classic app" in the new app's menu takes you back, and
+  that device stays on the classic app until you choose "Try the new
+  app" in Display again.
+- Links from the new app into one part of the classic app (Edit in full,
+  V Levels and T Levels, the classic Second Marker) open it without
+  changing which app you start in.
+- Upload app.js, app.html, sw.js and the whole next folder.
+
 NO CHANGES TO config.php

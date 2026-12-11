@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.11 · 11 December 2026
+
+**Super admins start in the new app**
+
+Joe asked for the new app to be the default, for super admins only for now. app.js: once `me` is known, a super admin with no address after # or ? and no `cc_app = "classic"` on this device is sent to `next/`. The new app's "Back to the classic app" (now `data-classic="stay"`) sets `cc_app = "classic"`; other links into classic no longer do. The new app sets `cc_app = "next"` when it opens, so "Try the new app" switches back. Module imports ?v=211.
+
+Files: app.js, app.html, sw.js, version.json, README.txt, next/ (index.html, js/*).
+
 ## 2.10 · 11 December 2026
 
 **The new app, stage three (tracking)**

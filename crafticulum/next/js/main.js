@@ -1,22 +1,22 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark} from "./core.js?v=210";
-import * as today from "./today.js?v=210";
-import * as registers from "./registers.js?v=210";
-import * as timetable from "./timetable.js?v=210";
-import * as learners from "./learners.js?v=210";
-import * as marking from "./marking.js?v=210";
-import * as week from "./week.js?v=210";
-import * as build from "./build.js?v=210";
-import * as lesson from "./lesson.js?v=210";
-import * as board from "./board.js?v=210";
-import * as library from "./library.js?v=210";
-import * as tools from "./tools.js?v=210";
-import * as markbook from "./markbook.js?v=210";
-import * as results from "./results.js?v=210";
-import * as flags from "./flags.js?v=210";
-import * as reports from "./reports.js?v=210";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark} from "./core.js?v=211";
+import * as today from "./today.js?v=211";
+import * as registers from "./registers.js?v=211";
+import * as timetable from "./timetable.js?v=211";
+import * as learners from "./learners.js?v=211";
+import * as marking from "./marking.js?v=211";
+import * as week from "./week.js?v=211";
+import * as build from "./build.js?v=211";
+import * as lesson from "./lesson.js?v=211";
+import * as board from "./board.js?v=211";
+import * as library from "./library.js?v=211";
+import * as tools from "./tools.js?v=211";
+import * as markbook from "./markbook.js?v=211";
+import * as results from "./results.js?v=211";
+import * as flags from "./flags.js?v=211";
+import * as reports from "./reports.js?v=211";
 
-export const VERSION = "2.10";
+export const VERSION = "2.11";
 const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
@@ -32,7 +32,7 @@ function side(){
   <nav class="nav" aria-label="Main">${NAV.filter(n => !Array.isArray(n) || n[0] !== "marking" || mk).map(n => Array.isArray(n) ? item(n) : `<h2>${n}</h2>`).join("")}
     </nav>
   <div class="side-foot"><div class="me"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></div>
-    <a class="btn sm" href="../app.html" data-classic>${icon("classic", 14)} Back to the classic app</a>
+    <a class="btn sm" href="../app.html" data-classic="stay">${icon("classic", 14)} Back to the classic app</a>
     <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a>
     <div class="made">Version ${VERSION} · Created by <a href="https://nlb.visualize.agency" target="_blank" rel="noopener">Next Level Labs</a></div></div>`;
 }
@@ -44,7 +44,7 @@ export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + enco
 
 let drawing = 0, last = "";
 export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen;
-  $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b><a class="btn sm" href="../app.html" data-classic>Classic</a>`;
+  $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b><a class="btn sm" href="../app.html" data-classic="stay">Classic</a>`;
   $("#side").classList.remove("on");
   try{ const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = html; if(mod.after) mod.after(r); }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
@@ -52,7 +52,7 @@ export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n 
 
 document.addEventListener("click", e => {
   const t = e.target.closest("#menuBtn"); if(t){ const s = $("#side"), on = !s.classList.contains("on"); s.classList.toggle("on", on); t.setAttribute("aria-expanded", on); return; }
-  const c = e.target.closest("[data-classic]"); if(c){ try{ localStorage.setItem("cc_app", "classic"); }catch{} }
+  const c = e.target.closest("[data-classic=stay]"); if(c){ try{ localStorage.setItem("cc_app", "classic"); }catch{} }
   if(!e.target.closest("#side") && !e.target.closest("#menuBtn")) $("#side")?.classList.remove("on");
 });
 /* find a learner or group from anywhere */
