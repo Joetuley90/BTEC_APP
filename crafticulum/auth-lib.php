@@ -289,7 +289,7 @@ function ccDeptPrefs(array $a, string $dept): array { $d = $a['depts'][$dept] ??
 const CC_MARKER_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
 function ccMarker(array $a, string $dept): array {
     $m = (array) (($a['depts'][$dept] ?? [])['marker'] ?? []);
-    return array_merge(['on' => !empty($m['on']), 'who' => ($m['who'] ?? 'leads') === 'all' ? 'all' : 'leads', 'model' => in_array($m['model'] ?? '', CC_MARKER_MODELS, true) ? (string) $m['model'] : '',
+    return array_merge(['on' => !array_key_exists('on', $m) || !empty($m['on']), 'who' => ($m['who'] ?? 'all') === 'all' ? 'all' : 'leads',   /* 2.31: on, for everyone, unless the department or institution says otherwise */ 'model' => in_array($m['model'] ?? '', CC_MARKER_MODELS, true) ? (string) $m['model'] : '',
             'batch' => !array_key_exists('batch', $m) || !empty($m['batch']), 'iv' => !array_key_exists('iv', $m) || !empty($m['iv']), 'anon' => !empty($m['anon']),
             'pdfText' => !array_key_exists('pdfText', $m) || !empty($m['pdfText']), 'feedback' => !array_key_exists('feedback', $m) || !empty($m['feedback']),
             'emailDomain' => (string) ($m['emailDomain'] ?? ''), 'guide' => (string) ($m['guide'] ?? ''), 'ivTarget' => max(0, min(100, (int) ($m['ivTarget'] ?? 0)))],

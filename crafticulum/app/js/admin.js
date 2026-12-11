@@ -1,6 +1,6 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=230";
-import {go} from "./main.js?v=230";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=231";
+import {go} from "./main.js?v=231";
 
 let D = null, busy = false, err = "";
 async function load(){ busy = true; const admin = !!(S.me && S.me.admin), out = {};

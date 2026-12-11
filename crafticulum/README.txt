@@ -3389,4 +3389,11 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Institution settings loads once, in the background, a couple of seconds after the app opens (for heads of department, managers and super admins). Opening it and switching tabs is then instant (about a tenth of a second), instead of loading the page again for each tab.
 - A lesson's downloads get ready in the background while you look at the lesson.
 
+2.31 - SECOND MARKER ON BY DEFAULT, AND A REFRESH BUTTON
+- Fixed: the app didn't know your Second Marker settings (or the department's hand-in and sign-off choices) until you changed one, so Second Marker could be missing from the menu even when it was on. They now load with you.
+- Second Marker is on by default, for everyone, in any department that hasn't chosen otherwise (auth-lib.php and cc-auth-ffac1dd6cf.php). A department that already saved its settings keeps them.
+- The institution's manager can now switch Second Marker off for the whole institution (Institution settings, Second Marker, "For the whole institution"). Before, only the super admin could (auth.php).
+- Second Marker's Student work list has a Refresh button, and folder names and headings start with a capital letter.
+- PHP files changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php. Use Admin, Updates, or upload the whole zip.
+
 NO CHANGES TO config.php

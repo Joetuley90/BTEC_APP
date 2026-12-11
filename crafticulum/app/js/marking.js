@@ -1,9 +1,9 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=230";
-import {subjects} from "./subjects.js?v=230";
-import {recordDocx} from "./docx.js?v=230";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=231";
+import {subjects} from "./subjects.js?v=231";
+import {recordDocx} from "./docx.js?v=231";
 
 const M = {file: null, blocks: [], unit: null, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -30,9 +30,9 @@ function head(){ const u = curUnit(); return `<div class="cover orange"><div cla
   <div class="ph"><div><h1>Marking</h1><div class="props"><span class="prop"><i style="background:#C25E00"></i>Second Marker</span>${u ? `<span class="prop">${esc(u.L.s + " " + u.L.l)}</span><span class="prop">${esc(u.u.t)}</span>` : ""}<span class="prop">Names are hidden from Crafticulum AI</span></div></div></div>`; }
 function left(){ let drv = "";
   if(M.dr && M.dr.connected && M.dr.folder){ const d = M.dir;
-    drv = `<div class="pane-h"><h2>${icon("folder", 15)} Student work</h2>${d && !d.root ? `<button class="btn sm" data-up="${esc(d.up || "")}">Up</button>` : ""}</div><div class="pane-b" style="padding:8px">
-      <div class="crumbs" style="margin:0 4px 6px">${esc(d ? d.name : M.dr.folder.name)}</div><div class="files">${!d ? `<p class="small muted"><span class="spin"></span> Opening the folder…</p>` : d.files.length ? d.files.map(f => { const k = f.folder ? ["#2F6FDB", ""] : /pdf/.test(f.type) || /\.pdf$/i.test(f.name) ? ["#C8102E", "PDF"] : /word|document/.test(f.type) || /\.docx$/i.test(f.name) ? ["#2F6FDB", "W"] : ["#9AA0AE", "?"];
-        return `<button class="file" ${f.folder ? `data-dir="${esc(f.id)}"` : `data-file="${esc(f.id)}"`} aria-current="${!!(M.file && M.file.driveId === f.id)}"><span class="fi" style="background:${k[0]}">${f.folder ? icon("folder", 13, "#fff") : k[1]}</span><span>${esc(f.name)}</span></button>`; }).join("") : `<p class="small muted">This folder is empty.</p>`}</div></div>`; }
+    drv = `<div class="pane-h"><h2>${icon("folder", 15)} Student work</h2><span style="display:flex;gap:6px;margin-left:auto">${d && !d.root ? `<button class="btn sm" data-up="${esc(d.up || "")}">Up</button>` : ""}<button class="btn sm" data-dirrefresh title="Look for new work in this folder" aria-label="Refresh the folder">${icon("refresh", 14)} Refresh</button></span></div><div class="pane-b" style="padding:8px">
+      <div class="crumbs" style="margin:0 4px 6px">${esc(cap(d ? d.name : M.dr.folder.name))}</div><div class="files">${!d ? `<p class="small muted"><span class="spin"></span> Opening the folder…</p>` : d.files.length ? d.files.map(f => { const k = f.folder ? ["#2F6FDB", ""] : /pdf/.test(f.type) || /\.pdf$/i.test(f.name) ? ["#C8102E", "PDF"] : /word|document/.test(f.type) || /\.docx$/i.test(f.name) ? ["#2F6FDB", "W"] : ["#9AA0AE", "?"];
+        return `<button class="file" ${f.folder ? `data-dir="${esc(f.id)}"` : `data-file="${esc(f.id)}"`} aria-current="${!!(M.file && M.file.driveId === f.id)}"><span class="fi" style="background:${k[0]}">${f.folder ? icon("folder", 13, "#fff") : k[1]}</span><span>${esc(f.folder ? cap(f.name) : f.name)}</span></button>`; }).join("") : `<p class="small muted">This folder is empty.</p>`}</div></div>`; }
   else if(M.dr && M.dr.ready !== false && isSuper()) drv = `<div class="pane-h"><h2>Student work</h2></div><div class="pane-b small muted">${M.dr.connected ? "Google Drive is connected. Choose the Student work folder in" : "Connect Google Drive in"} <a href="#connections">Connections</a> and it shows here.</div>`;
   return drv + `<div class="pane-b" style="border-top:${drv ? "1px solid var(--line)" : "0"}"><label class="drop">${icon("plus", 16)}<br><b>Upload work</b><br>A Word or PDF file<input type="file" id="upFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="vh"></label></div>`; }
 function middle(){ if(!M.file) return `<div class="pane-h"><h2>The work</h2></div><div class="empty"><b>Pick some work to mark</b>Choose a file on the left or upload one. It opens here, and Crafticulum AI's comments sit in the margin.</div>`;
@@ -89,7 +89,8 @@ async function openDrive(id){ const f = (M.dir && M.dir.files || []).find(x => x
   try{ const r = await fetch("../drive.php?a=file&id=" + encodeURIComponent(id) + (gdoc ? "&as=docx" : ""), {credentials: "same-origin"}); if(!r.ok) throw new Error((await r.text()) || "Google couldn't send that file.");
     await openFile(gdoc && !/\.docx$/i.test(f.name) ? f.name + ".docx" : f.name, await r.arrayBuffer(), {driveId: id, type: f.type, parent: M.dir && !M.dir.root ? M.dir.name : ""}); }
   catch(e){ M.busy = ""; M.file = null; toast(e.message || "That file didn't open.", true); paintAll(); } }
-async function listDir(id){ try{ M.dir = await drive("list", id ? {id} : {}); }catch(e){ M.dir = {name: "Student work", files: [], root: true}; toast(e.message || "Drive didn't answer.", true); } paintAll(); }
+const cap = s => { s = String(s || ""); return s ? s[0].toUpperCase() + s.slice(1) : s; };
+async function listDir(id){ M.dirId = id || ""; try{ M.dir = await drive("list", id ? {id} : {}); }catch(e){ M.dir = {name: "Student work", files: [], root: true}; toast(e.message || "Drive didn't answer.", true); } paintAll(); }
 
 /* ---------- checking ---------- */
 async function check(){ const u = curUnit(); if(!u || !M.file) return; M.busy = "check"; M.err = ""; paintRight();
@@ -145,6 +146,7 @@ export async function after(){ if(!canMark()) return; const main = $("#main");
   requestAnimationFrame(margin); engine().catch(() => {});
   main.onclick = e => { const x = e.target.closest("button, mark, .mnote"); if(!x) return;
     if(x.matches("mark, .mnote")) return select(+x.dataset.a);
+    if(x.dataset.dirrefresh !== undefined){ toast("Looking for new work…"); return listDir(M.dirId || ""); }
     if(x.dataset.dir !== undefined) return listDir(x.dataset.dir); if(x.dataset.up !== undefined) return listDir(x.dataset.up);
     if(x.dataset.file) return openDrive(x.dataset.file);
     if(x.dataset.yn){ M.final[x.dataset.yn] = M.final[x.dataset.yn] === x.dataset.v ? "" : x.dataset.v; return paintRight(); }

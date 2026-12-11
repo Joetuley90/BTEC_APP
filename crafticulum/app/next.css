@@ -472,3 +472,5 @@ iframe.engine{position:fixed;left:-10000px;top:0;width:1200px;height:800px;borde
 .ngrp:not([open]) .chev{transform:rotate(-45deg);margin-bottom:0}
 .nfoot{margin-top:10px;padding-top:8px;border-top:1px solid var(--row)}
 .mframe{border:0}
+/* 2.31: every heading starts with a capital letter, whatever was typed */
+h1::first-letter,h2::first-letter,h3::first-letter,.crumbs::first-letter,.rc-b>b::first-letter,.pcard b::first-letter{text-transform:uppercase}

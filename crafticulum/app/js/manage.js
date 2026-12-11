@@ -1,9 +1,9 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper} from "./core.js?v=230";
-import {go} from "./main.js?v=230";
-import {markerHtml, markerEvent} from "./admin.js?v=230";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=231";
+import {go} from "./main.js?v=231";
+import {markerHtml, markerEvent} from "./admin.js?v=231";
 
 const TABS = [
   ["marker", "Second Marker", "How Second Marker checks work in your department.", null, "lead"],
@@ -35,13 +35,24 @@ window.addEventListener("message", e => { if(e.origin !== location.origin || !e.
   else if(d.ccPanel === "fail"){ const l = $("#mLoad"); if(l) l.textContent = "This couldn't be opened. Reload and try again."; } });
 window.addEventListener("resize", () => { if(location.hash.startsWith("#manage")) place(); });
 
+/* Second Marker for the whole institution: on unless the institution's manager (or the super admin) switches it off */
+let RM = null, rmBusy = false;
+function instMarker(){ const role = (S.me || {}).role; if(!["owner", "superadmin"].includes(role)) return "";
+  if(!RM && !rmBusy){ rmBusy = true; auth("roomsget").then(j => { RM = j; }).catch(() => { RM = {failed: true}; }).finally(() => { rmBusy = false; if(location.hash.startsWith("#manage") && (location.hash === "#manage" || location.hash.startsWith("#manage/marker"))) go("manage", "marker"); }); }
+  if(!RM || RM.failed || !RM.college) return "";
+  const on = !(RM.collegeOff || []).includes("marker"), siteOff = (RM.siteOff || []).includes("marker");
+  return `<div class="sec"><span style="background:#1F2330"></span><h2>For the whole institution</h2><p>${esc(RM.collegeName || "Your institution")}</p></div><div class="card card-b" style="margin-bottom:18px">
+    <div class="srow" style="padding-top:0"><div><b>Second Marker in this institution</b><small>${siteOff ? "It's switched off for the whole site." : on ? "Every department has it, unless a department switches it off below." : "Off for every department. Nobody in the institution sees it."}</small></div><label class="switch" style="border:0;padding:0"><span class="vh">Second Marker in this institution</span><input type="checkbox" id="instMk" ${on ? "checked" : ""} ${siteOff ? "disabled" : ""}><i></i></label></div></div>`; }
+function mkStatus(){ const m = (S.conf && S.conf.marker) || {}; const can = canMark();
+  return `<div class="callout" style="margin-bottom:16px;background:${can ? "#DDF1E6" : "#FFF3C8"}"><span>${can ? "✓" : "!"}</span><div>${can ? "Second Marker is in your menu, under Tracking." + ((S.me || {}).role === "superadmin" && RM && (RM.collegeOff || []).includes("marker") ? " You still see it as super admin, but nobody in the institution does." : "") : !m.on ? "Second Marker is switched off for this department. Switch it on below." : m.who !== "all" && !isLead() ? "Only heads of department and subject leaders can use it here." : "It's switched off for your institution, or for your role. Check the switch above, or Parts of Crafticulum in Admin."}</div></div>`; }
 export function render(r){ const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
   const t = ts.find(x => x[0] === r.id) || ts[0];
   return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(t[1])}</span><span class="prop">${esc(t[2])}</span></div></div></div>
   <div class="mtabs" role="tablist">${ts.map(x => `<a href="#manage/${x[0]}" role="tab" aria-selected="${x === t}" class="${x === t ? "on" : ""}">${esc(x[1])}</a>`).join("")}</div>
-  ${t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : markerHtml()}`; }
+  ${t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : instMarker() + mkStatus() + markerHtml()}`; }
 export function after(r){ const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return; show(t);
-  if(!t[3]){ const main = $("#main"); main.onchange = e => markerEvent(e); main.onclick = e => markerEvent(e); main.onsubmit = e => markerEvent(e); }
+  if(!t[3]){ const main = $("#main"); main.onclick = e => markerEvent(e); main.onsubmit = e => markerEvent(e);
+    main.onchange = async e => { if(e.target.id === "instMk"){ try{ RM = await auth("roomsset", {room: "marker", on: e.target.checked, scope: "college"}); await loadMe().catch(() => {}); toast(e.target.checked ? "Second Marker is on for the institution" : "Second Marker is off for the whole institution"); }catch{ toast("Couldn't change that.", true); } return go("manage", "marker"); } markerEvent(e); }; }
   else { const main = $("#main"); main.onchange = main.onclick = main.onsubmit = null; } }
 export function leave(){ cur = null; hide(); }

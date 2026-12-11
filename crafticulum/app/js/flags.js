@@ -1,6 +1,6 @@
 /* Flags: learners who need a look, raised from registers and the markbook by the rules you switch on, then moved along as you deal with them. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, myBits, saveBits, toast, today, addDays, newId, nice} from "./core.js?v=230";
-import {go} from "./main.js?v=230";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, myBits, saveBits, toast, today, addDays, newId, nice} from "./core.js?v=231";
+import {go} from "./main.js?v=231";
 export const autoRefresh = true;
 
 export const RULES = [["run3", "Absent 3 sessions in a row", true], ["att80", "Attendance below 80%", true], ["att90", "Attendance below 90%", false], ["late4", "Late 4 times in 2 weeks", true], ["notyet3", "Not yet on 3 or more criteria", true]];
