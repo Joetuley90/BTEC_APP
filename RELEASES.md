@@ -3,6 +3,12 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.45 Students' pages in the new look, with help for every learner
+- Student links (lesson, unit, class page), cover links, the end of unit assessment, the exit quiz and hand-in now use the new look: white, coral, the app's fonts and soft covers. They start white whatever the device is set to.
+- A Reading and access button on every one of those pages: read aloud (the whole page, or switch on Tap a line to hear it, with a speed setting), light, dark or high contrast, four text sizes, Easy read and Clear letters fonts, wider spacing, seven colour overlays, a reading ruler, calmer movement and bigger buttons. Remembered on the student's device; nothing is sent anywhere.
+- The loading screen is white, even on devices set to dark, and signing in no longer flashes the page from before on the way into the app.
+New files: access.js, access.css, student-look.css.
+
 ## 2.44 A footer on every page
 - A footer at the bottom of every page: the copyright, Powered by Next Level Labs with its logo, and the version. It's no longer in the menu. The board stays full screen with no footer.
 

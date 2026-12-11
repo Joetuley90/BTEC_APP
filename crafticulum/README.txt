@@ -3487,4 +3487,11 @@ New files app/js/meetings.js, importer.js, ttgen.js, results2.js, lntools.js, br
 2.44 - A FOOTER ON EVERY PAGE
 - A footer at the bottom of every page: the copyright, Powered by Next Level Labs with its logo, and the version. It's no longer in the menu. The board stays full screen with no footer.
 
+
+2.45 - STUDENTS' PAGES IN THE NEW LOOK, WITH HELP FOR EVERY LEARNER
+- Student links (lesson, unit, class page), cover links, the end of unit assessment, the exit quiz and hand-in now use the new look: white, coral, the app's fonts and soft covers. They start white whatever the device is set to.
+- A Reading and access button on every one of those pages: read aloud (the whole page, or switch on Tap a line to hear it, with a speed setting), light, dark or high contrast, four text sizes, Easy read and Clear letters fonts, wider spacing, seven colour overlays, a reading ruler, calmer movement and bigger buttons. Remembered on the student's device; nothing is sent anywhere.
+- The loading screen is white, even on devices set to dark, and signing in no longer flashes the page from before on the way into the app.
+New files: access.js, access.css, student-look.css.
+
 NO CHANGES TO config.php

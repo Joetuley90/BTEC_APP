@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="favicon.ico?v=6" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
@@ -16,7 +16,7 @@
 <script>try{const a=JSON.parse(localStorage.getItem("cc_read")||"{}"),d=document.documentElement;["theme","size","font","ov"].forEach(k=>{if(a[k])d.dataset[k]=a[k];});}catch(e){}</script>
 <title>Crafticulum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--soft:#f1f3f8;--line:#e5e7ef;--ink:#0f172a;--muted:#5c6579;--faint:#6b7489;--p:#4f46e5;--pt:#4338ca;--ps:#eef0ff;
   --ok:#059669;--oks:#e6f6ef;--okt:#065f46;--bad:#e11d48;--bads:#fdebef;--badt:#9f1239;--warn:#fef4e2;--warnt:#92400e;
@@ -239,21 +239,16 @@ body.has-nav .wrap{padding-bottom:110px}
 .cc-pic figcaption{font-size:.84rem;margin-top:6px}.cc-credit{color:var(--muted,#6b7280);font-size:.74rem}.cc-credit a{color:inherit}
 @media print{.cc-pic img{max-height:260px}}
 </style>
+<link rel="stylesheet" href="student-look.css?v=1">
+<link rel="stylesheet" href="access.css?v=1">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="var(--p,#4f46e5)"/><path d="M64 8 L92 36 H64 Z" fill="var(--fold,#a5b4fc)"/></svg>
+    <img class="brand-ic" src="favicon.svg?v=6" width="32" height="32" alt="">
     <div><b class="wm">craft<span class="wm-2">iculum</span></b><small id="sub">Loading...</small></div>
     <div class="tools">
-    <div class="aa" id="aa"><button type="button" class="aa-btn" id="aaBtn" aria-expanded="false" aria-controls="aaPanel" aria-label="Reading options: theme, text size, font and colour overlay">Aa</button>
-      <div class="aa-panel" id="aaPanel" role="dialog" aria-label="Reading options" hidden>
-        <h4 id="aaTh">Theme</h4><div class="seg" role="group" aria-labelledby="aaTh"><button type="button" data-aa="theme" data-v="">Auto</button><button type="button" data-aa="theme" data-v="light">Light</button><button type="button" data-aa="theme" data-v="dark">Dark</button></div>
-        <h4 id="aaSz">Text size</h4><div class="seg" role="group" aria-labelledby="aaSz"><button type="button" data-aa="size" data-v="" aria-label="Normal text">A</button><button type="button" data-aa="size" data-v="l" aria-label="Large text" style="font-size:16px">A+</button><button type="button" data-aa="size" data-v="xl" aria-label="Extra large text" style="font-size:18px">A++</button></div>
-        <h4 id="aaFt">Font</h4><div class="seg" role="group" aria-labelledby="aaFt"><button type="button" data-aa="font" data-v="">Standard</button><button type="button" data-aa="font" data-v="easy" style="font-family:Lexend,sans-serif">Easy read</button></div>
-        <h4 id="aaOv">Colour overlay</h4><div class="ovs" role="group" aria-labelledby="aaOv"><button type="button" data-aa="ov" data-v="" aria-label="No overlay">Off</button><button type="button" data-aa="ov" data-v="cream" aria-label="Cream" style="background:#ffe9a8"></button><button type="button" data-aa="ov" data-v="blue" aria-label="Blue" style="background:#a9d4ff"></button><button type="button" data-aa="ov" data-v="green" aria-label="Green" style="background:#b9efb0"></button><button type="button" data-aa="ov" data-v="pink" aria-label="Pink" style="background:#ffc2d6"></button><button type="button" data-aa="ov" data-v="grey" aria-label="Grey" style="background:#c9ccd3"></button></div>
-        <button type="button" class="aa-reset" data-aa="reset">Back to normal</button>
-      </div></div>
+    
     <div class="dlm" id="dlm" hidden>
       <button type="button" class="dl-btn" id="dlBtn" aria-expanded="false" aria-controls="dlMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
       <div class="dl-menu" id="dlMenu" hidden></div>
@@ -607,28 +602,15 @@ async function boot(){
     if(!r.ok){ $("#sub").textContent = ""; $("#app").innerHTML = `<div class="card"><h2>${r.status === 404 ? "This link has stopped working" : "Couldn't open this page"}</h2><p class="muted">${r.status === 404 ? "Your teacher may have stopped sharing it. Ask them for a new link." : "Check your internet and refresh the page."}</p></div>`; return; }
     const {kind, data} = r.json;
     try{ const st = r.json.site; if(st){ const top = document.querySelector(".top"); if(st.name) top.querySelector("b").textContent = st.name;
-      if(st.logo){ const sv = top.querySelector("svg"); if(sv){ const im = new Image(); im.src = st.logo; im.alt = ""; im.className = "site-logo"; sv.replaceWith(im); } }
+      if(st.logo){ const sv = top.querySelector(".brand-ic"); if(sv){ const im = new Image(); im.src = st.logo; im.alt = ""; im.className = "site-logo"; sv.replaceWith(im); } }
       if(/^#[0-9a-f]{6}$/i.test(st.color || "")){ const d = document.documentElement.style; d.setProperty("--p", st.color); d.setProperty("--pt", `color-mix(in srgb,${st.color} 78%,var(--ink))`); d.setProperty("--ps", `color-mix(in srgb,${st.color} 12%,transparent)`); } } }catch{}
     if(kind === "cover") showCover(data); else if(kind === "lesson") showLesson(data); else if(kind === "unit") showUnit(data); else if(kind === "test") showTest(data); else if(kind === "class") showClass(data);
     if(kind === "lesson" || kind === "test") backToClass();
   }catch{ $("#app").innerHTML = `<div class="card"><h2>Couldn't open this page</h2><p class="muted">Check your internet and refresh the page.</p></div>`; }
 }
-/* reading options: theme, text size, easy read font and a colour overlay, remembered on this device */
-(function(){
-  const root = document.documentElement, btn = $("#aaBtn"), panel = $("#aaPanel");
-  let a = {}; try{ a = JSON.parse(localStorage.getItem("cc_read") || "{}") || {}; }catch{}
-  const paint = () => { ["theme", "size", "font", "ov"].forEach(k => { if(a[k]) root.dataset[k] = a[k]; else delete root.dataset[k]; });
-    panel.querySelectorAll("[data-aa][data-v]").forEach(b => b.setAttribute("aria-pressed", (a[b.dataset.aa] || "") === b.dataset.v)); };
-  const save = () => { try{ localStorage.setItem("cc_read", JSON.stringify(a)); }catch{} };
-  const open = on => { panel.hidden = !on; btn.setAttribute("aria-expanded", on); if(on){ const f = panel.querySelector('[aria-pressed="true"]') || panel.querySelector("button"); f.focus(); } };
-  btn.onclick = e => { e.stopPropagation(); const dm = $("#dlMenu"); if(dm) dm.hidden = true; open(panel.hidden); };
-  panel.onclick = e => { e.stopPropagation(); const b = e.target.closest("[data-aa]"); if(!b) return; if(b.dataset.aa === "reset") a = {}; else a[b.dataset.aa] = b.dataset.v; paint(); save(); };
-  document.addEventListener("click", e => { if(!e.target.closest("#aa")) open(false); });
-  document.addEventListener("keydown", e => { if(e.key === "Escape" && !panel.hidden){ open(false); btn.focus(); } });
-  paint();
-})();
 boot();
 })();
 </script>
+<script src="access.js?v=1"></script>
 </body>
 </html>

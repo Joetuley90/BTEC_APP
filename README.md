@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (2.44, 11 Dec 2026: a footer on every page). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v2.44.zip` and `crafticulum-release.zip`: the same files as one zip (4,990,349 bytes).
+- `crafticulum/`: every file of the current release (2.45, 11 Dec 2026: students' pages in the new look, with help for every learner). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v2.45.zip` and `crafticulum-release.zip`: the same files as one zip (4,998,915 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

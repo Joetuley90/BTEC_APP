@@ -14,7 +14,7 @@
 <meta name="robots" content="noindex">
 <title>Exit Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="marks.js?v=2" defer></script>
 <style>
@@ -105,6 +105,44 @@ td.y{color:var(--g)}td.n{color:var(--p)}
 @media print{.clsbar{display:none}body{background:#fff;color:#111}}
 @media (prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.4s infinite alternate}@keyframes pulse{from{opacity:.55}to{opacity:1}}}
 </style>
+<style>
+/* 2.45: the exit quiz in the new look (the board view and the student view) */
+:root{--slate:#F6F7FB;--slate-2:#F6F7FB;--chalk:#1F2330;--dim:#676E7E;--y:#D4461E;--p:#C8102E;--b:#2F6FDB;--g:#0B8A4C;--chalkf:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;--body:Nunito,system-ui,sans-serif;--head:Lexend,Nunito,system-ui,sans-serif;--line:#E6E8EF}
+:root[data-theme=dark]{--slate:#14161D;--slate-2:#14161D;--chalk:#EEF0F5;--dim:#A9AFBE;--y:#F07A52;--p:#FF6B81;--b:#7FA8F0;--g:#4ACB8A;--line:#2E3341}
+body{background:var(--slate);color:var(--chalk);font-family:var(--chalkf)}
+.kick{color:var(--y);font:700 13px var(--head);letter-spacing:.06em;text-transform:uppercase}
+h1,h2,.score,.count,.code{font-family:var(--head)}
+h1{border-bottom:0;display:block;font-weight:700;letter-spacing:0}
+h2{color:var(--chalk);font-weight:700}
+.btn{background:#fff;color:var(--chalk);border:1px solid var(--line);font:700 17px var(--head);border-radius:12px}
+.btn:hover{background:#F0F1F5}
+.btn.big{background:var(--y);border-color:var(--y);color:#fff}.btn.big:hover{background:#B23A18}
+.btn.end{border-color:var(--p);color:var(--p)}
+input.ini{font-family:var(--head);background:#fff;color:var(--chalk);border:1px solid var(--line);box-shadow:0 1px 2px rgba(31,35,48,.06)}
+input.ini:focus{border-color:var(--y);outline:none;box-shadow:0 0 0 3px #FCE6DC}
+.q,.miss,.tips,.you,.callout{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(31,35,48,.06),0 4px 14px rgba(31,35,48,.05)}
+:root[data-theme=dark] :is(.q,.miss,.tips,.you,.callout,.btn,.opt,input.ini){background:#1C1F28}
+.opt{background:#fff;color:var(--chalk);border:1px solid var(--line);font:600 17px var(--chalkf);border-radius:12px}
+.opt b{color:var(--y);font-family:var(--head)}
+.opt:hover{border-color:var(--b)}
+.opt.sel{border-color:var(--b);background:#EAF1FD;box-shadow:0 0 0 2px #C9DAF8}
+.opt.right{border-color:var(--g);background:#E3F4EA;color:#0B6B3C}
+.opt.wrong{border-color:var(--p);background:#FBE4E7;color:#9B0C24}
+.score{color:var(--y)}
+.qr{background:#fff;border:1px solid var(--line)}
+.code{color:var(--y)}
+.chip{border:1px solid #BFE3CD;background:#E3F4EA;color:#0B6B3C}
+.count{color:var(--g)}
+.bar .t{background:#EEF0F4}.bar .t i{background:#B4B9C6}
+th,td{border-bottom:1px solid var(--line)}
+.spread{border-bottom:2px solid var(--line)}
+.lead li{border-bottom:1px solid var(--line)}
+.lead li:nth-child(-n+3) .nm{color:var(--y)}
+.tips li::marker{color:var(--y)}
+.you b{color:var(--y)}
+@media print{body{background:#fff;color:#111}}
+</style>
+<link rel="stylesheet" href="../access.css?v=1">
 </head>
 <body>
 <div class="wrap" id="app"><div class="kick">Exit quiz</div><h1>Loading...</h1></div>
@@ -351,5 +389,6 @@ if(/^[a-z0-9]{8}$/.test(room)) student(room);
 else if(params.has("host")) host();
 else $app.innerHTML = `<div class="kick">Exit quiz</div><h1>Scan your teacher's QR code</h1><p>Use your phone camera to scan the code on the board.</p>`;
 </script>
+<script src="../access.js?v=1"></script>
 </body>
 </html>

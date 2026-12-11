@@ -1,6 +1,6 @@
 /* Results, the other two views from before: exit quiz results by unit and criterion, and the department at a glance for leaders. */
-import {S, esc, store, lessons, isLead, nice} from "./core.js?v=244";
-import {subjects} from "./subjects.js?v=244";
+import {S, esc, store, lessons, isLead, nice} from "./core.js?v=245";
+import {subjects} from "./subjects.js?v=245";
 
 export const tabs = (cur, id) => `<div class="mtabs">${[["groups", "Your groups"], ["quiz", "Quiz results"], ...(isLead() ? [["dept", "Your department"]] : [])].map(([k, n]) => `<a href="#results${id ? "/" + encodeURIComponent(id) : ""}${k === "groups" ? "" : "?v=" + k}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</div>`;
 const avg = a => { const v = a.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((s, x) => s + +x, 0) / v.length) : null; };
@@ -22,7 +22,7 @@ export function quiz(r){ const all = subjects(), courses = [...new Set(all.map(L
 let D = null, err = "";
 export function dept(){ if(!isLead()) return `<div class="card"><div class="empty"><b>This view is for heads of department and subject leaders</b></div></div>`;
   if(err) return `<div class="card"><div class="empty"><b>${esc(err)}</b></div></div>`;
-  if(!D){ store("overview", {}).then(j => { D = j; }).catch(e => { err = "The department view couldn't be loaded."; }).finally(() => { if(/[?&]v=dept/.test(location.hash)) import("./main.js?v=244").then(m => m.draw(true)); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  if(!D){ store("overview", {}).then(j => { D = j; }).catch(e => { err = "The department view couldn't be loaded."; }).finally(() => { if(/[?&]v=dept/.test(location.hash)) import("./main.js?v=245").then(m => m.draw(true)); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
   const units = D.units || [], staff = D.staff || [], planned = units.reduce((a, u) => a + u.rows, 0), built = units.reduce((a, u) => a + u.built, 0), two = Date.now() / 1000 - 14 * 86400, quiet = staff.filter(s => !s.last || s.last < two);
   const ago = t => !t ? "Never" : nice(new Date(t * 1000).toISOString().slice(0, 10), {day: "numeric", month: "short"});
   return `<div class="kpis fun"><div class="kpi"><b>${D.lessons || 0}</b><span>Lessons built</span></div><div class="kpi"><b>${planned ? Math.round(built / planned * 100) : 0}%</b><span>Of planned lessons built</span></div><div class="kpi"><b>${(D.drafts || []).length}</b><span>Waiting for sign-off</span></div><div class="kpi"><b>${quiet.length}</b><span>Not signed in for 2 weeks</span></div></div>

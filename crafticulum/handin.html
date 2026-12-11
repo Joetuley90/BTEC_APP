@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.ico?v=6" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
 <style>
-:root{color-scheme:light dark;--p:#4f46e5;--ink:#0f172a;--soft:#475569;--line:#e2e8f0;--bg:#f5f6fa;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--ink:#f1f5f9;--soft:#cbd5e1;--line:#334155;--bg:#0a0d16;--card:#131826;--p:#818cf8}}
+:root{color-scheme:light;--p:#D4461E;--ink:#0f172a;--soft:#475569;--line:#e2e8f0;--bg:#f5f6fa;--card:#fff}
+:root[data-theme=dark]{--ink:#f1f5f9;--soft:#cbd5e1;--line:#334155;--bg:#14161D;--card:#1C1F28;--p:#F07A52}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 main{max-width:560px;margin:0 auto;padding:28px 16px 60px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;letter-spacing:-.04em;margin-bottom:22px}.brand svg{width:30px;height:30px}.brand span span{color:var(--p)}
@@ -23,10 +23,13 @@ button{margin-top:18px;width:100%;font:inherit;font-weight:700;padding:13px;bord
 .hint{font-size:.84rem;color:var(--soft);margin:6px 0 0}.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.95rem}.bad{background:#fee2e2;color:#7f1d1d}.good{background:#dcfce7;color:#14532d}
 .small{font-size:.82rem;color:var(--soft);margin-top:18px}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="access.css?v=1">
+<style>body{font-family:Nunito,system-ui,sans-serif}h1,.brand,button{font-family:Lexend,Nunito,sans-serif}h1{letter-spacing:0}button:not(.cc-acc *){background:var(--p)}.brand span span{color:#D4461E}</style>
 </head>
 <body>
 <main>
-  <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#4f46e5"/><path d="M64 8 L92 36 H64 Z" fill="#a5b4fc"/></svg><span>craft<span>iculum</span></span></div>
+  <div class="brand"><img src="favicon.svg?v=6" width="32" height="32" alt="" style="border-radius:8px"><span>craft<span>iculum</span></span></div>
   <div class="card" id="card"><h1 id="h">Loading...</h1><p class="sub" id="sub"></p><div id="body"></div></div>
   <p class="small" id="foot"></p>
 </main>
@@ -55,5 +58,6 @@ button{margin-top:18px;width:100%;font:inherit;font-weight:700;padding:13px;bord
   }).catch(() => gone(WHY.not_found));
 })();
 </script>
+<script src="access.js?v=1"></script>
 </body>
 </html>

@@ -8427,7 +8427,8 @@ renderHome = function(){ const r = _renderHome35.apply(this, arguments);
 
 /* nothing of the app shows until we know who this is: the sign-in page or the app appears once, with no flash of the other */
 (() => { const d = document.documentElement; if(!d.classList.contains("cc-boot")) return;
-  const t = setInterval(() => { const m = document.getElementById("loginModal"); if((typeof me !== "undefined" && me && typeof meInfo !== "undefined" && meInfo) || document.body.classList.contains("auth-gate") || (m && m.classList.contains("show"))){ clearInterval(t); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("cc-boot"))); } }, 40); })();
+  const t = setInterval(() => { const m = document.getElementById("loginModal"); if(typeof me !== "undefined" && me && me.email && !window.claude && !/[?&]tool=/.test(location.search)) return;   /* 2.45: signed in, so off to the app: keep the white loading screen up, not a flash of the page from before */
+    if((typeof me !== "undefined" && me && typeof meInfo !== "undefined" && meInfo) || document.body.classList.contains("auth-gate") || (m && m.classList.contains("show"))){ clearInterval(t); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("cc-boot"))); } }, 40); })();
 
 /* ===== round 33: the super admin stands outside every institution. They step inside one to work in it, and step back out again ===== */
 const saOut = () => !window.claude && typeof me !== "undefined" && !!me && me.role === "superadmin" && me.inside === false;
@@ -12210,6 +12211,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [245, "Students' pages in the new look, with help for every learner", "Lesson, unit, class and cover links, assessments, exit quizzes and hand-in now match the app. Each has a Reading and access button: read aloud (the whole page, or tap any line to hear it), light, dark or high contrast, bigger text, easier fonts, wider spacing, colour overlays, a reading ruler, calmer movement and bigger buttons, remembered on the student's device. The loading screen is white."],
   [244, "A footer on every page", "The copyright, Powered by Next Level Labs with its logo, and the version now sit at the bottom of every page instead of in the menu."],
   [243, "The last old windows are gone", "Assignment dates, the student page for a unit, the end of unit assessment and filling in your own master document now open in the new look, in a panel on Planning. Your own assignment dates now show on lessons and the board as well."],
   [242, "Everything from before, in the new app", "No more bars to the old pages. Lessons have the assignment brief, comments, sign-off and a class page. Results has quiz results and your department. Learners has progress across units, where they need help, email the group, a report for each learner and follow up with home. Markbooks have standardising, a moderation pack and retakes. Team meetings keep agreed actions, and yours show on Today. Leaders can generate the timetable, see rooms and set rules. Download a weekly plan and add your week to your calendar. Planning downloads happen quietly, Bring lessons in is its own page, registers work with no signal, and notifications can tell you about a missed register or a new action."],
@@ -16745,9 +16747,9 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
 /* ===== 2.21: the app has moved to /app/. This page is now only where people sign in, register, accept an invite or reset a password.
    As soon as someone is signed in they're sent on, and an old link to a lesson goes to that lesson in the app ===== */
 (function(){ if(window.claude || /[?&]tool=/.test(location.search)) return; try{ localStorage.removeItem("cc_app"); }catch{} let n = 0;
-  const t = setInterval(() => { if(++n > 240) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
-    const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""), m = location.hash.match(/^#lesson=([^&]+)/);
-    location.replace(base + "app/" + (m ? "#lesson/" + m[1] : "")); }, 250); })();
+  const t = setInterval(() => { if(++n > 2400) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
+    const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""), m = location.hash.match(/^#lesson=([^&]+)/); document.documentElement.classList.add("cc-boot");
+    location.replace(base + "app/" + (m ? "#lesson/" + m[1] : "")); }, 50); })();
 
 /* ===== 2.26: the engine behind the app's Download and Share. The app loads this page hidden (app.html?tool=engine#lesson=ID)
    and asks it to make files and links with the same code as always. Nothing of this page is ever shown. ===== */

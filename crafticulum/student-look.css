@@ -1,0 +1,32 @@
+/* Crafticulum: students' pages in the new look (lesson, unit, class, cover, assessment, hand-in). Loaded after each page's own styles. */
+:root,:root[data-theme=light]{--bg:#F6F7FB;--card:#fff;--soft:#F0F1F5;--line:#E6E8EF;--ink:#1F2330;--muted:#676E7E;--faint:#7A8191;--p:#D4461E;--pt:#B23A18;--ps:#FCE6DC;
+  --ok:#0B8A4C;--oks:#E3F4EA;--okt:#0B6B3C;--bad:#C8102E;--bads:#FBE4E7;--badt:#9B0C24;--warn:#FBEBDB;--warnt:#8A4300;
+  --grad:linear-gradient(135deg,#D4461E 0%,#E8743F 100%);--sh:0 1px 2px rgba(31,35,48,.06),0 4px 14px rgba(31,35,48,.05);
+  --f:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:Lexend,Nunito,system-ui,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#14161D;--card:#1C1F28;--soft:#252935;--line:#2E3341;--ink:#EEF0F5;--muted:#A9AFBE;--faint:#9097A8;--p:#F07A52;--pt:#FF9C78;--ps:rgba(240,122,82,.16);
+  --ok:#4ACB8A;--oks:rgba(74,203,138,.14);--okt:#8BE3B5;--bad:#FF6B81;--bads:rgba(255,107,129,.14);--badt:#FFA3B1;--warn:rgba(255,170,60,.14);--warnt:#FFC67A;--grad:linear-gradient(135deg,#E0582E,#F08A55);--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+body{font-family:var(--f)}
+h1,h2,.top b,.wm,.dl-btn,.kick b,.score,.big{font-family:var(--head)}
+h1,h2{letter-spacing:0!important;font-weight:700}
+h1{font-size:clamp(26px,4.6vw,36px)}
+h3{font-family:var(--head);letter-spacing:.05em;color:var(--p)}
+a{color:#2F6FDB}
+/* top bar: like the app */
+.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px;box-shadow:var(--sh)}
+.top svg{width:30px;height:30px}.site-logo{height:30px;width:auto;border-radius:6px}
+.top b{font-size:17px;font-weight:700}
+.wm-2{color:var(--p)}
+/* the page's heading card gets a soft cover, like every page in the app */
+.hero{padding-top:0!important;border-radius:18px}
+.hero::before{position:relative!important;display:block;height:92px!important;margin:0 calc(-1 * clamp(16px,3.5vw,28px)) 18px;background:linear-gradient(100deg,#F6D8D2 0%,#E9EDF8 48%,#F7E6C2 100%)!important;border-radius:18px 18px 0 0;inset:auto!important}
+:root[data-theme=dark] .hero::before{background:linear-gradient(100deg,#3A2A2A 0%,#252B3A 48%,#3A3324 100%)!important}
+.card{border-radius:16px;box-shadow:var(--sh)}
+/* buttons and chips */
+.dl-btn,.btn-p,button.p,.go,.who-row button,[type=submit]{background-image:none!important;background-color:var(--p)!important;color:#fff!important;border-radius:10px!important;box-shadow:none!important;font-family:var(--head)}
+.dl-btn:hover,.who-row button:hover,[type=submit]:hover{background-color:var(--pt)!important}
+.dl-row a{background:var(--ps);color:var(--pt)}
+input,select,textarea{font-family:var(--f)}
+input:focus,select:focus,textarea:focus{border-color:var(--p)!important;outline:none;box-shadow:0 0 0 3px var(--ps)!important}
+:focus-visible{outline:3px solid #2F6FDB;outline-offset:2px}
+.brand-ic{width:32px;height:32px;flex:none;border-radius:8px;display:block}
+:root[data-theme=contrast] .hero::before{background:#000!important;height:8px!important;border-bottom:2px solid #fff}
