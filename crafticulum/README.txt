@@ -3257,4 +3257,24 @@ VERSION 2.11: SUPER ADMINS START IN THE NEW APP
   changing which app you start in.
 - Upload app.js, app.html, sw.js and the whole next folder.
 
+VERSION 2.12: THE NEW APP, STAGE FOUR
+- Running Crafticulum is in the new app now (the next folder).
+- Settings: your details, bigger text, an easier reading font, less
+  movement, your lesson length and kind for Build a lesson, which
+  notifications you get, and how you sign in.
+- Team (heads of department and managers): everyone's role, whether
+  they can edit lessons and use Second Marker, when they were last in,
+  inviting people, and letting in or declining requests to join.
+- Admin: the institution's name and contact, departments (add and
+  rename), which parts of Crafticulum heads of department and teachers
+  can use, Second Marker for your department, and Google sign-in.
+- Billing: your plan, this month's use, invoices and payment details.
+- Connections: Google Drive, Google and Microsoft sign-in, email,
+  Crafticulum AI and payments, and what's changed lately.
+- A few rarer settings (logo, passkeys, marking guidance, site keys)
+  still open in the classic app from a button.
+- Fix: a classic page address like /settings no longer sends super
+  admins to the new app.
+- Upload the whole next folder again, plus app.js, app.html and sw.js.
+
 NO CHANGES TO config.php

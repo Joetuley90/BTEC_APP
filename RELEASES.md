@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.12 · 11 December 2026
+
+**The new app, stage four (running it)**
+
+From the stage 4 designs. settings.js (profile through auth.php profile; text size, Atkinson Hyperlegible and less movement kept on the device; lesson defaults in `settings/nextapp`, used by Build a lesson; push preferences through pushget and pushprefs; sign-in methods). team.js (auth.php team, userset for role, department, canEdit and the marker room, useradd, userdel, approve, decline). admin.js (siteget and siteset for the institution's name and contact and GOOGLE_DOMAINS / GOOGLE_AUTO; deptadd and deptset; roomsget and roomsset by role and for the whole site; markerset merged with the current settings). billing.js (billing.php status, manage, portal, checkout). connections.js (drive status and off, config flags, siteget for the AI key, billing plans, auth.php log). The Running it menu shows Team, Admin, Billing and Connections to leaders only. Classic app.js: the super admin redirect only runs on /app, /app.html or /, so links to /settings, /admin and so on stay in classic.
+
+Files: next/ (index.html, next.css, js/*: new settings.js, team.js, admin.js, billing.js, connections.js; imports ?v=212), app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.11 · 11 December 2026
 
 **Super admins start in the new app**

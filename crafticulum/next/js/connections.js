@@ -1,0 +1,23 @@
+/* Connections: the other services Crafticulum works with, whether each is connected, and what's changed lately. */
+import {S, $, esc, icon, auth, drive, toast, isLead, isSuper, nice} from "./core.js?v=212";
+import {go} from "./main.js?v=212";
+
+let C = null, busy = false;
+async function load(){ busy = true; const o = {};
+  await Promise.all([isSuper() ? drive("status").then(j => { o.drive = j; }).catch(() => {}) : null, S.me.admin ? auth("siteget").then(j => { o.site = j; }).catch(() => {}) : null, isLead() ? auth("log", {n: 200}).then(j => { o.log = j.log || []; }).catch(() => {}) : null,
+    fetch("../billing.php?a=plans", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: "{}"}).then(r => r.json()).then(j => { o.pay = j; }).catch(() => {})]);
+  C = o; busy = false; if(location.hash.startsWith("#connections")) go("connections"); }
+export function render(){ if(!C){ if(!busy) load(); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  const cf = S.conf || {}, conf = (C.site && C.site.conf) || {}, set = k => !!(conf[k] && conf[k].set), sup = isSuper(), d = C.drive || {};
+  const tiles = [
+    ["Google Drive", "Student work for Second Marker, and saving marked work back into each learner's folder", "#0B8A4C", sup ? (d.connected ? (d.folder ? "Connected · " + d.folder.name : "Connected, no folder chosen") : d.ready === false ? "Needs Google set up first" : "Not connected") : "Super admins only", sup && d.connected, sup ? (d.connected ? [["Change folder", "../second-marker"], ["Disconnect", "#drive-off"]] : d.ready !== false ? [["Connect", "../drive.php?a=start"]] : []) : []],
+    ["Google sign-in", "Staff sign in with their Google account" + ((cf.googleDomains || []).length ? " (" + cf.googleDomains.join(", ") + " only)" : ""), "#2F6FDB", cf.google ? "Connected" : "Not set up", !!cf.google, sup ? [["Settings", "#admin"]] : []],
+    ["Microsoft 365", "Sign in with Microsoft", "#2F6FDB", cf.microsoft ? "Connected" : "Not set up", !!cf.microsoft, sup ? [[cf.microsoft ? "Settings" : "Set up", "../admin"]] : []],
+    ["Email", "Invites, password resets and nudges", "#D4461E", cf.mail ? "Connected" : "Not set up", !!cf.mail, sup ? [["Settings", "../admin"]] : []],
+    ["Crafticulum AI", "The AI that builds lessons and checks work", "#7E3FBF", C.site ? (set("ANTHROPIC_API_KEY") ? "Connected" : "No key yet") : "Managed by your site", C.site ? set("ANTHROPIC_API_KEY") : true, sup ? [["Settings", "../admin"]] : []],
+    ["Payments", "Stripe, for paying inside the app", "#C25E00", C.pay && C.pay.on ? (C.pay.canPay ? "Connected" : "Not set up") : "Billing is off", !!(C.pay && C.pay.canPay), S.me.admin ? [["Billing", "#billing"]] : []]];
+  const log = C.log ? `<div class="sec"><span style="background:#0F7C86"></span><h2>What's changed</h2><p>Kept for your department's record</p></div><div class="card card-b">${C.log.slice(0, 25).map(l => `<div class="kvrow"><span class="muted" style="min-width:120px">${esc(new Date(l.at * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))} ${esc(new Date(l.at * 1000).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}))}</span><span style="flex:1">${esc(l.by)} ${esc(l.act)}${l.what ? " " + esc(l.what) : ""}</span></div>`).join("") || '<p class="muted" style="margin:0">Nothing yet.</p>'}</div>` : "";
+  return `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("plug", 28, "#fff")}</div></div><div class="ph"><div><h1>Connections</h1><div class="props"><span class="prop"><i style="background:#0B8A4C"></i>${tiles.filter(t => t[4]).length} connected</span><span class="prop">${tiles.filter(t => !t[4]).length} not</span></div></div></div>
+  <div class="ctiles">${tiles.map(([n, about, c, st, on, acts]) => `<div class="ctile"><div class="grp"><span class="cic" style="background:${c}"></span><span><b>${esc(n)}</b><span class="pill ${on ? "green" : ""}">${esc(st)}</span></span></div><p>${esc(about)}</p><div class="cact">${acts.map(([t, h]) => h === "#drive-off" ? `<button class="btn sm" id="drOff">${t}</button>` : `<a class="btn sm ${/Connect|Set up/.test(t) ? "pri" : ""}" href="${h}">${t}</a>`).join("")}</div></div>`).join("")}</div>` + log; }
+export function after(){ $("#main").onclick = async e => { if(e.target.id !== "drOff") return; if(!confirm("Disconnect Google Drive for every super admin? Second Marker won't see Student work until it's connected again.")) return; try{ await drive("off"); toast("Disconnected"); }catch{ toast("Couldn't disconnect.", true); } C = null; go("connections"); }; }
+export function leave(){ C = null; }

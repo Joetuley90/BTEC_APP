@@ -1,7 +1,7 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice} from "./core.js?v=211";
-import {subjects} from "./subjects.js?v=211";
-import {go} from "./main.js?v=211";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice} from "./core.js?v=212";
+import {subjects} from "./subjects.js?v=212";
+import {go} from "./main.js?v=212";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -10,7 +10,7 @@ function start(r){ const us = units(), seqKey = r.q.get("seq"), si = +r.q.get("i
   let unit = us.find(x => s && x.L.s === s.course && x.L.l === s.level && x.u.t === s.unit) || null;
   if(!unit && r.q.get("g")){ const g = r.q.get("g").toLowerCase(); unit = us.find(x => g.includes(x.L.s.toLowerCase())) || null; }
   unit = unit || us[0] || null;
-  F = {slot: r.q.get("slot") || "", g: r.q.get("g") || "", d: r.q.get("d") || "", unit: unit ? unit.id : "", codes: row ? row.criteria.slice() : [], aim: row ? row.focus : "", title: row ? row.title : "", length: "1.5 hours", kind: row ? row.kind || KINDS[0] : KINDS[0], notes: "", seq: s ? {key: s.key, i: si, week: si + 1, title: row.title, n: si + 1, total: s.rows.length, before: s.rows.slice(0, si).map(x => x.title), after: s.rows[si + 1] ? s.rows[si + 1].title : ""} : null}; }
+  F = {slot: r.q.get("slot") || "", g: r.q.get("g") || "", d: r.q.get("d") || "", unit: unit ? unit.id : "", codes: row ? row.criteria.slice() : [], aim: row ? row.focus : "", title: row ? row.title : "", length: (myBits().defaults || {}).length || "1.5 hours", kind: row ? row.kind || KINDS[0] : ((myBits().defaults || {}).kind || KINDS[0]), notes: "", seq: s ? {key: s.key, i: si, week: si + 1, title: row.title, n: si + 1, total: s.rows.length, before: s.rows.slice(0, si).map(x => x.title), after: s.rows[si + 1] ? s.rows[si + 1].title : ""} : null}; }
 
 export function render(r){ const sig = location.hash; if(!F || F._sig !== sig){ start(r); F._sig = sig; err = ""; }
   const us = units(), cur = us.find(x => x.id === F.unit), subj = [...new Set(us.map(x => x.L.s + " · " + x.L.l))];

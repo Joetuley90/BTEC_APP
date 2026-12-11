@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [212, "The new app, stage four", "Running it in the new app: Settings (your details, bigger text, an easier reading font, teaching defaults, notifications), Team (roles, who can edit lessons and use Second Marker, invites and requests to join), Admin (the institution, departments, which parts are open to whom, Second Marker, signing in), Billing and Connections."],
   [211, "Super admins start in the new app", "Super admins now open straight into the new app. Back to the classic app in its menu takes you back here, and this device remembers that until you choose Try the new app again."],
   [210, "The new app, stage three", "Tracking in the new app: a Markbook with a solid colour for every criterion and a grade so far, Results for each group (criteria, grades, attendance by week), Flags for learners who need a look (raised from registers and the markbook, moved along as you deal with them) and Reports (attendance, progress, and a department overview with numbers only)."],
   [209, "The new app, stage two", "The new app now has This week (your lessons as cards: needs a lesson, draft, ready, taught), Planning for each unit, Build a lesson, a lesson page with a teaching board (timer, pick a name, noise meter), a Twinkl-style library, every Crafticulum AI tool and seating plans. A friendlier, bolder font and bigger text too."],
@@ -16711,6 +16712,6 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
 
 /* ===== 2.11: super admins open in the new app. "Back to the classic app" there remembers the choice on this device, and a link
    into a particular part of this app (with an address after #) is never sent on ===== */
-(function(){ let c = ""; try{ c = localStorage.getItem("cc_app") || ""; }catch{} if(c === "classic" || location.hash || location.search) return; let n = 0;
+(function(){ let c = ""; try{ c = localStorage.getItem("cc_app") || ""; }catch{} if(c === "classic" || location.hash || location.search || !/\/(app(\.html)?)?$/.test(location.pathname)) return; let n = 0;
   const t = setInterval(() => { if(++n > 60) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
     if(me.role === "superadmin" && !location.hash) location.replace(new URL("next/", location.href.replace(/[^/]*$/, "")).href); }, 250); })();
