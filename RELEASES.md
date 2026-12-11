@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.32 Admin is for super admins
+Admin in the menu foot under Roadmap, super admins only; Profile and departments tab in Institution settings.
+
 ## 2.31 Second Marker on by default, and a Refresh button
 App loads 'me' extras into S.conf (marker, prefs); Second Marker defaults on for all; owners can switch it off institution-wide; Refresh on Student work; capitalised headings.
 

@@ -1,14 +1,16 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=231";
-import {go} from "./main.js?v=231";
-import {markerHtml, markerEvent} from "./admin.js?v=231";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=232";
+import {go} from "./main.js?v=232";
+import * as adminMod from "./admin.js?v=232";
+import {markerHtml, markerEvent} from "./admin.js?v=232";
 
 const TABS = [
+  ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
   ["marker", "Second Marker", "How Second Marker checks work in your department.", null, "lead"],
   ["docs", "Documents", "Your institution's lesson plan form and PowerPoint template, used by every download.", ["stTpl"], "lead"],
-  ["inst", "Institution", "Requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates and your institution's data.", ["stInstLink", "stAnon", "stHouse", "stAsg", "stInstData", "stRefer"], "lead"],
+  ["inst", "Joining and rules", "Requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates and your institution's data.", ["stInstLink", "stAnon", "stHouse", "stAsg", "stInstData", "stRefer"], "lead"],
   ["people", "People", "Add several people at once, every account on the site, institutions and merging.", ["stBulk", "stAllUsers", "stColleges", "stMerge"], "lead"],
   ["integrations", "Integrations", "Discord, Teams and other tools that hear about what happens here.", ["stIntegr", "stDiscord"], "lead"],
   ["usage", "Usage", "What Crafticulum AI has been asked and roughly what it costs, and who did what.", ["stUsage", "stLog"], "lead"],
@@ -50,8 +52,9 @@ export function render(r){ const ts = tabsFor(); if(!ts.length) return `<div cla
   return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(t[1])}</span><span class="prop">${esc(t[2])}</span></div></div></div>
   <div class="mtabs" role="tablist">${ts.map(x => `<a href="#manage/${x[0]}" role="tab" aria-selected="${x === t}" class="${x === t ? "on" : ""}">${esc(x[1])}</a>`).join("")}</div>
-  ${t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : instMarker() + mkStatus() + markerHtml()}`; }
+  ${t[0] === "general" ? adminMod.render(r, true) : t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : instMarker() + mkStatus() + markerHtml()}`; }
 export function after(r){ const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return; show(t);
+  if(t[0] === "general") return adminMod.after(r);
   if(!t[3]){ const main = $("#main"); main.onclick = e => markerEvent(e); main.onsubmit = e => markerEvent(e);
     main.onchange = async e => { if(e.target.id === "instMk"){ try{ RM = await auth("roomsset", {room: "marker", on: e.target.checked, scope: "college"}); await loadMe().catch(() => {}); toast(e.target.checked ? "Second Marker is on for the institution" : "Second Marker is off for the whole institution"); }catch{ toast("Couldn't change that.", true); } return go("manage", "marker"); } markerEvent(e); }; }
   else { const main = $("#main"); main.onchange = main.onclick = main.onsubmit = null; } }

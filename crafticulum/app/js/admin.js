@@ -1,13 +1,15 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=231";
-import {go} from "./main.js?v=231";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=232";
+import {go} from "./main.js?v=232";
 
 let D = null, busy = false, err = "";
+const embedded = () => location.hash.startsWith("#manage/general");
+const back = () => embedded() ? go("manage", "general") : go("admin");
 async function load(){ busy = true; const admin = !!(S.me && S.me.admin), out = {};
   await Promise.all([admin ? auth("siteget").then(j => { out.site = j; }).catch(() => {}) : null, auth("team").then(j => { out.team = j; }).catch(() => {}), (admin) ? auth("roomsget").then(j => { out.rooms = j; }).catch(() => {}) : null]);
-  D = out; busy = false; if(location.hash.startsWith("#admin")) go("admin"); }
+  D = out; busy = false; if(location.hash.startsWith("#admin") || embedded()) back(); }
 const sw = (attrs, on, label) => `<label class="switch" style="border:0;padding:0"><span class="vh">${esc(label)}</span><input type="checkbox" ${attrs} ${on ? "checked" : ""}><i></i></label>`;
-export function render(){ if(!isLead()) return `<div class="empty"><b>Admin is for heads of department and managers</b></div>`;
+export function render(r, embed){ if(!embed && !isSuper()) return `<div class="empty"><b>Admin is for super admins</b>Your institution's profile, departments and settings are in Institution settings.<p><a class="btn pri" href="#manage/general">Open Institution settings</a></p></div>`; if(!isLead()) return `<div class="empty"><b>Admin is for heads of department and managers</b></div>`;
   if(!D){ if(!busy) load(); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
   const admin = !!S.me.admin, site = D.site || {}, col = site.site || {}, depts = (D.team && D.team.depts) || [], mk = (S.conf && S.conf.marker) || {}, rooms = D.rooms;
   const head = `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#1F2330">${icon("admin", 28, "#fff")}</div></div><div class="ph"><div><h1>Admin</h1><div class="props"><span class="prop"><i style="background:#1F2330"></i>${esc(col.name || S.me.collegeName || S.me.deptName || "Your institution")}</span>${site.counts ? `<span class="prop">${site.counts.people} ${site.counts.people === 1 ? "person" : "people"}</span><span class="prop">${site.counts.depts} department${site.counts.depts === 1 ? "" : "s"}</span>` : ""}</div></div>
@@ -24,6 +26,7 @@ export function render(){ if(!isLead()) return `<div class="empty"><b>Admin is f
   const SECRET = ["ANTHROPIC_API_KEY", "GOOGLE_CLIENT_SECRET", "MS_CLIENT_SECRET", "OIDC_CLIENT_SECRET", "SMTP_PASS", "BACKUP_PASS", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TTS_KEY", "BACKUP_TOKEN"];
   const keys = isSuper() && site.conf ? `<div class="sec"><span style="background:#C8102E"></span><h2>Site keys</h2><p>For the whole site. Keys in config.php show as set there and aren't changed here unless you type a new one.</p></div><form class="card kcard" id="aKeys">${KEYS.map(([g, ks]) => { const n = ks.filter(([k]) => { const c = site.conf[k] || {}; return c.set || c.value; }).length, st = n === ks.length ? ["All set", "green"] : n ? [n + " of " + ks.length + " set", "orange"] : ["Not set up", ""];
       return `<details class="kgrp"><summary><b>${g}</b><span class="pill ${st[1]}">${st[0]}</span><i class="chev" aria-hidden="true"></i></summary><div class="pform">${ks.map(([k, label]) => { const c = site.conf[k] || {}, sec = SECRET.includes(k); return `<label class="field">${label}<input class="in" name="${k}" ${sec ? 'type="password" autocomplete="new-password"' : ""} value="${sec ? "" : esc(c.value || "")}" placeholder="${c.set ? (c.from === "config" ? "Set in config.php" : sec ? "Set. Type to change" : "") : "Not set"}"></label>`; }).join("")}</div></details>`; }).join("")}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn pri">Save the keys</button> <span class="small muted">Secret boxes left empty keep what's there.</span></div></form>` : "";
+  if(embed) return prof + dep + rm || `<div class="card"><div class="empty"><b>Nothing to change here</b>The institution's name, logo, departments and parts of Crafticulum are set by its manager.</div></div>`;
   return head + updates() + prof + dep + rm + (isLead() ? `<div class="sec"><span style="background:#C25E00"></span><h2>Second Marker</h2><p>Now in Institution settings</p><a class="btn sm" href="#manage/marker" style="margin-left:auto">Open Second Marker settings</a></div>` : "") + sign + keys; }
 /* ---------- updates: the site fetches its own release from GitHub (update.php), for the super admin ---------- */
 let U = null, uBusy = false, uMsg = "", uBad = false, uArm = false;
@@ -31,7 +34,7 @@ const upCall = async (a, body) => { const r = await fetch("../update.php?a=" + a
 const UP_WHY = {none: "There's no earlier release to go back to.", fetch: "Couldn't reach the release on GitHub.", zip: "The release didn't pass its checks, so nothing was changed.", perm: "This server won't let the site change its own files, so this update needs the zip uploaded.", busy: "An update is already running. Give it a minute.", server: "This server can't run updates.", off: "Updates are switched off in config.php."};
 const vtxt = v => v && v.v ? "Version " + (v.v / 100).toFixed(2) + (v.date ? " · " + new Date(v.date + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : "") : "Not known";
 function updates(){ if(!isSuper()) return "";
-  if(!U && !uBusy){ uBusy = true; upCall("state").then(j => { U = j; }).catch(() => { U = {failed: true}; }).finally(() => { uBusy = false; if(location.hash.startsWith("#admin")) go("admin"); }); }
+  if(!U && !uBusy){ uBusy = true; upCall("state").then(j => { U = j; }).catch(() => { U = {failed: true}; }).finally(() => { uBusy = false; if(location.hash.startsWith("#admin") || embedded()) back(); }); }
   const head = `<div class="sec" id="updates"><span style="background:#2FA39A"></span><h2>Updates</h2><p>The site fetches each new release itself. Your config.php and data are never touched.</p></div>`;
   if(!U) return head + `<div class="card card-b"><span class="spin"></span> Loading…</div>`;
   if(U.failed) return head + `<div class="card card-b">Couldn't load this just now. <button class="btn sm" data-up="retry">Try again</button></div>`;
@@ -46,11 +49,11 @@ function updates(){ if(!isSuper()) return "";
     ${U.hook ? `<details class="tog" style="margin-top:10px"><summary><b>Update the moment a release is pushed</b></summary><p class="small muted">Add this as the GitHub repository secret <code>CRAFTICULUM_DEPLOY_URL</code> (Settings, Secrets and variables, Actions).</p><div class="hurl"><input class="in" readonly value="${esc(U.hook)}" aria-label="Update address"><button class="btn sm" data-copy="${esc(U.hook)}">Copy</button></div></details>` : ""}`}
     ${uMsg ? `<p class="small" style="margin:10px 0 0;color:${uBad ? "var(--red)" : "var(--green)"}" role="status">${esc(uMsg)}</p>` : ""}
     ${U.runs && U.runs.length ? `<details class="tog" style="margin-top:10px"><summary><b>Earlier updates</b><span>${U.runs.length}</span></summary>${U.runs.map(r => `<div class="kvrow"><span class="small">${esc(when(r.at))}</span><span class="small">${r.error ? `<span style="color:var(--red)">didn't finish</span> ${esc(r.detail || r.error)}` : `${r.back ? "went back from" : "version"} ${r.from ? (r.from / 100).toFixed(2) : "?"} to ${(r.v / 100).toFixed(2)}, ${r.files} files`} · ${esc(r.by || "")}</span></div>`).join("")}</details>` : ""}</div>`; }
-async function upDo(k, body){ if(uBusy) return; uBusy = true; uBad = false; uMsg = k === "run" ? "Updating. Keep this page open." : k === "restore" ? "Going back. Keep this page open." : "Checking…"; go("admin");
+async function upDo(k, body){ if(uBusy) return; uBusy = true; uBad = false; uMsg = k === "run" ? "Updating. Keep this page open." : k === "restore" ? "Going back. Keep this page open." : "Checking…"; back();
   try{ const j = await upCall(k, body); U = j; uMsg = k === "run" ? (j.updated ? `Updated to version ${(j.version.v / 100).toFixed(2)} (${j.files} files). Reloading…` : "Already on the newest version.") : k === "restore" ? (j.restored ? `Back on version ${(j.version.v / 100).toFixed(2)}. Reloading…` : "Nothing to go back to.") : k === "auto" ? (j.auto ? "Automatic updates are on." : "Automatic updates are off.") : (j.newer ? "There's a newer version." : "You're up to date.");
     if((k === "run" && j.updated) || (k === "restore" && j.restored)) setTimeout(() => location.reload(), 1500); }
   catch(e){ uBad = true; uMsg = UP_WHY[e.code] || e.message || "That didn't work."; if(e.j && e.j.version) U = e.j; }
-  uBusy = false; go("admin"); }
+  uBusy = false; back(); }
 /* Second Marker's settings: shown in Institution settings (manage.js) */
 export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (attrs, on, label) => `<label class="switch" style="border:0;padding:0"><span class="vh">${esc(label)}</span><input type="checkbox" ${attrs} ${on ? "checked" : ""}><i></i></label>`;
   const MODELS = [["", "The site's default"], ["claude-opus-5-5", "Most careful (slower)"], ["claude-sonnet-5-5", "Balanced"], ["claude-haiku-5-5", "Fastest"]];
@@ -65,15 +68,15 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <div class="srow"><div><b>How careful</b><small>Which Crafticulum AI model checks the work</small></div><select class="in" data-mksel="model" style="max-width:220px">${MODELS.map(([v, t]) => `<option value="${v}" ${(mk.model || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
     <div class="srow"><div><b>Learners' email domain</b><small>For emailing feedback</small></div><input class="in" data-mktxt="emailDomain" value="${esc(mk.emailDomain || "")}" placeholder="college.ac.uk" style="max-width:220px"></div>
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
-async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : go("admin"); }
+async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : back(); }
 export function after(){ const main = $("#main");
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     if(e.target.id === "aProf"){ const body = {name: f.get("name"), contact: f.get("contact"), color: f.get("color")}; const file = $("#aLogo") && $("#aLogo").files[0];
       if(file){ if(file.size > 220000) return toast("That logo is too big. Use one under 200 KB.", true); body.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(file); }); }
-      try{ D.site = await auth("siteset", body); toast("Saved"); }catch(x){ toast(x.code === "logo" ? "That logo couldn't be used. Try a PNG or JPEG under 200 KB." : "Couldn't save that.", true); } return go("admin"); }
+      try{ D.site = await auth("siteset", body); toast("Saved"); }catch(x){ toast(x.code === "logo" ? "That logo couldn't be used. Try a PNG or JPEG under 200 KB." : "Couldn't save that.", true); } return back(); }
     if(e.target.id === "aGuide") return markerSave({guide: String(f.get("guide") || "").slice(0, 3000)});
-    if(e.target.id === "aKeys"){ const conf = {}; for(const [k, v] of f.entries()) conf[k] = String(v); try{ D.site = await auth("siteset", {conf}); toast("Keys saved"); }catch(x){ toast(x.code === "backupurl" ? "The backup address must start with https://" : "Couldn't save the keys.", true); } return go("admin"); }
-    if(e.target.id === "aSign"){ try{ D.site = await auth("siteset", {conf: {GOOGLE_DOMAINS: f.get("GOOGLE_DOMAINS") || "", GOOGLE_AUTO: f.get("GOOGLE_AUTO") ? "on" : ""}}); toast("Saved"); }catch{ toast("Couldn't save that.", true); } return go("admin"); } };
+    if(e.target.id === "aKeys"){ const conf = {}; for(const [k, v] of f.entries()) conf[k] = String(v); try{ D.site = await auth("siteset", {conf}); toast("Keys saved"); }catch(x){ toast(x.code === "backupurl" ? "The backup address must start with https://" : "Couldn't save the keys.", true); } return back(); }
+    if(e.target.id === "aSign"){ try{ D.site = await auth("siteset", {conf: {GOOGLE_DOMAINS: f.get("GOOGLE_DOMAINS") || "", GOOGLE_AUTO: f.get("GOOGLE_AUTO") ? "on" : ""}}); toast("Saved"); }catch{ toast("Couldn't save that.", true); } return back(); } };
   main.onchange = async e => { const x = e.target;
     if(x.id === "upAuto") return upDo("auto", {on: x.checked});
     if(x.dataset.room){ try{ D.rooms = await auth("roomsset", x.dataset.scope ? {room: x.dataset.room, on: x.checked, scope: "site"} : {room: x.dataset.room, on: x.checked, scope: "role", role: x.dataset.role}); toast("Saved"); }catch{ toast("Couldn't change that.", true); x.checked = !x.checked; } return; }
@@ -82,12 +85,12 @@ export function after(){ const main = $("#main");
     if(x.dataset.mktxt) return markerSave({[x.dataset.mktxt]: x.value.trim()});
     if(x.dataset.mkn) return markerSave({[x.dataset.mkn]: +x.value || 0}); };
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
-    if(b.dataset.up){ const k = b.dataset.up; if(k === "retry"){ U = null; return go("admin"); } if(k === "restore" && !uArm){ uArm = true; go("admin"); setTimeout(() => { if(uArm){ uArm = false; if(location.hash.startsWith("#admin")) go("admin"); } }, 6000); return; } uArm = false; return upDo(k); }
+    if(b.dataset.up){ const k = b.dataset.up; if(k === "retry"){ U = null; return back(); } if(k === "restore" && !uArm){ uArm = true; back(); setTimeout(() => { if(uArm){ uArm = false; if(location.hash.startsWith("#admin") || embedded()) back(); } }, 6000); return; } uArm = false; return upDo(k); }
     if(b.dataset.copy){ try{ await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); }catch{ toast("Select it and copy it.", true); } return; }
     if(b.dataset.mkwho) return markerSave({who: b.dataset.mkwho});
-    if(b.id === "aLogoOff"){ try{ D.site = await auth("siteset", {logo: ""}); toast("Logo removed"); }catch{ toast("Couldn't remove it.", true); } return go("admin"); }
-    if(b.id === "dAdd"){ const n = prompt("What's the new department called?"); if(!n) return; try{ D.team = await auth("deptadd", {name: n}); toast("Department added"); }catch(x){ toast(x.code === "plan_depts" ? "Your plan doesn't allow another department." : "Couldn't add it.", true); } return go("admin"); }
-    if(b.dataset.ren){ const d = (D.team.depts || []).find(x => x.id === b.dataset.ren), n = prompt("New name", d ? d.name : ""); if(!n) return; try{ D.team = await auth("deptset", {id: b.dataset.ren, name: n}); toast("Renamed"); }catch{ toast("Couldn't rename it.", true); } return go("admin"); } };
+    if(b.id === "aLogoOff"){ try{ D.site = await auth("siteset", {logo: ""}); toast("Logo removed"); }catch{ toast("Couldn't remove it.", true); } return back(); }
+    if(b.id === "dAdd"){ const n = prompt("What's the new department called?"); if(!n) return; try{ D.team = await auth("deptadd", {name: n}); toast("Department added"); }catch(x){ toast(x.code === "plan_depts" ? "Your plan doesn't allow another department." : "Couldn't add it.", true); } return back(); }
+    if(b.dataset.ren){ const d = (D.team.depts || []).find(x => x.id === b.dataset.ren), n = prompt("New name", d ? d.name : ""); if(!n) return; try{ D.team = await auth("deptset", {id: b.dataset.ren, name: n}); toast("Renamed"); }catch{ toast("Couldn't rename it.", true); } return back(); } };
 }
 export function leave(){ D = null; }
 

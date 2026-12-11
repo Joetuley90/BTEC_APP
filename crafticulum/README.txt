@@ -3396,4 +3396,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Second Marker's Student work list has a Refresh button, and folder names and headings start with a capital letter.
 - PHP files changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php. Use Admin, Updates, or upload the whole zip.
 
+2.32 - ADMIN IS FOR SUPER ADMINS
+- Admin moved to the foot of the menu, under Roadmap, and only super admins see it (anyone else who opens it is pointed to Institution settings).
+- Institution settings has a new first tab, Profile and departments: the institution's name, contact, colour and logo, its departments, and who can use each part of Crafticulum. The old Institution tab is now Joining and rules.
+
 NO CHANGES TO config.php

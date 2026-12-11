@@ -1,11 +1,11 @@
 /* Tools: every Crafticulum AI tool from the classic app (same prompts), the free tools, and seating plans.
    What a tool makes is saved as a resource, the same as the classic app, so it shows in both libraries. */
-import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, seats, saveSeats, book, BASE, today, isLead} from "./core.js?v=231";
-import {TK_TOOLS} from "./tools-data.js?v=231";
-import {subjects} from "./subjects.js?v=231";
-import {recordDocx} from "./docx.js?v=231";
-import {go} from "./main.js?v=231";
-import {loadRm, toolLive} from "./roadmap.js?v=231";
+import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, seats, saveSeats, book, BASE, today, isLead} from "./core.js?v=232";
+import {TK_TOOLS} from "./tools-data.js?v=232";
+import {subjects} from "./subjects.js?v=232";
+import {recordDocx} from "./docx.js?v=232";
+import {go} from "./main.js?v=232";
+import {loadRm, toolLive} from "./roadmap.js?v=232";
 
 const CATS = [["plan", "Planning", "#DCF2EF", "#2FA39A"], ["res", "Resources", "#DCE7FB", "#2F6FDB"], ["comms", "Reports and emails", "#FCE6DC", "#D4461E"], ["send", "Support and SEND", "#EEE3FA", "#7E3FBF"], ["lead", "Leading a department", "#FBE9D6", "#C25E00"]];
 const FREE = [["Classroom screen", "../classroom-screen.html", "📺", "#FFF3C8"], ["Seating plan", "#tools?seat=1", "🪑", "#DCE7FB"], ["Exam countdown", "../exam-countdown.html", "📅", "#FBE9D6"], ["Quiz maker", "../quiz-maker.html", "✅", "#DDF1E6"], ["Teaching board", "#library?t=lesson", "⏱️", "#FCE6DC"], ["All free tools", "../free-tools.html", "🧰", "#EEE3FA"]];
