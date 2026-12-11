@@ -1,18 +1,19 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes} from "./core.js?v=215";
-import {subjects} from "./subjects.js?v=215";
-import {go} from "./main.js?v=215";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=216";
+import {subjects} from "./subjects.js?v=216";
+import {go} from "./main.js?v=216";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
 function units(){ const out = []; subjects().forEach((L, li) => L.u.forEach((u, ui) => out.push({id: li + ":" + ui, L, u}))); return out; }
 function start(r){ const us = units(), seqKey = r.q.get("seq"), si = +r.q.get("i"), s = seqKey ? seqs()[seqKey] : null, row = s && s.rows[si];
   let unit = us.find(x => s && x.L.s === s.course && x.L.l === s.level && x.u.t === s.unit) || null;
+  if(!unit && r.q.get("g") && groupSubj(r.q.get("g"))){ const k = groupSubj(r.q.get("g")); unit = us.find(x => x.L.s + "|" + x.L.l === k) || null; }
   if(!unit && r.q.get("g")){ const g = r.q.get("g").toLowerCase(); unit = us.find(x => g.includes(x.L.s.toLowerCase())) || null; }
   unit = unit || us[0] || null;
   F = {slot: r.q.get("slot") || "", g: r.q.get("g") || "", d: r.q.get("d") || "", unit: unit ? unit.id : "", codes: row ? row.criteria.slice() : [], aim: row ? row.focus : "", title: row ? row.title : "", length: (myBits().defaults || {}).length || "1.5 hours", kind: row ? row.kind || KINDS[0] : ((myBits().defaults || {}).kind || KINDS[0]), notes: "", seq: s ? {key: s.key, i: si, week: si + 1, title: row.title, n: si + 1, total: s.rows.length, before: s.rows.slice(0, si).map(x => x.title), after: s.rows[si + 1] ? s.rows[si + 1].title : ""} : null}; }
 
-export function render(r){ const sig = location.hash; if(!F || F._sig !== sig){ start(r); F._sig = sig; err = ""; }
+export function render(r){ loadEp(); const sig = location.hash; if(!F || F._sig !== sig){ start(r); F._sig = sig; err = ""; }
   const us = units(), cur = us.find(x => x.id === F.unit), subj = [...new Set(us.map(x => x.L.s + " · " + x.L.l))];
   const crit = cur ? cur.u.c.map(([c, d]) => `<button class="cchip" data-c="${esc(c)}" aria-pressed="${F.codes.includes(c)}" title="${esc(d)}">${esc(c)}</button>`).join("") : "";
   const sel = cur ? cur.u.c.filter(c => F.codes.includes(c[0])) : [];
@@ -41,7 +42,7 @@ Criteria being covered (use these codes and this wording exactly; do not invent 
 ${crit.map(c => c[0] + " " + c[1]).join("\n")}
 Lesson length: ${F.length}
 Lesson type: ${F.kind}
-Extra context: ${F.notes || "none"}${needsBlock(F.g)}
+Extra context: ${F.notes || "none"}${needsBlock(F.g)}${epLine()}
 ${s ? `\nThis is lesson ${s.n} of ${s.total} in the unit's sequence of learning.\nPlanned lesson: "${s.title}"${s.before.length ? `\nEarlier lessons in the sequence (already taught, do not repeat them): ${s.before.join("; ")}` : ""}${s.after ? `\nThe next lesson will be: ${s.after}` : ""}\nKeep to the planned focus. Use the planned title unless a clearer one fits.\n` : ""}
 Write a practical, engaging lesson. Rules:
 - UK spelling. Plain, student-friendly language. No em dashes.
@@ -81,6 +82,6 @@ const paint = () => { if(location.hash.startsWith("#build")) $("#main").innerHTM
 
 export function after(){ const main = $("#main");
   main.onclick = e => { const b = e.target.closest("button"); if(!b) return; if(b.dataset.c){ const c = b.dataset.c; F.codes = F.codes.includes(c) ? F.codes.filter(x => x !== c) : [...F.codes, c]; return paint(); } if(b.id === "bGo") build(); };
-  main.onchange = e => { const x = e.target; if(x.id === "bUnit"){ F.unit = x.value; F.codes = []; return paint(); } if(x.id === "bLen") F.length = x.value; if(x.id === "bGroup") F.g = x.value; if(x.id === "bKind") F.kind = x.value; };
+  main.onchange = e => { const x = e.target; if(x.id === "bUnit"){ F.unit = x.value; F.codes = []; return paint(); } if(x.id === "bLen") F.length = x.value; if(x.id === "bGroup"){ F.g = x.value; const k = groupSubj(F.g), u = k && units().find(y => y.L.s + "|" + y.L.l === k); if(u && !units().find(y => y.id === F.unit && y.L.s + "|" + y.L.l === k)){ F.unit = u.id; F.codes = []; return paint(); } } if(x.id === "bKind") F.kind = x.value; };
   main.oninput = e => { const x = e.target; if(x.id === "bAim") F.aim = x.value; if(x.id === "bNotes") F.notes = x.value; };
 }

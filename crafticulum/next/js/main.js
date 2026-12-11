@@ -1,40 +1,41 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=215";
-import * as today from "./today.js?v=215";
-import * as registers from "./registers.js?v=215";
-import * as timetable from "./timetable.js?v=215";
-import * as learners from "./learners.js?v=215";
-import * as marking from "./marking.js?v=215";
-import * as week from "./week.js?v=215";
-import * as build from "./build.js?v=215";
-import * as lesson from "./lesson.js?v=215";
-import * as board from "./board.js?v=215";
-import * as library from "./library.js?v=215";
-import * as tools from "./tools.js?v=215";
-import * as markbook from "./markbook.js?v=215";
-import * as results from "./results.js?v=215";
-import * as flags from "./flags.js?v=215";
-import * as reports from "./reports.js?v=215";
-import * as settings from "./settings.js?v=215";
-import * as team from "./team.js?v=215";
-import * as admin from "./admin.js?v=215";
-import * as billing from "./billing.js?v=215";
-import * as connections from "./connections.js?v=215";
-import * as vt from "./vt.js?v=215";
-import * as subjectsui from "./subjectsui.js?v=215";
-import * as ttedit from "./ttedit.js?v=215";
-import * as crafti from "./crafti.js?v=215";
-import * as handin from "./handin.js?v=215";
-import * as approve from "./approve.js?v=215";
-import * as roadmap from "./roadmap.js?v=215";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=216";
+import * as today from "./today.js?v=216";
+import * as registers from "./registers.js?v=216";
+import * as timetable from "./timetable.js?v=216";
+import * as learners from "./learners.js?v=216";
+import * as marking from "./marking.js?v=216";
+import * as week from "./week.js?v=216";
+import * as build from "./build.js?v=216";
+import * as lesson from "./lesson.js?v=216";
+import * as board from "./board.js?v=216";
+import * as library from "./library.js?v=216";
+import * as tools from "./tools.js?v=216";
+import * as markbook from "./markbook.js?v=216";
+import * as results from "./results.js?v=216";
+import * as flags from "./flags.js?v=216";
+import * as reports from "./reports.js?v=216";
+import * as settings from "./settings.js?v=216";
+import * as team from "./team.js?v=216";
+import * as admin from "./admin.js?v=216";
+import * as billing from "./billing.js?v=216";
+import * as connections from "./connections.js?v=216";
+import * as vt from "./vt.js?v=216";
+import * as subjectsui from "./subjectsui.js?v=216";
+import * as ttedit from "./ttedit.js?v=216";
+import * as crafti from "./crafti.js?v=216";
+import * as handin from "./handin.js?v=216";
+import * as approve from "./approve.js?v=216";
+import * as roadmap from "./roadmap.js?v=216";
+import * as people from "./people.js?v=216";
 
-export const VERSION = "2.15";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap};
+export const VERSION = "2.16";
+const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
   "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"],
   "Tracking", ["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"], ["marking", "Marking", "#C25E00", "marking"],
-  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
+  "Running it", ["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"], ["admin", "Admin", "#1F2330", "admin"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"], ["roadmap", "Roadmap", "#7E3FBF", "road"], ["settings", "Settings", "#4A5060", "settings"]];
 const LEADS = new Set(["team", "admin", "billing", "connections", "approve"]);
 const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners", crafti: "assistant", handin: "handin"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };

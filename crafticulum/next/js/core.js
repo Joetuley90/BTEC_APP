@@ -140,3 +140,13 @@ export const needsAll = () => { const d = rawDoc("groupNeeds"); try{ return (d &
 export const saveNeedsAll = v => saveRaw("groupNeeds", {json: JSON.stringify(v)});
 export function needsBlock(group){ const n = needsAll()[group || ""]; if(!n || !((n.tags || []).length || n.notes)) return "";
   return `\nThis group's learner needs. Build the support into the starter, every task and the worksheets, for the whole class, without singling anyone out:\n${(n.tags || []).map(t => { const x = NEED_TAGS.find(y => y[0] === t); return `- ${t}: ${x ? x[1] : ""}`; }).join("\n")}${n.notes ? `\n- Teacher's notes: ${n.notes}` : ""}`; }
+
+/* ---------- 2.16: what each group studies, and your education profile ---------- */
+const lc = s => String(s || "").trim().toLowerCase();
+export const groupMap = () => { const d = rawDoc("groupsubjects"); return (d && d.map && typeof d.map === "object") ? d.map : {}; };
+export const groupSubj = g => groupMap()[lc(g)] || "";
+export async function setGroupSubj(g, key){ const m = {...groupMap()}; if(key) m[lc(g)] = key; else delete m[lc(g)]; await saveRaw("groupsubjects", {map: m}); }
+export const reg = (a, body) => post("../register.php?a=" + a, body);
+let epAt = 0;
+export async function loadEp(force){ if(S.ep !== undefined && !force) return S.ep; if(epAt && !force) return S.ep; epAt = 1; try{ S.ep = (await reg("profileget")).profile || null; }catch{ S.ep = null; } return S.ep; }
+export function epLine(){ const p = S.ep; if(!p) return ""; const bits = [p.role, (p.subjects || []).length ? "teaches " + p.subjects.slice(0, 6).join(", ") : "", (p.stages || []).length ? "at " + p.stages.slice(0, 4).join(", ") : "", (p.levels || []).length ? "levels " + p.levels.slice(0, 4).join(", ") : ""].filter(Boolean); return bits.length ? "\nAbout the teacher: " + bits.join(", ") + "." : ""; }

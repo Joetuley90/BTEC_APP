@@ -3317,4 +3317,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Subjects: add a subject by typing criteria or pasting a specification for Crafticulum AI to read.
 - Settings: learner needs for each group (used by Build a lesson) and term dates.
 
+2.16 - THE LAST OF THE CLASSIC APP, IN THE NEW ONE
+- Colleagues: everyone in the institution, search, department and "in today" filters. My profile to fill in, and whether it can be opened with its link.
+- Settings, What you teach: country, setting, role, subjects, stages, levels and institution. Crafticulum AI uses it in Build a lesson and Crafti.
+- Settings, Teaching: what each group studies. Build a lesson starts on that subject when you pick the group.
+- Library, Bin (heads of department): deleted lessons for 30 days, with Restore.
+
 NO CHANGES TO config.php
