@@ -3349,4 +3349,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Build a lesson works without a group, and without picking criteria: Crafticulum AI chooses the right ones from the unit.
 - AFTER UPLOADING: delete the old next folder from the server. Old /next/ links are sent to /app/ anyway.
 
+2.22 - UPDATES ARE IN ADMIN
+- Check for updates, Update now, Update automatically, Go back, the GitHub hook address and the list of earlier updates are now at the top of Admin in the app, for super admins. They were in the classic app's Settings, which 2.21 retired.
+- Upload this one by hand (the zip), because the site you're on has no Updates button. After that, Admin, Updates does it.
+
 NO CHANGES TO config.php

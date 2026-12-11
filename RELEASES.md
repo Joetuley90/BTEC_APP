@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.22 Updates are in Admin
+Update controls (check, run, auto, go back, hook) moved into the app's Admin for super admins.
+
 ## 2.21 One app, at /app
 next/ renamed app/, classic retired to the sign-in page, department drop-down back, Build a lesson without a group or criteria.
 

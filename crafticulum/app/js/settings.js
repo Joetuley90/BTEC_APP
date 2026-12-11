@@ -1,8 +1,8 @@
 /* Settings, just for you: your details, how the app looks on this device, teaching defaults, notifications, and signing in. */
-import {EDU, EP_ROLES, EP_SETTING} from "./edu.js?v=221";
-import {subjects} from "./subjects.js?v=221";
-import {S, $, esc, icon, ini, auth, toast, myBits, saveBits, classes, NEED_TAGS, needsAll, saveNeedsAll, rawDoc, saveRaw, isLead, groupMap, setGroupSubj, reg, loadEp} from "./core.js?v=221";
-import {go} from "./main.js?v=221";
+import {EDU, EP_ROLES, EP_SETTING} from "./edu.js?v=222";
+import {subjects} from "./subjects.js?v=222";
+import {S, $, esc, icon, ini, auth, toast, myBits, saveBits, classes, NEED_TAGS, needsAll, saveNeedsAll, rawDoc, saveRaw, isLead, groupMap, setGroupSubj, reg, loadEp} from "./core.js?v=222";
+import {go} from "./main.js?v=222";
 
 const TABS = [["you", "You"], ["profile", "What you teach"], ["look", "How it looks"], ["teaching", "Teaching"], ["tell", "Notifications"], ["security", "Signing in"]];
 const PUSH = [["builds", "A lesson or resource has finished being made"], ["review", "Lessons waiting for you to approve"], ["people", "Someone asks to join your department"], ["dates", "Hand-in dates coming up"], ["plan", "Planning reminders"]];

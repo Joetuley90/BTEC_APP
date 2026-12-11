@@ -423,3 +423,4 @@ h1,h2,h3,.eh{letter-spacing:-0.02em!important}
 .dpick label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-left:2px}
 .dpick select{height:38px;border-radius:10px;font-weight:700;font-family:var(--head);font-size:14px;padding:0 10px;background:var(--bg);border:1.5px solid var(--line);width:100%}
 .dpick select:focus{border-color:var(--coral);outline:0;box-shadow:0 0 0 3px rgba(212,70,30,.12)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
