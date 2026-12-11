@@ -3150,4 +3150,18 @@ VERSION 2.04: SIGNING IN ON YOUR SERVER, FIXED
   so the cause can be tracked down.
 - Only auth.php changed (plus the version files).
 
+VERSION 2.05: GOOGLE SINGLE SIGN-ON
+- Admin, Site, Sign in with Google has two new settings:
+  * Only these Google Workspace domains: e.g. yourcollege.ac.uk. Any
+    other Google account is turned away with a clear message. Super
+    admins listed in config.php can always sign in.
+  * Sign people in automatically (on/off): someone who isn't signed in
+    goes straight through Google, with no account picker when Google
+    already knows them. If Google needs to ask, they see the normal
+    sign-in page. After signing out it doesn't sign them straight back
+    in. Needs the Google client secret.
+- Or put them in config.php: const GOOGLE_DOMAINS = 'yourcollege.ac.uk';
+  and const GOOGLE_AUTO = 'on'; (optional, Admin is easier).
+- Only auth.php and app.js changed.
+
 NO CHANGES TO config.php

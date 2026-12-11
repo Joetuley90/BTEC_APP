@@ -3,6 +3,17 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.05 · 11 December 2026
+
+**Google single sign-on**
+
+- New site settings GOOGLE_DOMAINS and GOOGLE_AUTO (Admin, Site, Sign in with Google, or config.php).
+- GOOGLE_DOMAINS: Google sign-in (button and One Tap) only accepts accounts whose Workspace domain (the `hd` claim) is listed. Super admins in config.php are always let in. Others get "Sign in with your institution's Google account (@domain)".
+- GOOGLE_AUTO: a signed-out visitor is sent through Google with prompt=none, the domain as `hd` and the last Google email as `login_hint`, so they're signed in with no picker. If Google needs to ask, they land on the normal sign-in page (#signin=g_auto) and it isn't retried in that tab. Signing out sets cc_noauto so it doesn't sign them straight back in; any sign-in clears it.
+- The Sign in with Google button still shows the account picker, so someone can always choose a different account.
+
+Files: auth.php, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.04 · 11 December 2026
 
 **Signing in on your server, fixed**

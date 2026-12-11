@@ -33,6 +33,12 @@ function ccLibCheck(array $gone): array { $f = ''; foreach (get_included_files()
     return ['file' => basename($f), 'size' => strlen($src), 'same_as_release' => $src !== '' && md5($src) === CC_LIB_MD5, 'has_ccTempUrl_on_disk' => strpos($src, 'function ccTempUrl(') !== false,
         'missing_when_loaded' => $gone, 'php' => PHP_VERSION . ' ' . PHP_SAPI, 'opcache' => function_exists('opcache_get_status') ? (bool) ((@opcache_get_status(false) ?: [])['opcache_enabled'] ?? false) : false]; }
 if ($ccLibGone) { $ccLC = ccLibCheck($ccLibGone); @error_log('Crafticulum: helpers missing after loading ' . json_encode($ccLC)); }
+/* 2.05: Google single sign-on. GOOGLE_DOMAINS lists the Google Workspace domains allowed to sign in with Google (blank: any account).
+   GOOGLE_AUTO on: someone who isn't signed in goes straight through Google, with no account picker when Google knows who they are. */
+const CC_CONF_KEYS_GOOGLE = ['GOOGLE_DOMAINS', 'GOOGLE_AUTO'];
+function ccGDomains(): array { $o = []; foreach (preg_split('/[\s,;]+/', strtolower((string) ccConf('GOOGLE_DOMAINS'))) ?: [] as $d) { $d = ltrim(trim($d), '@'); if (preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $d)) $o[] = $d; } return array_values(array_unique($o)); }
+function ccGAuto(): bool { return in_array(strtolower(trim((string) ccConf('GOOGLE_AUTO'))), ['on', 'yes', 'true', '1'], true) && ccGoogleId() !== '' && ccGoogleSecret() !== ''; }
+function ccGDomainOk(string $email, string $hd): bool { $ds = ccGDomains(); if (!$ds) return true; if (in_array(strtolower($email), ccSupers(), true)) return true; return in_array(strtolower(trim($hd)), $ds, true); }
 if (($_GET['a'] ?? '') === 'libcheck') { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode(ccLibCheck($ccLibGone)); exit; }
 if (!defined('CC_LIB_END') || !function_exists('ccTempUrl') || !function_exists('ccSecHeaders')) {
     $ccF = __DIR__ . '/cc-auth-ffac1dd6cf.php'; $ccSrc = (string) @file_get_contents($ccF); $ccWhole = strpos($ccSrc, 'const CC_LIB_END') !== false; $ccMiss = implode(', ', array_keys(array_filter(['end marker' => !defined('CC_LIB_END'), 'ccTempUrl' => !function_exists('ccTempUrl'), 'ccSecHeaders' => !function_exists('ccSecHeaders')]))); $ccLoaded = implode(' ', array_map('basename', array_filter(get_included_files(), fn($x) => preg_match('/(auth|sec|push)-/', basename($x)))));
@@ -181,7 +187,7 @@ if ($action === 'config') {
     $a = ccAccounts();
     $fresh = !array_filter($a['users'], fn($u) => !empty($u['pass']) || !empty($u['last']));
     require_once __DIR__ . '/inst-lib.php';
-    out(200, ['dir' => !empty(ccInstLog()['sources']), 'dirv' => ccInstVersion(), 'google' => ccGoogleId() ?: null, 'googleRedirect' => ccGoogleSecret() !== '', 'microsoft' => ccMsId() !== '', 'oidc' => ccOidcOn() ? ccOidcName() : null, 'password' => ccPasswordAllowed(), 'mail' => ccMailReady(), 'depts' => array_values(array_filter(deptList($a), fn($d) => empty($a['colleges'][(string) ($a['depts'][$d['id']]['college'] ?? '')]['self']))), 'fresh' => $fresh, 'site' => ccSitePublic($a), 'url' => ccSiteUrl(), 'demo' => ccDemoOn(), 'billing' => ccBillingOn()]);
+    out(200, ['dir' => !empty(ccInstLog()['sources']), 'dirv' => ccInstVersion(), 'google' => ccGoogleId() ?: null, 'googleRedirect' => ccGoogleSecret() !== '', 'googleAuto' => ccGAuto(), 'googleDomains' => ccGDomains(), 'microsoft' => ccMsId() !== '', 'oidc' => ccOidcOn() ? ccOidcName() : null, 'password' => ccPasswordAllowed(), 'mail' => ccMailReady(), 'depts' => array_values(array_filter(deptList($a), fn($d) => empty($a['colleges'][(string) ($a['depts'][$d['id']]['college'] ?? '')]['self']))), 'fresh' => $fresh, 'site' => ccSitePublic($a), 'url' => ccSiteUrl(), 'demo' => ccDemoOn(), 'billing' => ccBillingOn()]);
 }
 /* the contact page: anyone can send a message. It's kept for the super admin and emailed to the site's contact address */
 /* a signed-in person reports a problem or an idea from the chat button: it lands in the same inbox, with where they were and what they were using */
@@ -393,6 +399,7 @@ if ($action === 'google') {
     if (!is_array($t) || ($t['aud'] ?? '') !== $cid || !in_array($t['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
         || (string) ($t['email_verified'] ?? '') !== 'true' || (int) ($t['exp'] ?? 0) < time()) out(401, ['error' => 'bad_token']);
     $pic = !empty($t['picture']) && preg_match('#^https://[a-z0-9.-]+\.googleusercontent\.com/#i', (string) $t['picture']) ? (string) $t['picture'] : '';
+    if (!ccGDomainOk(strtolower((string) $t['email']), (string) ($t['hd'] ?? ''))) out(403, ['error' => 'domain', 'domains' => ccGDomains()]);
     $r = ssoArrive(strtolower((string) $t['email']), (string) ($t['name'] ?? ''), 'google', $pic);
     if (!empty($r['pending'])) out(403, ['error' => 'pending', 'email' => strtolower((string) $t['email']), 'choose' => !empty($r['choose']), 'joined' => (string) ($r['joined'] ?? '')]);
     out(200, ['me' => ccPublic(ccMe())]);
@@ -401,15 +408,18 @@ if ($action === 'google') {
 if ($action === 'g_start') {
     $cid = ccGoogleId(); if ($cid === '' || ccGoogleSecret() === '') { header('Location: ' . ccAppUrl(true) . '#signin=g_off'); exit; }
     $state = bin2hex(random_bytes(16)); $nonce = bin2hex(random_bytes(16)); $ver = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-    $_SESSION['goog'] = ['state' => $state, 'nonce' => $nonce, 'ver' => $ver, 'at' => time()];
+    $silent = !empty($_GET['silent']) && ccGAuto(); $ds = ccGDomains(); $hint = strtolower((string) ($_COOKIE['cc_lg'] ?? '')); if (!filter_var($hint, FILTER_VALIDATE_EMAIL)) $hint = '';
+    $_SESSION['goog'] = ['state' => $state, 'nonce' => $nonce, 'ver' => $ver, 'at' => time(), 'silent' => $silent];
     $q = http_build_query(['client_id' => $cid, 'response_type' => 'code', 'redirect_uri' => ccHereUrl() . 'auth.php?a=g_cb', 'scope' => 'openid email profile',
-        'state' => $state, 'nonce' => $nonce, 'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $ver, true)), '+/', '-_'), '='), 'code_challenge_method' => 'S256', 'prompt' => 'select_account']);
+        'state' => $state, 'nonce' => $nonce, 'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $ver, true)), '+/', '-_'), '='), 'code_challenge_method' => 'S256']
+        + ($silent ? ['prompt' => 'none'] + ($ds ? ['hd' => count($ds) === 1 ? $ds[0] : '*'] : []) + ($hint !== '' ? ['login_hint' => $hint] : []) : ['prompt' => 'select_account']));
     header('Location: ' . (defined('GOOGLE_AUTHORIZE_URL') ? GOOGLE_AUTHORIZE_URL : 'https://accounts.google.com/o/oauth2/v2/auth') . '?' . $q); exit;
 }
 if ($action === 'g_cb') {
     $back = fn(string $r) => (header('Location: ' . ccAppUrl(true) . '#signin=' . $r) ?: exit);
     $g = $_SESSION['goog'] ?? null; unset($_SESSION['goog']);
     if (!$g || !hash_equals((string) $g['state'], (string) ($_GET['state'] ?? '')) || time() - (int) $g['at'] > 600) $back('g_failed');
+    if (empty($_GET['code']) && !empty($g['silent'])) $back('g_auto');   // Google couldn't sign them in without asking: show the sign-in page
     if (empty($_GET['code'])) $back(isset($_GET['error']) && $_GET['error'] === 'access_denied' ? 'g_cancelled' : 'g_failed');
     if (!function_exists('curl_init')) $back('g_failed');
     $ch = curl_init(defined('GOOGLE_TOKEN_URL') ? GOOGLE_TOKEN_URL : 'https://oauth2.googleapis.com/token');
@@ -425,6 +435,8 @@ if ($action === 'g_cb') {
     if (!in_array($c['email_verified'] ?? false, [true, 'true'], true)) $back('g_unverified');
     $email = strtolower((string) ($c['email'] ?? '')); if (!emailOk($email)) $back('g_failed');
     $pic = !empty($c['picture']) && preg_match('#^https://[a-z0-9.-]+\.googleusercontent\.com/#i', (string) $c['picture']) ? (string) $c['picture'] : '';
+    if (!ccGDomainOk($email, (string) ($c['hd'] ?? ''))) $back('g_domain');
+    @setcookie('cc_lg', $email, ['expires' => time() + 31536000, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
     $r = ssoArrive($email, (string) ($c['name'] ?? ''), 'google', $pic);
     $back(!empty($r['choose']) ? 'choose' : (!empty($r['pending']) ? 'pending' : 'ok'));
 }
@@ -521,7 +533,7 @@ if ($action === 'pk_auth_finish') { $st = $_SESSION['pkAuth'] ?? null; unset($_S
     $a['users'][$email]['passkeys'][$ix]['n'] = $r['n']; $a['users'][$email]['passkeys'][$ix]['last'] = time(); $a['users'][$email]['last'] = time(); $a['users'][$email]['methods'] = array_values(array_unique(array_merge((array) ($u['methods'] ?? []), ['passkey']))); ccSaveAccounts($a);
     signIn($email, true, $h !== '' ? ((string) ($_SESSION['halfVia'] ?? 'Crafticulum')) . ' and a passkey' : 'a passkey'); out(200, ['me' => ccPublic(ccMe())]); }
 if ($action === 'logout') { $goBack = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['go']);   // 1.88: a plain Sign out link works too, even when the app can't load
-    $lu = (string) ($_SESSION['uid'] ?? ''); $ls = (string) ($_SESSION['sid'] ?? ''); if ($lu !== '' && $ls !== '') { try { ccSecWrite($lu, function ($j) use ($ls) { unset($j['sessions'][$ls]); $j['revoked'][] = $ls; return $j; }); } catch (Throwable $e) {} } $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); if ($goBack) { header('Location: ' . ccAppUrl(true)); exit; } out(200, ['ok' => true]); }
+    $lu = (string) ($_SESSION['uid'] ?? ''); $ls = (string) ($_SESSION['sid'] ?? ''); if ($lu !== '' && $ls !== '') { try { ccSecWrite($lu, function ($j) use ($ls) { unset($j['sessions'][$ls]); $j['revoked'][] = $ls; return $j; }); } catch (Throwable $e) {} } $_SESSION = []; if (!headers_sent()) setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => ccHttps()]); session_destroy(); if ($goBack) { header('Location: ' . ccAppUrl(true) . '#signin=out'); exit; } out(200, ['ok' => true]); }
 
 /* ---------- signed in ---------- */
 $me = ccMe();
@@ -807,7 +819,7 @@ if ($action === 'siteget' || $action === 'siteset') {
         if (array_key_exists('color', $body)) { $c = (string) $body['color']; $col['color'] = preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : ''; }
         if (array_key_exists('logo', $body)) { $l = (string) $body['logo']; if ($l !== '' && (!preg_match('#^data:image/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$#', $l) || strlen($l) > 300000)) out(400, ['error' => 'logo']); $col['logo'] = $l; }
         if ($cid !== '') $a['colleges'][$cid] = $col;
-        if (is_array($body['conf'] ?? null)) foreach ($body['conf'] as $k => $v) { if (!in_array($k, CC_CONF_KEYS, true) || !is_scalar($v)) continue; $v = trim((string) $v);
+        if (is_array($body['conf'] ?? null)) foreach ($body['conf'] as $k => $v) { if (!in_array($k, array_merge(CC_CONF_KEYS, CC_CONF_KEYS_GOOGLE), true) || !is_scalar($v)) continue; $v = trim((string) $v);
             if ($v === '' && in_array($k, CC_CONF_SECRET, true) && empty($body['clear'][$k])) continue;   // an empty secret box means "leave it as it is"
             if (strlen($v) > 400) out(400, ['error' => 'long']);
             if ($v === '') unset($conf[$k]); else $conf[$k] = in_array($k, ['MAX_REQUESTS_PER_HOUR', 'SMTP_PORT', 'SESSION_DAYS'], true) ? max(1, min($k === 'SESSION_DAYS' ? 365 : 1000000, (int) $v)) : ($k === 'DEMO_BUILDS' ? max(0, min(500, (int) $v)) : $v);
@@ -819,7 +831,7 @@ if ($action === 'siteget' || $action === 'siteset') {
     if (!$super) out(200, ['site' => ccSite($a, $cid), 'conf' => (object) [], 'mail' => ccMailReady(), 'scope' => 'college',
         'counts' => ['people' => 1 + count(array_filter($a['users'], fn($u, $e) => ccActive($u) && empty($u['demo']) && $e !== $me['email'] && $inCol($u), ARRAY_FILTER_USE_BOTH)), 'depts' => count(ccCollegeDepts($a, $cid))]]);
     $o = [];
-    foreach (CC_CONF_KEYS as $k) { $sv = $conf[$k] ?? ''; $cv = defined($k) ? constant($k) : ''; $secret = in_array($k, CC_CONF_SECRET, true);
+    foreach (array_merge(CC_CONF_KEYS, CC_CONF_KEYS_GOOGLE) as $k) { $sv = $conf[$k] ?? ''; $cv = defined($k) ? constant($k) : ''; $secret = in_array($k, CC_CONF_SECRET, true);
         $cset = $cv !== '' && $cv !== 'sk-ant-REPLACE-ME';
         $o[$k] = ['from' => $sv !== '' ? 'screen' : ($cset ? 'config' : ''), 'value' => $secret ? '' : (string) ($sv !== '' ? $sv : $cv), 'set' => $sv !== '' || $cset]; }
     if ($action === 'siteset') @unlink(ccDataDir() . '/_mainlive.json');
