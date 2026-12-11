@@ -1,6 +1,6 @@
 /* Sign-off: changes teachers have made to the department's lessons, waiting for a head of department or subject leader. */
-import {S, $, esc, icon, toast, isLead, store, auth, lessons, loadAll} from "./core.js?v=232";
-import {go} from "./main.js?v=232";
+import {S, $, esc, icon, toast, isLead, store, auth, lessons, loadAll} from "./core.js?v=233";
+import {go} from "./main.js?v=233";
 
 const waiting = () => Object.keys(S.docs).filter(p => /^lessons\/[^/]+$/.test(p) && S.docs[p].pending).map(p => ({id: p.slice(8), title: S.docs[p].title || "Lesson", unit: S.docs[p].unit || "", by: (S.docs[p].pending && (S.docs[p].pending.name || S.docs[p].pending.email)) || ""}));
 let open = null, view = null, err = "";

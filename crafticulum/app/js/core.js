@@ -151,3 +151,15 @@ export const reg = (a, body) => post("../register.php?a=" + a, body);
 let epAt = 0;
 export async function loadEp(force){ if(S.ep !== undefined && !force) return S.ep; if(epAt && !force) return S.ep; epAt = 1; try{ S.ep = (await reg("profileget")).profile || null; }catch{ S.ep = null; } return S.ep; }
 export function epLine(){ const p = S.ep; if(!p) return ""; const bits = [p.role, (p.subjects || []).length ? "teaches " + p.subjects.slice(0, 6).join(", ") : "", (p.stages || []).length ? "at " + p.stages.slice(0, 4).join(", ") : "", (p.levels || []).length ? "levels " + p.levels.slice(0, 4).join(", ") : ""].filter(Boolean); return bits.length ? "\nAbout the teacher: " + bits.join(", ") + "." : ""; }
+
+/* ---------- 2.33: Crafti, the assistant's character, in the app's colours ---------- */
+let crN = 0;
+export function craftiSvg(size, wave){ const g = "crG" + (++crN);
+  return `<svg class="crafti" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Crafti"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8663A"/><stop offset="1" stop-color="#D4461E"/></linearGradient></defs>
+  <ellipse cx="60" cy="110" rx="30" ry="5" fill="#1F2330" opacity=".12"/>
+  ${wave ? `<path d="M96 62 q14 -10 12 -24" fill="none" stroke="#1F2330" stroke-width="7" stroke-linecap="round"/><circle cx="108" cy="36" r="6" fill="#FFC94D"/>` : `<path d="M96 70 q10 4 12 14" fill="none" stroke="#1F2330" stroke-width="7" stroke-linecap="round"/>`}
+  <path d="M24 72 q-10 4 -12 14" fill="none" stroke="#1F2330" stroke-width="7" stroke-linecap="round"/>
+  <path d="M34 14 H74 L98 38 V88 Q98 104 82 104 H38 Q22 104 22 88 V26 Q22 14 34 14 Z" fill="url(#${g})"/><path d="M74 14 L98 38 H80 Q74 38 74 32 Z" fill="#FFC94D"/>
+  <circle cx="45" cy="58" r="11" fill="#fff"/><circle cx="75" cy="58" r="11" fill="#fff"/><circle cx="47" cy="60" r="5" fill="#1F2330"/><circle cx="77" cy="60" r="5" fill="#1F2330"/><circle cx="49" cy="58" r="1.8" fill="#fff"/><circle cx="79" cy="58" r="1.8" fill="#fff"/>
+  <path d="M46 78 Q60 92 74 78" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="33" cy="74" r="5" fill="#FFC94D" opacity=".8"/><circle cx="87" cy="74" r="5" fill="#FFC94D" opacity=".8"/>
+  <path d="M14 30 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#FFC94D"/></svg>`; }

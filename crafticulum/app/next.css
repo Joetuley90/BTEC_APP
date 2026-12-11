@@ -474,3 +474,12 @@ iframe.engine{position:fixed;left:-10000px;top:0;width:1200px;height:800px;borde
 .mframe{border:0}
 /* 2.31: every heading starts with a capital letter, whatever was typed */
 h1::first-letter,h2::first-letter,h3::first-letter,.crumbs::first-letter,.rc-b>b::first-letter,.pcard b::first-letter{text-transform:uppercase}
+
+/* 2.33: Crafti, in the app's colours */
+.nav .ic-cr{background:transparent!important;width:26px;height:26px}.nav .ic-cr svg{display:block}
+.cr-head svg.crafti{flex:none;filter:drop-shadow(0 6px 12px rgba(212,70,30,.25))}
+.crow{display:flex;gap:10px;align-items:flex-start;max-width:90%}.crow .msg.ai{max-width:none}.crow svg{flex:none;margin-top:2px}
+.cr-fab{position:fixed;right:22px;bottom:22px;z-index:60;width:70px;height:70px;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(31,35,48,.2);display:grid;place-items:center;transition:transform .15s}
+.cr-fab:hover{transform:translateY(-3px) rotate(-4deg)}
+body.teaching .cr-fab{display:none}
+@media (max-width:760px){.cr-fab{right:14px;bottom:14px;width:58px;height:58px}.cr-fab svg{width:46px;height:46px}}

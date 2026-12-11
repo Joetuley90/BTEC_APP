@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.33 Crafti is back, Planning has its own page, and tidier settings
+Crafti character (menu, replies, corner button), Planning page, light-only settings panel, overview tiles, dark NLL logo on public pages.
+
 ## 2.32 Admin is for super admins
 Admin in the menu foot under Roadmap, super admins only; Profile and departments tab in Institution settings.
 

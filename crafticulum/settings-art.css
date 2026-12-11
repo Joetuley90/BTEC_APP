@@ -45,3 +45,24 @@ html.cc-panel .progress{border-radius:99px;background:var(--p-row)}html.cc-panel
 html.cc-panel .idea-msg{color:#0B8A4C}html.cc-panel .idea-msg.err{color:#C8102E}
 html.cc-panel code{background:#F1F2F5;color:var(--p-ink);border-radius:6px;padding:1px 6px}
 html.cc-panel .modal-content,html.cc-panel .offcanvas{border-radius:20px!important;border:0!important}
+
+/* 2.33: no dark gaps between the parts, and the purple boxes in the app's colours */
+html.cc-panel,html.cc-panel body,html.cc-panel #appShell,html.cc-panel .wrap.app,html.cc-panel .app-body,html.cc-panel .app-main,html.cc-panel #out{background:transparent!important;background-color:transparent!important}
+html.cc-panel [style*="linear-gradient(135deg,#4f46e5"],html.cc-panel [style*="linear-gradient(120deg,#4f46e5"],html.cc-panel .ib-claude,html.cc-panel .inbox-claude{background:#1F2330!important;color:#fff!important;border-radius:16px!important}
+html.cc-panel .fx-panel{background:#1F2330!important;color:#fff!important;border-radius:16px!important;position:relative;overflow:hidden}
+html.cc-panel .fx-panel::after{content:"";position:absolute;right:-40px;top:-50px;width:140px;height:140px;border-radius:50%;background:#D4461E;opacity:.9}
+html.cc-panel .fx-panel>*{position:relative;z-index:1}
+/* the overview figures: colour tiles like the rest of the app */
+html.cc-panel .ov-t{position:relative;overflow:hidden;padding:14px 16px!important}
+html.cc-panel .ov-t b{color:#1F2330!important;font-size:1.7rem!important;font-weight:700!important}
+html.cc-panel .ov-t span{color:#3F4554!important;font-weight:600}
+html.cc-panel .ov-t::after{content:"";position:absolute;right:-18px;bottom:-22px;width:64px;height:64px;border-radius:50%;opacity:.5}
+html.cc-panel .ov-t:nth-child(6n+1){background:#DDF1EF!important}html.cc-panel .ov-t:nth-child(6n+1)::after{background:#2FA39A}
+html.cc-panel .ov-t:nth-child(6n+2){background:#E3ECFB!important}html.cc-panel .ov-t:nth-child(6n+2)::after{background:#2F6FDB}
+html.cc-panel .ov-t:nth-child(6n+3){background:#EEE3FA!important}html.cc-panel .ov-t:nth-child(6n+3)::after{background:#7E3FBF}
+html.cc-panel .ov-t:nth-child(6n+4){background:#FCE6DC!important}html.cc-panel .ov-t:nth-child(6n+4)::after{background:#D4461E}
+html.cc-panel .ov-t:nth-child(6n+5){background:#FFF3C8!important}html.cc-panel .ov-t:nth-child(6n+5)::after{background:#E0A800}
+html.cc-panel .ov-t:nth-child(6n){background:#DDF1E6!important}html.cc-panel .ov-t:nth-child(6n)::after{background:#0B8A4C}
+html.cc-panel .ov-t.lp-late,html.cc-panel .ov-t.bad{background:#FCE3E6!important}
+html.cc-panel .text-body-secondary,html.cc-panel .small{color:#5E6575}
+html.cc-panel .table,html.cc-panel .table td,html.cc-panel .table th{color:#1F2330!important}

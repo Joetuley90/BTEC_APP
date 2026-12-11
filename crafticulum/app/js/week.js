@@ -1,7 +1,7 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=232";
-import {subjects} from "./subjects.js?v=232";
-import {go} from "./main.js?v=232";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=233";
+import {subjects} from "./subjects.js?v=233";
+import {go} from "./main.js?v=233";
 export const autoRefresh = true;
 
 export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = myBits(), out = [];
@@ -11,7 +11,8 @@ export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = my
   return out; }
 export const ST = {need: ["Needs a lesson", "#C8102E"], draft: ["Draft", "#C25E00"], ready: ["Ready", "#2F6FDB"], taught: ["Taught", "#0B8A4C"]};
 
-export function render(r){ const wk = monday(r.q.get("w") || today()), slots = slotsOf(wk), n = k => slots.filter(x => x.st === k).length;
+export function render(r){ if(location.hash.startsWith("#planning")) return `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("planning", 28, "#fff")}</div></div><div class="ph"><div><h1>Planning</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>Each unit's sequence of learning</span><span class="prop">Green is built, blue is taught</span></div></div><a class="btn" href="#week">This week</a></div>` + planning();
+  const wk = monday(r.q.get("w") || today()), slots = slotsOf(wk), n = k => slots.filter(x => x.st === k).length;
   const head = `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("week", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>This week</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>${esc(nice(wk, {day: "numeric", month: "long"}))} to ${esc(nice(addDays(wk, 4), {day: "numeric", month: "long"}))}</span></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#week?w=${addDays(wk, -7)}" aria-label="Last week">${icon("back", 15)}</a><a class="btn" href="#week">This week</a><a class="btn" href="#week?w=${addDays(wk, 7)}" aria-label="Next week">${icon("next", 15)}</a><a class="btn pri" href="#build">${icon("plus", 15)} Build a lesson</a></div></div>`;
@@ -19,7 +20,7 @@ export function render(r){ const wk = monday(r.q.get("w") || today()), slots = s
   const board = !live() ? `<div class="card"><div class="empty"><b>No timetable yet</b>Once your department's timetable is published, your week's lessons show here as cards. Planning still works below.</div></div>`
     : `<div class="pipe">${["need", "draft", "ready", "taught"].map(k => { const list = slots.filter(x => x.st === k);
       return `<section class="pcol" aria-label="${ST[k][0]}"><div class="pcol-h" style="border-top-color:${ST[k][1]}">${ST[k][0]}<span>${list.length}</span></div>${list.map(x => card(x)).join("") || `<p class="small muted" style="margin:4px">None</p>`}</section>`; }).join("")}</div>`;
-  return head + kpis + board + planning();
+  return head + kpis + board + `<p class="small muted" style="margin:16px 0 0">Each unit's sequence of learning is in <a href="#planning">Planning</a>.</p>`;
 }
 function card(x){ const href = x.L ? `#lesson/${encodeURIComponent(x.L.id)}` : `#build?slot=${encodeURIComponent(x.key)}&g=${encodeURIComponent(x.g)}&d=${x.d}`;
   return `<a class="pcard" href="${href}"><b>${esc(x.L ? x.L.title : x.g)}</b><span><i style="background:${colourOf(x.g)}"></i>${esc(x.L ? x.g + " · " : "")}${esc(DAYS[dow(x.d)].slice(0, 3))} ${esc(x.s.start)}</span>${x.st === "need" ? `<em>+ Build with Crafticulum AI</em>` : ""}</a>`; }
@@ -49,5 +50,5 @@ export function after(){ const main = $("#main");
       box.innerHTML = `<label class="field">Which unit?<select class="in" id="seqU">${us.map(x => `<option value="${x.id}" ${have[[x.L.s, x.L.l, x.u.t].join("|")] ? "disabled" : ""}>${esc(x.L.s + " " + x.L.l + " · " + x.u.t)}</option>`).join("")}</select></label><button class="btn pri" id="seqGo">Plan it</button>`;
       b.closest(".sec").after(box); b.disabled = true; return; }
     if(b.id === "seqGo"){ const [li, ui] = $("#seqU").value.split(":").map(Number), L = subjects()[li], u = L && L.u[ui]; if(!u) return; b.disabled = true;
-      try{ await saveSeq(autoSeq(L, u)); toast("Unit planned"); go("week"); }catch{ toast("Couldn't save the plan. Check your connection.", true); b.disabled = false; } } };
+      try{ await saveSeq(autoSeq(L, u)); toast("Unit planned"); go(location.hash.startsWith("#planning") ? "planning" : "week"); }catch{ toast("Couldn't save the plan. Check your connection.", true); b.disabled = false; } } };
 }

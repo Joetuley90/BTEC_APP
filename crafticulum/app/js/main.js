@@ -1,42 +1,42 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=232";
-import * as today from "./today.js?v=232";
-import * as registers from "./registers.js?v=232";
-import * as timetable from "./timetable.js?v=232";
-import * as learners from "./learners.js?v=232";
-import * as marking from "./marking.js?v=232";
-import * as week from "./week.js?v=232";
-import * as build from "./build.js?v=232";
-import * as lesson from "./lesson.js?v=232";
-import * as board from "./board.js?v=232";
-import * as library from "./library.js?v=232";
-import * as tools from "./tools.js?v=232";
-import * as markbook from "./markbook.js?v=232";
-import * as results from "./results.js?v=232";
-import * as flags from "./flags.js?v=232";
-import * as reports from "./reports.js?v=232";
-import * as settings from "./settings.js?v=232";
-import * as team from "./team.js?v=232";
-import * as admin from "./admin.js?v=232";
-import * as billing from "./billing.js?v=232";
-import * as connections from "./connections.js?v=232";
-import * as vt from "./vt.js?v=232";
-import * as subjectsui from "./subjectsui.js?v=232";
-import * as ttedit from "./ttedit.js?v=232";
-import * as crafti from "./crafti.js?v=232";
-import * as handin from "./handin.js?v=232";
-import * as approve from "./approve.js?v=232";
-import * as roadmap from "./roadmap.js?v=232";
-import * as people from "./people.js?v=232";
-import * as engine from "./engine.js?v=232";
-import * as manage from "./manage.js?v=232";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=233";
+import * as today from "./today.js?v=233";
+import * as registers from "./registers.js?v=233";
+import * as timetable from "./timetable.js?v=233";
+import * as learners from "./learners.js?v=233";
+import * as marking from "./marking.js?v=233";
+import * as week from "./week.js?v=233";
+import * as build from "./build.js?v=233";
+import * as lesson from "./lesson.js?v=233";
+import * as board from "./board.js?v=233";
+import * as library from "./library.js?v=233";
+import * as tools from "./tools.js?v=233";
+import * as markbook from "./markbook.js?v=233";
+import * as results from "./results.js?v=233";
+import * as flags from "./flags.js?v=233";
+import * as reports from "./reports.js?v=233";
+import * as settings from "./settings.js?v=233";
+import * as team from "./team.js?v=233";
+import * as admin from "./admin.js?v=233";
+import * as billing from "./billing.js?v=233";
+import * as connections from "./connections.js?v=233";
+import * as vt from "./vt.js?v=233";
+import * as subjectsui from "./subjectsui.js?v=233";
+import * as ttedit from "./ttedit.js?v=233";
+import * as crafti from "./crafti.js?v=233";
+import * as handin from "./handin.js?v=233";
+import * as approve from "./approve.js?v=233";
+import * as roadmap from "./roadmap.js?v=233";
+import * as people from "./people.js?v=233";
+import * as engine from "./engine.js?v=233";
+import * as manage from "./manage.js?v=233";
 
-export const VERSION = "2.32";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
+export const VERSION = "2.33";
+const SCREENS = {planning: week, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
 const GROUPS = [
-  ["teach", "Teaching", [["build", "Build a lesson", "#2FA39A", "lessons"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"]]],
+  ["teach", "Teaching", [["build", "Build a lesson", "#2FA39A", "lessons"], ["planning", "Planning", "#0F7C86", "planning"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"]]],
   ["track", "Tracking", [["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["marking", "Second Marker", "#C25E00", "marking"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"]]],
   ["dept", "Department", [["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["team", "Team", "#7E3FBF", "team"]]],
   ["inst", "Institution", [["manage", "Institution settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"]]]];
@@ -58,7 +58,7 @@ document.addEventListener("toggle", e => { const d = e.target; if(!d.classList |
 const badge = id => id === "today" ? (S.need || 0) : id === "flags" ? (S.flagN || 0) : id === "approve" ? approve.count() : 0;
 function side(){
   const m = S.me || {}, cur = route().screen, mk = canMark(), ok = n => (n[0] !== "marking" || mk) && (n[0] !== "admin" || isSuper()) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]);
-  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
+  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}>${id === "crafti" ? `<span class="ic ic-cr">${craftiSvg(26)}</span>` : `<span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>`}${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#4f46e5"/><path d="M64 8 L92 36 H64 Z" fill="#a5b4fc"/></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   ${deptPick()}
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Search learners" aria-label="Find a learner or group" autocomplete="off"></label>
@@ -81,6 +81,8 @@ let drawing = 0, last = "";
 export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen; if(!["lesson", "board"].includes(r.screen)) engine.stop();
   $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b>`;
   $("#side").classList.remove("on");
+  let fab = $("#crFab"); const showFab = roomOk("crafti") && !["crafti", "board"].includes(r.screen);
+  if(showFab && !fab){ document.body.insertAdjacentHTML("beforeend", `<a href="#crafti" class="cr-fab" id="crFab" aria-label="Chat with Crafti" title="Chat with Crafti">${craftiSvg(58, true)}</a>`); } else if(!showFab && fab) fab.remove();
   try{ const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = html; if(mod.after) mod.after(r); }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
   document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }

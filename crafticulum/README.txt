@@ -3400,4 +3400,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Admin moved to the foot of the menu, under Roadmap, and only super admins see it (anyone else who opens it is pointed to Institution settings).
 - Institution settings has a new first tab, Profile and departments: the institution's name, contact, colour and logo, its departments, and who can use each part of Crafticulum. The old Institution tab is now Joining and rules.
 
+2.33 - CRAFTI IS BACK, PLANNING HAS ITS OWN PAGE, AND TIDIER SETTINGS
+- Crafti's character is back, in coral and yellow: as his menu icon, beside each reply, waving at the top of his page, and as a button in the bottom corner of every page (not on the board).
+- Planning is in the menu under Teaching (#planning): every unit's sequence of learning, Plan a unit, and each lesson to build or open. This week links to it.
+- Institution settings always uses the light look, so there are no dark gaps or faint text when the computer is in dark mode. The site overview figures are colour tiles, and the purple Claude box is dark with a coral circle (settings-art.css).
+- The Next Level Labs logo at the foot of the public pages is the dark version, since those pages are always light.
+
 NO CHANGES TO config.php

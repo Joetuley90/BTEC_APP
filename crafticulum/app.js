@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [233, "Crafti is back, Planning has its own page, and tidier settings", "Crafti is back as a character in the app's colours: in the menu, beside his replies, and in a button in the corner of every page. Planning (each unit's sequence of learning) is in the menu under Teaching. Institution settings no longer goes dark when your computer is in dark mode, the site overview figures are colour tiles, and the Next Level Labs logo is the dark version on light pages."],
   [232, "Admin is for super admins", "Admin now sits under Roadmap at the foot of the menu, and only super admins see it. The institution's name, logo, colour, departments and who can use each part of Crafticulum are in Institution settings, Profile and departments."],
   [231, "Second Marker on by default, and a Refresh button", "Second Marker now shows in the menu as soon as it's on (it was missing until you changed a setting). It's on by default for everyone in every department; the institution's manager can switch it off for the whole institution in Institution settings, Second Marker, and each department can still switch it off for itself. Student work has a Refresh button to look for new work, and headings always start with a capital letter."],
   [230, "Second Marker settings moved, and faster settings", "Second Marker's settings are now the first tab in Institution settings. Institution settings loads in the background as soon as you open the app, so it opens straight away, and switching tabs is instant. A lesson's downloads get ready while you look at it, so they start sooner."],
@@ -16780,7 +16781,7 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
 (function(){ const q = new URLSearchParams(location.search); if(q.get("tool") !== "settings") return;
   let want = (q.get("secs") || "").split(",").map(x => x.trim()).filter(x => /^st[A-Za-z]+$/.test(x)); if(!want.length) return;
   document.documentElement.classList.add("cc-tool", "cc-panel");
-  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=2"; document.head.appendChild(l);
   const st = document.createElement("style"); st.textContent = `html.cc-panel .side,html.cc-panel .topbar,html.cc-panel #ccNewPill,html.cc-panel #saBar,html.cc-panel #cfRoot,html.cc-panel .skip-link,html.cc-panel #wnBox,html.cc-panel .mob-nav,html.cc-panel .bottom-nav{display:none!important}
     html.cc-panel #out>.hero,html.cc-panel #out>nav.st-jump,html.cc-panel #out .st-sec,html.cc-panel #stLegal,html.cc-panel #out>p,html.cc-panel #out>footer,html.cc-panel #out .made-by{display:none!important}`; document.head.appendChild(st);
   /* which parts show: the app can change it without reloading this page, so switching tabs is instant */
@@ -16804,3 +16805,11 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
   /* a link inside that would open another part of the old app goes to the app instead */
   const _sv = setView; setView = function(v){ if(v === "settings") return _sv.apply(this, arguments); post({ccPanel: "go", view: v}); };
 })();
+
+/* ===== 2.33: the app's panels (settings, downloads) always use the light theme, to match the app, even when the computer is set to dark ===== */
+(function(){ if(!/[?&]tool=/.test(location.search)) return; const r = document.documentElement;
+  const light = () => { try{ disp.theme = "light"; }catch{} if(r.getAttribute("data-bs-theme") !== "light") r.setAttribute("data-bs-theme", "light"); if(r.getAttribute("data-theme") === "dark") r.setAttribute("data-theme", "light"); };
+  light(); new MutationObserver(light).observe(r, {attributes: true, attributeFilter: ["data-bs-theme", "data-theme"]});
+  /* the page has to say it's light too, or the browser paints dark gaps behind it inside the app */
+  document.querySelectorAll('meta[name="color-scheme"]').forEach(m => m.setAttribute("content", "light")); r.style.colorScheme = "light";
+  document.querySelectorAll('source[srcset*="nll-logo-white"]').forEach(x => x.remove()); })();
