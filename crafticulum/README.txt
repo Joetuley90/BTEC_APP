@@ -3360,4 +3360,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 2.24 - YOUR NAME OPENS YOUR PROFILE
 - Pressing your name and photo at the bottom of the menu opens My profile.
 
+2.25 - DOWNLOADS AND SHARING ARE BACK ON EVERY LESSON
+- A lesson in the app has Download (PowerPoint, lesson plan form, worksheets, cover lesson pack, brief support version) and Share (student page, quiz for students, cover teacher view, go live on the board).
+- Each opens in a panel over the lesson. The panel uses the same, tested code as before (app.html?tool=...), so your templates, the quiz QR and share links all work as they did. What it's doing shows at the top of the panel.
+
 NO CHANGES TO config.php

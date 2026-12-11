@@ -1,6 +1,6 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=224";
-import {go} from "./main.js?v=224";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=225";
+import {go} from "./main.js?v=225";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};
@@ -15,13 +15,25 @@ export function slidesOf(L){ const out = [], o = L.objectives || {};
 
 let draftL = null;
 const PLAN_COL = ["#FFC94D", "#2F6FDB", "#0B8A4C", "#7E3FBF", "#0F7C86", "#D4461E", "#C25E00"];
+/* downloads and sharing: the same ones as always, opened in a panel over the lesson */
+const DL = [["deck", "PowerPoint", "On your institution's template, with the quiz QR"], ["lp", "Lesson plan form", "The institution's Word form, filled in from this lesson"], ["sheets", "Worksheets", "Task sheets, standard and support versions (Word)"], ["cover", "Cover lesson pack", "A word-for-word script a cover teacher can follow"], ["brief", "Brief support version", "Step-by-step brief with a to-do list and grade guide"]];
+const SH = [["student", "Student page", "The tasks and independent study, as a link and QR code"], ["quiz", "Quiz for students", "The exit quiz as a link, marked straight away"], ["coverlink", "Cover teacher view", "Plan, answers, worksheets and a board view, read-only"], ["live", "Go live on the board", "Students' pages follow the slide you show"]];
+function menus(L){ const item = ([k, t, d]) => `<button class="mi" data-tool="${k}"><b>${t}</b><small>${d}</small></button>`;
+  return `<details class="ddm"><summary class="btn">${icon("download", 15)} Download</summary><div class="ddm-p">${DL.filter(x => x[0] !== "sheets" || (L.tasks || []).length).map(item).join("")}</div></details>
+    <details class="ddm"><summary class="btn">${icon("share", 15)} Share</summary><div class="ddm-p">${SH.filter(x => x[0] !== "quiz" || (L.quiz || []).length).map(item).join("")}</div></details>`; }
+function toolSheet(id, k){ const all = [...DL, ...SH], t = all.find(x => x[0] === k); $("#toolSheet")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="tsheet" id="toolSheet" role="dialog" aria-modal="true" aria-label="${esc(t ? t[1] : "Lesson")}"><div class="tsheet-in"><div class="tsheet-h"><b>${esc(t ? t[1] : "")}</b><span class="small muted" id="toolSay"><span class="spin"></span> Getting it ready…</span><button class="btn sm" id="toolClose" aria-label="Close">Close</button></div><iframe src="../app.html?tool=${encodeURIComponent(k)}#lesson=${encodeURIComponent(id)}" title="${esc(t ? t[1] : "Lesson")}"></iframe></div></div>`);
+  const close = () => { $("#toolSheet")?.remove(); document.removeEventListener("keydown", esc2); }; const esc2 = e => { if(e.key === "Escape") close(); };
+  $("#toolClose").onclick = close; $("#toolSheet").onclick = e => { if(e.target.id === "toolSheet") close(); }; document.addEventListener("keydown", esc2); }
+document.addEventListener("click", e => { if(!e.target.closest(".ddm")) $$(".ddm[open]").forEach(d => d.removeAttribute("open")); });
+window.addEventListener("message", e => { if(e.origin !== location.origin || !e.data || e.data.ccTool !== "status") return; const s = $("#toolSay"); if(s) s.textContent = e.data.text === "ready" ? "" : e.data.text; });
 export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b>It may have been deleted, or it belongs to another department.<p><a class="btn" href="#library">Go to the library</a></p></div>`;
   const L = it.get(); if(!L) return `<div class="empty"><b>That lesson couldn't be read</b></div>`; const m = L.meta || {}, o = L.objectives || {}, st = m.status || "", bits = myBits(), prep = bits.prep[L.id] || [];
   const prop = (k, v) => `<div class="prow"><span>${k}</span><div>${v}</div></div>`;
   const slides = slidesOf(L);
   return `<article class="doc"><div class="doc-cover"></div><div class="doc-in">
   <div class="doc-icon">${icon("lessons", 34, "#fff")}</div>
-  <div class="doc-top"><h1>${esc(L.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}?edit=1">${icon("edit", 15)} Edit</a><a class="btn pri" href="#board/${encodeURIComponent(L.id)}">${icon("play", 15)} Teach this</a></div></div>
+  <div class="doc-top"><h1>${esc(L.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}?edit=1">${icon("edit", 15)} Edit</a><a class="btn pri" href="#board/${encodeURIComponent(L.id)}">${icon("play", 15)} Teach this</a>${menus(L)}</div></div>
   <div class="props-tbl">${prop("Unit", esc(m.unit || ""))}${prop("Level", esc([m.course, m.level].filter(Boolean).join(" ")))}${prop("Criteria", (m.criteria || []).map(c => `<span class="pill">${esc(c)}</span>`).join(" ") || '<span class="muted">None</span>')}${prop("Length", esc(m.length || ""))}
     ${prop("Status", `<span class="seg" role="group" aria-label="Status"><button data-st="draft" aria-pressed="${st === "draft"}">Draft</button><button data-st="ready" aria-pressed="${st !== "draft"}">Ready</button></span>${it.pending ? ' <span class="pill orange">Waiting for approval</span>' : ""}`)}${prop("Made by", esc((m.author && m.author.name) || it.author || ""))}</div>
   ${o.all ? `<div class="callout"><span>💡</span><div><b>By the end</b><ul>${["all", "most", "some"].filter(k => o[k]).map(k => `<li><b>${{all: "Everyone", most: "Most", some: "Some"}[k]}:</b> ${esc(o[k])}</li>`).join("")}</ul></div></div>` : ""}
@@ -37,6 +49,7 @@ export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; 
   </div></article>`;
 }
 export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = $("#main"), it = lessonById(r.id); if(!it) return;
+  main.addEventListener("click", e => { const b = e.target.closest("[data-tool]"); if(!b) return; b.closest("details")?.removeAttribute("open"); toolSheet(it.id, b.dataset.tool); });
   main.onclick = async e => { const b = e.target.closest("button[data-st]"); if(!b) return; const L = it.get(); L.meta = L.meta || {}; L.meta.status = b.dataset.st === "draft" ? "draft" : "";
     try{ await saveLesson(L); toast(b.dataset.st === "draft" ? "Marked as a draft" : "Marked as ready"); go("lesson", r.id); }catch(err){ toast(err.status === 403 ? "Only the person who made it, or someone who can edit lessons, can change it." : "Couldn't save that.", true); } };
   main.onchange = async e => { const x = e.target; if(x.dataset.prep == null) return; const m = myBits(), list = m.prep[r.id] || []; if(list[+x.dataset.prep]) list[+x.dataset.prep].done = x.checked; m.prep[r.id] = list; await saveBits(m).catch(() => toast("Couldn't save that.", true)); };

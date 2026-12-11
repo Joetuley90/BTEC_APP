@@ -1,6 +1,6 @@
 /* V Levels, T Levels and certificates: the classic markbook's own rules (scales, components, grades so far, placement hours),
    copied from app.js so both apps work out grades the same way. The adapters at the top stand in for the classic app's helpers. */
-import {S, classes, today, isLead, store, meEmail} from "./core.js?v=224";
+import {S, classes, today, isLead, store, meEmail} from "./core.js?v=225";
 const G = {markbooks: {}, secondmarks: {}};
 export function syncG(){ G.markbooks = {}; G.secondmarks = {}; (S.dept || []).forEach(d => { const m = /\/(markbooks|secondmarks)\/([^/]+)$/.exec(d.path || ""); if(!m) return; try{ const x = JSON.parse((d.data && d.data.json) || "null"); if(x && x.id){ x.owner = x.owner || (d.data && d.data.owner) || ""; x.ownerName = x.ownerName || (d.data && d.data.ownerName) || ""; G[m[1]][x.id] = x; } }catch{} }); }
 const glDocs = G;

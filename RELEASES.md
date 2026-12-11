@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.25 Downloads and sharing are back on every lesson
+Download and Share menus on the lesson page, opening the existing exports in a panel (app.html?tool=...).
+
 ## 2.24 Your name opens your profile
 The name block in the side menu links to My profile.
 

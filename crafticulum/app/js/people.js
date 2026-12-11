@@ -1,6 +1,6 @@
 /* Colleagues: everyone in the institution, how to reach them and what they know. #people/me edits your own profile. */
-import {S, $, esc, icon, toast, store, ini, isLead, classes} from "./core.js?v=224";
-import {go} from "./main.js?v=224";
+import {S, $, esc, icon, toast, store, ini, isLead, classes} from "./core.js?v=225";
+import {go} from "./main.js?v=225";
 
 const STATUS = {in: ["In today", "green"], class: ["Teaching right now", "orange"], wfh: ["Working from home", "blue"], away: ["Away", ""]};
 const ROLE = {superadmin: "Super admin", owner: "Institution manager", hod: "Head of department", teacher: "Teacher"};
