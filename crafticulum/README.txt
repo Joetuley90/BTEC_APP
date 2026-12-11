@@ -3341,4 +3341,12 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - The new app's pages use the full width of the screen (the 1240px limit is gone).
 - The side menu hides its scroll bar until you point at it, the search box is cleaner ("Search learners"), and the rows are a little tighter.
 
+2.21 - ONE APP, AT /app
+- The new app's folder is now called app (it was next). Its address is /app/.
+- The classic app is retired. app.html (and /app, /signin) is only the sign-in page now: signing in, registering, invites, password resets and Google or Microsoft sign-in still happen there, then everyone goes straight into the app. Old links to a lesson (#lesson=...) open that lesson in the app.
+- "Back to the classic app", the "Classic" button and the "Open the new app" pill are gone.
+- The Department drop-down is back under the logo, for anyone in more than one department and for managers and super admins.
+- Build a lesson works without a group, and without picking criteria: Crafticulum AI chooses the right ones from the unit.
+- AFTER UPLOADING: delete the old next folder from the server. Old /next/ links are sent to /app/ anyway.
+
 NO CHANGES TO config.php

@@ -1,0 +1,44 @@
+/* Timetable: the week as cards, a panel for each lesson, and cover for leaders. Reads and writes the department timetable. */
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins} from "./core.js?v=221";
+import {go} from "./main.js?v=221";
+export const autoRefresh = true;
+
+let who = "mine";
+export function render(r){ const T = live(), wk = monday(r.q.get("w") || today()), t = today();
+  const head = `<div class="cover blue"><div class="pgicon" style="background:#2F6FDB">${icon("timetable", 28, "#fff")}</div></div>
+  <div class="ph"><div><h1>Timetable</h1><div class="props"><span class="prop"><i style="background:#2F6FDB"></i>Week of ${esc(nice(wk, {day: "numeric", month: "long"}))}</span>${S.tt && S.tt.pubAt ? `<span class="prop">Published ${esc(new Date(S.tt.pubAt).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}</span>` : ""}${isLead() ? `<span class="prop">You can arrange cover</span>` : ""}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="seg" role="group" aria-label="Whose lessons"><button data-who="mine" aria-pressed="${who === "mine"}">Mine</button><button data-who="all" aria-pressed="${who === "all"}">Department</button></span>
+  ${isLead() ? `<a class="btn sm pri" href="#ttedit">${icon("edit", 14)} Build</a>` : ""}<a class="btn sm" href="#timetable?w=${addDays(wk, -7)}" aria-label="Last week">${icon("back", 15)}</a><a class="btn sm" href="#timetable">This week</a><a class="btn sm" href="#timetable?w=${addDays(wk, 7)}" aria-label="Next week">${icon("next", 15)}</a></div></div>`;
+  if(!T) return head + `<div class="card"><div class="empty"><b>No timetable published yet</b>${isLead() ? "Build it here, then publish it. It shows for everyone as soon as it's live." : "Your head of department publishes it. It shows here as soon as it's live."}${isLead() ? `<p><a class="btn pri" href="#ttedit">Build the timetable</a></p>` : ""}</div></div>`;
+  const days = [0, 1, 2, 3, 4].map(i => addDays(wk, i));
+  return head + `<div class="week">${days.map(d => { const list = on(T, d).filter(s => who === "all" || mine(s) || (isLead() && s.away && !s.cov));
+    return `<section class="day ${d === t ? "today" : ""}" aria-label="${esc(DAYS[dow(d)])}"><h3>${esc(DAYS[dow(d)])}<span>${esc(nice(d, {day: "numeric", month: "short"}))}</span></h3><div class="list">${list.length ? list.map(s => card(T, s, d)).join("") : `<p class="small muted" style="margin:6px 4px">Nothing on</p>`}</div></section>`; }).join("")}</div>
+  <div class="scrim" id="scrim"></div><aside class="panel" id="panel" aria-label="Lesson" aria-hidden="true"></aside>`;
+}
+function card(T, s, d){ const g = groupOf(T, s), cover = s.away && !s.cov, st = cover ? "cover" : stateOf(T, s, d);
+  return `<button class="les ${mine(s) ? "mine" : ""} ${cover ? "needcover" : ""}" data-ses="${esc(s.id)}" data-d="${d}"><span class="strip" style="background:${colourOf(g)}"></span><span class="tx"><b>${esc(g)}</b><span>${esc(s.start)} to ${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}</span><span>${esc(s.cov ? staffName(T, s.cov) + " covering" : staffName(T, s.staff))}</span>
+    <span class="tag pill ${st === "done" ? "green" : st === "miss" ? "red" : st === "now" ? "orange" : st === "cover" ? "" : ""}" ${st === "cover" ? 'style="background:#EEE3FA;color:var(--purple)"' : ""}>${STATE[st][0]}</span></span></button>`; }
+
+function free(T, s, d){ const busy = new Set(on(T, d).filter(x => x.id !== s.id && mins(x.start) < mins(s.end) && mins(s.start) < mins(x.end)).map(x => x.takes).filter(Boolean));
+  return (T.staff || []).filter(p => p.id !== s.staff && !busy.has(p.id) && !((S.tt.away || []).some(a => a.staff === p.id && d >= a.from && d <= (a.to || a.from)))); }
+function panel(sid, d){ const T = live(), s = on(T, d).find(x => x.id === sid); if(!s) return; const g = groupOf(T, s), c = classFor(T, s), st = s.away && !s.cov ? "cover" : stateOf(T, s, d);
+  const cv = (S.tt.cover || []).find(x => x.ses === s.id && x.date === d), canCover = isLead();
+  const p = $("#panel"); p.innerHTML = `<div class="panel-h"><span class="strip" style="background:${colourOf(g)};height:28px"></span><h2>${esc(g)}</h2><button class="btn sm ghost" data-close aria-label="Close">${icon("x", 16)}</button></div>
+  <div class="panel-b"><dl class="kv"><dt>When</dt><dd>${esc(nice(d, {weekday: "long", day: "numeric", month: "long"}))}, ${esc(s.start)} to ${esc(s.end)}</dd><dt>Room</dt><dd>${esc(s.room || "Not set")}</dd><dt>Teacher</dt><dd>${esc(staffName(T, s.staff))}${s.away ? ' <span class="pill red">Away</span>' : ""}</dd>${s.cov ? `<dt>Cover</dt><dd>${esc(staffName(T, s.cov))}</dd>` : ""}<dt>Class list</dt><dd>${c ? c.learners.length + " learners" : "Not added yet"}</dd><dt>Register</dt><dd>${STATE[st][0]}</dd></dl>
+  <a class="btn pri" style="width:100%" href="#registers/${encodeURIComponent(c ? c.id : "")}?d=${d}&t=${s.start}&g=${encodeURIComponent(g)}">${icon("register", 15)} ${st === "done" ? "Open the register" : "Take the register"}</a>
+  ${canCover ? `<h3 style="font-size:15px;margin:22px 0 8px">Cover</h3>${cv ? `<p class="small">${esc(staffName(T, cv.by))} is covering this lesson.</p><button class="btn sm" data-uncover="${esc(cv.id)}">Remove cover</button>` : (() => { const f = free(T, s, d); return f.length ? `<label class="field">Who can cover<select class="in" id="covBy">${f.map(x => `<option value="${esc(x.id)}">${esc(x.name || x.id)}</option>`).join("")}</select></label><button class="btn dark" data-cover="${esc(s.id)}" data-d="${d}">Arrange cover</button>` : `<p class="small muted">Nobody else on the timetable is free then.</p>`; })()}
+  ${!s.away && s.staff ? `<p style="margin-top:18px"><button class="btn sm" data-away="${esc(s.staff)}" data-d="${d}">Mark ${esc(staffName(T, s.staff).split(" ")[0])} away this day</button></p>` : ""}` : ""}</div>`;
+  p.classList.add("on"); p.setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on"); p.querySelector("[data-close]").focus(); }
+const shut = () => { $("#panel")?.classList.remove("on"); $("#panel")?.setAttribute("aria-hidden", "true"); $("#scrim")?.classList.remove("on"); };
+
+async function change(fn, msg){ const before = JSON.stringify(S.tt); try{ fn(S.tt); await saveTT(); toast(msg); }catch(e){ S.tt = JSON.parse(before); toast(e.status === 403 ? "Only your head of department or subject leader can change the timetable." : "Couldn't save that. Check your connection.", true); } }
+export function after(r){ const main = $("#main");
+  main.onclick = async e => { const x = e.target.closest("button, #scrim"); if(!x) return;
+    if(x.id === "scrim" || x.dataset.close !== undefined) return shut();
+    if(x.dataset.who){ who = x.dataset.who; return go("timetable", "", r.q.get("w") ? {w: r.q.get("w")} : null); }
+    if(x.dataset.ses) return panel(x.dataset.ses, x.dataset.d);
+    if(x.dataset.cover){ const by = $("#covBy").value, sid = x.dataset.cover, d = x.dataset.d; await change(tt => { tt.cover = (tt.cover || []).filter(c => !(c.ses === sid && c.date === d)); tt.cover.push({id: newId("c"), ses: sid, date: d, by}); }, "Cover arranged"); shut(); return go("timetable", "", {w: d}); }
+    if(x.dataset.uncover){ const id = x.dataset.uncover; await change(tt => { tt.cover = (tt.cover || []).filter(c => c.id !== id); }, "Cover removed"); shut(); return go("timetable", "", r.q.get("w") ? {w: r.q.get("w")} : null); }
+    if(x.dataset.away){ const st = x.dataset.away, d = x.dataset.d; await change(tt => { (tt.away = tt.away || []).push({id: newId("a"), staff: st, from: d, to: d, note: ""}); }, "Marked away. Their lessons now need cover."); shut(); return go("timetable", "", {w: d}); } };
+  document.onkeydown = e => { if(e.key === "Escape") shut(); };
+}

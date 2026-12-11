@@ -58,6 +58,9 @@ AddType application/manifest+json .webmanifest
   RewriteRule ^robots\.txt$ page.php?p=robots [L]
 
   # the app and its pages
+  # 2.21: the app itself lives in the app folder (/app/). /app on its own is still where people sign in, and it sends them on.
+  # The old next folder goes to the app
+  RewriteRule ^next(/.*)?$ app/ [R=301,L]
   RewriteRule ^(app|signin|this-week|lessons|planning|results|second-marker|ai-tools|assistant|library|learners|roadmap|our-team|admin|settings|plain-board|register|timetable|markbook)$ app.html [L]
 
   # a member of staff's profile page, and the team it belongs to

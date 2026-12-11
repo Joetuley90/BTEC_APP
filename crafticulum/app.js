@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [221, "One app, at /app", "The new app is now the only app, at /app. The classic app is retired: signing in, registering, invites and password resets still happen on the sign-in page, then you go straight in. The department drop-down is back under the logo, and Build a lesson works without a group and without picking criteria (Crafticulum AI picks the right ones)."],
   [220, "Full width, and a tidier menu", "The new app now uses the whole width of the screen. The menu down the side is tidier: no grey scroll bar unless you point at it, a cleaner search box, and slightly tighter rows so more fits."],
   [219, "Every public page in the new look", "Features, lesson plans, the free tools, help, contact and the legal pages now match the front page and the app: Lexend headings, a white card with a colour band, coral buttons and the dark boxes with circles."],
   [218, "The original logo is back, with Lexend headings", "The new app has the original page-C logo again, and headings now use Lexend. The front page has the new look too: a dark hero with the coral and yellow circles, colour tiles, and the same fonts as the app."],
@@ -16718,15 +16719,9 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
   const t = setInterval(async () => { if(++n > 120) return clearInterval(t); if(typeof libState === "undefined" || libState !== "ready") return; clearInterval(t);
     try{ const L = await fetchLesson(id); if(L){ showLesson(L); history.replaceState(null, "", location.pathname + location.search); } }catch(e){ console.error(e); } }, 500); })();
 
-/* ===== 2.11: super admins open in the new app. "Back to the classic app" there remembers the choice on this device, and a link
-   into a particular part of this app (with an address after #) is never sent on ===== */
-(function(){ let c = ""; try{ c = localStorage.getItem("cc_app") || ""; }catch{} if(c === "classic" || location.hash || location.search || !/\/(app(\.html)?)?$/.test(location.pathname)) return; let n = 0;
-  const t = setInterval(() => { if(++n > 60) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
-    if(!me.demo && !location.hash) location.replace(new URL("next/", location.href.replace(/[^/]*$/, "")).href); }, 250); })();
-
-/* ===== 2.13: everyone starts in the new app. On the classic app, a pill in the corner takes you back to it ===== */
-(function(){ let n = 0; const t = setInterval(() => { if(++n > 120) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email || me.demo) return; clearInterval(t);
-  if(document.getElementById("ccNewPill")) return; const a = document.createElement("a"); a.id = "ccNewPill"; a.href = new URL("next/", location.href.replace(/[^/]*$/, "")).href; a.textContent = "Open the new app";
-  a.setAttribute("style", "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1040;background:#D4461E;color:#fff;font-weight:800;border-radius:99px;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.2);text-decoration:none;font-size:15px");
-  if(window.matchMedia("(max-width: 991px)").matches) a.style.bottom = "calc(84px + env(safe-area-inset-bottom))";
-  a.addEventListener("click", () => { try{ localStorage.setItem("cc_app", "next"); }catch{} }); document.body.appendChild(a); }, 250); })();
+/* ===== 2.21: the app has moved to /app/. This page is now only where people sign in, register, accept an invite or reset a password.
+   As soon as someone is signed in they're sent on, and an old link to a lesson goes to that lesson in the app ===== */
+(function(){ if(window.claude) return; try{ localStorage.removeItem("cc_app"); }catch{} let n = 0;
+  const t = setInterval(() => { if(++n > 240) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
+    const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""), m = location.hash.match(/^#lesson=([^&]+)/);
+    location.replace(base + "app/" + (m ? "#lesson/" + m[1] : "")); }, 250); })();
