@@ -3417,4 +3417,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Build a lesson: the unit's assignments are listed with their criteria. Tap one to pick all its criteria. Each criterion chip shows its assignment (A1, A2). The assignment is passed to Crafticulum AI. New file app/js/briefs.js (built-in briefs without their text).
 - Timetable: open a lesson and choose which of your groups is in it. Registers, Today and This week then use that group. There's a link to make a new group with the timetable's name.
 
+2.36 - EVERYTHING FROM BEFORE IS BACK
+- I compared every button and heading in the old app with the new one. Where a page had more before, a bar at the top now opens the full version from before inside the app (?full=1): Today (Start page), This week, Second Marker, Results, Team, Markbook, Learners, Timetable and each lesson. "Back to the new page" returns.
+- How: app.html?tool=view&v=<page>[&id=<lesson>] shows just that page of the old app in the app's look (the Planning page from 2.35 uses the same). Links to other pages and opening lessons go to the app's own pages. New file app/js/full.js.
+
 NO CHANGES TO config.php

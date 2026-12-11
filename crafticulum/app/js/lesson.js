@@ -1,7 +1,7 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=235";
-import {go} from "./main.js?v=235";
-import * as eng from "./engine.js?v=235";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=236";
+import {go} from "./main.js?v=236";
+import * as eng from "./engine.js?v=236";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};

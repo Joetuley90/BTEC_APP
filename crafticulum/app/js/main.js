@@ -1,38 +1,39 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=235";
-import * as today from "./today.js?v=235";
-import * as planning from "./planning.js?v=235";
-import * as registers from "./registers.js?v=235";
-import * as timetable from "./timetable.js?v=235";
-import * as learners from "./learners.js?v=235";
-import * as marking from "./marking.js?v=235";
-import * as week from "./week.js?v=235";
-import * as build from "./build.js?v=235";
-import * as lesson from "./lesson.js?v=235";
-import * as board from "./board.js?v=235";
-import * as library from "./library.js?v=235";
-import * as tools from "./tools.js?v=235";
-import * as markbook from "./markbook.js?v=235";
-import * as results from "./results.js?v=235";
-import * as flags from "./flags.js?v=235";
-import * as reports from "./reports.js?v=235";
-import * as settings from "./settings.js?v=235";
-import * as team from "./team.js?v=235";
-import * as admin from "./admin.js?v=235";
-import * as billing from "./billing.js?v=235";
-import * as connections from "./connections.js?v=235";
-import * as vt from "./vt.js?v=235";
-import * as subjectsui from "./subjectsui.js?v=235";
-import * as ttedit from "./ttedit.js?v=235";
-import * as crafti from "./crafti.js?v=235";
-import * as handin from "./handin.js?v=235";
-import * as approve from "./approve.js?v=235";
-import * as roadmap from "./roadmap.js?v=235";
-import * as people from "./people.js?v=235";
-import * as engine from "./engine.js?v=235";
-import * as manage from "./manage.js?v=235";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=236";
+import * as today from "./today.js?v=236";
+import * as planning from "./planning.js?v=236";
+import {frame as fullFrame} from "./full.js?v=236";
+import * as registers from "./registers.js?v=236";
+import * as timetable from "./timetable.js?v=236";
+import * as learners from "./learners.js?v=236";
+import * as marking from "./marking.js?v=236";
+import * as week from "./week.js?v=236";
+import * as build from "./build.js?v=236";
+import * as lesson from "./lesson.js?v=236";
+import * as board from "./board.js?v=236";
+import * as library from "./library.js?v=236";
+import * as tools from "./tools.js?v=236";
+import * as markbook from "./markbook.js?v=236";
+import * as results from "./results.js?v=236";
+import * as flags from "./flags.js?v=236";
+import * as reports from "./reports.js?v=236";
+import * as settings from "./settings.js?v=236";
+import * as team from "./team.js?v=236";
+import * as admin from "./admin.js?v=236";
+import * as billing from "./billing.js?v=236";
+import * as connections from "./connections.js?v=236";
+import * as vt from "./vt.js?v=236";
+import * as subjectsui from "./subjectsui.js?v=236";
+import * as ttedit from "./ttedit.js?v=236";
+import * as crafti from "./crafti.js?v=236";
+import * as handin from "./handin.js?v=236";
+import * as approve from "./approve.js?v=236";
+import * as roadmap from "./roadmap.js?v=236";
+import * as people from "./people.js?v=236";
+import * as engine from "./engine.js?v=236";
+import * as manage from "./manage.js?v=236";
 
-export const VERSION = "2.35";
+export const VERSION = "2.36";
 const SCREENS = {planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -79,12 +80,26 @@ export function route(){ const h = decodeURIComponent(location.hash.slice(1)), [
 export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + encodeURIComponent(id) : "") + (q ? "?" + new URLSearchParams(q) : ""); if(location.hash === s) draw(); else location.hash = s; };
 
 let drawing = 0, last = "";
+/* every page with more in the classic version gets a switch to it, so nothing from before is missing */
+const FULL = {today: ["home", "Start page from before", "registers not taken, meetings, your to-do list, bring lessons in, quick start"],
+  week: ["week", "Week from before", "weekly plan download, add your week to your calendar"],
+  marking: ["marker", "Full Second Marker", "class sets, IV sampling, resubmissions, briefs, the marking tracker and IV plan"],
+  results: ["results", "Every report", "by grade, assessor and objective, progress across units, interventions, moderation pack"],
+  team: ["team", "Team tools", "meetings, agreed actions, rooms, who can do what"],
+  markbook: ["markbook", "Markbook from before", "retakes, working grades, placement hours, spreadsheets"],
+  learners: ["learners", "Learners from before", "class pages, email the group, reports for each learner, copy to my groups"],
+  timetable: ["timetable", "Timetable from before", "generate the timetable, rooms, add to calendar"],
+  lesson: ["lesson", "All lesson tools", "regenerate parts, support and easy read versions, earlier versions, comments, sign off, phone quiz, assignment brief"]};
+const fullBar = r => { const f = FULL[r.screen]; if(!f || (r.screen === "lesson" && !r.id) || r.q.get("edit")) return ""; const on = r.q.get("full") === "1", q = new URLSearchParams(r.q); if(on) q.delete("full"); else q.set("full", "1");
+  const href = "#" + r.screen + (r.id ? "/" + encodeURIComponent(r.id) : "") + (q.toString() ? "?" + q : "");
+  return `<div class="fullbar ${on ? "on" : ""}"><span>${on ? `<b>${esc(f[1])}</b> · everything the page had before` : `<b>${esc(f[1])}:</b> ${esc(f[2])}`}</span><a class="btn sm ${on ? "" : "dark"}" href="${href}">${on ? "Back to the new page" : "Open it"}</a></div>`; };
 export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen; if(!["lesson", "board"].includes(r.screen)) engine.stop();
   $("#side").innerHTML = side(); $("#top").innerHTML = `<button class="btn sm ghost" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 18)}</button><b>${esc((ITEMS.find(x => x[0] === r.screen) || [])[1] || "Crafticulum")}</b>`;
   $("#side").classList.remove("on");
   let fab = $("#crFab"); const showFab = roomOk("crafti") && !["crafti", "board", "today"].includes(r.screen);
   if(showFab && !fab){ document.body.insertAdjacentHTML("beforeend", `<a href="#crafti" class="cr-fab" id="crFab" aria-label="Chat with Crafti" title="Chat with Crafti">${craftiSvg(58, true)}</a>`); } else if(!showFab && fab) fab.remove();
-  try{ const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = html; if(mod.after) mod.after(r); }
+  try{ if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
+    else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) mod.after(r); } }
   catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
   document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }
 

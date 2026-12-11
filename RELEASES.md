@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.36 Everything from before is back
+Full versions of Start, week, Second Marker, reports, team, markbook, learners, timetable and lesson tools, opened from a bar on each page.
+
 ## 2.35 Planning as it was, library filters, assignments when building, and timetable groups linked to class lists
 Classic planning page inside the app, library filters, assignment picker on Build, timetable group to class list links.
 
