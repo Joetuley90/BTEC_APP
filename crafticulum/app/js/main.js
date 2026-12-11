@@ -1,35 +1,35 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=223";
-import * as today from "./today.js?v=223";
-import * as registers from "./registers.js?v=223";
-import * as timetable from "./timetable.js?v=223";
-import * as learners from "./learners.js?v=223";
-import * as marking from "./marking.js?v=223";
-import * as week from "./week.js?v=223";
-import * as build from "./build.js?v=223";
-import * as lesson from "./lesson.js?v=223";
-import * as board from "./board.js?v=223";
-import * as library from "./library.js?v=223";
-import * as tools from "./tools.js?v=223";
-import * as markbook from "./markbook.js?v=223";
-import * as results from "./results.js?v=223";
-import * as flags from "./flags.js?v=223";
-import * as reports from "./reports.js?v=223";
-import * as settings from "./settings.js?v=223";
-import * as team from "./team.js?v=223";
-import * as admin from "./admin.js?v=223";
-import * as billing from "./billing.js?v=223";
-import * as connections from "./connections.js?v=223";
-import * as vt from "./vt.js?v=223";
-import * as subjectsui from "./subjectsui.js?v=223";
-import * as ttedit from "./ttedit.js?v=223";
-import * as crafti from "./crafti.js?v=223";
-import * as handin from "./handin.js?v=223";
-import * as approve from "./approve.js?v=223";
-import * as roadmap from "./roadmap.js?v=223";
-import * as people from "./people.js?v=223";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=224";
+import * as today from "./today.js?v=224";
+import * as registers from "./registers.js?v=224";
+import * as timetable from "./timetable.js?v=224";
+import * as learners from "./learners.js?v=224";
+import * as marking from "./marking.js?v=224";
+import * as week from "./week.js?v=224";
+import * as build from "./build.js?v=224";
+import * as lesson from "./lesson.js?v=224";
+import * as board from "./board.js?v=224";
+import * as library from "./library.js?v=224";
+import * as tools from "./tools.js?v=224";
+import * as markbook from "./markbook.js?v=224";
+import * as results from "./results.js?v=224";
+import * as flags from "./flags.js?v=224";
+import * as reports from "./reports.js?v=224";
+import * as settings from "./settings.js?v=224";
+import * as team from "./team.js?v=224";
+import * as admin from "./admin.js?v=224";
+import * as billing from "./billing.js?v=224";
+import * as connections from "./connections.js?v=224";
+import * as vt from "./vt.js?v=224";
+import * as subjectsui from "./subjectsui.js?v=224";
+import * as ttedit from "./ttedit.js?v=224";
+import * as crafti from "./crafti.js?v=224";
+import * as handin from "./handin.js?v=224";
+import * as approve from "./approve.js?v=224";
+import * as roadmap from "./roadmap.js?v=224";
+import * as people from "./people.js?v=224";
 
-export const VERSION = "2.23";
+export const VERSION = "2.24";
 const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
@@ -55,7 +55,7 @@ function side(){
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Search learners" aria-label="Find a learner or group" autocomplete="off"></label>
   <nav class="nav" aria-label="Main">${NAV.filter(n => !Array.isArray(n) || ((n[0] !== "marking" || mk) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]))).map(n => Array.isArray(n) ? item(n) : `<h2>${n}</h2>`).join("")}
     </nav>
-  <div class="side-foot"><div class="me"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></div>
+  <div class="side-foot"><a class="me" href="#people/me" title="My profile" aria-label="My profile: ${esc(m.name || m.email || "")}"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></a>
     <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a>
     <div class="made">Version ${VERSION} · Created by <a href="https://nlb.visualize.agency" target="_blank" rel="noopener">Next Level Labs</a></div></div>`;
 }

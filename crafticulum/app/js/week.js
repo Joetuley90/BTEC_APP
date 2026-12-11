@@ -1,7 +1,7 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=223";
-import {subjects} from "./subjects.js?v=223";
-import {go} from "./main.js?v=223";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=224";
+import {subjects} from "./subjects.js?v=224";
+import {go} from "./main.js?v=224";
 export const autoRefresh = true;
 
 export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = myBits(), out = [];

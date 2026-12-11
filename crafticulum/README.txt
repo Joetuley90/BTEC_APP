@@ -3357,4 +3357,7 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Admin, Site keys: each group is a block that opens and closes, labelled All set, 2 of 3 set or Not set up. One Save button for them all.
 - Includes 2.22 (Updates in Admin). Upload this zip by hand once; after that Admin, Updates does it.
 
+2.24 - YOUR NAME OPENS YOUR PROFILE
+- Pressing your name and photo at the bottom of the menu opens My profile.
+
 NO CHANGES TO config.php

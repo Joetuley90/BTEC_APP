@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.24 Your name opens your profile
+The name block in the side menu links to My profile.
+
 ## 2.23 Site keys fold away
 Admin site keys as collapsible groups with a set/not set label.
 

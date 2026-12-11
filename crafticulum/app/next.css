@@ -435,3 +435,6 @@ h1,h2,h3,.eh{letter-spacing:-0.02em!important}
 .kgrp[open] .chev{transform:rotate(-135deg);margin-bottom:-2px}
 .kgrp summary:hover b{color:var(--coral)}
 .kgrp>.pform{padding:2px 2px 16px}
+
+/* 2.24: your name in the menu opens My profile */
+a.me{text-decoration:none;color:var(--muted)}a.me:hover{background:var(--row);color:var(--muted)}a.me:hover b{color:var(--coral)}

@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [224, "Your name opens your profile", "Press your name at the bottom of the menu to open My profile."],
   [223, "Site keys fold away", "In Admin, each group of site keys (Crafticulum AI, Google, Microsoft, email and so on) is a block that opens and closes, with a label saying whether it's set up."],
   [222, "Updates are in Admin", "Super admins can check for updates, update, switch automatic updates on and go back a version from Admin, Updates, in the app."],
   [221, "One app, at /app", "The new app is now the only app, at /app. The classic app is retired: signing in, registering, invites and password resets still happen on the sign-in page, then you go straight in. The department drop-down is back under the logo, and Build a lesson works without a group and without picking criteria (Crafticulum AI picks the right ones)."],
