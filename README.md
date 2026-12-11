@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-
-- `crafticulum/`: every file of the current release (2.02, 9 Dec 2026: Stuck Loading fixed for good: shared PHP code now loads from files named by their contents, so a server can't run an old copy). Upload the contents of this folder over the live site, including `.htaccess`. What changed in each release, and which files, is in `RELEASES.md`.
+- `crafticulum/`: every file of the current release (2.03, 11 Dec 2026: Trying out a new look: a Paper look from design.md that super admins can switch on in Display, on their own device only). Upload the contents of this folder over the live site, including `.htaccess`.
+- `crafticulum-v2.03.zip` and `crafticulum-release.zip`: the same files as one zip (4,568,944 bytes).
 - `crafticulum-v2.02.zip` and `crafticulum-release.zip`: the same files as one zip (4,569,944 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.

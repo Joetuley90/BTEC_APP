@@ -3131,4 +3131,14 @@ VERSION 2.02: THE STUCK LOADING SCREEN, PROPERLY FIXED
   them. auth-lib.php, sec-lib.php and push-lib.php are still in the zip
   but nothing loads them any more.
 
+VERSION 2.03: TRYING OUT A NEW LOOK (PAPER)
+- A new look from design.md: paper and ink, hard borders, sticker
+  shadows, pixel headings. It's a new file, look-paper.css, that only
+  switches on when you choose it.
+- Super admins get a "Look" choice in Display (and "Switch to the Paper
+  look" in search). It's kept on that device only. Everyone else still
+  sees Classic and can't see the switch.
+- Classic puts everything back exactly as it was. For the whole site,
+  Admin, Updates still has "go back to the last version".
+
 NO CHANGES TO config.php

@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [203, "Trying out a new look", "Super admins can try the new Paper look from Display. It's only on their own device, and Classic puts everything back."],
   [202, "The stuck Loading screen, properly fixed", "The shared server files now get a new name whenever they change, so a server can never run an old remembered copy of them again."],
   [201, "Faster, steadier sign-in after an update", "Fixes the stuck Loading screen after an update, where the server kept running an old copy of a file. First sign-in on a new device is quicker too."],
   [200, "The Marked folder has the learner's ID", "Marked work saved back to a learner's Drive folder now goes in Marked (their ID), so two learners in one folder never share a Marked folder."],
@@ -16596,3 +16597,23 @@ document.addEventListener("click", e => {
 (async()=>{ try{ sampleFn = STANDALONE ? serverSample : (await window.claude?.use?.("sample") ?? null); }catch{ sampleFn=null; }
   if(!sampleFn){ $("#status").textContent = "Open this page in Crafticulum AI to build new lessons. The board view works anywhere."; } })();
 }
+
+/* ===== 2.03: the paper look, from design.md. A choice in Display, Classic or Paper, for super admins while it's being tried.
+   Kept on this device only (localStorage cc_look), so nobody else sees it and Classic puts everything back exactly as it was. ===== */
+const PP_FONTS = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&family=Silkscreen&display=swap";
+const ppOn = () => document.documentElement.getAttribute("data-look") === "paper";
+const ppCan = () => typeof me !== "undefined" && me && me.role === "superadmin";
+function ppFonts(){ if(document.getElementById("ppFonts")) return; const l = document.createElement("link"); l.rel = "stylesheet"; l.id = "ppFonts"; l.href = PP_FONTS; document.head.appendChild(l); }
+function ppLight(){ const r = document.documentElement; if(ppOn() && r.getAttribute("data-bs-theme") !== "light") r.setAttribute("data-bs-theme", "light"); }
+function ppSet(on){ try{ on ? localStorage.setItem("cc_look", "paper") : localStorage.removeItem("cc_look"); }catch{}
+  const r = document.documentElement; if(on){ ppFonts(); r.setAttribute("data-look", "paper"); ppLight(); } else { r.removeAttribute("data-look"); try{ syncBsTheme(); }catch{} }
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", on ? "#F4EFE4" : "#4f46e5"); ppRow(); }
+function ppRow(){ const p = document.getElementById("dispPanel"), host = p && p.querySelector(".card-body"); if(!host) return; let row = document.getElementById("ppRow");
+  if(!ppCan()){ if(row) row.remove(); return; }
+  if(!row){ const after = document.getElementById("dTheme"); (after ? after.parentElement : host.firstElementChild).insertAdjacentHTML("afterend", `<div id="ppRow"><div class="form-label small fw-semibold">Look <span class="badge text-bg-warning ms-1">Trying out</span></div><div class="btn-group btn-group-sm w-100" role="group" aria-label="Look"><button type="button" class="btn btn-outline-primary" data-pp="classic">Classic</button><button type="button" class="btn btn-outline-primary" data-pp="paper">Paper</button></div><div class="form-text">Only on this device, and only super admins can see this switch.</div></div>`); row = document.getElementById("ppRow"); }
+  row.querySelectorAll("[data-pp]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.pp === "paper") === ppOn()))); }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pp]"); if(b) ppSet(b.dataset.pp === "paper"); });
+new MutationObserver(ppLight).observe(document.documentElement, {attributes: true, attributeFilter: ["data-bs-theme"]});
+{ const p = document.getElementById("dispPanel"); if(p) new MutationObserver(() => { if(!p.hidden) ppRow(); }).observe(p, {attributes: true, attributeFilter: ["hidden"]}); }
+ppLight(); if(ppOn()) ppSet(true);
+if(typeof cmdItems === "function"){ const _ci203 = cmdItems; cmdItems = function(){ const r = _ci203.apply(this, arguments); try{ if(ppCan() && Array.isArray(r)) r.push({g: "Pages", t: ppOn() ? "Switch to the Classic look" : "Switch to the Paper look", s: "Try the new design on this device. Switch back any time.", k: "", run: () => ppSet(!ppOn())}); }catch{} return r; }; }

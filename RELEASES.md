@@ -3,6 +3,19 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.03 · 11 December 2026
+
+**Trying out a new look**
+
+The Paper look from design.md, as a switch, so it can be tried and put back.
+
+- New file `look-paper.css`. It only applies when the page has `data-look="paper"`, so Classic is untouched (checked pixel for pixel).
+- Display has a new **Look** choice, Classic or Paper, for super admins only. It's kept on that device (localStorage `cc_look`). Search has "Switch to the Paper look" too.
+- Paper: paper and ink colours, 2px ink borders, hard offset shadows, square corners, mustard for the active menu item and tabs, tomato for main buttons, Atkinson Hyperlegible for text, Pixelify Sans for big headings, Silkscreen for small labels. Every purple gradient becomes flat tomato. It always shows light.
+- The version before this is tagged `v2.02` on GitHub, and Admin, Updates still has "go back to the last version".
+
+Files: app.html, app.js, sw.js, version.json, README.txt, look-paper.css (new).
+
 ## 2.02 · 9 December 2026
 
 **The stuck Loading screen, properly fixed**
