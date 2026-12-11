@@ -3384,4 +3384,9 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - The menu: Today, This week, Timetable and Registers at the top, then sections that fold away (Teaching; Tracking, with Second Marker; Department; Institution), then Roadmap and Settings at the foot. The section you're in always opens; the others remember how you left them on this device. A folded section shows a count when something needs you.
 - More settings is renamed Institution settings, and sits in the Institution section with Admin, Billing and Connections.
 
+2.30 - SECOND MARKER SETTINGS MOVED, AND FASTER SETTINGS
+- Second Marker's settings are the first tab of Institution settings (Admin has a link to them).
+- Institution settings loads once, in the background, a couple of seconds after the app opens (for heads of department, managers and super admins). Opening it and switching tabs is then instant (about a tenth of a second), instead of loading the page again for each tab.
+- A lesson's downloads get ready in the background while you look at the lesson.
+
 NO CHANGES TO config.php

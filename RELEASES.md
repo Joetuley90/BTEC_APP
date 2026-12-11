@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.30 Second Marker settings moved, and faster settings
+Second Marker tab in Institution settings; one persistent background panel (tab switch ~0.1s); lesson engine preloads.
+
 ## 2.29 A tidier menu, and Institution settings
 Folding menu sections (Teaching, Tracking, Department, Institution), Roadmap and Settings at the foot; More settings renamed Institution settings.
 

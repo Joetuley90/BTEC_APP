@@ -1,7 +1,7 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=229";
-import {go} from "./main.js?v=229";
-import * as eng from "./engine.js?v=229";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=230";
+import {go} from "./main.js?v=230";
+import * as eng from "./engine.js?v=230";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};
@@ -102,6 +102,7 @@ export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; 
   </div></article>`;
 }
 export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = $("#main"), it = lessonById(r.id); if(!it) return;
+  setTimeout(() => { if(location.hash.startsWith("#lesson/") && !r.q.get("edit")) eng.prepare(it.id).catch(() => {}); }, 1200);   // the downloads are ready before you ask
   main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh]"); if(!b) return; b.closest("details")?.removeAttribute("open");
     if(b.dataset.dl) return download(it.id, b.dataset.dl); if(b.dataset.sh === "live") return go("board", it.id, {live: 1}); openShare(it.id, b.dataset.sh); });
   main.onclick = async e => { const b = e.target.closest("button[data-st]"); if(!b) return; const L = it.get(); L.meta = L.meta || {}; L.meta.status = b.dataset.st === "draft" ? "draft" : "";

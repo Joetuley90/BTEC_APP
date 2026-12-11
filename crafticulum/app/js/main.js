@@ -1,37 +1,37 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=229";
-import * as today from "./today.js?v=229";
-import * as registers from "./registers.js?v=229";
-import * as timetable from "./timetable.js?v=229";
-import * as learners from "./learners.js?v=229";
-import * as marking from "./marking.js?v=229";
-import * as week from "./week.js?v=229";
-import * as build from "./build.js?v=229";
-import * as lesson from "./lesson.js?v=229";
-import * as board from "./board.js?v=229";
-import * as library from "./library.js?v=229";
-import * as tools from "./tools.js?v=229";
-import * as markbook from "./markbook.js?v=229";
-import * as results from "./results.js?v=229";
-import * as flags from "./flags.js?v=229";
-import * as reports from "./reports.js?v=229";
-import * as settings from "./settings.js?v=229";
-import * as team from "./team.js?v=229";
-import * as admin from "./admin.js?v=229";
-import * as billing from "./billing.js?v=229";
-import * as connections from "./connections.js?v=229";
-import * as vt from "./vt.js?v=229";
-import * as subjectsui from "./subjectsui.js?v=229";
-import * as ttedit from "./ttedit.js?v=229";
-import * as crafti from "./crafti.js?v=229";
-import * as handin from "./handin.js?v=229";
-import * as approve from "./approve.js?v=229";
-import * as roadmap from "./roadmap.js?v=229";
-import * as people from "./people.js?v=229";
-import * as engine from "./engine.js?v=229";
-import * as manage from "./manage.js?v=229";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead} from "./core.js?v=230";
+import * as today from "./today.js?v=230";
+import * as registers from "./registers.js?v=230";
+import * as timetable from "./timetable.js?v=230";
+import * as learners from "./learners.js?v=230";
+import * as marking from "./marking.js?v=230";
+import * as week from "./week.js?v=230";
+import * as build from "./build.js?v=230";
+import * as lesson from "./lesson.js?v=230";
+import * as board from "./board.js?v=230";
+import * as library from "./library.js?v=230";
+import * as tools from "./tools.js?v=230";
+import * as markbook from "./markbook.js?v=230";
+import * as results from "./results.js?v=230";
+import * as flags from "./flags.js?v=230";
+import * as reports from "./reports.js?v=230";
+import * as settings from "./settings.js?v=230";
+import * as team from "./team.js?v=230";
+import * as admin from "./admin.js?v=230";
+import * as billing from "./billing.js?v=230";
+import * as connections from "./connections.js?v=230";
+import * as vt from "./vt.js?v=230";
+import * as subjectsui from "./subjectsui.js?v=230";
+import * as ttedit from "./ttedit.js?v=230";
+import * as crafti from "./crafti.js?v=230";
+import * as handin from "./handin.js?v=230";
+import * as approve from "./approve.js?v=230";
+import * as roadmap from "./roadmap.js?v=230";
+import * as people from "./people.js?v=230";
+import * as engine from "./engine.js?v=230";
+import * as manage from "./manage.js?v=230";
 
-export const VERSION = "2.29";
+export const VERSION = "2.30";
 const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -108,5 +108,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   try{ localStorage.removeItem("cc_app"); }catch{}
   try{ await loadAll(); }catch(e){ toast("Couldn't load everything. Some screens may be empty.", true); }
   draw();
+  /* Institution settings loads quietly in the background, so it opens straight away when you go to it */
+  if(isLead()) setTimeout(() => { try{ manage.preload(); }catch{} }, 2500);
   store("deptsubjects").then(j => { S.depts = Array.isArray(j.depts) ? j.depts.map(d => ({id: d.id, name: d.name, mine: !!d.mine})) : []; if(S.depts.length > 1) $("#side").innerHTML = side(); }).catch(() => {});
 })();

@@ -1,9 +1,12 @@
-/* Institution settings: the parts of the old Settings the app hasn't rebuilt on its own pages yet, shown here in the app's look.
-   Each tab is a panel of those settings (app.html?tool=settings), so they work exactly as before. */
-import {S, $, esc, icon, isLead, isSuper} from "./core.js?v=229";
-import {go} from "./main.js?v=229";
+/* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
+   Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
+   only changes which parts it shows, so it's instant after the first time. */
+import {S, $, esc, icon, isLead, isSuper} from "./core.js?v=230";
+import {go} from "./main.js?v=230";
+import {markerHtml, markerEvent} from "./admin.js?v=230";
 
 const TABS = [
+  ["marker", "Second Marker", "How Second Marker checks work in your department.", null, "lead"],
   ["docs", "Documents", "Your institution's lesson plan form and PowerPoint template, used by every download.", ["stTpl"], "lead"],
   ["inst", "Institution", "Requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates and your institution's data.", ["stInstLink", "stAnon", "stHouse", "stAsg", "stInstData", "stRefer"], "lead"],
   ["people", "People", "Add several people at once, every account on the site, institutions and merging.", ["stBulk", "stAllUsers", "stColleges", "stMerge"], "lead"],
@@ -12,19 +15,33 @@ const TABS = [
   ["data", "Data", "Backups, automatic backups and how long students' details are kept.", ["stData", "stAuto", "stPriv"], "lead"],
   ["site", "Site", "The whole site: overview, messages, errors, status page, uptime, invoices and the institution directory.", ["stOverview", "stInbox", "stErrors", "stStatus", "stMonitor", "stInvoices", "stPayInv", "stInst"], "super"]];
 const tabsFor = () => TABS.filter(t => t[4] === "super" ? isSuper() : isLead());
-let empty = {};
-export function render(r){ const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
-  const cur = ts.find(t => t[0] === r.id) || ts[0];
-  return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
-  <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(cur[1])}</span><span class="prop">${esc(cur[2])}</span></div></div></div>
-  <div class="mtabs" role="tablist">${ts.map(t => `<a href="#manage/${t[0]}" role="tab" aria-selected="${t === cur}" class="${t === cur ? "on" : ""}">${esc(t[1])}</a>`).join("")}</div>
-  <div class="mpanel"><div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><iframe id="mFrame" title="${esc(cur[1])}" src="../app.html?tool=settings&secs=${encodeURIComponent(cur[3].join(","))}" style="height:200px"></iframe>
-  <div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div></div>`; }
-function onMsg(e){ if(e.origin !== location.origin || !e.data || !e.data.ccPanel) return; const f = $("#mFrame"); if(!f || e.source !== f.contentWindow) return; const d = e.data;
-  if(d.ccPanel === "h"){ f.style.height = Math.max(160, d.h + 4) + "px"; }
-  else if(d.ccPanel === "secs"){ $("#mLoad")?.remove(); const none = !d.present.length; f.hidden = none; const m = $("#mEmpty"); if(m) m.hidden = !none; }
+const ALL = () => tabsFor().flatMap(t => t[3] || []);
+
+/* the panel: one iframe on the page itself, laid over the slot in the page, and moved out of sight when you're elsewhere */
+let F = null, ready = false, H = 0, cur = null, shown = null, present = null;
+function frame(){ if(F) return F; F = document.createElement("iframe"); F.className = "mframe"; F.title = "Institution settings"; F.tabIndex = -1;
+  F.src = "../app.html?tool=settings&secs=" + encodeURIComponent(ALL().join(",")) + "&show="; document.body.appendChild(F); hide(); return F; }
+export function preload(){ if(isLead()) frame(); }
+function hide(){ if(!F) return; F.style.cssText = "position:absolute;left:-10000px;top:0;width:900px;height:200px;visibility:hidden"; F.setAttribute("aria-hidden", "true"); }
+function place(){ const slot = $("#mSlot"); if(!F || !slot || !cur || !cur[3]) return hide(); const r = slot.getBoundingClientRect();
+  F.style.cssText = `position:absolute;left:${r.left + scrollX}px;top:${r.top + scrollY}px;width:${r.width}px;height:${Math.max(H, 120)}px;border:0;z-index:5;background:transparent;visibility:${ready && present && present.length ? "visible" : "hidden"}`; F.removeAttribute("aria-hidden"); }
+function show(t){ cur = t; present = null; frame(); if(!t[3]){ hide(); return; } if(ready){ shown = t[3]; F.contentWindow.postMessage({ccPanelShow: t[3]}, location.origin); } place(); }
+window.addEventListener("message", e => { if(e.origin !== location.origin || !e.data || !e.data.ccPanel || !F || e.source !== F.contentWindow) return; const d = e.data;
+  if(d.ccPanel === "secs"){ if(!ready){ ready = true; if(cur && cur[3]){ shown = cur[3]; F.contentWindow.postMessage({ccPanelShow: cur[3]}, location.origin); } return; }
+    if(!cur || !cur[3] || String(d.showing) !== String(cur[3])) return; present = d.present; const l = $("#mLoad"), m = $("#mEmpty"); if(l) l.hidden = true; if(m) m.hidden = present.length > 0; place(); }
+  else if(d.ccPanel === "h"){ H = d.h; const slot = $("#mSlot"); if(slot && cur && cur[3]) slot.style.height = Math.max(H, 120) + "px"; place(); }
   else if(d.ccPanel === "switched"){ location.hash = "#today"; location.reload(); }
   else if(d.ccPanel === "go"){ const map = {home: "today", week: "week", lesson: "library", seq: "week", results: "results", marker: "marking", tools: "tools", assistant: "crafti", library: "library", learners: "learners", roadmap: "roadmap", team: "team", timetable: "timetable", markbook: "markbook", register: "registers"}; go(map[d.view] || "today"); }
-  else if(d.ccPanel === "fail"){ $("#mLoad") && ($("#mLoad").textContent = "This couldn't be opened. Reload and try again."); } }
-export function after(){ window.removeEventListener("message", onMsg); window.addEventListener("message", onMsg); }
-export function leave(){ window.removeEventListener("message", onMsg); }
+  else if(d.ccPanel === "fail"){ const l = $("#mLoad"); if(l) l.textContent = "This couldn't be opened. Reload and try again."; } });
+window.addEventListener("resize", () => { if(location.hash.startsWith("#manage")) place(); });
+
+export function render(r){ const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
+  const t = ts.find(x => x[0] === r.id) || ts[0];
+  return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
+  <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(t[1])}</span><span class="prop">${esc(t[2])}</span></div></div></div>
+  <div class="mtabs" role="tablist">${ts.map(x => `<a href="#manage/${x[0]}" role="tab" aria-selected="${x === t}" class="${x === t ? "on" : ""}">${esc(x[1])}</a>`).join("")}</div>
+  ${t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : markerHtml()}`; }
+export function after(r){ const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return; show(t);
+  if(!t[3]){ const main = $("#main"); main.onchange = e => markerEvent(e); main.onclick = e => markerEvent(e); main.onsubmit = e => markerEvent(e); }
+  else { const main = $("#main"); main.onchange = main.onclick = main.onsubmit = null; } }
+export function leave(){ cur = null; hide(); }

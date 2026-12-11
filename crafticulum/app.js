@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [230, "Second Marker settings moved, and faster settings", "Second Marker's settings are now the first tab in Institution settings. Institution settings loads in the background as soon as you open the app, so it opens straight away, and switching tabs is instant. A lesson's downloads get ready while you look at it, so they start sooner."],
   [229, "A tidier menu, and Institution settings", "The menu is in sections that fold away: Teaching, Tracking, Department and Institution, with Roadmap and Settings at the foot. A folded section shows a count if something needs you, and it remembers which you keep open. More settings is now called Institution settings."],
   [228, "More settings, all in the app", "Everything else from the old Settings is in the app under More settings, in the new look: your institution's documents (lesson plan form and PowerPoint template), requests to join, house rules for Crafticulum AI, anonymous learners, assignment dates, adding several people at once, institutions, integrations, usage and cost, activity, backups, student data, and for super admins the site overview, messages, error log, status page, uptime monitor, invoices and the institution directory. Install as an app is in Settings, How it looks."],
   [227, "A new front page and sign-in page", "The front page is redesigned: a bold headline with the lesson outputs floating beside it, a Build it box, what it's built for, colour tiles for everything a lesson needs, and a dark section for registers, markbooks and Second Marker. The sign-in and register page has the same look: a dark panel with coral and yellow circles and a clean white card."],
@@ -16775,18 +16776,23 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
 /* ===== 2.28: the app shows some of the old Settings inside its own pages: app.html?tool=settings&secs=stTpl,stUsage
    Only the parts asked for are shown, in the app's look (settings-art.css), and the panel grows to fit ===== */
 (function(){ const q = new URLSearchParams(location.search); if(q.get("tool") !== "settings") return;
-  const want = (q.get("secs") || "").split(",").map(x => x.trim()).filter(x => /^st[A-Za-z]+$/.test(x)); if(!want.length) return;
+  let want = (q.get("secs") || "").split(",").map(x => x.trim()).filter(x => /^st[A-Za-z]+$/.test(x)); if(!want.length) return;
   document.documentElement.classList.add("cc-tool", "cc-panel");
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=1"; document.head.appendChild(l);
   const st = document.createElement("style"); st.textContent = `html.cc-panel .side,html.cc-panel .topbar,html.cc-panel #ccNewPill,html.cc-panel #saBar,html.cc-panel #cfRoot,html.cc-panel .skip-link,html.cc-panel #wnBox,html.cc-panel .mob-nav,html.cc-panel .bottom-nav{display:none!important}
-    html.cc-panel #out>.hero,html.cc-panel #out>nav.st-jump,html.cc-panel #out .st-sec,html.cc-panel #stLegal,html.cc-panel #out>p,html.cc-panel #out>footer,html.cc-panel #out .made-by{display:none!important}${want.map(id => `html.cc-panel #out #${id}`).join(",")}{display:block!important}`; document.head.appendChild(st);
+    html.cc-panel #out>.hero,html.cc-panel #out>nav.st-jump,html.cc-panel #out .st-sec,html.cc-panel #stLegal,html.cc-panel #out>p,html.cc-panel #out>footer,html.cc-panel #out .made-by{display:none!important}`; document.head.appendChild(st);
+  /* which parts show: the app can change it without reloading this page, so switching tabs is instant */
+  const vis = document.createElement("style"); document.head.appendChild(vis); let showing = want;
+  const showSet = list => { showing = list; vis.textContent = list.length ? list.map(id => `html.cc-panel #out #${id}`).join(",") + "{display:block!important}" : ""; };
+  showSet((q.get("show") || "").split(",").filter(x => /^st[A-Za-z]+$/.test(x)).length ? (q.get("show") || "").split(",").filter(x => /^st[A-Za-z]+$/.test(x)) : want);
+  window.addEventListener("message", e => { if(e.origin !== location.origin || !e.data || !Array.isArray(e.data.ccPanelShow)) return; showSet(e.data.ccPanelShow.filter(x => /^st[A-Za-z]+$/.test(x))); lastH = 0; setTimeout(() => { report(); sendH(); }, 30); });
   try{ stTab = "all"; }catch{}
   const O = location.origin, post = o => { try{ parent.postMessage(o, O); }catch{} };
   let n = 0; const t = setInterval(() => { if(++n > 200){ clearInterval(t); post({ccPanel: "fail"}); return; }
     if(typeof me === "undefined" || !me || !me.email || typeof renderSettings !== "function") return; clearInterval(t);
     try{ stTab = "all"; if(typeof view !== "undefined" && view !== "settings") setView("settings"); else renderSettings(); }catch(e){ console.error(e); }
-    setTimeout(report, 600); }, 250);
-  const report = () => { const present = want.filter(id => { const el = document.getElementById(id); return el && el.offsetHeight > 0; }); post({ccPanel: "secs", present}); };
+    setTimeout(report, 60); setTimeout(report, 700); }, 120);
+  const report = () => { const present = showing.filter(id => { const el = document.getElementById(id); return el && el.offsetHeight > 0; }); post({ccPanel: "secs", present, showing}); };
   const hNow = () => { let b = 0; document.querySelectorAll("#out .st-sec").forEach(el => { if(el.offsetHeight) b = Math.max(b, el.getBoundingClientRect().bottom + window.scrollY); }); const open = document.querySelector(".modal.show,.offcanvas.show,#shareModal:not([hidden])"); return Math.ceil(open ? Math.max(b, 700) : b) + 8; };
   let lastH = 0; const sendH = () => { const h = hNow(); if(Math.abs(h - lastH) > 2){ lastH = h; post({ccPanel: "h", h}); } };
   new ResizeObserver(sendH).observe(document.body); setInterval(sendH, 800);

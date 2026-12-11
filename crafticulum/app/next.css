@@ -471,3 +471,4 @@ iframe.engine{position:fixed;left:-10000px;top:0;width:1200px;height:800px;borde
 .ngrp .chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px;transition:transform .15s}
 .ngrp:not([open]) .chev{transform:rotate(-45deg);margin-bottom:0}
 .nfoot{margin-top:10px;padding-top:8px;border-top:1px solid var(--row)}
+.mframe{border:0}
