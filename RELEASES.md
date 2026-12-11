@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.13 · 11 December 2026
+
+**Everyone starts in the new app (stage five, the switch over)**
+
+Classic app.js: the redirect from 2.11 now applies to every signed-in person who isn't a demo account (still only on /app, /app.html or /, with no # or ?, and not when this device chose classic). A fixed "Open the new app" button on the classic app sets `cc_app = "next"` and goes back. New app main.js: menu items follow the person's rooms (timetable, tools, library, learners). Module imports ?v=213.
+
+Files: app.js, app.html, sw.js, version.json, README.txt, next/ (index.html, js/*).
+
 ## 2.12 · 11 December 2026
 
 **The new app, stage four (running it)**

@@ -3277,4 +3277,14 @@ VERSION 2.12: THE NEW APP, STAGE FOUR
   admins to the new app.
 - Upload the whole next folder again, plus app.js, app.html and sw.js.
 
+VERSION 2.13: EVERYONE STARTS IN THE NEW APP
+- Crafticulum now opens in the new app for everyone (not just super
+  admins). Demo accounts stay on the classic app.
+- "Back to the classic app" in the new app's menu still takes you back,
+  and that device stays there until you press "Open the new app", a
+  button in the bottom corner of the classic app.
+- The new app's menu hides parts your institution has switched off for
+  your role (AI Tools, the library, learners, timetables).
+- Upload app.js, app.html, sw.js and the whole next folder.
+
 NO CHANGES TO config.php

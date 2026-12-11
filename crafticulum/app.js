@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [213, "Everyone starts in the new app", "Crafticulum now opens in the new app for everyone. Back to the classic app in its menu takes you back, and Open the new app in the corner of the classic app returns you."],
   [212, "The new app, stage four", "Running it in the new app: Settings (your details, bigger text, an easier reading font, teaching defaults, notifications), Team (roles, who can edit lessons and use Second Marker, invites and requests to join), Admin (the institution, departments, which parts are open to whom, Second Marker, signing in), Billing and Connections."],
   [211, "Super admins start in the new app", "Super admins now open straight into the new app. Back to the classic app in its menu takes you back here, and this device remembers that until you choose Try the new app again."],
   [210, "The new app, stage three", "Tracking in the new app: a Markbook with a solid colour for every criterion and a grade so far, Results for each group (criteria, grades, attendance by week), Flags for learners who need a look (raised from registers and the markbook, moved along as you deal with them) and Reports (attendance, progress, and a department overview with numbers only)."],
@@ -16714,4 +16715,11 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
    into a particular part of this app (with an address after #) is never sent on ===== */
 (function(){ let c = ""; try{ c = localStorage.getItem("cc_app") || ""; }catch{} if(c === "classic" || location.hash || location.search || !/\/(app(\.html)?)?$/.test(location.pathname)) return; let n = 0;
   const t = setInterval(() => { if(++n > 60) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email) return; clearInterval(t);
-    if(me.role === "superadmin" && !location.hash) location.replace(new URL("next/", location.href.replace(/[^/]*$/, "")).href); }, 250); })();
+    if(!me.demo && !location.hash) location.replace(new URL("next/", location.href.replace(/[^/]*$/, "")).href); }, 250); })();
+
+/* ===== 2.13: everyone starts in the new app. On the classic app, a pill in the corner takes you back to it ===== */
+(function(){ let n = 0; const t = setInterval(() => { if(++n > 120) return clearInterval(t); if(typeof me === "undefined" || !me || !me.email || me.demo) return; clearInterval(t);
+  if(document.getElementById("ccNewPill")) return; const a = document.createElement("a"); a.id = "ccNewPill"; a.href = new URL("next/", location.href.replace(/[^/]*$/, "")).href; a.textContent = "Open the new app";
+  a.setAttribute("style", "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1040;background:#D4461E;color:#fff;font-weight:800;border-radius:99px;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.2);text-decoration:none;font-size:15px");
+  if(window.matchMedia("(max-width: 991px)").matches) a.style.bottom = "calc(84px + env(safe-area-inset-bottom))";
+  a.addEventListener("click", () => { try{ localStorage.setItem("cc_app", "next"); }catch{} }); document.body.appendChild(a); }, 250); })();

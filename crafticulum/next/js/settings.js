@@ -1,6 +1,6 @@
 /* Settings, just for you: your details, how the app looks on this device, teaching defaults, notifications, and signing in. */
-import {S, $, esc, icon, ini, auth, toast, myBits, saveBits} from "./core.js?v=212";
-import {go} from "./main.js?v=212";
+import {S, $, esc, icon, ini, auth, toast, myBits, saveBits} from "./core.js?v=213";
+import {go} from "./main.js?v=213";
 
 const TABS = [["you", "You"], ["look", "How it looks"], ["teaching", "Teaching"], ["tell", "Notifications"], ["security", "Signing in"]];
 const PUSH = [["builds", "A lesson or resource has finished being made"], ["review", "Lessons waiting for you to approve"], ["people", "Someone asks to join your department"], ["dates", "Hand-in dates coming up"], ["plan", "Planning reminders"]];
