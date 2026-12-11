@@ -1,6 +1,6 @@
 /* Hand-in links: a link learners use to hand in work, no account needed. Files are kept for a set number of days. */
-import {S, $, esc, icon, toast, isLead, auth, classes, nice, today} from "./core.js?v=217";
-import {go} from "./main.js?v=217";
+import {S, $, esc, icon, toast, isLead, auth, classes, nice, today} from "./core.js?v=218";
+import {go} from "./main.js?v=218";
 
 let L = null, err = "", days = 30;
 const call = async (a, body) => { const r = await fetch("../handin.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); const j = await r.json().catch(() => ({})); if(!r.ok){ const e = new Error(j.error || "handin"); e.code = j.error; e.status = r.status; throw e; } return j; };

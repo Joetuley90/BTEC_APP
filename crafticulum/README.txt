@@ -3326,4 +3326,9 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 2.17 - A NEW HEADING FONT
 - The new app's headings, buttons and menu use Bricolage Grotesque in place of Fredoka. Body text is still Nunito at 16px.
 
+2.18 - THE ORIGINAL LOGO, LEXEND, AND A NEW FRONT PAGE
+- The new app shows the original indigo page-C logo again, with the two-tone crafticulum wordmark.
+- Headings in the new app use Lexend in place of Bricolage Grotesque.
+- The front page (index.html) has the new app's look, from a new file, home-art.css: a dark hero card with coral and yellow circles, colour tiles for the steps and free tools, Nunito body text and Lexend headings. The other public pages are unchanged.
+
 NO CHANGES TO config.php

@@ -1,9 +1,9 @@
 /* Reports, Notion style: pick one, and it's a page ready to print or download as Word. The department overview is numbers only. */
-import {S, $, esc, icon, classes, stats, isLead, store, live, groupOf, gradeFrom, GRADE_COL, toast, nice, today} from "./core.js?v=217";
-import {unitOf} from "./subjects.js?v=217";
-import {unitsOf} from "./markbook.js?v=217";
-import {flags} from "./flags.js?v=217";
-import {recordDocx} from "./docx.js?v=217";
+import {S, $, esc, icon, classes, stats, isLead, store, live, groupOf, gradeFrom, GRADE_COL, toast, nice, today} from "./core.js?v=218";
+import {unitOf} from "./subjects.js?v=218";
+import {unitsOf} from "./markbook.js?v=218";
+import {flags} from "./flags.js?v=218";
+import {recordDocx} from "./docx.js?v=218";
 
 const TYPES = [["attendance", "Attendance", "For one group, everyone's attendance", "#0B8A4C"], ["progress", "Progress", "Criteria and grades for one group and unit", "#7E3FBF"], ["dept", "Department overview", "For managers. Numbers only, nobody named", "#0F7C86"], ["learner", "Report for home", "Comments from marks and attendance, written by Crafticulum AI", "#D4461E"]];
 let dept = null, deptBusy = false, deptErr = "", lastDoc = null;
