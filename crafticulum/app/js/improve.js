@@ -1,8 +1,8 @@
 /* Improve a lesson with Crafticulum AI, as the classic lesson page did: a new starter, a wildcard or recap starter, new teaching
    content, a new plan and tasks, a new exit quiz, a new study task, and support versions of every task. The prompts are the
    classic ones. Every change keeps the version before it, so Undo and Earlier versions can bring it back. */
-import {S, esc, icon, ai, json, saveLesson, lessons, toast, epLine} from "./core.js?v=238";
-import {subjects} from "./subjects.js?v=238";
+import {S, esc, icon, ai, json, saveLesson, lessons, toast, epLine} from "./core.js?v=239";
+import {subjects} from "./subjects.js?v=239";
 
 const KIND = {
   starter: ["New starter", "A different 5 minute activity", ["starter"]],

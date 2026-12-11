@@ -665,3 +665,4 @@ body.teaching .cr-fab{display:none}
 .ivbox{margin-top:14px;border:1px dashed #BFE6E1;background:#F3FBFA;border-radius:12px;padding:12px}.ivbox.on{border-style:solid}.ivbox>b{font-family:var(--head)}
 .ivrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #DDEFEC;font-size:13px}.ivrow b{font-family:var(--head);min-width:56px}.ivrow span:nth-child(2){flex:1;color:var(--muted)}
 .file.cset small{font-size:11px}
+.ivq{margin:6px 0}.ivq .ivrow span:first-child{font-size:13px}

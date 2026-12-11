@@ -1,11 +1,11 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=238";
-import {subjects, assignmentsFor} from "./subjects.js?v=238";
-import {recordDocx} from "./docx.js?v=238";
-import * as track from "./track.js?v=238";
-import {classes} from "./core.js?v=238";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=239";
+import {subjects, assignmentsFor} from "./subjects.js?v=239";
+import {recordDocx} from "./docx.js?v=239";
+import * as track from "./track.js?v=239";
+import {classes} from "./core.js?v=239";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -83,6 +83,9 @@ function ivHtml(){ const u = curUnit(); if(!u || !M.file || !isLead() || !Object
   return `<div class="ivbox on"><b>Internal verification</b><label class="field" style="margin:8px 0">Assessor<input class="in" id="ivAsr" value="${esc(M.iv.assessor)}"></label>
     ${rows.map(c => `<div class="ivrow"><b>${esc(c.key)}</b><span>Assessor: ${M.final[c.key] === "Y" ? "Met" : "Not met"}</span><span class="seg sm"><button data-iva="${esc(c.key)}" data-v="1" aria-pressed="${M.iv.agree[c.key] !== false}">Agree</button><button data-iva="${esc(c.key)}" data-v="0" aria-pressed="${M.iv.agree[c.key] === false}">Disagree</button></span></div>`).join("")}
     <label class="field" style="margin:8px 0">IV grade<select class="in" id="ivGrade">${G.map(([k, n]) => `<option value="${k}" ${M.iv.grade === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <div class="ivq">${IVQ.map(([k, q]) => { const v = ivAns(k); return `<div class="ivrow"><span style="flex:1;color:var(--ink)">${q}</span><span class="seg sm"><button data-ivq="${k}" data-v="Y" aria-pressed="${v === "Y"}">Yes</button><button data-ivq="${k}" data-v="N" aria-pressed="${v === "N"}">No</button></span></div>`; }).join("")}
+      <div class="ivrow"><b style="flex:1">Overall, are the assessment decisions accurate?</b><span class="pill ${ivAns("overall") === "Y" ? "green" : "orange"}">${ivAns("overall") === "Y" ? "Yes" : "No"}</span></div></div>
+    <label class="field" style="margin:8px 0">Actions for the assessor <span class="muted">(one per line)</span><textarea class="in" id="ivActs" rows="3" placeholder="None needed">${esc(M.iv.acts != null ? M.iv.acts : ivActs())}</textarea></label>
     <label class="field">IV comments<textarea class="in" id="ivNote" rows="3">${esc(M.iv.note)}</textarea></label>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm pri" data-ivsave ${M.busy ? "disabled" : ""}>Save the sample and download the IV record</button><button class="btn sm ghost" data-ivcancel>Cancel</button></div></div>`; }
 
@@ -110,6 +113,7 @@ async function openFile(name, buf, extra){ const pdf = /\.pdf$/i.test(name) || (
   M.file = {name, b64: b64Of(buf), kind: pdf ? "pdf" : "docx", media: pdf ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ...(extra || {})};
   M.res = {}; M.final = {}; M.notes = {}; M.anns = []; M.overall = ""; M.saved = null; M.err = ""; M.sel = -1; M.busy = "open"; paintAll();
   const guess = String((extra && extra.parent) || name).replace(/\.[a-z0-9]+$/i, ""), id = (guess.match(/\b\d{6,10}\b/) || name.match(/\b\d{6,10}\b/) || [""])[0]; if(id && !M.sid) M.sid = id;
+  if(!M.learner && !(extra && extra.parent)){ const g = nameFrom(name); if(g.name && /\s/.test(g.name)) M.learner = g.name; }
   if(extra && extra.parent && !M.learner){ const nm = extra.parent.replace(/\b\d{6,10}\b/, "").replace(/[()\-_]+/g, " ").trim(); if(nm && nm.split(" ").length <= 4) M.learner = nm; }
   try{ await engine(); M.blocks = pdf ? pdfBlocks((await fn("pdfTextOf")(M.file.b64)).text) : await fn("docxBlocks")(M.file.b64).catch(async () => (await fn("docxToText")(M.file.b64)).split(/\n+/).filter(Boolean).map(text => ({type: "p", text}))); }
   catch(e){ M.blocks = []; M.err = e.message || String(e); }
@@ -150,19 +154,32 @@ async function postResult(u){ const rows = critList().filter(c => c.u === u && M
 /* ---------- saving ---------- */
 function info(){ const u = curUnit(); return {student_name: M.learner, student_reg: M.sid, assessor_name: (S.me && S.me.name) || "", unit_title: unitTitle(), programme_title: u.L.s + " " + u.L.l, assignment_title: curAsg() ? curAsg().a + ": " + curAsg().t : "", date_submitted: "",
   rows: critList().filter(c => M.on.has(c.key)).map(c => ({code: c.key, desc: c.desc, achieved: M.final[c.key] || "", comment: M.notes[c.key] ?? ((M.res[c.key] || {}).comment || "")})), gradeLabel: gradeNow(), feedback: M.overall, fileName: M.file.name}; }
-const base = () => [M.sid, M.learner, M.file.name.replace(/\.[^.]+$/, "")].map(x => String(x || "").trim()).filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, "").slice(0, 120) || "Assessment";
+const base = () => [M.sid, M.learner || M.file.name.replace(/\.[^.]+$/, "")].map(x => String(x || "").trim()).filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, "").slice(0, 120) || "Assessment";
 function record(){ const i = info(); return recordDocx([{h: M.resub ? "Resubmission record" : "Assessment record", big: true}, {kv: [["Learner", i.student_name || ""], ["Learner ID", i.student_reg || ""], ["Programme", i.programme_title], ["Unit", i.unit_title], ...(i.assignment_title ? [["Assignment", i.assignment_title]] : []), ["Assessor", i.assessor_name], ["Date", new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})], ["Work checked", i.fileName], ["Grade", i.gradeLabel || ""]]},
   {h: "Criteria"}, M.resub ? {table: {head: ["Criterion", "First time", "Now", "Comment"], w: [1500, 1100, 1100, 5300], rows: i.rows.map(r => [r.code + "\n" + r.desc, M.prev[r.code] === "Y" ? "Met" : "Not met", r.achieved === "Y" ? "Yes" : r.achieved === "N" ? "Not yet" : "", r.comment])}} : {table: {head: ["Criterion", "Achieved", "Comment"], w: [1500, 1200, 6300], rows: i.rows.map(r => [r.code + "\n" + r.desc, r.achieved === "Y" ? "Yes" : r.achieved === "N" ? "Not yet" : "", r.comment])}},
   {h: "Feedback for the learner"}, {p: i.feedback || ""}, {p: "Checked with Crafticulum AI as a second marker. The assessor made the final decisions."}]); }
+/* the official Pearson assessment record (the built-in template the Second Marker has always used); a plain record if it's missing */
+async function officialRecord(){ await engine(); let tb = null; try{ tb = fn("templateBuffer"); }catch{} if(!tb || !window.JSZip) return record();
+  try{ const P = fn("PARA_IDS"), RS = fn("RESUB_IDS"), fp = fn("fillParagraph"), i = info(), nd = t => String(t || "").replace(/\s*[—–]\s*/g, ", ");
+    const h = {programme_title: i.programme_title, unit_title: i.unit_title, assignment_title: i.assignment_title, assessor_name: i.assessor_name, student_name: i.student_name, student_reg: i.student_reg, deadline: "", date_submitted: "", extension: ""};
+    const rows = i.rows.filter(r => r.achieved).map(r => ({code: r.code, achieved: r.achieved, comment: nd(r.comment)}));
+    const fill = (xml, ids, rws, general) => { ["programme_title", "assignment_title", "unit_title", "deadline", "extension"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], h[k] || ""); }); ["student_name", "student_reg", "assessor_name", "date_submitted"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], h[k] || "", 16); });
+      for(let k = 0; k < 3; k++){ const r = rws[k]; xml = fp(xml, ids.criteria_achieved[k], r ? r.achieved : "", null, true, true); if(!r) continue; xml = fp(xml, ids.criteria_code[k], r.code); xml = fp(xml, ids.criteria_comment[k], r.comment, 24); }
+      const extra = rws.slice(3).map(r => `${r.code} (${r.achieved || "-"})${r.comment ? ": " + r.comment : ""}`).join("\n"); return fp(xml, ids.general_comments, [general, extra].filter(Boolean).join("\n\n"), 24); };
+    const zip = await window.JSZip.loadAsync(tb.slice(0)); let xml = await zip.file("word/document.xml").async("string");
+    if(M.resub && xml.includes(RS.general_comments)){ xml = fill(xml, P, rows.map(r => ({code: r.code, achieved: M.prev[r.code] === "Y" ? "Y" : "N", comment: ""})), ""); xml = fill(xml, RS, rows, nd(i.feedback)); xml = fp(xml, RS.resub_or_retake, "Resubmission"); }
+    else xml = fill(xml, P, rows, nd(i.feedback));
+    zip.file("word/document.xml", xml); return await zip.generateAsync({type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}); }
+  catch(e){ console.error(e); return record(); } }
 async function markedPdf(){ await engine(); return window.buildMarkedPdf({kind: M.file.kind, base64: M.file.b64, name: M.file.name}, M.anns.filter(a => a.include !== false), info()); }
 const download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 async function put(blob, name, extra){ const fd = new FormData(); fd.append("file", blob, name); fd.append("name", name); Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
   const r = await fetch("../drive.php?a=save", {method: "POST", credentials: "same-origin", body: fd}); const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.detail || "Google Drive didn't take the file."); return j; }
 async function saveDrive(){ const u = curUnit(); if(!u || !M.file) return; if(critList().some(c => M.on.has(c.key) && !M.final[c.key])) return toast("Make a Y or N decision for every criterion first.", true);
   M.busy = "save"; paintRight();
-  try{ const pdf = await markedPdf(), rec = record(), b = base(); let res;
-    if(M.file.driveId){ const ex = {from: M.file.driveId, sid: M.sid}; await drive("copy", {from: M.file.driveId, sid: M.sid}); await put(pdf, b + " - marked.pdf", ex); res = await put(rec, b + " - assessment record.docx", ex); }
-    else { const ex = {path: JSON.stringify([u.L.s, u.L.l, unitTitle(), [M.learner, M.sid ? "(" + M.sid + ")" : ""].join(" ").trim() || "Learner"])}; await put(pdf, b + " - marked.pdf", ex); res = await put(rec, b + " - assessment record.docx", ex); }
+  try{ const pdf = await markedPdf(), rec = officialRecord(), b = base(); let res;
+    if(M.file.driveId){ const ex = {from: M.file.driveId, sid: M.sid}; await drive("copy", {from: M.file.driveId, sid: M.sid}); await put(pdf, b + " - marked.pdf", ex); res = await put(await rec, b + " - assessment record.docx", ex); }
+    else { const ex = {path: JSON.stringify([u.L.s, u.L.l, unitTitle(), [M.learner, M.sid ? "(" + M.sid + ")" : ""].join(" ").trim() || "Learner"])}; await put(pdf, b + " - marked.pdf", ex); res = await put(await rec, b + " - assessment record.docx", ex); }
     M.saved = res; toast("Saved to Drive"); }
   catch(e){ toast(e.message || "Couldn't save to Drive.", true); }
   M.busy = ""; paintRight(); }
@@ -184,7 +201,7 @@ async function runSet(){ if(M.bRun) return; M.bRun = true; paintAll();
     b.state = "checking"; await openSet(i); await check(); b.state = M.err ? "error" : "needs"; b.snap = snap(); paintAll(); }
   M.bRun = false; toast("Class set checked. Go through each learner and make your decisions."); paintAll(); }
 async function zipAll(){ keepCur(); await engine(); const z = new window.JSZip(), cur = M.bi, rows = [["Learner", "Learner ID", "Grade", ...critList().filter(c => M.on.has(c.key)).map(c => c.key)]];
-  for(let i = 0; i < M.batch.length; i++){ const b = M.batch[i]; if(b.state !== "ready" || !b.snap) continue; restore(b.snap); const nm = base(); z.file(nm + " - assessment record.docx", record());
+  for(let i = 0; i < M.batch.length; i++){ const b = M.batch[i]; if(b.state !== "ready" || !b.snap) continue; restore(b.snap); const nm = base(); z.file(nm + " - assessment record.docx", await officialRecord());
     try{ z.file(nm + " - marked.pdf", await markedPdf()); }catch{} rows.push([M.learner, M.sid, gradeNow(), ...critList().filter(c => M.on.has(c.key)).map(c => M.final[c.key] || "")]); }
   z.file("grades.csv", rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v)).join(",")).join("\n"));
   const blob = await z.generateAsync({type: "blob"}); restore(M.batch[cur] && M.batch[cur].snap); download(blob, "class set - " + (unitTitle() || "records").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80) + ".zip"); }
@@ -193,12 +210,32 @@ function csvAll(){ keepCur(); const cur = M.bi, rows = [["Learner", "Learner ID"
 async function ivSave(){ const u = curUnit(); if(!u || !M.iv) return; const rows = critList().filter(c => M.on.has(c.key) && M.final[c.key]), agree = rows.filter(c => M.iv.agree[c.key] !== false).length;
   M.busy = "iv"; paintRight();
   try{ const r = await fetch("../marker/api.php?a=iv", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json", "X-Requested-With": "crafticulum"}, body: JSON.stringify({id: (M.sid || M.learner || M.file.name) + "|" + u.u.t, unit: u.u.t, subject: u.L.s, level: u.L.l, group: M.group || "", assignment: curAsg() ? curAsg().a + ": " + curAsg().t : "", brief: curAsg() ? curAsg().id : "", assessor: M.iv.assessor, asrGrade: gkOf(gradeNow()), ivGrade: M.iv.grade, agree, total: rows.length})});
-    const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error && j.error.message || j.error || "The sample wasn't saved.");
-    const G = {P: "Pass", M: "Merit", D: "Distinction", U: "Not yet achieved", L1: "Level 1"};
-    download(recordDocx([{h: "Internal verification record", big: true}, {kv: [["Learner", M.learner || ""], ["Learner ID", M.sid || ""], ["Programme", u.L.s + " " + u.L.l], ["Unit", unitTitle()], ...(curAsg() ? [["Assignment", curAsg().a + ": " + curAsg().t]] : []), ["Assessor", M.iv.assessor], ["Internal verifier", (S.me && S.me.name) || ""], ["Date", new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})], ["Assessor's grade", gradeNow()], ["IV grade", G[M.iv.grade] || M.iv.grade], ["Decisions agreed", agree + " of " + rows.length]]},
+    const j = await r.json().catch(() => ({})), why = r.ok ? "" : (j.error && j.error.message || j.error || "the IV plan didn't take it");
+    const G = {P: "Pass", M: "Merit", D: "Distinction", U: "Not yet achieved", L1: "Level 1"}, off = await officialIv(agree, rows.length);
+    if(off) download(off, "IV record - " + base() + ".docx"); else download(recordDocx([{h: "Internal verification record", big: true}, {kv: [["Learner", M.learner || ""], ["Learner ID", M.sid || ""], ["Programme", u.L.s + " " + u.L.l], ["Unit", unitTitle()], ...(curAsg() ? [["Assignment", curAsg().a + ": " + curAsg().t]] : []), ["Assessor", M.iv.assessor], ["Internal verifier", (S.me && S.me.name) || ""], ["Date", new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})], ["Assessor's grade", gradeNow()], ["IV grade", G[M.iv.grade] || M.iv.grade], ["Decisions agreed", agree + " of " + rows.length]]},
       {h: "Decisions"}, {table: {head: ["Criterion", "Assessor", "IV"], w: [3000, 3000, 3000], rows: rows.map(c => [c.key + "\n" + c.desc, M.final[c.key] === "Y" ? "Met" : "Not met", M.iv.agree[c.key] !== false ? "Agree" : "Disagree"])}}, {h: "IV comments"}, {p: M.iv.note || ""}]), base() + " - IV record.docx");
-    toast(j.kept === false ? "IV record downloaded. Switch on IV sampling in Second Marker settings to count it in the IV plan." : "Sample saved. It counts in the IV plan."); M.iv = null; }
+    toast(why ? "IV record downloaded, but it isn't in the IV plan: " + why : j.kept === false ? "IV record downloaded. Switch on IV sampling in Second Marker settings to count it in the IV plan." : "Sample saved and the IV record downloaded. It counts in the IV plan."); M.iv = null; }
   catch(e){ toast(e.message, true); } M.busy = ""; paintRight(); }
+
+/* the IV checklist on the official IV form, worked out from the decisions and changeable by the IV */
+const IVQ = [["match", "Do the criteria awarded match those targeted by the brief?"], ["accurate", "Has the work been assessed accurately against each criterion?"], ["grade", "Is the grade awarded supported by the evidence?"], ["constructive", "Is the feedback to the learner constructive?"], ["linked", "Is the feedback linked to the relevant criteria?"], ["improve", "Does the feedback identify opportunities to improve?"], ["authentic", "Has authenticity been considered, with any concerns followed up?"]];
+const ivRows = () => critList().filter(c => M.on.has(c.key) && M.final[c.key]);
+function ivAns(k){ if(!M.iv) return ""; if(k !== "overall" && M.iv.q[k]) return M.iv.q[k]; const dis = ivRows().some(c => M.iv.agree[c.key] === false), gOk = !M.iv.grade || M.iv.grade === gkOf(gradeNow());
+  if(k === "accurate") return dis ? "N" : "Y"; if(k === "grade") return gOk ? "Y" : "N"; if(k === "overall") return ivAns("accurate") === "Y" && ivAns("grade") === "Y" ? "Y" : "N"; return "Y"; }
+function ivActs(){ const out = ivRows().filter(c => M.iv.agree[c.key] === false).map(c => M.final[c.key] === "Y" ? `Review ${c.key}: awarded, but not met in the IV's view.` : `Review ${c.key}: not awarded, but the evidence looks enough to meet it.`);
+  const G = {P: "Pass", M: "Merit", D: "Distinction", U: "Not yet achieved", L1: "Level 1"}; if(M.iv.grade && M.iv.grade !== gkOf(gradeNow())) out.push(`Agree the grade: the assessor's decisions give ${gradeNow()}, the IV's give ${G[M.iv.grade] || M.iv.grade}.`); return out.join("\n"); }
+async function officialIv(agree, total){ await engine(); const u = curUnit(), rows = ivRows();
+  try{ const IDS = fn("IV_DEC_IDS"), fp = fn("fillParagraph"), band = fn("bandOf"); let {zip, xml} = await fn("ivTemplate")("decisions"); const F = (id, t, sz = 18, b) => { xml = fp(xml, id, t, sz, b); };
+    const bare = c => String(c).replace(/^U\w+\s+/, ""), by = b => rows.filter(c => M.final[c.key] === "Y" && band(bare(c.key)) === b).map(c => c.key), not = rows.filter(c => M.final[c.key] !== "Y").map(c => c.key);
+    const awarded = [rows.some(c => band(bare(c.key)) === "L1") ? `Level 1: ${by("L1").join(", ") || "none"}` : "", `Pass: ${by("P").join(", ") || "none"}`, rows.some(c => band(bare(c.key)) === "M") ? `Merit: ${by("M").join(", ") || "none"}` : "", rows.some(c => band(bare(c.key)) === "D") ? `Distinction: ${by("D").join(", ") || "none"}` : "", not.length ? `Not awarded: ${not.join(", ")}` : "", `Grade awarded: ${gradeNow()}`].filter(Boolean).join("\n");
+    const me = (S.me && S.me.name) || "", learner = [M.sid, M.learner].filter(Boolean).join(" "), a = curAsg();
+    F(IDS.programme, u.L.s + " " + u.L.l); F(IDS.assessor, M.iv.assessor); F(IDS.iv, me); F(IDS.unit, unitTitle()); F(IDS.assignment, a ? a.a + ": " + a.t : ""); F(IDS.learner, learner); F(IDS.awarded, awarded);
+    Object.entries(IDS.q).forEach(([k, id]) => F(id, ivAns(k), 18, true)); if(ivAns("overall") === "Y") F(IDS.overall_yes, "X", 20, true); else F(IDS.overall_no, "X", 20, true);
+    const acts = String(M.iv.acts != null ? M.iv.acts : ivActs()).split("\n").map(x => x.trim()).filter(x => x && !/^n\/?a$/i.test(x)), d = new Date(Date.now() + 14 * 864e5), target = acts.length ? d.toLocaleDateString("en-GB") : "";
+    xml = fn("ivFillActions")(xml, IDS.actions, acts, target);
+    F(IDS.comments, M.iv.note || `${agree} of ${total} decisions agreed.`); if(ivAns("overall") === "Y" && me){ F(IDS.iv_sig, me); F(IDS.iv_sig_date, new Date().toLocaleDateString("en-GB")); }
+    zip.file("word/document.xml", xml); return await zip.generateAsync({type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}); }
+  catch(e){ console.error(e); return null; } }
 
 /* ---------- drawing ---------- */
 function paintAll(){ if(!$(".mark3")) return; $(".files-pane").innerHTML = left(); $(".mark3 > .pane:nth-child(2)").innerHTML = middle(); paintRight(); requestAnimationFrame(margin); }
@@ -221,25 +258,26 @@ export async function after(r){ if(!canMark()) return; const main = $("#main"); 
     if(x.dataset.bclear != null){ if(M.bRun) return; M.batch = []; M.bi = -1; restore({}); return paintAll(); }
     if(x.dataset.briefx != null){ M.brief = null; return paintRight(); }
     if(x.dataset.prev){ M.prev[x.dataset.prev] = x.dataset.v; if(x.dataset.v === "Y") M.final[x.dataset.prev] = "Y"; return paintRight(); }
-    if(x.dataset.ivstart != null){ M.iv = {assessor: (S.me && S.me.name) || "", agree: {}, grade: gkOf(gradeNow()) || "P", note: ""}; return paintRight(); }
+    if(x.dataset.ivstart != null){ M.iv = {assessor: (S.me && S.me.name) || "", agree: {}, grade: gkOf(gradeNow()) || "P", note: "", q: {}, acts: null}; return paintRight(); }
     if(x.dataset.ivcancel != null){ M.iv = null; return paintRight(); }
+    if(x.dataset.ivq){ M.iv.q[x.dataset.ivq] = x.dataset.v; return paintRight(); }
     if(x.dataset.iva){ M.iv.agree[x.dataset.iva] = x.dataset.v === "1"; return paintRight(); }
     if(x.dataset.ivsave != null) return ivSave();
     if(x.dataset.yn){ M.final[x.dataset.yn] = M.final[x.dataset.yn] === x.dataset.v ? "" : x.dataset.v; return paintRight(); }
     if(x.id === "check") return check();
     if(x.id === "saveDrive") return saveDrive();
     if(x.id === "dlPdf") return markedPdf().then(b => download(b, base() + " - marked.pdf")).catch(err => toast(err.message || "The marked PDF couldn't be made.", true));
-    if(x.id === "dlRec") return download(record(), base() + " - assessment record.docx"); };
+    if(x.id === "dlRec") return officialRecord().then(b => download(b, base() + " - assessment record.docx")); };
   main.onchange = async e => { const x = e.target;
     if(x.id === "upFile" && x.files[0]){ if(x.files.length > 1 || M.batch.length) return addSet([...x.files]); const f = x.files[0]; if(!/\.(pdf|docx)$/i.test(f.name)) return toast("Upload a Word (.docx) or PDF file.", true); return openFile(f.name, await f.arrayBuffer()); }
     if(x.id === "briefFile" && x.files[0]){ const f = x.files[0]; try{ await engine(); const b64 = b64Of(await f.arrayBuffer()), text = /\.pdf$/i.test(f.name) ? (await fn("pdfTextOf")(b64)).text : await fn("docxToText")(b64); if(!String(text || "").trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: String(text).slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } return paintRight(); }
     if(x.id === "asgSel"){ M.asg = x.value; const a = curAsg(); if(a){ const multi = unitsOn().length > 1, u = curUnit(), tag = multi ? (String(u.u.t).match(/unit\s*([a-z0-9]+)/i) ? "U" + String(u.u.t).match(/unit\s*([a-z0-9]+)/i)[1].toUpperCase() + " " : "") : ""; M.on = new Set(a.codes.map(c => tag + c)); } return paintRight(); }
     if(x.id === "resubOn"){ M.resub = x.checked; return paintRight(); }
-    if(x.id === "ivGrade" && M.iv){ M.iv.grade = x.value; return; }
+    if(x.id === "ivGrade" && M.iv){ M.iv.grade = x.value; return paintRight(); }
     if(x.id === "mGroup"){ M.group = x.value; return; }
     if(x.id === "cmbSel" && x.value){ M.extra.push(x.value); M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.id === "unitSel"){ M.unit = x.value; M.extra = []; M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.dataset.on){ x.checked ? M.on.add(x.dataset.on) : M.on.delete(x.dataset.on); return paintRight(); } };
-  main.oninput = e => { const x = e.target; if(x.id === "lName") M.learner = x.value; if(x.id === "lId") M.sid = x.value.replace(/[^A-Za-z0-9_-]/g, ""); if(x.id === "overall") M.overall = x.value; if(M.iv && x.id === "ivNote") M.iv.note = x.value; if(M.iv && x.id === "ivAsr") M.iv.assessor = x.value; if(x.dataset.note) M.notes[x.dataset.note] = x.value; };
+  main.oninput = e => { const x = e.target; if(x.id === "lName") M.learner = x.value; if(x.id === "lId") M.sid = x.value.replace(/[^A-Za-z0-9_-]/g, ""); if(x.id === "overall") M.overall = x.value; if(M.iv && x.id === "ivNote") M.iv.note = x.value; if(M.iv && x.id === "ivActs") M.iv.acts = x.value; if(M.iv && x.id === "ivAsr") M.iv.assessor = x.value; if(x.dataset.note) M.notes[x.dataset.note] = x.value; };
   window.onresize = () => requestAnimationFrame(margin);
 }

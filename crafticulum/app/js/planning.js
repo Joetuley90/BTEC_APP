@@ -2,11 +2,11 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, opened in a window over this page. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=238";
-import {subjects, assignmentsFor} from "./subjects.js?v=238";
-import {buildRow} from "./build.js?v=238";
-import {openWin} from "./full.js?v=238";
-import {go} from "./main.js?v=238";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=239";
+import {subjects, assignmentsFor} from "./subjects.js?v=239";
+import {buildRow} from "./build.js?v=239";
+import {openWin} from "./full.js?v=239";
+import {go} from "./main.js?v=239";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -192,7 +192,7 @@ export function after(){ const main = $("#main"), o = cur(); remember(o);
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
       if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=238"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=239"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }

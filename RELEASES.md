@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.39 Official assessment records and IV forms from the new Second Marker
+Pearson assessment record and IV decisions form filled from the new Second Marker, IV checklist and actions.
+
 ## 2.38 Planning redesigned, Today tidied, and the whole Second Marker in the new page
 Native Planning, Today two-column layout, Second Marker class sets, briefs, resubmissions and IV sampling.
 
