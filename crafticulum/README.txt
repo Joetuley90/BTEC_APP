@@ -3331,4 +3331,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Headings in the new app use Lexend in place of Bricolage Grotesque.
 - The front page (index.html) has the new app's look, from a new file, home-art.css: a dark hero card with coral and yellow circles, colour tiles for the steps and free tools, Nunito body text and Lexend headings. The other public pages are unchanged.
 
+2.19 - EVERY PUBLIC PAGE IN THE NEW LOOK
+- home-art.css is now art.css and every public page loads it (body class "art"): features, lesson plans and every subject page, free tools, help, contact, about, legal pages and 404.
+- Pages sit in a white rounded card with a colour band at the top, with Lexend headings, Nunito text, coral buttons, and the dark call-to-action boxes with coral and yellow circles.
+- The free tools (classroom screen page, seating plan, exam countdown, quiz maker) use the new colours too.
+- You can delete home-art.css from the server; nothing uses it now.
+
 NO CHANGES TO config.php

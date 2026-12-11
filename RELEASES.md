@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.19 Every public page in the new look
+art.css (was home-art.css) on all 40 public pages, inner pages as white cards with colour bands, free tools recoloured.
+
 ## 2.18 The original logo, Lexend, and a new front page
 Original page-C logo back in the new app, Lexend headings, front page restyled with home-art.css.
 

@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (2.18, 11 Dec 2026: the original logo, Lexend headings and a new front page). Upload the contents of this folder over the live site, including `.htaccess`.
-- `crafticulum-v2.18.zip` and `crafticulum-release.zip`: the same files as one zip (4,759,355 bytes).
+- `crafticulum/`: every file of the current release (2.19, 11 Dec 2026: every public page in the new look). Upload the contents of this folder over the live site, including `.htaccess`.
+- `crafticulum-v2.19.zip` and `crafticulum-release.zip`: the same files as one zip (4,761,761 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 
