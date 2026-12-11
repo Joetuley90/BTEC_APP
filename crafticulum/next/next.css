@@ -365,3 +365,15 @@ html.calm *{transition:none!important;animation:none!important;scroll-behavior:a
 .ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.ctile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}.ctile b{display:block;font-family:var(--head);font-weight:600;font-size:18px}.ctile p{margin:0;color:var(--chip-ink);font-size:15px}
 .cic{width:44px;height:44px;border-radius:12px;flex:none}.cact{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
 @media (max-width:991px){ .stabs{flex-direction:row;overflow-x:auto}.stabs a{white-space:nowrap} }
+
+/* ---------- 2.14: the rest ---------- */
+.tbl.vt th small{display:block;font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted)}
+.in.num{width:76px;text-align:center;padding:0 6px}.aos{display:inline-flex;gap:4px;align-items:center}.aos .in.num{width:58px}.aos b{min-width:30px;text-align:center}
+.in.below{border-color:var(--red);color:var(--red);font-weight:800}
+.bounds{display:flex;flex-wrap:wrap;gap:10px}.bounds .field{width:110px}
+.eh{font-size:18px;font-weight:600;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.erow{display:grid;grid-template-columns:80px 76px 90px minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:8px}
+.qedit{border-bottom:1px solid var(--row);padding-bottom:10px;margin-bottom:12px}
+.totp{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}.qr{width:176px;min-height:176px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.key{display:inline-block;font-size:17px;letter-spacing:.06em;background:var(--row);border-radius:8px;padding:6px 10px}.codes{font-size:15px;background:#fff;border-radius:8px;padding:10px;margin:8px 0 0}
+@media (max-width:700px){ .erow{grid-template-columns:70px 64px minmax(0,1fr) auto}.erow input[name^=p_crit]{display:none} }

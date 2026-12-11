@@ -1,28 +1,29 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=213";
-import * as today from "./today.js?v=213";
-import * as registers from "./registers.js?v=213";
-import * as timetable from "./timetable.js?v=213";
-import * as learners from "./learners.js?v=213";
-import * as marking from "./marking.js?v=213";
-import * as week from "./week.js?v=213";
-import * as build from "./build.js?v=213";
-import * as lesson from "./lesson.js?v=213";
-import * as board from "./board.js?v=213";
-import * as library from "./library.js?v=213";
-import * as tools from "./tools.js?v=213";
-import * as markbook from "./markbook.js?v=213";
-import * as results from "./results.js?v=213";
-import * as flags from "./flags.js?v=213";
-import * as reports from "./reports.js?v=213";
-import * as settings from "./settings.js?v=213";
-import * as team from "./team.js?v=213";
-import * as admin from "./admin.js?v=213";
-import * as billing from "./billing.js?v=213";
-import * as connections from "./connections.js?v=213";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, toast, isSuper, canMark, isLead} from "./core.js?v=214";
+import * as today from "./today.js?v=214";
+import * as registers from "./registers.js?v=214";
+import * as timetable from "./timetable.js?v=214";
+import * as learners from "./learners.js?v=214";
+import * as marking from "./marking.js?v=214";
+import * as week from "./week.js?v=214";
+import * as build from "./build.js?v=214";
+import * as lesson from "./lesson.js?v=214";
+import * as board from "./board.js?v=214";
+import * as library from "./library.js?v=214";
+import * as tools from "./tools.js?v=214";
+import * as markbook from "./markbook.js?v=214";
+import * as results from "./results.js?v=214";
+import * as flags from "./flags.js?v=214";
+import * as reports from "./reports.js?v=214";
+import * as settings from "./settings.js?v=214";
+import * as team from "./team.js?v=214";
+import * as admin from "./admin.js?v=214";
+import * as billing from "./billing.js?v=214";
+import * as connections from "./connections.js?v=214";
+import * as vt from "./vt.js?v=214";
 
-export const VERSION = "2.13";
-const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections};
+export const VERSION = "2.14";
+const SCREENS = {today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt};
 const NAV = [
   ["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"],
   "Teaching", ["build", "Build a lesson", "#2FA39A", "lessons"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"],
@@ -32,7 +33,7 @@ const LEADS = new Set(["team", "admin", "billing", "connections"]);
 const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };
 const ITEMS = NAV.filter(x => Array.isArray(x));
-const PARENT = {lesson: "library", board: "library"};
+const PARENT = {lesson: "library", board: "library", vt: "markbook"};
 function side(){
   const m = S.me || {}, cur = route().screen, mk = canMark();
   const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}><span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}</a>`;

@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [214, "The rest of the classic app, in the new one", "The new app now edits whole lessons, has the V Level and T Level markbooks (marks, grades so far against targets, task records, key dates, placement hours and setup), the institution's logo and colour, every Second Marker setting including marking guidance, the site keys for super admins, passkeys, two-step codes and passwords, and choosing the Student work folder."],
   [213, "Everyone starts in the new app", "Crafticulum now opens in the new app for everyone. Back to the classic app in its menu takes you back, and Open the new app in the corner of the classic app returns you."],
   [212, "The new app, stage four", "Running it in the new app: Settings (your details, bigger text, an easier reading font, teaching defaults, notifications), Team (roles, who can edit lessons and use Second Marker, invites and requests to join), Admin (the institution, departments, which parts are open to whom, Second Marker, signing in), Billing and Connections."],
   [211, "Super admins start in the new app", "Super admins now open straight into the new app. Back to the classic app in its menu takes you back here, and this device remembers that until you choose Try the new app again."],

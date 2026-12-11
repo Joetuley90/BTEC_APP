@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.14 · 11 December 2026
+
+**The rest of the classic app, in the new one**
+
+Joe: "Do it all". lesson.js: `#lesson/<id>?edit=1` is a full editor for the lesson object (draft kept in memory while rows are added or removed), saved with saveLesson. vtcore.js: the classic markbook rules (MK_SCALES to mkRef, app.js lines 15133 to 15176) copied verbatim with adapters for glDocs, glSet, rgClasses, lnSets and so on; putLocal keeps the loaded copy current before the debounced save. vt.js: Marks (with AO inputs for V Levels and second marks shown), Task records (cell.auth l and t), Key dates, Placement hours (b.pl), Setup (components, boundaries, delete). admin.js: logo (data URL under 200 KB) and colour through siteset, all markerset fields including guide, model and ivTarget, and the CC_CONF_KEYS site keys for super admins (secrets left empty are kept). settings.js: passkeys (pk_reg_begin, navigator.credentials.create, pk_reg_finish, pk_rename, pk_del), two-step codes (totp_start with a QR from qrcodejs, totp_on with recovery codes, totp_off), setpass. connections.js: drive.php folder from a pasted link. Imports ?v=214.
+
+Files: next/ (index.html, next.css, js/*: new vt.js, vtcore.js), app.js, app.html, sw.js, version.json, README.txt.
+
 ## 2.13 · 11 December 2026
 
 **Everyone starts in the new app (stage five, the switch over)**

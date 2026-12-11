@@ -1,10 +1,12 @@
 /* Settings, just for you: your details, how the app looks on this device, teaching defaults, notifications, and signing in. */
-import {S, $, esc, icon, ini, auth, toast, myBits, saveBits} from "./core.js?v=213";
-import {go} from "./main.js?v=213";
+import {S, $, esc, icon, ini, auth, toast, myBits, saveBits} from "./core.js?v=214";
+import {go} from "./main.js?v=214";
 
 const TABS = [["you", "You"], ["look", "How it looks"], ["teaching", "Teaching"], ["tell", "Notifications"], ["security", "Signing in"]];
 const PUSH = [["builds", "A lesson or resource has finished being made"], ["review", "Lessons waiting for you to approve"], ["people", "Someone asks to join your department"], ["dates", "Hand-in dates coming up"], ["plan", "Planning reminders"]];
-let push = null, pushErr = "";
+let push = null, pushErr = "", totp = null, codes = null;
+const refreshMe = async () => { try{ S.conf = await auth("config"); }catch{} };
+const ERR = {code: "That code didn't work. Check the time on your phone and try again.", weak: "Choose a longer password, at least 10 characters.", wrong: "Your current password isn't right.", admin: "Not for the admin password account."};
 const look = () => { try{ return JSON.parse(localStorage.getItem("cc_next_look") || "{}") || {}; }catch{ return {}; } };
 export function applyLook(){ const l = look(), r = document.documentElement; r.style.fontSize = ({large: "18px", larger: "20px"})[l.size] || ""; r.classList.toggle("easy-font", !!l.easy); r.classList.toggle("calm", !!l.calm); }
 const seg = (id, opts, cur) => `<span class="seg" role="group">${opts.map(([v, t]) => `<button data-set="${id}" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</span>`;
@@ -23,14 +25,39 @@ export function render(r){ const tab = r.id || "you", m = (S.conf && S.conf.me) 
     + row("Learner needs and subjects", "Your groups' needs are built into lessons without naming anyone. Set them in the classic app for now.", `<a class="btn sm" href="../settings">Open</a>`);
   if(tab === "tell"){ if(!push && !pushErr) auth("pushget").then(j => { push = j; }).catch(() => { pushErr = "Notifications aren't available on this site."; }).finally(() => { if(location.hash.startsWith("#settings/tell")) go("settings", "tell"); });
     body = pushErr ? `<p class="muted">${esc(pushErr)}</p>` : !push ? `<p class="muted"><span class="spin"></span> Loading…</p>` : PUSH.map(([k, t]) => row(t, "", sw("push_" + k, push.prefs && push.prefs[k], t))).join("") + `<p class="small muted" style="margin-top:12px">${push.devices && push.devices.length ? `On ${push.devices.length} device${push.devices.length === 1 ? "" : "s"}.` : "Not switched on for any device yet."} Turn notifications on for this device in the classic app's Settings.</p>`; }
-  if(tab === "security"){ const ways = m.methods || []; body = row("How you sign in", ways.length ? esc(ways.map(w => ({google: "Google", microsoft: "Microsoft", password: "Password", magic: "Email link", oidc: "Single sign-on", passkey: "Passkey"})[w] || w).join(", ")) : "", "") + row("Two-step sign-in and passkeys", "Face ID, a fingerprint, Windows Hello or a code app", `<a class="btn sm" href="../settings">Set up</a>`) + row("Sign out everywhere", "Signs you out on every device", `<a class="btn sm" href="../auth.php?a=logout&go=1">Sign out</a>`); }
+  if(tab === "security"){ const ways = m.methods || [], pks = m.passkeys || [], admin = m.email === "admin@password";
+    body = row("How you sign in", ways.length ? esc(ways.map(w => ({google: "Google", microsoft: "Microsoft", password: "Password", magic: "Email link", oidc: "Single sign-on", passkey: "Passkey"})[w] || w).join(", ")) : "", "")
+    + (admin ? `<p class="muted">The admin password account doesn't have passkeys or two-step codes. Its password lives in config.php.</p>` : `
+    <h3 class="eh">Passkeys</h3><p class="small muted" style="margin:0 0 6px">Sign in with Face ID, a fingerprint, Windows Hello or your phone. No password to remember.</p>
+    ${pks.map(k => `<div class="srow"><div><b>${esc(k.name)}</b><small>Added ${k.at ? esc(new Date(k.at * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})) : ""}${k.last ? " · last used " + esc(new Date(k.last * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short"})) : ""}${k.synced ? " · synced to your other devices" : ""}</small></div><span style="display:flex;gap:6px"><button class="btn sm" data-pkren="${esc(k.id)}">Rename</button><button class="btn sm ghost" data-pkdel="${esc(k.id)}">Remove</button></span></div>`).join("") || ""}
+    <button class="btn" id="pkAdd" ${window.PublicKeyCredential ? "" : "disabled"}>${icon("plus", 15)} Add a passkey on this device</button>
+    <h3 class="eh" style="margin-top:22px">Two-step codes</h3>${m.totp ? `<div class="srow"><div><b>On</b><small>A code from an app like Google Authenticator when you sign in${m.recoveryLeft != null ? ` · ${m.recoveryLeft} backup codes left` : ""}</small></div><button class="btn sm" id="totpOff">Turn off</button></div>`
+      : totp ? `<div class="totp"><div id="totpQr" class="qr"></div><div><p style="margin-top:0">Scan this with an authenticator app, or type in the key:</p><code class="key">${esc(totp.secret.replace(/(.{4})/g, "$1 ").trim())}</code><form id="totpOn" style="display:flex;gap:8px;margin-top:12px"><input class="in" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" style="width:140px" required><button class="btn pri">Turn on</button><button type="button" class="btn ghost" id="totpCancel">Cancel</button></form></div></div>`
+      : codes ? `<div class="callout green"><span>🔑</span><div><b>Two-step codes are on.</b> Keep these backup codes somewhere safe. Each works once if you lose your phone.<pre class="codes">${codes.map(esc).join("\n")}</pre></div></div>` : `<div class="srow"><div><b>Off</b><small>Add a second check when you sign in</small></div><button class="btn sm pri" id="totpStart">Set up</button></div>`}
+    <h3 class="eh" style="margin-top:22px">Password</h3><form id="pwForm" class="pform">${m.hasPass ? `<label class="field">Current password<input class="in" type="password" name="current" autocomplete="current-password" required></label>` : ""}<label class="field">New password<input class="in" type="password" name="password" autocomplete="new-password" minlength="10" required></label><div style="align-self:end;margin-bottom:10px"><button class="btn">${m.hasPass ? "Change password" : "Set a password"}</button></div></form>`)
+    + row("Sign out everywhere", "Signs you out on every device", `<a class="btn sm" href="../auth.php?a=logout&go=1">Sign out</a>`); }
   return `<div class="cover grey"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div><div class="ph"><div><h1>Settings</h1><div class="props"><span class="prop"><i style="background:#0B8A4C"></i>Just for you</span></div></div></div>
   <div class="grid2" style="grid-template-columns:220px minmax(0,1fr)"><nav class="card stabs" aria-label="Settings">${TABS.map(([k, t]) => `<a href="#settings/${k}" ${k === tab ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav><div class="card card-b">${body}</div></div>`; }
 
-export function after(r){ const main = $("#main");
-  main.onsubmit = async e => { if(e.target.id !== "pf") return; e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+function qr(){ const box = $("#totpQr"); if(!box || !totp) return; const draw = () => { box.innerHTML = ""; try{ new window.QRCode(box, {text: totp.uri, width: 168, height: 168}); }catch{ box.textContent = "Type the key instead"; } };
+  if(window.QRCode) return draw(); const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload = draw; sc.onerror = () => { box.textContent = "Type the key instead"; }; document.head.appendChild(sc); }
+const pkB = s => { s = String(s || "").replace(/-/g, "+").replace(/_/g, "/"); s += "===".slice((s.length + 3) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer; }, pkE = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function pkCreate(o){ const pk = {...o, challenge: pkB(o.challenge), user: {...o.user, id: pkB(o.user.id)}, excludeCredentials: (o.excludeCredentials || []).map(c => ({...c, id: pkB(c.id)}))}; const c = await navigator.credentials.create({publicKey: pk}); return {id: c.id, clientDataJSON: pkE(c.response.clientDataJSON), attestationObject: pkE(c.response.attestationObject)}; }
+export function after(r){ const main = $("#main"); if(r.id === "security") qr();
+  const sec = async (fn, msg) => { try{ await fn(); await refreshMe(); if(msg) toast(msg); }catch(x){ toast(ERR[x.code] || (x.name === "NotAllowedError" ? "That was cancelled." : "That didn't work."), true); } go("settings", "security"); };
+  const subSec = e => { const id = e.target.id; if(!["totpOn", "pwForm"].includes(id)) return false; e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    if(id === "totpOn") return sec(async () => { const j = await auth("totp_on", {code: f.code}); totp = null; codes = j.recovery || []; }, "Two-step codes are on");
+    if(id === "pwForm") return sec(() => auth("setpass", {current: f.current || "", password: f.password}), "Password saved"); };
+  const clkSec = e => { const b = e.target.closest("button"); if(!b) return false;
+    if(b.id === "pkAdd") return sec(async () => { const name = prompt("Name this passkey, for example \"My phone\"", "") || ""; const o = await auth("pk_reg_begin"), j = await pkCreate(o.publicKey); await auth("pk_reg_finish", {...j, name}); }, "Passkey added");
+    if(b.dataset.pkren){ const n = prompt("New name"); if(!n) return; return sec(() => auth("pk_rename", {id: b.dataset.pkren, name: n}), "Renamed"); }
+    if(b.dataset.pkdel){ if(!confirm("Remove this passkey? You won't be able to sign in with it.")) return; return sec(() => auth("pk_del", {id: b.dataset.pkdel}), "Passkey removed"); }
+    if(b.id === "totpStart") return sec(async () => { totp = await auth("totp_start"); codes = null; });
+    if(b.id === "totpCancel"){ totp = null; return go("settings", "security"); }
+    if(b.id === "totpOff"){ const v = prompt("Type a code from your app (or your password) to turn two-step codes off"); if(!v) return; return sec(() => auth("totp_off", {code: v.trim(), password: v}), "Two-step codes are off"); } return false; };
+  main.onsubmit = async e => { if(subSec(e) !== false) return; if(e.target.id !== "pf") return; e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     try{ await auth("profile", f); S.me.name = (f.first + " " + f.last).trim(); if(S.conf.me) S.conf.me.profile = f; toast("Saved"); go("settings", "you"); }catch(x){ toast(x.code === "admin" ? "The admin password account has no details to save." : "Couldn't save your details.", true); } };
-  main.onclick = async e => { const b = e.target.closest("button[data-set]"); if(!b) return; const k = b.dataset.set, v = b.dataset.v;
+  main.onclick = async e => { if(clkSec(e) !== false) return; const b = e.target.closest("button[data-set]"); if(!b) return; const k = b.dataset.set, v = b.dataset.v;
     if(k === "size"){ const l = look(); l.size = v; localStorage.setItem("cc_next_look", JSON.stringify(l)); applyLook(); return go("settings", "look"); }
     const m = myBits(); m.defaults = {...(m.defaults || {}), [k === "len" ? "length" : "kind"]: v}; try{ await saveBits(m); toast("Saved"); go("settings", "teaching"); }catch{ toast("Couldn't save that.", true); } };
   main.onchange = async e => { const x = e.target; if(!x.dataset.sw) return; const k = x.dataset.sw;

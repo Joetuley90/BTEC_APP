@@ -1,9 +1,9 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=213";
-import {subjects} from "./subjects.js?v=213";
-import {recordDocx} from "./docx.js?v=213";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=214";
+import {subjects} from "./subjects.js?v=214";
+import {recordDocx} from "./docx.js?v=214";
 
 const M = {file: null, blocks: [], unit: null, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -34,7 +34,7 @@ function left(){ let drv = "";
     drv = `<div class="pane-h"><h2>${icon("folder", 15)} Student work</h2>${d && !d.root ? `<button class="btn sm" data-up="${esc(d.up || "")}">Up</button>` : ""}</div><div class="pane-b" style="padding:8px">
       <div class="crumbs" style="margin:0 4px 6px">${esc(d ? d.name : M.dr.folder.name)}</div><div class="files">${!d ? `<p class="small muted"><span class="spin"></span> Opening the folder…</p>` : d.files.length ? d.files.map(f => { const k = f.folder ? ["#2F6FDB", ""] : /pdf/.test(f.type) || /\.pdf$/i.test(f.name) ? ["#C8102E", "PDF"] : /word|document/.test(f.type) || /\.docx$/i.test(f.name) ? ["#2F6FDB", "W"] : ["#9AA0AE", "?"];
         return `<button class="file" ${f.folder ? `data-dir="${esc(f.id)}"` : `data-file="${esc(f.id)}"`} aria-current="${!!(M.file && M.file.driveId === f.id)}"><span class="fi" style="background:${k[0]}">${f.folder ? icon("folder", 13, "#fff") : k[1]}</span><span>${esc(f.name)}</span></button>`; }).join("") : `<p class="small muted">This folder is empty.</p>`}</div></div>`; }
-  else if(M.dr && M.dr.ready !== false && isSuper()) drv = `<div class="pane-h"><h2>Student work</h2></div><div class="pane-b small muted">Connect Google Drive and choose the Student work folder in the classic app (Second Marker, Drive), and it shows here.</div>`;
+  else if(M.dr && M.dr.ready !== false && isSuper()) drv = `<div class="pane-h"><h2>Student work</h2></div><div class="pane-b small muted">${M.dr.connected ? "Google Drive is connected. Choose the Student work folder in" : "Connect Google Drive in"} <a href="#connections">Connections</a> and it shows here.</div>`;
   return drv + `<div class="pane-b" style="border-top:${drv ? "1px solid var(--line)" : "0"}"><label class="drop">${icon("plus", 16)}<br><b>Upload work</b><br>A Word or PDF file<input type="file" id="upFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="vh"></label></div>`; }
 function middle(){ if(!M.file) return `<div class="pane-h"><h2>The work</h2></div><div class="empty"><b>Pick some work to mark</b>Choose a file on the left or upload one. It opens here, and Crafticulum AI's comments sit in the margin.</div>`;
   const p = M.blocks; return `<div class="pane-h"><h2 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(M.file.name)}</h2><span class="small muted">${M.anns.length ? M.anns.length + " comments" : ""}</span></div>

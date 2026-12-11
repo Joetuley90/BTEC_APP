@@ -1,7 +1,7 @@
 /* Markbook, Monday style: learners down the side, criteria across, each cell a solid colour. Same marks as the classic Learners screen. */
-import {S, $, esc, icon, ini, AV, classes, saveSet, toast, gradeFrom, GRADE_COL} from "./core.js?v=213";
-import {subjects, unitKey, unitOf, LN} from "./subjects.js?v=213";
-import {go} from "./main.js?v=213";
+import {S, $, esc, icon, ini, AV, classes, saveSet, toast, gradeFrom, GRADE_COL} from "./core.js?v=214";
+import {subjects, unitKey, unitOf, LN} from "./subjects.js?v=214";
+import {go} from "./main.js?v=214";
 
 const CYCLE = ["", "a", "w", "n", "r"];
 export function unitsOf(c){ const s = S.sets[c.id], keys = Object.keys((s && s.marks) || {}).filter(k => unitOf(k)); return keys; }
@@ -10,7 +10,7 @@ export function render(r){ const cs = classes(); if(!cs.length) return head(null
   const groups = `<div class="sessions" role="group" aria-label="Groups">${cs.map(x => `<a class="sess" style="text-decoration:none;color:inherit" aria-pressed="${x.id === c.id}" href="#markbook/${encodeURIComponent(x.id)}"><b>${esc(x.name)}</b><span>${x.learners.length} learners${x.mine ? "" : " · shared"}</span></a>`).join("")}</div>`;
   const all = []; subjects().forEach(L => L.u.forEach(u => all.push({k: unitKey(L, u), L, u})));
   const tabs = `<div class="utabs">${keys.map(k => { const x = unitOf(k); return `<a class="utab ${k === uk ? "on" : ""}" href="#markbook/${encodeURIComponent(c.id)}?u=${encodeURIComponent(k)}">${esc(x.u.t.replace(/^Unit (\d+):\s*/, "Unit $1 · "))}</a>`; }).join("")}
-    ${c.mine ? `<select class="in" id="mbAdd" aria-label="Add a unit"><option value="">+ Add a unit</option>${all.filter(x => !keys.includes(x.k)).map(x => `<option value="${esc(x.k)}">${esc(x.L.s + " " + x.L.l + " · " + x.u.t)}</option>`).join("")}</select>` : ""}<a class="utab" href="../app.html#markbook" data-classic>V Levels and T Levels</a></div>`;
+    ${c.mine ? `<select class="in" id="mbAdd" aria-label="Add a unit"><option value="">+ Add a unit</option>${all.filter(x => !keys.includes(x.k)).map(x => `<option value="${esc(x.k)}">${esc(x.L.s + " " + x.L.l + " · " + x.u.t)}</option>`).join("")}</select>` : ""}<a class="utab" href="#vt">V Levels and T Levels</a></div>`;
   if(!U) return head(c) + groups + tabs + `<div class="card"><div class="empty"><b>No unit in this markbook yet</b>${c.mine ? "Add the unit you're teaching and its criteria show across the top." : "Its owner hasn't added a unit yet."}</div></div>`;
   const crit = U.u.c, rows = (s.marks && s.marks[uk]) || {}, n = {a: 0, w: 0, n: 0, r: 0}, tot = c.learners.length * crit.length;
   c.learners.forEach(l => crit.forEach(cr => { const v = (rows[l.id] || {})[cr[0]]; if(n[v] != null) n[v]++; }));

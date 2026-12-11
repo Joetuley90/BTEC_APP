@@ -1,6 +1,6 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=213";
-import {go} from "./main.js?v=213";
+import {S, $, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=214";
+import {go} from "./main.js?v=214";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};
@@ -13,14 +13,15 @@ export function slidesOf(L){ const out = [], o = L.objectives || {};
   if(L.plenary) out.push({k: "plenary", bg: "#C25E00", tag: "Plenary", h: L.plenary.title || "Plenary", body: L.plenary.prompt, list: L.plenary.instructions || []});
   return out; }
 
+let draftL = null;
 const PLAN_COL = ["#FFC94D", "#2F6FDB", "#0B8A4C", "#7E3FBF", "#0F7C86", "#D4461E", "#C25E00"];
-export function render(r){ const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b>It may have been deleted, or it belongs to another department.<p><a class="btn" href="#library">Go to the library</a></p></div>`;
+export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b>It may have been deleted, or it belongs to another department.<p><a class="btn" href="#library">Go to the library</a></p></div>`;
   const L = it.get(); if(!L) return `<div class="empty"><b>That lesson couldn't be read</b></div>`; const m = L.meta || {}, o = L.objectives || {}, st = m.status || "", bits = myBits(), prep = bits.prep[L.id] || [];
   const prop = (k, v) => `<div class="prow"><span>${k}</span><div>${v}</div></div>`;
   const slides = slidesOf(L);
   return `<article class="doc"><div class="doc-cover"></div><div class="doc-in">
   <div class="doc-icon">${icon("lessons", 34, "#fff")}</div>
-  <div class="doc-top"><h1>${esc(L.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="../app.html#lesson=${encodeURIComponent(L.id)}" data-classic>Edit in full</a><a class="btn pri" href="#board/${encodeURIComponent(L.id)}">${icon("play", 15)} Teach this</a></div></div>
+  <div class="doc-top"><h1>${esc(L.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}?edit=1">${icon("edit", 15)} Edit</a><a class="btn pri" href="#board/${encodeURIComponent(L.id)}">${icon("play", 15)} Teach this</a></div></div>
   <div class="props-tbl">${prop("Unit", esc(m.unit || ""))}${prop("Level", esc([m.course, m.level].filter(Boolean).join(" ")))}${prop("Criteria", (m.criteria || []).map(c => `<span class="pill">${esc(c)}</span>`).join(" ") || '<span class="muted">None</span>')}${prop("Length", esc(m.length || ""))}
     ${prop("Status", `<span class="seg" role="group" aria-label="Status"><button data-st="draft" aria-pressed="${st === "draft"}">Draft</button><button data-st="ready" aria-pressed="${st !== "draft"}">Ready</button></span>${it.pending ? ' <span class="pill orange">Waiting for approval</span>' : ""}`)}${prop("Made by", esc((m.author && m.author.name) || it.author || ""))}</div>
   ${o.all ? `<div class="callout"><span>💡</span><div><b>By the end</b><ul>${["all", "most", "some"].filter(k => o[k]).map(k => `<li><b>${{all: "Everyone", most: "Most", some: "Some"}[k]}:</b> ${esc(o[k])}</li>`).join("")}</ul></div></div>` : ""}
@@ -35,9 +36,42 @@ export function render(r){ const it = lessonById(r.id); if(!it) return `<div cla
   <h2>Make something for it</h2><div class="makes">${[["worksheet", "Worksheet", "#2F6FDB"], ["quiz", "Quiz", "#7E3FBF"], ["flash", "Flashcards", "#0F7C86"], ["differ", "Easier or harder version", "#C25E00"]].map(([id, n, c]) => `<a class="make" href="#tools?tool=${id}&topic=${encodeURIComponent(L.title)}"><span style="background:${c}"></span>${n}</a>`).join("")}</div>
   </div></article>`;
 }
-export function after(r){ const main = $("#main"), it = lessonById(r.id); if(!it) return;
+export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = $("#main"), it = lessonById(r.id); if(!it) return;
   main.onclick = async e => { const b = e.target.closest("button[data-st]"); if(!b) return; const L = it.get(); L.meta = L.meta || {}; L.meta.status = b.dataset.st === "draft" ? "draft" : "";
     try{ await saveLesson(L); toast(b.dataset.st === "draft" ? "Marked as a draft" : "Marked as ready"); go("lesson", r.id); }catch(err){ toast(err.status === 403 ? "Only the person who made it, or someone who can edit lessons, can change it." : "Couldn't save that.", true); } };
   main.onchange = async e => { const x = e.target; if(x.dataset.prep == null) return; const m = myBits(), list = m.prep[r.id] || []; if(list[+x.dataset.prep]) list[+x.dataset.prep].done = x.checked; m.prep[r.id] = list; await saveBits(m).catch(() => toast("Couldn't save that.", true)); };
   main.onsubmit = async e => { if(e.target.id !== "prepAdd") return; e.preventDefault(); const t = $("#prepT").value.trim(); if(!t) return; const m = myBits(); (m.prep[r.id] = m.prep[r.id] || []).push({t: t.slice(0, 140), done: false}); try{ await saveBits(m); go("lesson", r.id); }catch{ toast("Couldn't save that.", true); } };
 }
+
+/* ---------- editing the whole lesson ---------- */
+const lines = a => (a || []).join("\n"), unlines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+const ta = (name, val, rows, label) => `<label class="field">${label}<textarea class="in" name="${name}" rows="${rows || 2}">${esc(val || "")}</textarea></label>`;
+const inp = (name, val, label, type) => `<label class="field">${label}<input class="in" name="${name}" ${type ? `type="${type}"` : ""} value="${esc(val ?? "")}"></label>`;
+function editor(r){ const it = lessonById(r.id); if(!it) return `<div class="empty"><b>That lesson isn't here</b></div>`; if(!draftL || draftL.id !== r.id) draftL = JSON.parse(JSON.stringify(it.get())); const L = draftL, o = L.objectives || {}, st = L.starter || {}, pl = L.plenary || {};
+  return `<div class="ph" style="margin-top:6px"><div><h1>Editing: ${esc(L.title)}</h1><p>Change anything, then save. One line for each step or option.</p></div><div style="display:flex;gap:8px"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}">Cancel</a><button class="btn pri" form="lEdit">Save the lesson</button></div></div>
+  <form id="lEdit" class="stack">
+  <div class="card card-b">${inp("title", L.title, "Title")}${ta("o_all", o.all, 1, "Everyone will (Pass)")}${ta("o_most", o.most, 1, "Most will (Merit)")}${ta("o_some", o.some, 1, "Some will (Distinction)")}</div>
+  <div class="card card-b"><h2 class="eh">Starter</h2>${inp("s_title", st.title, "Title")}${ta("s_prompt", st.prompt, 2, "What students see")}${ta("s_ins", lines(st.instructions), 3, "Instructions")}${ta("s_ans", st.answers, 2, "Answers")}</div>
+  <div class="card card-b"><h2 class="eh">The plan</h2><div id="planRows">${(L.plan || []).map((p, i) => `<div class="erow"><input class="in" name="p_time_${i}" value="${esc(p.time || "")}" aria-label="Time" style="width:80px"><input class="in num" type="number" name="p_mins_${i}" value="${p.mins || ""}" aria-label="Minutes"><input class="in" name="p_crit_${i}" value="${esc(p.criteria || "")}" aria-label="Criteria" style="width:90px"><textarea class="in" name="p_act_${i}" rows="2" aria-label="Activity">${esc(p.activity || "")}</textarea><button type="button" class="btn sm ghost" data-rm="plan" data-i="${i}" aria-label="Remove this row">✕</button></div>`).join("")}</div><button type="button" class="btn sm" data-add="plan">${icon("plus", 14)} Add a row</button></div>
+  <div class="card card-b"><h2 class="eh">What to do</h2>${ta("steps", lines(L.steps), 4, "Steps on the board")}${ta("doneBy", lines(L.doneBy), 3, "Done by the end")}</div>
+  ${(L.tasks || []).map((t, i) => `<div class="card card-b"><h2 class="eh">Task ${i + 1} <button type="button" class="btn sm ghost" data-rm="task" data-i="${i}">Remove</button></h2>${inp("t_title_" + i, t.title, "Title")}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${inp("t_mins_" + i, t.mins, "Minutes", "number")}${inp("t_crit_" + i, t.criteria, "Criteria")}</div>${ta("t_goal_" + i, t.goal, 2, "Goal")}${ta("t_steps_" + i, lines(t.steps), 4, "Steps")}${ta("t_check_" + i, lines(t.check), 2, "Before you move on")}${ta("t_tip_" + i, t.tip, 1, "Tip")}${ta("t_stretch_" + i, t.stretch, 1, "Stretch")}</div>`).join("")}
+  <button type="button" class="btn" data-add="task">${icon("plus", 15)} Add a task</button>
+  <div class="card card-b"><h2 class="eh">Exit quiz</h2>${(L.quiz || []).map((q, i) => `<div class="qedit">${ta("q_q_" + i, q.q, 1, "Question " + (i + 1))}${ta("q_o_" + i, lines(q.options), 4, "Options, one on each line")}<div style="display:grid;grid-template-columns:160px 1fr auto;gap:10px;align-items:end"><label class="field">Right answer<select class="in" name="q_a_${i}">${(q.options || []).map((x, j) => `<option value="${j}" ${j === q.answer ? "selected" : ""}>${"ABCD"[j] || j + 1}</option>`).join("")}</select></label>${ta("q_w_" + i, q.why, 1, "Why")}<button type="button" class="btn sm ghost" data-rm="quiz" data-i="${i}" style="margin-bottom:10px">Remove</button></div></div>`).join("")}<button type="button" class="btn sm" data-add="quiz">${icon("plus", 14)} Add a question</button></div>
+  <div class="card card-b"><h2 class="eh">Plenary, stretch and support</h2>${inp("pl_title", pl.title, "Plenary title")}${ta("pl_prompt", pl.prompt, 2, "Plenary prompt")}${ta("pl_ins", lines(pl.instructions), 2, "Plenary instructions")}${ta("stretch", L.stretch, 2, "Stretch")}${ta("support", L.support, 2, "Support")}</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}">Cancel</a><button class="btn pri">Save the lesson</button></div></form>`; }
+function collect(L, f){ const g = k => (f.get(k) ?? "").toString().trim();
+  L.title = g("title") || L.title; L.objectives = {all: g("o_all"), most: g("o_most"), some: g("o_some")};
+  L.starter = {...(L.starter || {}), title: g("s_title"), prompt: g("s_prompt"), instructions: unlines(g("s_ins")), answers: g("s_ans")};
+  L.plan = (L.plan || []).map((p, i) => ({time: g("p_time_" + i), mins: +g("p_mins_" + i) || 0, criteria: g("p_crit_" + i), activity: g("p_act_" + i)})).filter(p => p.activity);
+  L.steps = unlines(g("steps")); L.doneBy = unlines(g("doneBy"));
+  L.tasks = (L.tasks || []).map((t, i) => ({...t, title: g("t_title_" + i), mins: +g("t_mins_" + i) || 0, criteria: g("t_crit_" + i), goal: g("t_goal_" + i), steps: unlines(g("t_steps_" + i)), check: unlines(g("t_check_" + i)), tip: g("t_tip_" + i), stretch: g("t_stretch_" + i)})).filter(t => t.title);
+  L.quiz = (L.quiz || []).map((q, i) => ({q: g("q_q_" + i), options: unlines(g("q_o_" + i)).slice(0, 4), answer: +g("q_a_" + i) || 0, why: g("q_w_" + i)})).filter(q => q.q && q.options.length >= 2);
+  L.plenary = {...(L.plenary || {}), title: g("pl_title"), prompt: g("pl_prompt"), instructions: unlines(g("pl_ins"))}; L.stretch = g("stretch"); L.support = g("support"); return L; }
+function editAfter(r){ const main = $("#main"), it = lessonById(r.id); if(!it || !draftL) return;
+  main.onclick = e => { const b = e.target.closest("button[data-add],button[data-rm]"); if(!b) return; const f = new FormData($("#lEdit")); collect(draftL, f);
+    if(b.dataset.add === "plan") (draftL.plan = draftL.plan || []).push({time: "", mins: 10, criteria: "", activity: "New activity"});
+    if(b.dataset.add === "task") (draftL.tasks = draftL.tasks || []).push({title: "New task", mins: 20, criteria: "", goal: "", steps: [], check: [], tip: "", stretch: ""});
+    if(b.dataset.add === "quiz") (draftL.quiz = draftL.quiz || []).push({q: "New question", options: ["A", "B", "C", "D"], answer: 0, why: ""});
+    if(b.dataset.rm) draftL[b.dataset.rm === "plan" ? "plan" : b.dataset.rm === "task" ? "tasks" : "quiz"].splice(+b.dataset.i, 1);
+    const y = scrollY; main.innerHTML = editor(r); scrollTo(0, y); };
+  main.onsubmit = async e => { e.preventDefault(); const L = collect(draftL, new FormData($("#lEdit"))); try{ await saveLesson(L); draftL = null; toast("Lesson saved"); go("lesson", r.id); }catch(x){ toast(x.status === 403 ? "Only the person who made it, or someone who can edit the department's lessons, can change it." : "Couldn't save the lesson.", true); } }; }

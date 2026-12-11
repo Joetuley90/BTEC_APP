@@ -3287,4 +3287,25 @@ VERSION 2.13: EVERYONE STARTS IN THE NEW APP
   your role (AI Tools, the library, learners, timetables).
 - Upload app.js, app.html, sw.js and the whole next folder.
 
+VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
+- Edit a whole lesson in the new app: title, aims, starter, the timed
+  plan, tasks, the exit quiz, plenary, stretch and support. Add or
+  remove plan rows, tasks and questions.
+- V Levels, T Levels and certificates (Markbook, then "V Levels and T
+  Levels"): marks for each component (V Levels split into AO1 to AO3),
+  the grade so far against each learner's target, task records, key
+  dates, placement hours towards 315, and the setup (components,
+  weightings, due dates, grade boundaries). Same markbooks and the
+  same grading rules as the classic app.
+- Admin: the institution's logo and colour, every Second Marker setting
+  (batch marking, feedback, internal verification and its sample, PDFs
+  as text, how careful, email domain, marking guidance), and for super
+  admins the site keys (Crafticulum AI, Google, Microsoft, single
+  sign-on, email, the site, payments, backups, read aloud).
+- Settings, Signing in: add, rename and remove passkeys, set up or
+  turn off two-step codes (with backup codes), and set or change your
+  password.
+- Connections: choose the Student work folder for Google Drive.
+- Upload the whole next folder again, plus app.js, app.html and sw.js.
+
 NO CHANGES TO config.php
