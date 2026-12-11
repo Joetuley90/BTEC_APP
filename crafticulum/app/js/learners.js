@@ -1,7 +1,8 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=241";
-import {unitOf, LN} from "./subjects.js?v=241";
-import {go} from "./main.js?v=241";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=242";
+import {unitOf, LN} from "./subjects.js?v=242";
+import {go} from "./main.js?v=242";
+import * as LT from "./lntools.js?v=242";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;
@@ -28,7 +29,7 @@ export function render(r){ const cs = classes(), q = (r.q.get("q") || "").toLowe
       <td>${x.flag ? `<span class="pill ${x.run >= 3 || x.att < 80 ? "red" : "orange"}">${esc(x.flag)}</span>` : (x.att == null ? '<span class="pill">No registers yet</span>' : '<span class="pill green">On track</span>')}</td></tr>`; }).join("");
   return head + `<div class="ph"><div><h1>${esc(c.name)}</h1><div class="props"><span class="prop"><i style="background:${colourOf(c.name)}"></i>${c.learners.length} learners</span><span class="prop">Attendance ${avg == null ? "not taken yet" : avg + "%"}</span><span class="prop">${flagged} flagged</span>${c.mine ? "" : `<span class="prop">Shared by ${esc(c.owner || "a colleague")}</span>`}</div></div>
     <div style="display:flex;gap:8px"><a class="btn" href="#registers/${encodeURIComponent(c.id)}">${icon("register", 15)} Register</a>${c.mine ? `<button class="btn" id="addL">${icon("plus", 15)} Add learners</button>` : ""}</div></div>
-    ${tabs}<div class="card tblwrap" style="margin-top:12px">${c.learners.length ? `<table class="tbl"><thead><tr><th>Learner</th><th class="hide-sm">ID</th><th>Attendance</th><th class="hide-sm">Last 5</th><th class="hide-sm">Criteria achieved</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty"><b>No learners in this group</b>Add them and they'll show here.</div>`}</div>
+    ${tabs}${c.learners.length ? LT.bar(c) : ""}<div class="card tblwrap" style="margin-top:12px">${c.learners.length ? `<table class="tbl"><thead><tr><th>Learner</th><th class="hide-sm">ID</th><th>Attendance</th><th class="hide-sm">Last 5</th><th class="hide-sm">Criteria achieved</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty"><b>No learners in this group</b>Add them and they'll show here.</div>`}</div>
     <div class="scrim" id="scrim"></div><aside class="panel" id="panel" aria-label="Learner" aria-hidden="true"></aside>`;
 }
 
@@ -40,13 +41,15 @@ function profile(c, lid){ const x = stats(c).find(s => s.l.id === lid); if(!x) r
   ${x.flag ? `<p><span class="pill red">${esc(x.flag)}</span></p>` : ""}
   <h3 style="font-size:15px;margin:16px 0 8px">Recent registers</h3>${keys.length ? `<div class="card">${keys.map(k => { const m = b.sessions[k].marks[lid], base = BASE[m]; return `<div class="need" style="padding:8px 12px"><span class="dot" style="background:${(MARK[base] || [])[1]}"></span><div><b>${esc((MARK[base] || ["Marked"])[0])}</b><span>${esc(nice(k.slice(0, 10)))}, ${esc(k.slice(11))}</span></div></div>`; }).join("")}</div>` : `<p class="small muted">No registers yet.</p>`}
   <h3 style="font-size:15px;margin:18px 0 8px">Criteria</h3>${units.length ? units.map(z => `<div class="crit"><b class="small">${esc(z.u.u.t)}</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${z.u.u.c.map(cr => { const v = z.row[cr[0]]; return `<span class="pill" title="${esc(cr[1])}: ${v ? LN[v][0] : "Not marked"}" style="${v ? `background:${LN[v][1]};color:#fff` : ""}">${esc(cr[0])}</span>`; }).join("")}</div></div>`).join("") : `<p class="small muted">No criteria marked yet. Mark them in the classic app's Learners screen for now.</p>`}</div>`;
-  p.classList.add("on"); p.setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on"); p.querySelector("[data-close]").focus(); }
-const shut = () => { $("#panel")?.classList.remove("on"); $("#scrim")?.classList.remove("on"); $("#panel")?.setAttribute("aria-hidden", "true"); };
+  const pb = p.querySelector(".panel-b"); if(pb){ pb.insertAdjacentHTML("beforeend", LT.followHtml(c, lid)); pb.onclick = e => LT.followClick(e, c, lid, () => profile(c, lid)); pb.onchange = e => LT.followChange(e, c, lid); }
+  p.classList.add("on"); p.setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on"); if(!p.dataset.open) p.querySelector("[data-close]").focus(); p.dataset.open = "1"; }
+const shut = () => { const pp = $("#panel"); if(pp) delete pp.dataset.open; $("#panel")?.classList.remove("on"); $("#scrim")?.classList.remove("on"); $("#panel")?.setAttribute("aria-hidden", "true"); };
 const parse = txt => String(txt || "").split(/\n+/).map(x => x.trim()).filter(Boolean).map(line => { const [name, ref] = line.split(/\s*[,\t]\s*/); return {id: newId("l"), name: name.slice(0, 80), ...(ref ? {ref: ref.slice(0, 30)} : {})}; }).filter(l => l.name);
 
 export function after(r){ const main = $("#main"), cs = classes(), c = cs.find(x => x.id === r.id) || cs[0];
   if(r.q.get("l") && c) profile(c, r.q.get("l"));
-  main.onclick = async e => { const x = e.target.closest("button, #scrim"); if(!x) return;
+  main.addEventListener("change", e => { if(c) LT.change(e, c); });
+  main.onclick = async e => { if(c && e.target.closest("[data-lt]")) return LT.click(e, c); const x = e.target.closest("button, #scrim"); if(!x) return;
     if(x.id === "scrim" || x.dataset.close !== undefined) return shut();
     if(x.dataset.l) return profile(c, x.dataset.l);
     if(x.id === "ngSave"){ const name = $("#ngName").value.trim(), ls = parse($("#ngList").value); if(!name) return toast("Give the group a name.", true); const id = keyOf(name);

@@ -1,7 +1,7 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=241";
-import {subjects, assignmentsFor} from "./subjects.js?v=241";
-import {go} from "./main.js?v=241";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=242";
+import {subjects, assignmentsFor} from "./subjects.js?v=242";
+import {go} from "./main.js?v=242";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -10,8 +10,9 @@ function start(r){ const us = units(), seqKey = r.q.get("seq"), si = +r.q.get("i
   let unit = us.find(x => s && x.L.s === s.course && x.L.l === s.level && x.u.t === s.unit) || null;
   if(!unit && r.q.get("g") && groupSubj(r.q.get("g"))){ const k = groupSubj(r.q.get("g")); unit = us.find(x => x.L.s + "|" + x.L.l === k) || null; }
   if(!unit && r.q.get("g")){ const g = r.q.get("g").toLowerCase(); unit = us.find(x => g.includes(x.L.s.toLowerCase())) || null; }
+  if(!unit && r.q.get("u")){ const k = r.q.get("u"); unit = us.find(x => (x.L.s + "|" + x.L.l + "|" + x.u.t).slice(0, 160) === k) || null; }
   unit = unit || us[0] || null;
-  F = {slot: r.q.get("slot") || "", g: r.q.get("g") || "", d: r.q.get("d") || "", unit: unit ? unit.id : "", codes: row ? row.criteria.slice() : [], aim: row ? row.focus : (r.q.get("aim") || ""), title: row ? row.title : "", length: (myBits().defaults || {}).length || "1.5 hours", kind: row ? row.kind || KINDS[0] : ((myBits().defaults || {}).kind || KINDS[0]), notes: "", seq: s ? {key: s.key, i: si, week: si + 1, title: row.title, n: si + 1, total: s.rows.length, before: s.rows.slice(0, si).map(x => x.title), after: s.rows[si + 1] ? s.rows[si + 1].title : ""} : null}; }
+  F = {slot: r.q.get("slot") || "", g: r.q.get("g") || "", d: r.q.get("d") || "", unit: unit ? unit.id : "", codes: row ? row.criteria.slice() : (r.q.get("codes") ? r.q.get("codes").split(",").filter(Boolean) : []), aim: row ? row.focus : (r.q.get("aim") || ""), title: row ? row.title : "", length: (myBits().defaults || {}).length || "1.5 hours", kind: row ? row.kind || KINDS[0] : (KINDS.includes(r.q.get("kind")) ? r.q.get("kind") : ((myBits().defaults || {}).kind || KINDS[0])), notes: "", seq: s ? {key: s.key, i: si, week: si + 1, title: row.title, n: si + 1, total: s.rows.length, before: s.rows.slice(0, si).map(x => x.title), after: s.rows[si + 1] ? s.rows[si + 1].title : ""} : null}; }
 
 export function render(r){ loadEp(); const sig = location.hash; if(!F || F._sig !== sig){ start(r); F._sig = sig; err = ""; }
   const us = units(), cur = us.find(x => x.id === F.unit), subj = [...new Set(us.map(x => x.L.s + " · " + x.L.l))];

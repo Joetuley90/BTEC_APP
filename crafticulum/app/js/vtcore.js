@@ -1,6 +1,6 @@
 /* V Levels, T Levels and certificates: the classic markbook's own rules (scales, components, grades so far, placement hours),
    copied from app.js so both apps work out grades the same way. The adapters at the top stand in for the classic app's helpers. */
-import {S, classes, today, isLead, store, meEmail} from "./core.js?v=241";
+import {S, classes, today, isLead, store, meEmail} from "./core.js?v=242";
 const G = {markbooks: {}, secondmarks: {}};
 export function syncG(){ G.markbooks = {}; G.secondmarks = {}; (S.dept || []).forEach(d => { const m = /\/(markbooks|secondmarks)\/([^/]+)$/.exec(d.path || ""); if(!m) return; try{ const x = JSON.parse((d.data && d.data.json) || "null"); if(x && x.id){ x.owner = x.owner || (d.data && d.data.owner) || ""; x.ownerName = x.ownerName || (d.data && d.data.ownerName) || ""; G[m[1]][x.id] = x; } }catch{} }); }
 const glDocs = G;
@@ -62,4 +62,4 @@ function mkDates(b){ const r = (b.dates || []).map(d => ({...d})); b.comps.forEa
 const mkHours = (b, lid) => ((b.pl || {})[lid] || []).reduce((s, e) => s + (+e.h || 0), 0);
 const mkRef = (b, lid) => { try{ const c = mkCls(b), l = ((lnSets[c.id] || {}).learners || []).find(x => String(x.id) === String(lid)); return (l && l.ref) || ""; }catch{ return ""; } };
 
-export {glDocs, MK_SCALES, MK_TYPES, MK_KIND, MK_TL, MK_AO, MK_PT, MK_DK, mk, mkId, mkBooks, mkCur, mkCan, mkEd, mkNum, mkNew, mkSave, mkCls, mkLs, mkCell, mkRaw, mkVal, mkPct, mkGrade, mkWork, mkGrades, mkBelow, mkSecond, mkDays, mkWhen, mkDates, mkHours, mkRef, glSet, glMine};
+export {mkSecondId, mkSeconds, glDocs, MK_SCALES, MK_TYPES, MK_KIND, MK_TL, MK_AO, MK_PT, MK_DK, mk, mkId, mkBooks, mkCur, mkCan, mkEd, mkNum, mkNew, mkSave, mkCls, mkLs, mkCell, mkRaw, mkVal, mkPct, mkGrade, mkWork, mkGrades, mkBelow, mkSecond, mkDays, mkWhen, mkDates, mkHours, mkRef, glSet, glMine};

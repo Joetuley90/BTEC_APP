@@ -1,8 +1,9 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead} from "./core.js?v=241";
-import {go} from "./main.js?v=241";
-import * as eng from "./engine.js?v=241";
-import * as imp from "./improve.js?v=241";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead, store, classes} from "./core.js?v=242";
+import {subjects, assignmentsFor} from "./subjects.js?v=242";
+import {go} from "./main.js?v=242";
+import * as eng from "./engine.js?v=242";
+import * as imp from "./improve.js?v=242";
 
 /* the slides for the board, worked out from the lesson */
 export function slidesOf(L){ const out = [], o = L.objectives || {};
@@ -45,7 +46,7 @@ function shareHtml(){ const s = SS, t = SH.find(x => x[0] === s.kind), I = eng.i
   if(s.busy) body = `<div class="empty"><span class="spin"></span><b style="margin-top:10px">${esc(s.busyText || "Making the link…")}</b></div>`;
   else if(!url) body = `<div class="empty"><b>${s.draft ? "Not shared yet" : "No link yet"}</b>${esc(s.msg || "")}${s.draft ? "" : `<p><button class="btn pri" data-sx="make">Make the link</button></p>`}</div>`;
   else body = `<div class="sh-grid"><div><label class="field">The link<div class="hurl" style="margin:4px 0 0"><input class="in" readonly value="${esc(url)}" aria-label="The link"><button class="btn sm pri" data-sx="copy">Copy</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Open</a></div></label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-sx="msg">Copy a message with it</button><button class="btn sm" data-sx="make">Update the page</button><button class="btn sm ${s.arm ? "danger" : "ghost"}" data-sx="stop">${s.arm ? "Press again to stop sharing" : "Stop sharing"}</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-sx="msg">Copy a message with it</button><button class="btn sm" data-sx="make">Update the page</button><button class="btn sm ${s.arm ? "danger" : "ghost"}" data-sx="stop">${s.arm ? "Press again to stop sharing" : "Stop sharing"}</button></div>${(s.kind === "lesson" || quiz) && classes().length ? `<div class="sh-cls"><label class="field" style="margin:10px 0 0">Put it on a class page<span style="display:flex;gap:6px;margin-top:4px"><select class="in" id="sxCls">${classes().map(c => `<option>${esc(c.name)}</option>`).join("")}</select><button class="btn sm" data-sx="cls">Add it</button></span></label></div>` : ""}
       ${quiz ? `<div class="srow" style="margin-top:10px"><div><b>Taking answers</b><small>Turn off to stop hand-ins</small></div><label class="switch" style="border:0;padding:0"><span class="vh">Taking answers</span><input type="checkbox" id="sxOpen" ${I.quizOpen !== false ? "checked" : ""}><i></i></label></div>
       <div class="srow"><div><b>Show the right answers after handing in</b></div><label class="switch" style="border:0;padding:0"><span class="vh">Show the right answers</span><input type="checkbox" id="sxShow" ${I.quizShowAnswers ? "checked" : ""}><i></i></label></div>` : ""}</div>
       <div class="sh-qr"><div id="sxQr"></div><small class="muted">Put this on the board</small></div></div>
@@ -67,6 +68,8 @@ async function openShare(id, kind){ closeShare(); SS = {lid: id, kind, busy: tru
   if(!(I.urls || {})[kind] || kind === "lquiz") return publish();   // a quiz is always sent fresh, so its questions match the lesson
   sharePaint(); }
 async function shareClick(e){ const b = e.target.closest("[data-sx]"); if(!b || !SS) return; const s = SS, k = b.dataset.sx, I = eng.info() || {}, url = (I.urls || {})[s.kind] || "", L = (lessonById(s.lid) || {get: () => ({})}).get() || {};
+  if(k === "cls"){ const g = ($("#sxCls") || {}).value, id = (String(url).match(/[?&]id=([^&#]+)/) || String(url).match(/\/s\/([^/?#]+)/) || [])[1]; if(!g || !id) return toast("Make the link first.", true);
+    try{ const LT = await import("./lntools.js?v=242"); await LT.addToClass(g, s.kind === "lquiz" ? "test" : "lesson", {id: decodeURIComponent(id), title: L.title || "Lesson", unit: (L.meta || {}).unit || "", tasks: (L.tasks || []).length}); toast("It's on " + g + "'s class page"); }catch(er){ toast(er.message || "Couldn't add it.", true); } return; }
   if(k === "make") return publish();
   if(k === "copy" || k === "msg"){ const text = k === "copy" ? url : s.kind === "cover" ? `Cover for "${L.title}". The plan, answers, worksheets and a board view are all here:\n${url}` : s.kind === "lesson" ? `Here's today's lesson, "${L.title}", with the tasks and independent study:\n${url}` : `Here's the quiz for "${L.title}". Type your name, answer every question and hand in:\n${url}`;
     try{ await navigator.clipboard.writeText(text); s.msg = k === "copy" ? "Link copied." : "Message copied."; s.bad = false; }catch{ s.msg = "Select the link and copy it."; s.bad = true; } return sharePaint(); }
@@ -89,7 +92,7 @@ export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; 
   <div class="doc-icon">${icon("lessons", 34, "#fff")}</div>
   <div class="doc-top"><h1>${esc(L.title)}</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}?edit=1">${icon("edit", 15)} Edit</a><a class="btn pri" href="#board/${encodeURIComponent(L.id)}">${icon("play", 15)} Teach this</a>${menus(L)}</div></div>
   <div class="props-tbl">${prop("Unit", esc(m.unit || ""))}${prop("Level", esc([m.course, m.level].filter(Boolean).join(" ")))}${prop("Criteria", (m.criteria || []).map(c => `<span class="pill">${esc(c)}</span>`).join(" ") || '<span class="muted">None</span>')}${prop("Length", esc(m.length || ""))}
-    ${prop("Status", `<span class="seg" role="group" aria-label="Status"><button data-st="draft" aria-pressed="${st === "draft"}">Draft</button><button data-st="ready" aria-pressed="${st !== "draft"}">Ready</button></span>${it.pending ? ' <span class="pill orange">Waiting for approval</span>' : ""}`)}${prop("Made by", esc((m.author && m.author.name) || it.author || ""))}</div>
+    ${prop("Status", `<span class="seg" role="group" aria-label="Status"><button data-st="draft" aria-pressed="${st === "draft"}">Draft</button><button data-st="ready" aria-pressed="${st !== "draft"}">Ready</button></span>${it.pending ? ` <span class="pill orange">Waiting for approval</span>${isLead() ? ` <a class="btn sm" href="#approve/${encodeURIComponent(L.id)}">Review and sign off</a>` : ""}` : ""}`)}${prop("Made by", esc((m.author && m.author.name) || it.author || ""))}</div>
   ${o.all ? `<div class="callout"><span>💡</span><div><b>By the end</b><ul>${["all", "most", "some"].filter(k => o[k]).map(k => `<li><b>${{all: "Everyone", most: "Most", some: "Some"}[k]}:</b> ${esc(o[k])}</li>`).join("")}</ul></div></div>` : ""}
   ${imp.card(L, (L.tasks || []).length > 0)}
   <h2>Slides</h2><div class="strip-slides">${slides.map((s, i) => `<a class="mini" style="background:${s.bg}" href="#board/${encodeURIComponent(L.id)}?s=${i}"><small>${esc(s.tag || "")}</small>${esc(s.h)}</a>`).join("")}</div>
@@ -100,11 +103,31 @@ export function render(r){ if(r.q.get("edit")) return editor(r); draftL = null; 
   ${(L.quiz || []).length ? `<h2>Exit quiz</h2>${L.quiz.map((q, i) => `<details class="tog"><summary><i style="background:#7E3FBF"></i><b>${i + 1}. ${esc(q.q)}</b></summary><ol type="A">${q.options.map((x, j) => `<li ${j === q.answer ? 'style="font-weight:800;color:var(--green)"' : ""}>${esc(x)}</li>`).join("")}</ol>${q.why ? `<p class="muted">${esc(q.why)}</p>` : ""}</details>`).join("")}` : ""}
   ${L.stretch || L.support ? `<h2>Stretch and support</h2>${L.stretch ? `<div class="callout blue"><span>🚀</span><div><b>Stretch</b><p>${esc(L.stretch)}</p></div></div>` : ""}${L.support ? `<div class="callout green"><span>🤝</span><div><b>Support</b><p>${esc(L.support)}</p></div></div>` : ""}` : ""}
   ${L.study ? `<h2>Independent study</h2><details class="tog"><summary><i style="background:#0F7C86"></i><b>${esc(L.study.title || "After the lesson")}</b><span>${L.study.mins ? L.study.mins + " min" : ""}</span></summary>${L.study.goal ? `<p>${esc(L.study.goal)}</p>` : ""}<ol>${(L.study.steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>${L.study.bring ? `<p><b>Bring next lesson:</b> ${esc(L.study.bring)}</p>` : ""}</details>` : ""}
+  ${briefHtml(L)}
+  <h2>Comments</h2><div class="lcom" id="lcom"><div class="empty"><span class="spin"></span> Loading…</div></div>
   <h2>Before the lesson</h2><div class="checks">${prep.map((p, i) => `<label class="chk"><input type="checkbox" data-prep="${i}" ${p.done ? "checked" : ""}><span>${esc(p.t)}</span></label>`).join("")}<form id="prepAdd" class="chk-add"><input class="in" id="prepT" placeholder="Add a job, for example: print 10 worksheets" autocomplete="off"><button class="btn sm">Add</button></form></div>
   <h2>Make something for it</h2><div class="makes">${[["worksheet", "Worksheet", "#2F6FDB"], ["quiz", "Quiz", "#7E3FBF"], ["flash", "Flashcards", "#0F7C86"], ["differ", "Easier or harder version", "#C25E00"]].map(([id, n, c]) => `<a class="make" href="#tools?tool=${id}&topic=${encodeURIComponent(L.title)}"><span style="background:${c}"></span>${n}</a>`).join("")}</div>
   </div></article>`;
 }
+/* the assignment brief for the lesson's unit, as the classic lesson page had */
+function unitFor(m){ for(const Lv of subjects()) if(Lv.s === m.course && Lv.l === m.level) for(const u of Lv.u) if(u.t === m.unit) return {Lv, u}; return null; }
+let briefPick = {};
+function briefHtml(L){ const m = L.meta || {}, f = unitFor(m); if(!f) return ""; const list = assignmentsFor(f.Lv, f.u); if(!list.length) return "";
+  const crit = new Set(m.criteria || []), best = (m.brief && list.findIndex(b => b.id === m.brief.id)) >= 0 ? list.findIndex(b => b.id === m.brief.id) : Math.max(0, list.findIndex(b => b.codes.some(c => crit.has(c)))), i = briefPick[L.id] ?? best, b = list[i];
+  return `<h2>Assignment brief</h2><div class="card lbrief"><div class="lb-h">${list.length > 1 ? `<select class="in" data-brief="${esc(L.id)}">${list.map((x, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(x.a + ": " + x.t)}</option>`).join("")}</select>` : `<b>${esc(b.a + ": " + b.t)}</b>`}
+    <span class="small muted">${esc(b.codes.join(", "))}${b.out ? " · out " + esc(b.out.split("-").reverse().join("/")) : ""}${b.due ? " · due " + esc(b.due.split("-").reverse().join("/")) : ""}</span></div>
+    <pre class="lb-text" id="lbText" data-id="${esc(b.id)}">${b.x ? esc(b.x) : "Loading the brief…"}</pre></div>`; }
+async function fillBrief(){ const el = $("#lbText"); if(!el || !/Loading the brief/.test(el.textContent)) return; try{ const {BRIEF_TEXT} = await import("./briefs-text.js?v=242"); el.textContent = BRIEF_TEXT[el.dataset.id] || "The text of this brief isn't stored here. Open it from where your department keeps briefs."; }catch{ el.textContent = "The brief couldn't be loaded."; } }
+async function loadComments(L){ const box = $("#lcom"); if(!box) return; let list = [];
+  try{ list = (await store("notes", {lesson: L.id})).notes || []; }catch{ box.innerHTML = `<p class="small muted">Comments couldn't be loaded.</p>`; return; }
+  const me = (S.me || {}).email; box.innerHTML = `${list.length ? list.map(n => `<div class="lc"><span class="av" style="background:#FFE6A8;color:#7A4A00">${esc(String(n.by || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(n.by)}</b><small>${esc(new Date(n.at * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small><p>${esc(n.text)}</p></div>${n.email === me || isLead() ? `<button class="btn sm ghost" data-cdel="${esc(n.id)}" aria-label="Delete this comment">×</button>` : ""}</div>`).join("") : `<p class="small muted" style="margin:0 0 10px">No comments yet. Notes here are for the author and the team. Learners never see them.</p>`}
+    <form id="lcForm" class="lc-f"><textarea class="in" id="lcText" rows="2" maxlength="600" placeholder="How did it go? What would you change?"></textarea><button class="btn pri">Add comment</button></form>`; }
 export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = $("#main"), it = lessonById(r.id); if(!it) return;
+  loadComments(it.get() || {id: r.id}); fillBrief();
+  main.addEventListener("submit", async e => { if(e.target.id !== "lcForm") return; e.preventDefault(); const t = $("#lcText").value.trim(); if(!t) return; const L = it.get() || {};
+    try{ await store("note", {lesson: r.id, text: t, title: L.title || ""}); toast("Comment added"); loadComments({id: r.id}); }catch{ toast("Couldn't save the comment. Try again.", true); } });
+  main.addEventListener("click", async e => { const b = e.target.closest("[data-cdel]"); if(!b) return; try{ await store("notedel", {lesson: r.id, id: b.dataset.cdel}); loadComments({id: r.id}); }catch{ toast("Couldn't delete that.", true); } });
+  main.addEventListener("change", e => { const x = e.target; if(x.dataset.brief == null) return; briefPick[x.dataset.brief] = +x.value; go("lesson", r.id); });
   setTimeout(() => { if(location.hash.startsWith("#lesson/") && !r.q.get("edit")) eng.prepare(it.id).catch(() => {}); }, 1200);   // the downloads are ready before you ask
   main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh]"); if(!b) return; b.closest("details")?.removeAttribute("open");
     if(b.dataset.dl) return download(it.id, b.dataset.dl); if(b.dataset.sh === "live") return go("board", it.id, {live: 1}); openShare(it.id, b.dataset.sh); });

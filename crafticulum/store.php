@@ -77,7 +77,7 @@ function kindOf(string $p): string {
     if (preg_match('#^data/users/[^/]+/settings/calendar$#', $p)) return 'dates';
     if (preg_match('#^data/users/[^/]+/settings/courses$#', $p)) return 'subjects';
     if (preg_match('#^data/users/[^/]+/settings/depttimetable$#', $p)) return 'timetable';   // the department's timetable: everyone reads it, its leaders change it
-    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs|regstatus)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
+    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs|regstatus|meetings)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
     if (preg_match('#^data/users/[^/]+/(settings/assignments$|hist/)#', $p)) return 'edit';
     if (strpos($p, 'data/users/') === 0) return 'own';
     return 'edit';
@@ -619,7 +619,12 @@ if ($action === 'set') {
         else $data['editors'] = array_values(array_slice(array_filter(array_map(fn($e) => strtolower(trim((string) $e)), (array) ($data['editors'] ?? [])), fn($e) => (bool) filter_var($e, FILTER_VALIDATE_EMAIL)), 0, 40));
         if ($old && $ow !== '') { $data['owner'] = $ow; $data['ownerName'] = (string) ($old['data']['ownerName'] ?? ''); } else { $data['owner'] = strtolower($me['email']); $data['ownerName'] = (string) (($me['name'] ?? '') ?: $me['email']); }
         if ($anon && strpos($path, '/sharedgroups/') !== false) $data = anonDoc('data/users/x/learners/x', $data);   // an institution that keeps learners anonymous shares references, never names
-        writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
+        writeDoc($ddir, $path, ['data' => $data]);
+        if (strpos($path, '/meetings/') !== false && function_exists('ccNotify')) { try {   // 2.42: someone given a new action at a team meeting hears about it
+            $was = []; foreach ((array) (json_decode((string) ($old['data']['json'] ?? ''), true)['actions'] ?? []) as $x) if (is_array($x)) $was[(string) ($x['id'] ?? '')] = strtolower((string) ($x['who'] ?? ''));
+            $m = json_decode((string) ($data['json'] ?? ''), true); foreach ((array) ($m['actions'] ?? []) as $x) { if (!is_array($x) || !empty($x['done'])) continue; $w = strtolower((string) ($x['who'] ?? '')); if ($w === '' || $w === strtolower($me['email']) || (($was[(string) ($x['id'] ?? '')] ?? '') === $w)) continue;
+                ccNotify($w, 'meetings', 'New action from ' . mb_substr((string) ($m['title'] ?? 'a team meeting'), 0, 60), mb_substr((string) ($x['text'] ?? ''), 0, 160), ccSiteUrl() . 'app/index.html#meetings/' . rawurlencode((string) ($m['id'] ?? ''))); } } catch (Throwable $e) {} }
+        out(200, ['ok' => true]); }
     if ($kind === 'edit') { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     $obj = inner($data, $kind);
     if (!$obj) { if (!$me['canEdit']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }

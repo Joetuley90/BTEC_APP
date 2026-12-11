@@ -735,3 +735,34 @@ details[open]>:not(summary){animation:dropIn .22s ease both}
   .mtabs{flex-wrap:nowrap;overflow-x:auto}.mtabs a{white-space:nowrap}
 }
 html.calm .tabbar a,html.calm #main.pg-in>*{animation:none!important}
+/* 2.42 lesson: brief and comments */
+.lbrief{padding:14px 16px}.lb-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lb-h select{width:auto;max-width:100%}
+.lb-text{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.55;max-height:420px;overflow:auto;background:#FAFAFC;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0}
+.lcom{display:flex;flex-direction:column;gap:10px}.lc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.lc>div{flex:1;min-width:0}.lc b{font-family:var(--head)}.lc small{color:var(--muted);margin-left:8px;font-size:12px}.lc p{margin:4px 0 0;font-size:14px}
+.lc-f{display:flex;gap:8px;align-items:flex-start}.lc-f textarea{flex:1}
+@media (max-width:600px){.lc-f{flex-direction:column}.lc-f .btn{align-self:flex-end}}
+/* 2.42 learners tools */
+.lntools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}#ltBox:not(:empty){margin-top:12px}
+.pcell{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:2px 6px;color:#fff;font-weight:800;font-size:12px}
+.clsp{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.clsqr{width:128px;height:128px;background:#F4F5F9;border-radius:10px;flex:none}.clscode{font-family:var(--head);font-size:24px;font-weight:800;letter-spacing:.06em}
+
+/* 2.42 timetable generate and rooms */
+.chipf{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.chipf.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rooms-t td{min-width:120px;vertical-align:top}
+.rslot{font-size:12px;padding:3px 0 3px 6px;margin:2px 0;background:#FAFAFC;border-radius:4px}
+.tg-hero .kpi b{font-size:22px}
+
+.canuse{padding:6px 4px 10px}.canuse-g{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.canuse .switch{border:0;padding:0;font-size:13px}
+.mt-act.done b,.mt-act.done input[data-af="text"]{text-decoration:line-through;color:var(--muted)}
+
+.qrun{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:10px;align-items:center;background:#1F2330;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:14px;max-width:92vw}
+
+/* 2.42 bring lessons in */
+.obsteps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px;flex-wrap:wrap}.obsteps li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:999px;background:#F3F4F7}.obsteps li span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;font-size:11px}.obsteps li.on{background:#0F7C86;color:#fff}.obsteps li.on span{color:#0F7C86}.obsteps li.done{color:#0B8A4C}
+.obdrop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 18px;border:2px dashed #C9CDD6;border-radius:14px;background:#FAFAFC;cursor:pointer;margin-top:12px;transition:border-color .2s,background .2s}.obdrop:hover,.obdrop.on{border-color:#0F7C86;background:#EAF6F6}.obdrop input{position:absolute;opacity:0;width:1px;height:1px}.obdrop.off{opacity:.5;pointer-events:none}
+.obcrit{display:flex;flex-wrap:wrap;gap:5px}.obbar{height:8px;border-radius:99px;background:#EEF0F4;margin-top:10px;overflow:hidden}.obbar i{display:block;height:100%;background:#0F7C86;transition:width .4s}
+
+/* 2.42 offline */
+#offBar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:95;background:#1F2330;color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:94vw;text-align:center}
+body.is-offline #offBar{background:#C25E00}

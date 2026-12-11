@@ -1,6 +1,6 @@
 /* Timetable: the week as cards, a panel for each lesson, and cover for leaders. Reads and writes the department timetable. */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=241";
-import {go} from "./main.js?v=241";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=242";
+import {go} from "./main.js?v=242";
 export const autoRefresh = true;
 
 let who = "mine";
@@ -8,7 +8,7 @@ export function render(r){ const T = live(), wk = monday(r.q.get("w") || today()
   const head = `<div class="cover blue"><div class="pgicon" style="background:#2F6FDB">${icon("timetable", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Timetable</h1><div class="props"><span class="prop"><i style="background:#2F6FDB"></i>Week of ${esc(nice(wk, {day: "numeric", month: "long"}))}</span>${S.tt && S.tt.pubAt ? `<span class="prop">Published ${esc(new Date(S.tt.pubAt).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}</span>` : ""}${isLead() ? `<span class="prop">You can arrange cover</span>` : ""}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="seg" role="group" aria-label="Whose lessons"><button data-who="mine" aria-pressed="${who === "mine"}">Mine</button><button data-who="all" aria-pressed="${who === "all"}">Department</button></span>
-  ${isLead() ? `<a class="btn sm pri" href="#ttedit">${icon("edit", 14)} Build</a>` : ""}<a class="btn sm" href="#timetable?w=${addDays(wk, -7)}" aria-label="Last week">${icon("back", 15)}</a><a class="btn sm" href="#timetable">This week</a><a class="btn sm" href="#timetable?w=${addDays(wk, 7)}" aria-label="Next week">${icon("next", 15)}</a></div></div>`;
+  <button class="btn sm" id="ttIcs">${icon("download", 14)} Add to calendar</button>${isLead() ? `<a class="btn sm" href="#ttedit?tab=rooms">Rooms</a><a class="btn sm" href="#ttedit?tab=gen">Generate</a><a class="btn sm pri" href="#ttedit">${icon("edit", 14)} Build</a>` : ""}<a class="btn sm" href="#timetable?w=${addDays(wk, -7)}" aria-label="Last week">${icon("back", 15)}</a><a class="btn sm" href="#timetable">This week</a><a class="btn sm" href="#timetable?w=${addDays(wk, 7)}" aria-label="Next week">${icon("next", 15)}</a></div></div>`;
   if(!T) return head + `<div class="card"><div class="empty"><b>No timetable published yet</b>${isLead() ? "Build it here, then publish it. It shows for everyone as soon as it's live." : "Your head of department publishes it. It shows here as soon as it's live."}${isLead() ? `<p><a class="btn pri" href="#ttedit">Build the timetable</a></p>` : ""}</div></div>`;
   const days = [0, 1, 2, 3, 4].map(i => addDays(wk, i));
   return head + `<div class="week">${days.map(d => { const list = on(T, d).filter(s => who === "all" || mine(s) || (isLead() && s.away && !s.cov));

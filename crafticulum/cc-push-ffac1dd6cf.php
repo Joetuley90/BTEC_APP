@@ -3,7 +3,7 @@
  * No outside service and no library: the site makes its own key pair the first time it's needed, encrypts each
  * message for the one browser it is going to (RFC 8291), and hands it to that browser's own push service.
  * A message only ever says what happened ("New comment on your lesson"). Learner work and names are never put in one. */
-const CC_PUSH_KINDS = ['builds' => true, 'review' => true, 'people' => true, 'dates' => true, 'plan' => true];
+const CC_PUSH_KINDS = ['builds' => true, 'review' => true, 'people' => true, 'dates' => true, 'plan' => true, 'registers' => true, 'meetings' => true];
 if (!function_exists('ccB64u')) { function ccB64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); } }
 if (!function_exists('ccB64ud')) { function ccB64ud(string $s): string { return (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true); } }
 function ccPushDir(): string { $d = ccDataDir() . '/_push'; if (!is_dir($d)) { ccEnsureData(); @mkdir($d, 0700, true); } return $d; }
@@ -113,5 +113,34 @@ function ccPushDaily(bool $force = false): int {
             if (ccPushNow($e, 'dates', mb_substr($title, 0, 90), mb_substr($body, 0, 180), '') > 0) $n++; }
         $j['sent'] = array_slice((array) $j['sent'], -200); $j2 = ccPushRead($e); $j2['sent'] = $j['sent']; ccPushSave($e, $j2);
     }
+    try { $n += ccPushRegisters($acc, $now); } catch (Throwable $e) {}
     flock($fp, LOCK_UN); fclose($fp); return $n;
+}
+
+/* 2.42: each weekday morning, a nudge for any register from the last school day that wasn't taken. Only group names go in it, never learners. */
+function ccPushRegisters(array $acc, DateTime $now): int {
+    $d = clone $now; do { $d->modify('-1 day'); } while ((int) $d->format('N') > 5); $day = $d->format('Y-m-d'); $dow = (int) $d->format('N') - 1; $n = 0;
+    $base = ccDataDir(); $hash = function (string $s): string { $h = 5381; $l = strlen($s); for ($i = 0; $i < $l; $i++) $h = (($h << 5) + $h + ord($s[$i])) & 0xFFFFFFFF; return base_convert((string) $h, 10, 36); };
+    $read = function (string $dir, string $p): ?array { $f = $dir . '/' . sha1($p) . '.json'; if (!is_file($f)) return null; $j = json_decode((string) @file_get_contents($f), true); return is_array($j) ? $j : null; };
+    $tts = [];
+    foreach ((array) glob(ccPushDir() . '/*.json') as $f) {
+        $j = json_decode((string) @file_get_contents((string) $f), true); if (!is_array($j) || empty($j['subs']) || empty($j['email'])) continue;
+        $e = strtolower((string) $j['email']); $u = $acc['users'][$e] ?? null; if (!is_array($u) || !ccActive($u)) continue; $j += ['prefs' => [], 'sent' => []]; if (empty(ccPushPrefs($j)['registers'])) continue;
+        $key = 'reg|' . $day; if (in_array($key, (array) $j['sent'], true)) continue;
+        $dept = (string) ($u['dept'] ?? ''); if ($dept === '') continue; $dir = !empty($acc['depts'][$dept]['legacy']) ? $base : $base . '/d/' . $dept;
+        if (!array_key_exists($dir, $tts)) { $t = $read($dir, 'data/users/teacher/settings/depttimetable'); $tts[$dir] = $t ? json_decode((string) ($t['data']['json'] ?? ''), true) : null; }
+        $T = $tts[$dir]; if (!is_array($T) || !is_array($T['live']['sessions'] ?? null)) continue;
+        $away = false; foreach ((array) ($T['away'] ?? []) as $a) if (strtolower((string) ($a['staff'] ?? '')) === $e && $day >= (string) ($a['from'] ?? '') && $day <= (string) (($a['to'] ?? '') ?: ($a['from'] ?? ''))) $away = true; if ($away) continue;
+        $cov = []; foreach ((array) ($T['cover'] ?? []) as $c) if ((string) ($c['date'] ?? '') === $day) $cov[(string) ($c['ses'] ?? '')] = strtolower((string) ($c['by'] ?? ($c['staff'] ?? '')));
+        $courses = []; foreach ((array) ($T['live']['courses'] ?? []) as $c) $courses[(string) ($c['id'] ?? '')] = $c;
+        $mine = array_filter($T['live']['sessions'], function ($s) use ($e, $dow, $cov, $courses, $day) { $id = (string) ($s['id'] ?? ''); $who = isset($cov[$id]) ? $cov[$id] : strtolower((string) ($s['staff'] ?? '')); if ($who !== $e || (int) ($s['day'] ?? -1) !== $dow) return false; $c = $courses[(string) ($s['course'] ?? '')] ?? []; if (!empty($c['from']) && $day < $c['from']) return false; if (!empty($c['to']) && $day > $c['to']) return false; return true; });
+        if (!$mine) continue;
+        $st = $read($dir, 'data/users/teacher/regstatus/' . $hash($e)); $taken = $st ? (array) (json_decode((string) ($st['data']['json'] ?? ''), true)['taken'] ?? []) : [];
+        $miss = []; foreach ($mine as $s) if (!isset($taken[(string) ($s['id'] ?? '') . '|' . $day])) { $c = $courses[(string) ($s['course'] ?? '')] ?? []; $miss[] = (string) (($c['group'] ?? '') ?: ($c['name'] ?? 'A group')) . ' at ' . (string) ($s['start'] ?? ''); }
+        if (!$miss) continue;
+        $when = $d->format('l'); $title = count($miss) === 1 ? "A register from $when wasn't taken" : count($miss) . " registers from $when weren't taken";
+        if (ccPushNow($e, 'registers', $title, implode(', ', array_slice($miss, 0, 4)), ccSiteUrl() . 'app/index.html#registers') > 0) $n++;
+        $j2 = ccPushRead($e); $j2['sent'] = array_slice(array_merge((array) ($j2['sent'] ?? []), [$key]), -200); ccPushSave($e, $j2);
+    }
+    return $n;
 }

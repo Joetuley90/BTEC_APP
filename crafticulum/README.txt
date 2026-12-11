@@ -3460,4 +3460,21 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Motion: pages fade and slide in (in the direction you swiped), cards and figures come in one after another, folding sections and menus open smoothly, buttons press in. Sideways lists (slides, lessons, library tiles, tabs) snap as they scroll.
 - All movement is off when the device asks for reduced motion, or the calm look is on in Settings.
 
+
+2.42 - EVERYTHING FROM BEFORE, IN THE NEW APP
+- Lessons: the assignment brief for the unit sits on the lesson (pick the assignment, see its dates and full text). Comments from colleagues, a Review and sign off link for leaders when a lesson is waiting, and Put it on a class page in Share.
+- Results: Quiz results (by unit and criterion) and Your department (for leaders) are tabs on the Results page.
+- Learners: Progress across units, Where they need help (with Plan a catch-up lesson), Email the group, Print a report for each learner and the class page. Each learner's panel has Follow up: a contact at home, calls, meetings, notes and an email home about attendance written from the register.
+- Markbooks (V Levels and T Levels): a Standardising tab (first and second marks, the difference, the agreed mark, Suggest a sample, Print the moderation pack) and Retakes under Key dates (the earlier mark is kept).
+- Team meetings (new page under Department): who came, notes, decisions and agreed actions with who and by when. Shared with the department. Your open actions show on Today, and the notes print or go by email.
+- Team: What each person can use (every tool, not just Second Marker) and Download the team (CSV). Colleagues: CPD hours (CSV).
+- Timetable: Generate (what each course needs, staff subjects and hours, rooms with type and seats, rules such as keeping someone free on Friday afternoons, then it tries 40 ways and keeps the best, with Undo), and Rooms (who is in each room through the week, how full each room is, print). Add to calendar on the timetable.
+- This week: Weekly plan (this week, two weeks or the half term, to print, save as PDF or open in Word) and Add to calendar.
+- Planning: the sequence of learning, lesson pack and assessment plan downloads happen quietly, with a small card while they're made. Quiz results go to the Results tab.
+- Bring lessons in is its own page: pick the course and unit, drop your files, see what they cover and what's missing, then bring them in. The reading and building still use the same code as before.
+- Offline: with no signal, registers, notes and other changes are saved on the device and go up by themselves when you're back online. A bar says when you're offline. The app keeps itself on the device.
+- Notifications: turn them on for this device in Settings, Notifications. New: a morning nudge for any register from the last school day that wasn't taken, and a notification when someone gives you an action at a team meeting.
+- The bars to the pages from before are gone.
+New files app/js/meetings.js, importer.js, ttgen.js, results2.js, lntools.js, briefs-text.js. store.php, push-lib.php and cc-push-ffac1dd6cf.php changed (team meetings are shared with the department; the new notifications).
+
 NO CHANGES TO config.php

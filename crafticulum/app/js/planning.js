@@ -2,11 +2,11 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, opened in a window over this page. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=241";
-import {subjects, assignmentsFor} from "./subjects.js?v=241";
-import {buildRow} from "./build.js?v=241";
-import {openWin} from "./full.js?v=241";
-import {go} from "./main.js?v=241";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=242";
+import {subjects, assignmentsFor} from "./subjects.js?v=242";
+import {buildRow} from "./build.js?v=242";
+import {openWin, runQuiet} from "./full.js?v=242";
+import {go} from "./main.js?v=242";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -172,6 +172,8 @@ async function runQueue(){ if(UI.running) return; UI.running = true;
   UI.running = false; if(UI.done) toast(`${UI.done} lesson${UI.done === 1 ? "" : "s"} built.`); UI.done = 0; redraw(); }
 function classic(o, act){ const p = new URLSearchParams({tool: "planning", sq: act, course: o.L.s, level: o.L.l, unit: o.u.t, group: o.g || ""});
   const names = {sol: "Sequence of learning", solOwn: "Fill in my own master document", pack: "Lesson pack", plan: "Assessment plan", shareUnit: "Unit page for students", shareTest: "End of unit assessment", asg: "Assignment dates", quiz: "Quiz results"};
+  if(act === "quiz") return go("results", "", {v: "quiz", c: o.L.s, l: o.L.l});
+  if(["sol", "pack", "plan"].includes(act)) return runQuiet("../app.html?" + p, "Making the " + (names[act] || "file").toLowerCase());
   openWin("../app.html?" + p, names[act] || "Planning", () => { loadAll().catch(() => {}).finally(redraw); }); }
 
 export function after(){ const main = $("#main"), o = cur(); remember(o);
@@ -192,7 +194,7 @@ export function after(){ const main = $("#main"), o = cur(); remember(o);
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
       if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=241"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=242"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }

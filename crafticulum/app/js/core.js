@@ -6,7 +6,24 @@ export const $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const ME = "teacher";   // the server maps this to the signed-in person's own space
 
 /* ---------- the server ---------- */
-async function post(url, body){ const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})});
+/* 2.42 offline: with no signal, changes (registers, notes, lessons, markbooks) wait on this device and go up by themselves when you're back online */
+const QK = "cc_queue_v1", WRITES = /store\.php\?a=(set|del|note|notedel)$/;
+const qGet = () => { try{ return JSON.parse(localStorage.getItem(QK) || "[]"); }catch{ return []; } };
+const qPut = q => { try{ localStorage.setItem(QK, JSON.stringify(q)); }catch{} offlineMark(); };
+export const queued = () => qGet().length;
+function queue(url, body){ const q = qGet(), p = body && body.path; const i = p ? q.findIndex(x => x.url === url && x.body && x.body.path === p && /a=set$/.test(url)) : -1; if(i >= 0) q[i] = {url, body, at: Date.now()}; else q.push({url, body, at: Date.now()}); qPut(q); }
+let flushing = false;
+export async function flush(){ if(flushing || !navigator.onLine) return 0; const q = qGet(); if(!q.length) return 0; flushing = true; let n = 0;
+  try{ while(true){ const cur = qGet(); if(!cur.length) break; const x = cur[0]; try{ const r = await fetch(x.url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(x.body || {})}); if(r.status >= 500) break; }catch{ break; } qPut(qGet().slice(1)); n++; } }
+  finally{ flushing = false; offlineMark(); } if(n) toast(`Back online. ${n} ${n === 1 ? "change" : "changes"} saved.`); return n; }
+function offlineMark(){ try{ const off = !navigator.onLine, n = qGet().length; document.body.classList.toggle("is-offline", off); let b = document.getElementById("offBar");
+  if(!off && !n){ if(b) b.remove(); return; } if(!b){ b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  b.textContent = off ? (n ? `No signal. ${n} ${n === 1 ? "change is" : "changes are"} saved on this device and will go up when you're back online.` : "No signal. You can still take registers and teach from your lessons.") : `Saving ${n} ${n === 1 ? "change" : "changes"}…`; }catch{} }
+if(typeof window !== "undefined"){ addEventListener("online", () => { offlineMark(); flush(); }); addEventListener("offline", offlineMark); setTimeout(() => { offlineMark(); flush(); }, 2500); setInterval(flush, 60000); }
+async function post(url, body){
+  if(WRITES.test(url) && typeof navigator !== "undefined" && !navigator.onLine){ queue(url, body); return {ok: true, queued: true}; }
+  let r; try{ r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); }
+  catch(err){ if(WRITES.test(url)){ queue(url, body); return {ok: true, queued: true}; } throw err; }
   let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "server"); e.code = j.error || "server"; e.status = r.status; throw e; } return j; }
 export const auth = (a, body) => post("../auth.php?a=" + a, body);
 export const store = (a, body) => post("../store.php?a=" + a, body);
@@ -70,7 +87,7 @@ export const MARK = {p: ["Present", "#0B8A4C"], l: ["Late", "#C25E00"], a: ["Abs
 export const MORE = [["x", "Authorised absence"], ["s", "Sick"], ["r", "Remote learning"], ["q", "Online, not seen on camera"], ["v", "Visit or placement"], ["e", "Left early"]];
 const saveT = {};
 export function saveBook(b){ b.updatedAt = Date.now(); clearTimeout(saveT[b.id]); return new Promise(ok => { saveT[b.id] = setTimeout(async () => {
-  try{ await store("set", {path: "data/users/" + ME + "/registers/" + b.id, data: {json: JSON.stringify(b), title: "register", updatedAt: b.updatedAt}}); toast("Saved"); pushStatus().catch(() => {}); }catch(e){ toast("Couldn't save the register. Check your connection.", true); } ok(); }, 500); }); }
+  try{ const j = await store("set", {path: "data/users/" + ME + "/registers/" + b.id, data: {json: JSON.stringify(b), title: "register", updatedAt: b.updatedAt}}); toast(j && j.queued ? "Saved on this device. It goes up when you're back online." : "Saved"); pushStatus().catch(() => {}); }catch(e){ toast("Couldn't save the register. Check your connection.", true); } ok(); }, 500); }); }
 const hash = s => { let h = 5381; for(const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /* tell the department which registers you've taken, the same way the classic app does, so managers and cover see it */
 export async function pushStatus(){ const T = live(); if(!T) return; const cut = addDays(today(), -45), taken = {}, cs = classes();

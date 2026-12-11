@@ -1,7 +1,9 @@
 /* Team, HubSpot style: who's in the department, their role, what they can do, and anyone waiting to join. */
-import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=241";
-import {go} from "./main.js?v=241";
+import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=242";
+import {go} from "./main.js?v=242";
 
+const ROOMS = [["tools", "AI Tools"], ["assistant", "Crafti"], ["library", "Resource library"], ["learners", "Learners"], ["handin", "Hand-in links"], ["marker", "Second Marker"], ["markbook", "Markbook and placements"], ["timetable", "Timetables and cover"], ["register", "Register and reports"]];
+let canOpen = "";
 const ROLE = {owner: ["Manager", "#1F2330"], hod: ["Head of department", "#7E3FBF"], teacher: ["Teacher", "#2F6FDB"]};
 let T = null, err = "", q = "";
 const load = () => auth("team").then(j => { T = j; err = ""; }).catch(e => { err = e.status === 403 ? "Only heads of department and managers can see the team." : "Couldn't load the team."; T = null; }).finally(() => { if(location.hash.startsWith("#team")) go("team"); });
@@ -11,6 +13,7 @@ export function render(){ if(!T && !err){ load(); return `<div class="empty"><sp
   const list = T.team.filter(p => !q || (p.name + " " + p.email).toLowerCase().includes(q));
   const head = `<div class="cover" style="background:#EEE3FA"><div class="pgicon" style="background:#7E3FBF">${icon("team", 28, "#fff")}</div></div><div class="ph"><div><h1>Team</h1><div class="props"><span class="prop"><i style="background:#7E3FBF"></i>${T.team.length} ${T.team.length === 1 ? "person" : "people"}</span>${depts.length > 1 ? `<span class="prop">${depts.length} departments</span>` : ""}${T.mail ? "" : '<span class="prop">Email isn\'t set up, so invites aren\'t emailed</span>'}</div></div><button class="btn pri" id="tInv">${icon("plus", 15)} Invite someone</button></div>
   <div class="kpis"><div class="kpi"><b>${T.team.length}</b><span>People</span></div><div class="kpi"><b style="color:var(--green)">${T.team.filter(p => p.last > week).length}</b><span>In this week</span></div><div class="kpi"><b style="color:${T.pending.length ? "var(--orange)" : "inherit"}">${T.pending.length}</b><span>Waiting to join</span></div><div class="kpi"><b>${T.team.filter(p => p.canEdit || p.role !== "teacher").length}</b><span>Can edit lessons</span></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><a class="btn" href="#meetings">Team meetings and actions</a><button class="btn" id="tCsv">Download the team (CSV)</button></div>
   <div id="invBox"></div>`;
   const pend = T.pending.length ? `<div class="sec"><span style="background:#C25E00"></span><h2>Waiting to join</h2></div><div class="card">${T.pending.map(p => `<div class="need"><span class="av" style="background:#FBE9D6">${esc(ini(p.name || p.email))}</span><div><b>${esc(p.name || p.email)}</b><span>${esc(p.email)}${p.wantDept ? " · wants " + esc(dn(p.wantDept)) : ""}${p.verified ? "" : " · email not confirmed yet"}</span></div><button class="btn sm pri" data-ok="${esc(p.email)}">Let in</button><button class="btn sm" data-no="${esc(p.email)}">Decline</button></div>`).join("")}</div>` : "";
   const table = `<div class="regbar" style="margin-top:18px"><input class="in" id="tQ" value="${esc(q)}" placeholder="Search people" style="flex:1 1 240px"></div><div class="card tblwrap"><table class="tbl"><thead><tr><th>Person</th><th>Role</th>${depts.length > 1 ? "<th>Department</th>" : ""}<th>Can edit lessons</th><th>Second Marker</th><th>Last in</th><th></th></tr></thead><tbody>${list.map((p, i) => { const r = ROLE[p.role] || ROLE.teacher, me = p.email === S.me.email;
@@ -19,7 +22,8 @@ export function render(){ if(!T && !err){ load(); return `<div class="empty"><sp
       ${depts.length > 1 ? `<td>${admin && !me ? `<select class="in" data-dept="${esc(p.email)}">${depts.map(d => `<option value="${esc(d.id)}" ${d.id === p.dept ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>` : esc(dn(p.dept))}</td>` : ""}
       <td>${p.role === "teacher" ? `<label class="switch" style="border:0;padding:0"><span class="vh">${esc(p.name)} can edit lessons</span><input type="checkbox" data-edit="${esc(p.email)}" ${p.canEdit ? "checked" : ""} ${me ? "disabled" : ""}><i></i></label>` : '<span class="muted small">Always</span>'}</td>
       <td>${admin && p.role !== "owner" && !me ? `<label class="switch" style="border:0;padding:0"><span class="vh">${esc(p.name)} can use Second Marker</span><input type="checkbox" data-mk="${esc(p.email)}" ${(p.rooms || {}).marker !== false ? "checked" : ""}><i></i></label>` : `<span class="muted small">${(p.rooms || {}).marker !== false ? "Yes" : "No"}</span>`}</td>
-      <td class="${p.last > week ? "" : "muted"}">${ago(p.last)}</td><td>${me ? "" : `<button class="btn sm ghost" data-del="${esc(p.email)}" aria-label="Remove ${esc(p.name || p.email)}">Remove</button>`}</td></tr>`; }).join("")}</tbody></table>${list.length ? "" : `<div class="empty"><b>${q ? "Nobody matches" : "Nobody else here yet"}</b>${q ? "Try part of a name or email." : "Invite your team and they show here. Super admins aren't listed."}</div>`}</div>`;
+      <td class="${p.last > week ? "" : "muted"}">${ago(p.last)}</td><td style="white-space:nowrap">${admin && p.role !== "owner" && !me && p.rooms ? `<button class="btn sm ghost" data-can="${esc(p.email)}" aria-expanded="${canOpen === p.email}">Can use</button>` : ""}${me ? "" : `<button class="btn sm ghost" data-del="${esc(p.email)}" aria-label="Remove ${esc(p.name || p.email)}">Remove</button>`}</td></tr>
+      ${canOpen === p.email ? `<tr class="canrow"><td colspan="9"><div class="canuse"><b class="small">What ${esc(p.name || p.email)} can use</b><div class="canuse-g">${ROOMS.map(([k, n]) => { const shut = (p.roomsOpen || {})[k] === false; return `<label class="switch" title="${shut ? "Switched off for the whole institution" : ""}"><input type="checkbox" data-room="${k}" data-em="${esc(p.email)}" ${(p.rooms || {})[k] !== false ? "checked" : ""} ${shut ? "disabled" : ""}><i></i> ${esc(n)}</label>`; }).join("")}</div></div></td></tr>` : ""}`; }).join("")}</tbody></table>${list.length ? "" : `<div class="empty"><b>${q ? "Nobody matches" : "Nobody else here yet"}</b>${q ? "Try part of a name or email." : "Invite your team and they show here. Super admins aren't listed."}</div>`}</div>`;
   return head + pend + table; }
 async function act(a, body, msg){ try{ T = await auth(a, body); toast(msg || "Saved"); }catch(e){ toast(({exists: "They already have an account.", noperm: "You can't change that.", email: "That email doesn't look right.", seats: "Your plan has no places left.", self: "You can't remove yourself.", is_super: "Super admins are set in config.php."})[e.code] || "Couldn't save that.", true); } go("team"); }
 export function after(){ const main = $("#main");
@@ -27,9 +31,14 @@ export function after(){ const main = $("#main");
     if(x.dataset.role) return act("userset", {email: x.dataset.role, role: x.value}, "Role changed");
     if(x.dataset.dept) return act("userset", {email: x.dataset.dept, dept: x.value}, "Moved");
     if(x.dataset.edit) return act("userset", {email: x.dataset.edit, canEdit: x.checked});
-    if(x.dataset.mk) return act("userset", {email: x.dataset.mk, room: "marker", on: x.checked}); };
+    if(x.dataset.mk) return act("userset", {email: x.dataset.mk, room: "marker", on: x.checked});
+    if(x.dataset.room) return act("userset", {email: x.dataset.em, room: x.dataset.room, on: x.checked}); };
   main.oninput = e => { if(e.target.id === "tQ"){ q = e.target.value.toLowerCase(); const pos = e.target.selectionStart; $("#main").innerHTML = render(); const i = $("#tQ"); i.focus(); i.setSelectionRange(pos, pos); } };
   main.onclick = e => { const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.can){ canOpen = canOpen === b.dataset.can ? "" : b.dataset.can; return go("team"); }
+    if(b.id === "tCsv"){ const depts = T.depts || [], dn = id => (depts.find(d => d.id === id) || {}).name || "", q2 = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+      const rows = [["Name", "Email", "Role", "Department", "Can edit lessons", "Last in"], ...T.team.map(p => [p.name || "", p.email, (ROLE[p.role] || [p.role])[0], dn(p.dept), p.role === "teacher" ? (p.canEdit ? "Yes" : "No") : "Always", p.last ? new Date(p.last * 1000).toISOString().slice(0, 10) : ""])];
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q2).join(",")).join("\n")], {type: "text/csv"})); a.download = "team.csv"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if(b.dataset.ok) return act("approve", {email: b.dataset.ok}, "Let in");
     if(b.dataset.no){ if(!confirm("Decline this request?")) return; return act("decline", {email: b.dataset.no}, "Declined"); }
     if(b.dataset.del){ if(!confirm(`Remove ${b.dataset.del}? Their lessons stay with the department.`)) return; return act("userdel", {email: b.dataset.del}, "Removed"); }
