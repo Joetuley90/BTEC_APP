@@ -1,6 +1,6 @@
 /* Second Marker's tracker and IV plan, in the app's look. Counts only: no learner names or work are kept (marker/api.php). */
-import {$, esc, isLead, toast, nice} from "./core.js?v=242";
-import {go} from "./main.js?v=242";
+import {$, esc, isLead, toast, nice} from "./core.js?v=243";
+import {go} from "./main.js?v=243";
 
 let T = null, IV = null, err = "";
 const api = (a, b) => fetch("../marker/api.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "crafticulum"}, credentials: "same-origin", body: JSON.stringify(b || {})}).then(async r => { const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error && j.error.message || j.error || "That didn't load."); return j; });

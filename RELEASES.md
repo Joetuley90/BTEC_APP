@@ -3,6 +3,11 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.43 The last old windows are gone
+- Planning: Assignment dates, Student page for the unit, End of unit assessment and Fill in my own master document open in a panel in the new look. Nothing from the old app shows any more.
+- Assignment dates: change the hand-out and hand-in dates for your groups, add a resubmission date, or go back to the brief's dates. Your dates now also show on lessons and the board in the new app.
+- End of unit assessment: write the questions, copy the link or a message, QR code, taking answers on or off, show answers, results with the hardest questions, download the results, stop sharing.
+
 ## 2.42 Everything from before, in the new app
 - Lessons: the assignment brief for the unit sits on the lesson (pick the assignment, see its dates and full text). Comments from colleagues, a Review and sign off link for leaders when a lesson is waiting, and Put it on a class page in Share.
 - Results: Quiz results (by unit and criterion) and Your department (for leaders) are tabs on the Results page.

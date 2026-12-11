@@ -1,6 +1,6 @@
 /* Team, HubSpot style: who's in the department, their role, what they can do, and anyone waiting to join. */
-import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=242";
-import {go} from "./main.js?v=242";
+import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=243";
+import {go} from "./main.js?v=243";
 
 const ROOMS = [["tools", "AI Tools"], ["assistant", "Crafti"], ["library", "Resource library"], ["learners", "Learners"], ["handin", "Hand-in links"], ["marker", "Second Marker"], ["markbook", "Markbook and placements"], ["timetable", "Timetables and cover"], ["register", "Register and reports"]];
 let canOpen = "";

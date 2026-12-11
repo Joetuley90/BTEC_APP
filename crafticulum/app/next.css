@@ -766,3 +766,6 @@ html.calm .tabbar a,html.calm #main.pg-in>*{animation:none!important}
 /* 2.42 offline */
 #offBar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:95;background:#1F2330;color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:94vw;text-align:center}
 body.is-offline #offBar{background:#C25E00}
+/* 2.43 planning panels */
+.shqr{margin-top:12px}.shqr img,.shqr canvas{width:132px;height:132px}
+#plPanel{z-index:80}#plScrim{z-index:79}

@@ -1,12 +1,12 @@
 /* Planning, rebuilt in the app's look: pick a unit, see its whole sequence of learning week by week, build the lessons,
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
-   assessment still use the tried and tested code from before, opened in a window over this page. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=242";
-import {subjects, assignmentsFor} from "./subjects.js?v=242";
-import {buildRow} from "./build.js?v=242";
-import {openWin, runQuiet} from "./full.js?v=242";
-import {go} from "./main.js?v=242";
+   assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=243";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=243";
+import {buildRow} from "./build.js?v=243";
+import {runQuiet, shareBridge} from "./full.js?v=243";
+import {go} from "./main.js?v=243";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -174,7 +174,54 @@ function classic(o, act){ const p = new URLSearchParams({tool: "planning", sq: a
   const names = {sol: "Sequence of learning", solOwn: "Fill in my own master document", pack: "Lesson pack", plan: "Assessment plan", shareUnit: "Unit page for students", shareTest: "End of unit assessment", asg: "Assignment dates", quiz: "Quiz results"};
   if(act === "quiz") return go("results", "", {v: "quiz", c: o.L.s, l: o.L.l});
   if(["sol", "pack", "plan"].includes(act)) return runQuiet("../app.html?" + p, "Making the " + (names[act] || "file").toLowerCase());
-  openWin("../app.html?" + p, names[act] || "Planning", () => { loadAll().catch(() => {}).finally(redraw); }); }
+  if(act === "solOwn"){ const i = document.createElement("input"); i.type = "file"; i.accept = ".docx"; i.onchange = () => { const f = i.files[0]; if(f) runQuiet("../app.html?" + p, "Filling in your document", {file: f}); }; i.click(); return; }
+  if(act === "asg") return asgPanel(o);
+  if(act === "shareUnit" || act === "shareTest") return sharePanel(o, act, "../app.html?" + p); }
+
+/* ---- a side panel for the parts below ---- */
+function sheet(title, label){ if(!$("#plPanel")) document.body.insertAdjacentHTML("beforeend", `<div class="scrim" id="plScrim"></div><aside class="panel" id="plPanel" aria-hidden="true"></aside>`);
+  const p = $("#plPanel"), sc = $("#plScrim"); p.setAttribute("aria-label", label || title); p.innerHTML = `<div class="panel-h"><h2>${esc(title)}</h2><button class="btn sm ghost" data-close aria-label="Close">${icon("x", 16)}</button></div><div class="panel-b" id="plPanelB"></div>`;
+  const shut = () => { p.classList.remove("on"); sc.classList.remove("on"); p.setAttribute("aria-hidden", "true"); if(p._onClose) p._onClose(); p._onClose = null; };
+  p.querySelector("[data-close]").onclick = shut; sc.onclick = shut; p.classList.add("on"); sc.classList.add("on"); p.setAttribute("aria-hidden", "false"); return {body: $("#plPanelB"), panel: p, shut}; }
+
+/* ---- assignment dates: hand-out, hand-in and resubmission, your own dates over the brief's ---- */
+function asgPanel(o){ const sh = sheet("Assignment dates");
+  const draw = () => { const list = assignmentsFor(o.L, o.u);
+    sh.body.innerHTML = `<p class="muted small" style="margin-top:0">${esc(o.u.t)}. The brief's dates come first. Change any of them for your groups, and add a resubmission date. They show in the weeks, the year planner, the board and students' pages.</p>
+    ${list.length ? list.map(b => `<div class="card card-b asgc" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><b>${esc(b.a)}</b>${b.t ? `<div class="small muted">${esc(b.t)}</div>` : ""}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${b.codes.map(c => `<span class="pill">${esc(c)}</span>`).join("")}</div></div>${b.moved || b.resub ? `<button class="btn sm ghost" data-asgreset="${esc(b.id)}">Back to the brief</button>` : ""}</div>
+      <div class="pform" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:10px"><label class="field">Hand-out<input class="in" type="date" data-asg="out" data-id="${esc(b.id)}" value="${esc(b.out || "")}"></label><label class="field">Hand-in<input class="in" type="date" data-asg="due" data-id="${esc(b.id)}" value="${esc(b.due || "")}"></label><label class="field">Resubmission<input class="in" type="date" data-asg="resub" data-id="${esc(b.id)}" value="${esc(b.resub || "")}"></label></div>
+      ${b.moved ? `<p class="small muted" style="margin:6px 0 0">The brief says ${esc([b.out0 && "out " + b.out0, b.due0 && "due " + b.due0].filter(Boolean).join(", ") || "no dates")}.</p>` : ""}</div>`).join("") : `<div class="empty"><b>No assignments for this unit</b>Add your department's own briefs under Subjects.</div>`}`; };
+  draw();
+  sh.body.onchange = async e => { const x = e.target; if(!x.dataset.asg) return; const ov = asgOv(), b = assignmentsFor(o.L, o.u).find(z => z.id === x.dataset.id), r = ov[x.dataset.id] = ov[x.dataset.id] || {};
+    if(x.value && !(x.dataset.asg !== "resub" && b && x.value === b[x.dataset.asg + "0"])) r[x.dataset.asg] = x.value; else delete r[x.dataset.asg]; if(!Object.keys(r).length) delete ov[x.dataset.id];
+    if(r.due && r.out && r.out > r.due) toast("Hand-out is after hand-in. Worth a check.", true);
+    try{ await saveAsgOv(ov); toast("Saved"); }catch{ toast("Couldn't save that.", true); } draw(); };
+  sh.body.onclick = async e => { const b = e.target.closest("[data-asgreset]"); if(!b) return; const ov = asgOv(); delete ov[b.dataset.asgreset]; try{ await saveAsgOv(ov); toast("Back to the brief's dates"); }catch{} draw(); };
+  sh.panel._onClose = () => redraw(); }
+
+/* ---- share the unit, or its end of unit assessment, with students ---- */
+function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(unit ? "Student page for the unit" : "End of unit assessment"); let st = null, fail = "";
+  sh.body.innerHTML = `<p class="muted"><span class="spin"></span> Getting the link ready…</p>`;
+  const br = shareBridge(src, x => { if(x && x.fail){ fail = x.fail; } else st = x; draw(); });
+  sh.panel._onClose = () => br.stop();
+  const pc = (s, of) => Math.round(s / (of || 1) * 100);
+  function draw(){ if(fail && !st) return sh.body.innerHTML = `<div class="empty"><b>${esc(fail)}</b></div>`; if(!st) return;
+    const msg = st.msg ? `<div class="callout" style="background:${st.bad ? "#FBEBDB" : "#EEF3FC"};margin:0 0 12px"><span>${st.busy ? `<span class="spin"></span>` : st.bad ? "⚠️" : "ℹ️"}</span><div>${esc(st.msg)}</div></div>` : "";
+    const what = unit ? `One link with every built lesson in this unit, week by week, each with its PowerPoint, tasks and worksheets. New lessons you build are added.` : `Students type their name, answer every question and hand in. It's marked straight away and the results show here.`;
+    if(st.needQs){ sh.body.innerHTML = `<p class="muted small" style="margin-top:0">${what}</p>${msg}<div class="card card-b"><label class="field">How many questions<select class="in" id="shN">${[10, 15, 20, 25, 30].map(n => `<option ${n === st.n ? "selected" : ""}>${n}</option>`).join("")}</select></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-sha="write" ${st.busy ? "disabled" : ""}>${st.busy ? "Writing the questions…" : "Write the assessment"}</button><button class="btn" data-sha="fromQuiz" ${st.busy ? "disabled" : ""}>Use the exit quiz questions</button></div><p class="small muted" style="margin:8px 0 0">Crafticulum AI writes fresh questions from the lessons in this unit. It can take a minute.</p></div>`; return; }
+    const ppl = st.people || [], avg = ppl.length ? Math.round(ppl.reduce((a, r) => a + r.score / (r.of || 1), 0) / ppl.length * 100) : 0, hard = (st.perQ || []).map((p, i) => [p, i]).filter(z => z[0] != null).sort((a, b) => a[0] - b[0]).slice(0, 3);
+    sh.body.innerHTML = `<p class="muted small" style="margin-top:0">${what}</p>${msg}
+    ${st.url ? `<div class="card card-b"><label class="field">Link<input class="in" id="shUrl" readonly value="${esc(st.url)}"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="shCopy">Copy link</button><button class="btn" id="shMsg">Copy a message</button><a class="btn" href="${esc(st.url)}" target="_blank" rel="noopener">Open it</a><button class="btn" data-sha="update" ${st.busy ? "disabled" : ""}>${st.busy ? "Updating…" : "Update now"}</button></div><div class="shqr" id="shQr" aria-label="QR code for the link"></div></div>` : `<p class="muted">${st.busy ? "Making the link…" : "No link yet."}</p>`}
+    ${!unit && st.url ? `<div class="card card-b" style="margin-top:12px"><label class="switch" style="border:0;padding:0"><input type="checkbox" data-sht="open" ${st.open ? "checked" : ""}><i></i> Taking answers</label><label class="switch" style="border:0;padding:0;margin-top:8px"><input type="checkbox" data-sht="showA" ${st.showA ? "checked" : ""}><i></i> Show the right answers after they hand in</label><p class="small muted" style="margin:6px 0 0">Keep answers hidden until everyone has done it.</p></div>
+      <div class="sec"><span style="background:#0B8A4C"></span><h2>Results${ppl.length ? ` · ${ppl.length}, average ${avg}%` : ""}</h2></div><div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn sm" data-sha="refresh">Refresh</button>${st.total ? `<button class="btn sm" data-sha="csv">Download (CSV)</button><button class="btn sm ghost" data-sha="clear">${st.arm === "clear" ? "Delete every result?" : "Clear results"}</button>` : ""}</div>
+      ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
+      <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
+    ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=243").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+  sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
+    if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
+  sh.body.onchange = e => { const x = e.target; if(x.dataset.sht) br.send({ccSh: "toggle", id: x.dataset.sht, on: x.checked}); }; }
 
 export function after(){ const main = $("#main"), o = cur(); remember(o);
   main.onchange = async e => { const x = e.target, o = cur();
@@ -194,7 +241,7 @@ export function after(){ const main = $("#main"), o = cur(); remember(o);
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
       if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=242"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=243"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }

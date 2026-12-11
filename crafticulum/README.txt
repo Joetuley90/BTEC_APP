@@ -3477,4 +3477,10 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - The bars to the pages from before are gone.
 New files app/js/meetings.js, importer.js, ttgen.js, results2.js, lntools.js, briefs-text.js. store.php, push-lib.php and cc-push-ffac1dd6cf.php changed (team meetings are shared with the department; the new notifications).
 
+
+2.43 - THE LAST OLD WINDOWS ARE GONE
+- Planning: Assignment dates, Student page for the unit, End of unit assessment and Fill in my own master document open in a panel in the new look. Nothing from the old app shows any more.
+- Assignment dates: change the hand-out and hand-in dates for your groups, add a resubmission date, or go back to the brief's dates. Your dates now also show on lessons and the board in the new app.
+- End of unit assessment: write the questions, copy the link or a message, QR code, taking answers on or off, show answers, results with the hardest questions, download the results, stop sharing.
+
 NO CHANGES TO config.php
