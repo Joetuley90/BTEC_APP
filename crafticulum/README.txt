@@ -3164,4 +3164,10 @@ VERSION 2.05: GOOGLE SINGLE SIGN-ON
   and const GOOGLE_AUTO = 'on'; (optional, Admin is easier).
 - Only auth.php and app.js changed.
 
+VERSION 2.06: THE VERSION NUMBER BY THE CREDIT
+- "Version 2.06" now shows next to Created by Next Level Labs, at the
+  foot of Settings and Admin, and on the public pages (read from
+  version.json, so it's always the version that's actually installed).
+- Only app.js, pages.js, pages.css and the pages that load them changed.
+
 NO CHANGES TO config.php

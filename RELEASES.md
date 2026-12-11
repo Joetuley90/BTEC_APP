@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.06 · 11 December 2026
+
+**The version number by the credit**
+
+"Version 2.06" next to Created by Next Level Labs: in the app (Settings and Admin foot, from WHATS_NEW) and on the public pages (pages.js reads version.json, so it shows what's installed).
+
+Files: app.js, app.html, sw.js, pages.js, pages.css, every page that loads them (cache number), version.json, README.txt.
+
 ## 2.05 · 11 December 2026
 
 **Google single sign-on**

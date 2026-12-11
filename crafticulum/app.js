@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [206, "The version number by the credit", "The version you're on now shows next to Created by Next Level Labs, in Settings and at the foot of the public pages."],
   [205, "Google single sign-on", "Your institution can sign people in with Google automatically, with no account picker, and only let its own Google Workspace accounts in. Admin, Site, Sign in with Google."],
   [204, "Signing in on your server, fixed", "When the server loads the shared code without one of its small address helpers, Crafticulum now puts it back and carries on instead of stopping at the door."],
   [203, "Trying out a new look", "Super admins can try the new Paper look from Display. It's only on their own device, and Classic puts everything back."],
@@ -16627,3 +16628,8 @@ if(typeof cmdItems === "function"){ const _ci203 = cmdItems; cmdItems = function
 /* 2.05: after signing out, don't sign straight back in with Google. Signing in again (any way) turns automatic sign-in back on */
 { const _authCall205 = authCall; authCall = async function(a){ if(a === "logout"){ try{ localStorage.setItem("cc_noauto", "1"); }catch{} } return _authCall205.apply(this, arguments); }; }
 { let n = 0; const t = setInterval(() => { if(typeof me !== "undefined" && me && me.email){ try{ localStorage.removeItem("cc_noauto"); sessionStorage.removeItem("cc_gauto"); }catch{} clearInterval(t); } else if(++n > 240) clearInterval(t); }, 500); }
+
+/* 2.06: the version number next to the "Created by" credit */
+const CC_VER_TXT = (() => { try{ return "Version " + (WHATS_NEW[0][0] / 100).toFixed(2); }catch{ return ""; } })();
+{ const _rs206 = renderSettings; renderSettings = function(){ const r = _rs206.apply(this, arguments); try{ const m = document.getElementById("stMadeBy"); if(m && CC_VER_TXT && !m.querySelector(".cc-ver")) m.insertAdjacentHTML("beforeend", `<span class="cc-ver">${CC_VER_TXT}</span>`); }catch(e){ console.error(e); } return r; }; }
+{ const st = document.createElement("style"); st.textContent = ".made-by-app{align-items:center;gap:12px;flex-wrap:wrap}.made-by-app .cc-ver{font-size:.8rem;color:var(--bs-secondary-color);border-left:1px solid var(--cc-line);padding-left:12px}"; document.head.appendChild(st); }

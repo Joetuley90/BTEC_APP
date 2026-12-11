@@ -317,3 +317,4 @@ a.tool-c h3{margin:6px 0 0;font-size:1.02rem;color:var(--ink)}a.tool-c p{margin:
 html.embed .nav,html.embed footer,html.embed .tool-tabs,html.embed .sm-kicker,html.embed main>h1,html.embed .subj-lead,html.embed main>h2,html.embed main>ol,html.embed .faq,html.embed .sm-cta,html.embed .subj-more,html.embed #qmAbout{display:none!important}
 html.embed .doc{padding-top:14px;max-width:980px}html.embed .tool{margin-top:0}
 @media (prefers-reduced-motion:reduce){.nav-dd summary::after{transition:none}}
+.made-by .cc-ver{font-size:.8rem;color:var(--mut);border-left:1px solid currentColor;padding-left:10px;opacity:.85}

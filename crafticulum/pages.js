@@ -102,3 +102,8 @@ try{ if(!/^(localhost|127\.)/.test(location.hostname) || window.ccCountLocal) se
 (function(){ var dd = document.querySelector(".nav-dd"); if(!dd) return;
   document.addEventListener("click", function(e){ if(dd.open && !dd.contains(e.target)) dd.open = false; });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && dd.open){ dd.open = false; dd.querySelector("summary").focus(); } }); })();
+
+/* 2.06: the version number next to the "Created by" credit */
+(function(){ var m = document.querySelectorAll(".made-by"); if(!m.length || !window.fetch) return;
+  fetch("version.json", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(j){ var v = +j.v; if(!v) return; var t = "Version " + (v / 100).toFixed(2);
+    m.forEach(function(p){ if(p.querySelector(".cc-ver")) return; var s = document.createElement("span"); s.className = "cc-ver"; s.textContent = t; p.appendChild(s); }); }).catch(function(){}); })();
