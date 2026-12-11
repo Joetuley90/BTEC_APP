@@ -3337,4 +3337,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - The free tools (classroom screen page, seating plan, exam countdown, quiz maker) use the new colours too.
 - You can delete home-art.css from the server; nothing uses it now.
 
+2.20 - FULL WIDTH, AND A TIDIER MENU
+- The new app's pages use the full width of the screen (the 1240px limit is gone).
+- The side menu hides its scroll bar until you point at it, the search box is cleaner ("Search learners"), and the rows are a little tighter.
+
 NO CHANGES TO config.php

@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [220, "Full width, and a tidier menu", "The new app now uses the whole width of the screen. The menu down the side is tidier: no grey scroll bar unless you point at it, a cleaner search box, and slightly tighter rows so more fits."],
   [219, "Every public page in the new look", "Features, lesson plans, the free tools, help, contact and the legal pages now match the front page and the app: Lexend headings, a white card with a colour band, coral buttons and the dark boxes with circles."],
   [218, "The original logo is back, with Lexend headings", "The new app has the original page-C logo again, and headings now use Lexend. The front page has the new look too: a dark hero with the coral and yellow circles, colour tiles, and the same fonts as the app."],
   [217, "A new heading font", "Headings, buttons and the menu in the new app now use Bricolage Grotesque, a bolder, sharper font. Body text stays the same."],

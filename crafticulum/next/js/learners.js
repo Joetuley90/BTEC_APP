@@ -1,7 +1,7 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=218";
-import {unitOf, LN} from "./subjects.js?v=218";
-import {go} from "./main.js?v=218";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=220";
+import {unitOf, LN} from "./subjects.js?v=220";
+import {go} from "./main.js?v=220";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;

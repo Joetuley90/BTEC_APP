@@ -1,6 +1,6 @@
 /* Billing: your plan, what's been used this month, and invoices. Paying goes through Stripe. */
-import {S, $, esc, icon, toast} from "./core.js?v=218";
-import {go} from "./main.js?v=218";
+import {S, $, esc, icon, toast} from "./core.js?v=220";
+import {go} from "./main.js?v=220";
 
 let B = null, M = null, err = "";
 const call = async (a, body) => { const r = await fetch("../billing.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); const j = await r.json().catch(() => ({})); if(!r.ok){ const e = new Error(j.error || "billing"); e.code = j.error; throw e; } return j; };
