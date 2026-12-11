@@ -3353,4 +3353,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Check for updates, Update now, Update automatically, Go back, the GitHub hook address and the list of earlier updates are now at the top of Admin in the app, for super admins. They were in the classic app's Settings, which 2.21 retired.
 - Upload this one by hand (the zip), because the site you're on has no Updates button. After that, Admin, Updates does it.
 
+2.23 - SITE KEYS FOLD AWAY
+- Admin, Site keys: each group is a block that opens and closes, labelled All set, 2 of 3 set or Not set up. One Save button for them all.
+- Includes 2.22 (Updates in Admin). Upload this zip by hand once; after that Admin, Updates does it.
+
 NO CHANGES TO config.php
