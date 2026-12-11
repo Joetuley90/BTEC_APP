@@ -33,8 +33,8 @@ $status = ['in' => 'In today', 'class' => 'Teaching now', 'away' => 'Away', 'wfh
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title><?= $h($title) ?> · Crafticulum</title>
-<link rel="icon" href="<?= $h($root) ?>favicon.ico?v=3" sizes="any">
-<link rel="icon" type="image/svg+xml" href="<?= $h($root) ?>favicon.svg?v=3">
+<link rel="icon" href="<?= $h($root) ?>favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/svg+xml" href="<?= $h($root) ?>favicon.svg?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>

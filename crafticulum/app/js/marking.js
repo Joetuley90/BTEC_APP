@@ -1,11 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=236";
-import {subjects} from "./subjects.js?v=236";
-import {recordDocx} from "./docx.js?v=236";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, today} from "./core.js?v=237";
+import {subjects} from "./subjects.js?v=237";
+import {recordDocx} from "./docx.js?v=237";
+import * as track from "./track.js?v=237";
+import {classes} from "./core.js?v=237";
 
-const M = {file: null, blocks: [], unit: null, extra: [], on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
+const M = {file: null, blocks: [], unit: null, extra: [], group: "", on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
 function engine(){ if(E) return Promise.resolve(E); if(eLoad) return eLoad;
   window.ccMarkerCtx = () => ({...((S.conf && S.conf.marker) || {}), name: (S.me && S.me.name) || "", dept: (S.me && S.me.deptName) || "", group: "", theme: "light"});
@@ -27,9 +29,10 @@ const critList = () => { const us = unitsOn(), multi = us.length > 1; return us.
 const unitTitle = () => unitsOn().map(u => u.u.t).join(" and ");
 
 /* ---------- render ---------- */
-export function render(){
+export function render(r){
+  const tab = r && r.q.get("tab"); if(canMark() && (tab === "tracker" || tab === "iv")) return head() + track.tabs(tab) + track.render(tab);
   if(!canMark()) return head() + `<div class="card"><div class="empty"><b>Marking isn't switched on for you</b>Your head of department switches Second Marker on for the department in Settings.</div></div>`;
-  return head() + `<div class="mark3"><section class="pane files-pane" aria-label="Work to mark">${left()}</section><section class="pane" aria-label="The learner's work">${middle()}</section><section class="pane crits" aria-label="Criteria and decisions">${right()}</section></div>`;
+  return head() + track.tabs("mark") + `<div class="mark3"><section class="pane files-pane" aria-label="Work to mark">${left()}</section><section class="pane" aria-label="The learner's work">${middle()}</section><section class="pane crits" aria-label="Criteria and decisions">${right()}</section></div>`;
 }
 function head(){ const u = curUnit(); return `<div class="cover orange"><div class="pgicon" style="background:#C25E00">${icon("marking", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Marking</h1><div class="props"><span class="prop"><i style="background:#C25E00"></i>Second Marker</span>${u ? `<span class="prop">${esc(u.L.s + " " + u.L.l)}</span><span class="prop">${esc(unitTitle())}</span>` : ""}<span class="prop">Names are hidden from Crafticulum AI</span></div></div></div>`; }
@@ -48,7 +51,8 @@ function right(){ const us = unitList(), u = curUnit(), subj = [...new Set(us.ma
   const others = u ? us.filter(x => x.L === u.L && x.id !== u.id && !M.extra.includes(x.id)) : [];
   const cmb = u ? `<div class="cmb">${unitsOn().slice(1).map(x => `<span class="cmb-chip">${esc(x.u.t)}<button data-cmbx="${x.id}" aria-label="Stop combining ${esc(x.u.t)}">×</button></span>`).join("")}
     ${others.length ? `<select class="in sm" id="cmbSel" aria-label="Combine with another unit"><option value="">+ Combine with another unit</option>${others.map(x => `<option value="${x.id}">${esc(x.u.t)}</option>`).join("")}</select>` : ""}</div>` : "";
-  const who = `<div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><label class="field">Learner<input class="in" id="lName" value="${esc(M.learner)}" autocomplete="off" placeholder="Name"></label><label class="field">ID<input class="in" id="lId" value="${esc(M.sid)}" autocomplete="off"></label></div>`;
+  const grp = `<label class="field">Group <span class="muted">(for the tracker)</span><select class="in" id="mGroup"><option value="">No group</option>${classes().map(c => `<option ${c.name === M.group ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>`;
+  const who = grp + `<div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><label class="field">Learner<input class="in" id="lName" value="${esc(M.learner)}" autocomplete="off" placeholder="Name"></label><label class="field">ID<input class="in" id="lId" value="${esc(M.sid)}" autocomplete="off"></label></div>`;
   const multi = unitsOn().length > 1; let lastU = null;
   const crits = u ? critList().map(({key: code, desc, u: cu}) => { const r = M.res[code], f = M.final[code] || ""; const uh = multi && cu !== lastU ? `<div class="cmb-h">${esc(cu.u.t)}</div>` : ""; lastU = cu;
     return `${uh}<div class="crit"><div class="crit-h"><input type="checkbox" data-on="${esc(code)}" ${M.on.has(code) ? "checked" : ""} aria-label="Check ${esc(code)}"><b>${esc(code)}</b>${r ? `<span class="ai ${r.met ? "y" : r.attempt === "partial" ? "p" : "n"}">AI: ${r.met ? "Met" : r.attempt === "partial" ? "Part" : "Not met"}</span>` : ""}
@@ -79,6 +83,7 @@ function margin(){ const m = $("#margin"), paper = $("#paper"); if(!m || !paper)
   M.anns.forEach((a, i) => { if(!placed.has(i)) html += `<div class="mnote ${a.type}" data-a="${i}" data-loose="1" style="top:0"><b>${esc(a.code || "Note")}${a.page ? " · page " + a.page : ""}</b>${esc(a.text)}</div>`; });
   m.innerHTML = html; m.style.minHeight = (paper.offsetHeight + 28) + "px";
   $$(".mnote", m).forEach(n => { const mk = !n.dataset.loose && $(`#paper mark[data-a="${n.dataset.a}"]`), want = mk ? Math.round(mk.getBoundingClientRect().top - m.getBoundingClientRect().top) - 4 : bottom; const top = Math.max(want, bottom); n.style.top = top + "px"; bottom = top + n.offsetHeight + 6; }); }
+const gkOf = g => /distinction/i.test(g) ? "D" : /merit/i.test(g) ? "M" : /level 1/i.test(g) ? "L1" : /pass|achieved/i.test(g) && !/not/i.test(g) ? "P" : /not|^u$|unclass/i.test(g) ? "U" : "";
 function gradeNow(){ const u = curUnit(); if(!u) return ""; try{ return fn("gradeOf")(critList().filter(c => M.on.has(c.key)).map(c => ({code: c.key, achieved: M.final[c.key] || ""})), r => r.achieved === "Y").label || ""; }catch{ const ok = critList().filter(c => M.on.has(c.key)).every(c => M.final[c.key] === "Y"); return ok ? "Achieved" : "Not yet achieved"; } }
 
 /* ---------- opening work ---------- */
@@ -122,7 +127,7 @@ async function check(){ const u = curUnit(); if(!u || !M.file) return; M.busy = 
   }catch(e){ M.err = e.message || String(e); }
   M.busy = ""; paintAll(); }
 async function postResult(u){ const rows = critList().filter(c => c.u === u && M.final[c.key]).map(c => ({code: c.code, met: M.final[c.key]})); if(!rows.length) return;
-  const id = (M.sid || M.learner || M.file.name) + "|" + u.u.t; await fetch("../marker/api.php?a=result", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, unit: u.u.t, subject: u.L.s, level: u.L.l, rows, grade: gradeNow()})}); }
+  const id = (M.sid || M.learner || M.file.name) + "|" + u.u.t; await fetch("../marker/api.php?a=result", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, unit: u.u.t, subject: u.L.s, level: u.L.l, rows, grade: gradeNow(), gradeKey: gkOf(gradeNow()), group: M.group || ""})}); }
 
 /* ---------- saving ---------- */
 function info(){ const u = curUnit(); return {student_name: M.learner, student_reg: M.sid, assessor_name: (S.me && S.me.name) || "", unit_title: unitTitle(), programme_title: u.L.s + " " + u.L.l, assignment_title: "", date_submitted: "",
@@ -149,7 +154,7 @@ function paintAll(){ if(!$(".mark3")) return; $(".files-pane").innerHTML = left(
 function paintRight(){ const p = $(".mark3 .crits"); if(p) p.innerHTML = right(); }
 function select(i){ M.sel = i; $$("#paper mark, #margin .mnote").forEach(x => x.classList.toggle("on", +x.dataset.a === i)); const mk = $(`#paper mark[data-a="${i}"]`); if(mk) mk.scrollIntoView({block: "center", behavior: "smooth"}); }
 
-export async function after(){ if(!canMark()) return; const main = $("#main");
+export async function after(r){ if(!canMark()) return; const main = $("#main"); const tab = r && r.q.get("tab"); if(tab === "tracker" || tab === "iv") return track.after(); track.reset();
   if(!M.dr && isSuper()) drive("status").then(s => { M.dr = s; if(s.connected && s.folder) listDir(""); else paintAll(); }).catch(() => { M.dr = {connected: false}; });
   else if(M.dr && M.dr.connected && M.dr.folder && !M.dir) listDir("");
   requestAnimationFrame(margin); engine().catch(() => {});
@@ -166,6 +171,7 @@ export async function after(){ if(!canMark()) return; const main = $("#main");
     if(x.id === "dlRec") return download(record(), base() + " - assessment record.docx"); };
   main.onchange = async e => { const x = e.target;
     if(x.id === "upFile" && x.files[0]){ const f = x.files[0]; if(!/\.(pdf|docx)$/i.test(f.name)) return toast("Upload a Word (.docx) or PDF file.", true); return openFile(f.name, await f.arrayBuffer()); }
+    if(x.id === "mGroup"){ M.group = x.value; return; }
     if(x.id === "cmbSel" && x.value){ M.extra.push(x.value); M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.id === "unitSel"){ M.unit = x.value; M.extra = []; M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.dataset.on){ x.checked ? M.on.add(x.dataset.on) : M.on.delete(x.dataset.on); return paintRight(); } };

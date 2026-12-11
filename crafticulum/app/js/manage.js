@@ -1,10 +1,10 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=236";
-import {go} from "./main.js?v=236";
-import * as adminMod from "./admin.js?v=236";
-import {markerHtml, markerEvent} from "./admin.js?v=236";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=237";
+import {go} from "./main.js?v=237";
+import * as adminMod from "./admin.js?v=237";
+import {markerHtml, markerEvent} from "./admin.js?v=237";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
@@ -34,7 +34,7 @@ window.addEventListener("message", e => { if(e.origin !== location.origin || !e.
   else if(d.ccPanel === "h"){ H = d.h; const slot = $("#mSlot"); if(slot && cur && cur[3]) slot.style.height = Math.max(H, 120) + "px"; place(); }
   else if(d.ccPanel === "switched"){ location.hash = "#today"; location.reload(); }
   else if(d.ccPanel === "go"){ const map = {home: "today", week: "week", lesson: "library", seq: "week", results: "results", marker: "marking", tools: "tools", assistant: "crafti", library: "library", learners: "learners", roadmap: "roadmap", team: "team", timetable: "timetable", markbook: "markbook", register: "registers"}; go(map[d.view] || "today"); }
-  else if(d.ccPanel === "fail"){ const l = $("#mLoad"); if(l) l.textContent = "This couldn't be opened. Reload and try again."; } });
+  else if(d.ccPanel === "fail"){ const l = $("#mLoad"); if(l){ l.classList.add("bad"); l.textContent = "This couldn't be opened. Reload and try again."; } } });
 window.addEventListener("resize", () => { if(location.hash.startsWith("#manage")) place(); });
 
 /* Second Marker for the whole institution: on unless the institution's manager (or the super admin) switches it off */

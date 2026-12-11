@@ -3421,4 +3421,11 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - I compared every button and heading in the old app with the new one. Where a page had more before, a bar at the top now opens the full version from before inside the app (?full=1): Today (Start page), This week, Second Marker, Results, Team, Markbook, Learners, Timetable and each lesson. "Back to the new page" returns.
 - How: app.html?tool=view&v=<page>[&id=<lesson>] shows just that page of the old app in the app's look (the Planning page from 2.35 uses the same). Links to other pages and opening lessons go to the app's own pages. New file app/js/full.js.
 
+2.37 - LESSON IMPROVEMENTS, THE FULL START PAGE, TRACKER AND IV PLAN, MARKBOOK REPORTS, NEW ICONS
+- Lesson page: "Improve it with Crafticulum AI" (app/js/improve.js, the classic prompts): new starter, wildcard starter, recap last lesson, new teaching content, new plan and tasks, new exit quiz, new study task, support versions of every task. Each change keeps the version before it in the lesson (hist, last 10): Undo and Earlier versions bring it back. The page now shows the teaching content and each task's support version.
+- Today: Get started (ticks itself off, can be hidden), assessment dates coming up (from V and T Level markbooks), registers not taken in the last 7 days, meetings coming up (booked from registers), your to-do list, What are you teaching? (goes to Build a lesson with your words), Carry on where you left off, and Bring lessons in (the importer from before, in a window). The bar to the old Start page is gone.
+- Second Marker: Tracker and IV plan tabs, in the app's look (marker/api.php tracker, trackset, ivplan, ivtarget). Choosing a group when marking puts the work in the tracker; the grade goes in too.
+- V and T Level markbooks: a Reports tab (working grades, below target, by assessment objective, marks beside attendance, beside other groups, spreadsheet).
+- New app icons and favicons in the app's colours (coral tile, white mark, yellow corner). While the app loads it shows the shape of the page, and loading sections show placeholder lines instead of a spinner.
+
 NO CHANGES TO config.php
