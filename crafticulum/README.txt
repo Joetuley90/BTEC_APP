@@ -3141,4 +3141,13 @@ VERSION 2.03: TRYING OUT A NEW LOOK (PAPER)
 - Classic puts everything back exactly as it was. For the whole site,
   Admin, Updates still has "go back to the last version".
 
+VERSION 2.04: SIGNING IN ON YOUR SERVER, FIXED
+- On some servers the shared code (cc-auth-....php) loads with one small
+  helper, ccTempUrl, missing, and signing in stopped with "old
+  remembered copy". auth.php now puts the address helpers back itself
+  when they're missing and carries on.
+- auth.php?a=libcheck shows what the server loaded (no personal data),
+  so the cause can be tracked down.
+- Only auth.php changed (plus the version files).
+
 NO CHANGES TO config.php

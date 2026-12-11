@@ -22,6 +22,18 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/cc-auth-ffac1dd6cf.php';
 /* 1.95: is the copy of auth-lib.php that PHP just loaded whole and current? If it's been half-uploaded, or the server is still running an old copy it
    remembered (opcache), functions go missing and loading your account fails. Say exactly which, clear the server's memory of it, and let the page retry. */
+/* 2.04: on your server, cc-auth loads whole but ccTempUrl comes out missing. Until we know why, put the small address helpers back here
+   if they're missing, note what happened, and carry on instead of stopping everyone at the door. auth.php?a=libcheck says what it found. */
+const CC_LIB_MD5 = '21bdc107e94ba81a43b7c95cc6fa292f';
+$ccLibGone = []; foreach (['ccUrlOk', 'ccMainUrl', 'ccTempUrl'] as $ccFn) if (!function_exists($ccFn)) $ccLibGone[] = $ccFn;
+if (!function_exists('ccUrlOk')) { function ccUrlOk($u): string { $u = trim((string) $u); return preg_match('#^https?://[A-Za-z0-9.-]+(:\d+)?(/[^\s?\#]*)?$#', $u) ? rtrim($u, '/') . '/' : ''; } }
+if (!function_exists('ccMainUrl')) { function ccMainUrl(): string { return ccUrlOk(function_exists('ccConf') ? ccConf('SITE_URL') : (defined('SITE_URL') ? SITE_URL : '')) ?: (defined('CC_MAIN_URL') ? CC_MAIN_URL : 'https://crafticulum.co.uk/'); } }
+if (!function_exists('ccTempUrl')) { function ccTempUrl(): string { return ccUrlOk(function_exists('ccConf') ? ccConf('SITE_URL_TEMP') : (defined('SITE_URL_TEMP') ? SITE_URL_TEMP : '')) ?: (defined('CC_TEMP_URL') ? CC_TEMP_URL : ''); } }
+function ccLibCheck(array $gone): array { $f = ''; foreach (get_included_files() as $x) if (preg_match('/cc-auth-[0-9a-f]+\.php$/', $x)) $f = $x; $src = $f !== '' ? (string) @file_get_contents($f) : '';
+    return ['file' => basename($f), 'size' => strlen($src), 'same_as_release' => $src !== '' && md5($src) === CC_LIB_MD5, 'has_ccTempUrl_on_disk' => strpos($src, 'function ccTempUrl(') !== false,
+        'missing_when_loaded' => $gone, 'php' => PHP_VERSION . ' ' . PHP_SAPI, 'opcache' => function_exists('opcache_get_status') ? (bool) ((@opcache_get_status(false) ?: [])['opcache_enabled'] ?? false) : false]; }
+if ($ccLibGone) { $ccLC = ccLibCheck($ccLibGone); @error_log('Crafticulum: helpers missing after loading ' . json_encode($ccLC)); }
+if (($_GET['a'] ?? '') === 'libcheck') { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode(ccLibCheck($ccLibGone)); exit; }
 if (!defined('CC_LIB_END') || !function_exists('ccTempUrl') || !function_exists('ccSecHeaders')) {
     $ccF = __DIR__ . '/cc-auth-ffac1dd6cf.php'; $ccSrc = (string) @file_get_contents($ccF); $ccWhole = strpos($ccSrc, 'const CC_LIB_END') !== false; $ccMiss = implode(', ', array_keys(array_filter(['end marker' => !defined('CC_LIB_END'), 'ccTempUrl' => !function_exists('ccTempUrl'), 'ccSecHeaders' => !function_exists('ccSecHeaders')]))); $ccLoaded = implode(' ', array_map('basename', array_filter(get_included_files(), fn($x) => preg_match('/(auth|sec|push)-/', basename($x)))));
     foreach (glob(__DIR__ . '/*.php') ?: [] as $ccP) { if (function_exists('opcache_invalidate')) @opcache_invalidate($ccP, true); } if (function_exists('opcache_reset')) @opcache_reset(); clearstatcache();

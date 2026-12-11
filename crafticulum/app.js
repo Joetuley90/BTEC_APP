@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [204, "Signing in on your server, fixed", "When the server loads the shared code without one of its small address helpers, Crafticulum now puts it back and carries on instead of stopping at the door."],
   [203, "Trying out a new look", "Super admins can try the new Paper look from Display. It's only on their own device, and Classic puts everything back."],
   [202, "The stuck Loading screen, properly fixed", "The shared server files now get a new name whenever they change, so a server can never run an old remembered copy of them again."],
   [201, "Faster, steadier sign-in after an update", "Fixes the stuck Loading screen after an update, where the server kept running an old copy of a file. First sign-in on a new device is quicker too."],

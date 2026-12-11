@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.04 · 11 December 2026
+
+**Signing in on your server, fixed**
+
+The 2.02 message showed the new cc-auth file was loaded, yet ccTempUrl was still missing, so it was never an old cached copy. auth.php now defines ccUrlOk, ccMainUrl and ccTempUrl itself if they come out missing, notes it in the server log, and carries on. New `auth.php?a=libcheck` reports whether the cc-auth file on the server matches the release and whether ccTempUrl is in it, to find the real cause.
+
+Files: auth.php, app.html, app.js, sw.js, version.json, README.txt.
+
 ## 2.03 · 11 December 2026
 
 **Trying out a new look**
