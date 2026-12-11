@@ -3370,4 +3370,8 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Go live is on the board: Go live, a Live label and Stop live. Students' pages follow the slide and task, and the timer.
 - The files and links are still made by the same tested code as before, run out of sight (app.html?tool=engine), so templates, the quiz QR and student pages are unchanged.
 
+2.27 - A NEW FRONT PAGE AND SIGN-IN PAGE
+- index.html has a new layout: headline with the lesson outputs (plan, slides, worksheets, quiz, student page) floating on coral, yellow and teal circles, a Build it box, a Built for strip, How it works, colour tiles for everything a lesson needs, a dark section for registers, markbooks and Second Marker, free tools, pricing and the call to action. Styles are in art.css.
+- The sign-in and register page (app.html) has the new look from a new file, auth-art.css: a dark panel with coral and yellow circles, a white card, Lexend headings, Nunito text, coral buttons and pill tabs.
+
 NO CHANGES TO config.php

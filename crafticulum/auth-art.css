@@ -1,0 +1,43 @@
+/* 2.27: the sign-in and register page in the new look: a dark panel with coral and yellow circles, a warm side with a white card,
+   Lexend headings, Nunito text, coral buttons. Only touches the sign-in page (#authLanding). */
+#authLanding{--a-ink:#1F2330;--a-coral:#D4461E;--a-yellow:#FFC94D;--a-bg:#F6F7FB;--a-line:#E6E8EF;--a-mut:#5E6575;background:var(--a-bg);font-family:Nunito,system-ui,sans-serif;color-scheme:light;padding:16px;gap:16px;grid-template-columns:minmax(0,1.1fr) minmax(420px,1fr)}
+#authLanding .al-hero{background:var(--a-ink);border-radius:28px;min-height:calc(100vh - 32px)}
+#authLanding .al-hero::before{background:none;width:380px;height:380px;border-radius:50%;background:var(--a-coral);inset:auto;right:-110px;top:-120px;-webkit-mask-image:none;mask-image:none}
+#authLanding .al-hero::after{content:"";position:absolute;right:-70px;bottom:-90px;width:230px;height:230px;border-radius:50%;background:var(--a-yellow)}
+#authLanding .al-hero-in{z-index:1}
+#authLanding .al-brand{font-family:Lexend,Nunito,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:1.15rem}
+#authLanding .al-logo{box-shadow:none;border-radius:0}
+#authLanding .al-hero h1{font-family:Lexend,Nunito,sans-serif;font-weight:700;letter-spacing:-.03em}
+#authLanding .al-hero h1 em{background:none;color:var(--a-yellow);-webkit-text-fill-color:var(--a-yellow)}
+#authLanding .al-sub{color:#E7E9EF}
+#authLanding .al-say,#authLanding .al-say-d{color:#B9BECB}
+#authLanding .al-say-p{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}#authLanding .al-say-p b{color:var(--a-yellow)}
+#authLanding .al-prompt{background:#fff;color:var(--a-ink);border:0;border-radius:16px;font-weight:600;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+#authLanding .al-prompt i{background:var(--a-coral)}#authLanding .al-prompt i svg{stroke:#fff}
+#authLanding .al-lesson{border-radius:18px;transform:rotate(-2deg);box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+#authLanding .al-l-top b{font-family:Lexend,Nunito,sans-serif;font-weight:600}
+#authLanding .al-chip{color:var(--a-coral);background:#FCE6DC;border-radius:99px}
+#authLanding .al-bar span{background:#2F6FDB}#authLanding .al-bar span:nth-child(1){background:var(--a-yellow)}#authLanding .al-bar span:nth-child(2){background:#2F6FDB}#authLanding .al-bar span:nth-child(3){background:#0B8A4C}#authLanding .al-bar span:nth-child(4){background:#7E3FBF}#authLanding .al-bar span:nth-child(5){background:#2FA39A}
+#authLanding .al-outs span{border-radius:99px;font-weight:700;background:#F1F2F5;border:0}
+#authLanding .al-points li{border-top-color:rgba(255,255,255,.18);color:#C9CDD8}#authLanding .al-points li b{font-family:Lexend,Nunito,sans-serif;font-weight:600;color:var(--a-yellow)}
+#authLanding .al-side{background:transparent}
+#authLanding .al-card{background:#fff;border-radius:24px;padding:28px;box-shadow:0 1px 2px rgba(31,35,48,.05),0 10px 30px rgba(31,35,48,.07);width:min(440px,100%)}
+#authLanding .al-card .modal-title{font-family:Lexend,Nunito,sans-serif;font-weight:700!important;letter-spacing:-.025em;color:var(--a-ink)}
+#authLanding .al-card .modal-header .btn-close{display:none}
+#authLanding .auth-tabs{background:var(--a-bg);border:0;border-radius:14px;padding:5px}
+#authLanding .auth-tabs button{border-radius:10px;font-family:Lexend,Nunito,sans-serif;font-weight:500;color:var(--a-mut)}
+#authLanding .auth-tabs button.active,#authLanding .auth-tabs button[aria-selected=true]{background:#fff;color:var(--a-ink);box-shadow:0 1px 3px rgba(31,35,48,.12)}
+#authLanding .form-label{font-weight:700;color:var(--a-ink);font-size:.9rem}
+#authLanding .form-control,#authLanding .form-select{border-radius:12px;border:1.5px solid var(--a-line);min-height:46px;font-family:inherit;background:#fff}
+#authLanding .form-control:focus,#authLanding .form-select:focus{border-color:var(--a-coral);box-shadow:0 0 0 3px rgba(212,70,30,.15)}
+#authLanding .btn{border-radius:12px;font-family:Lexend,Nunito,sans-serif;font-weight:600;min-height:46px}
+#authLanding .btn-primary{background:var(--a-coral);border-color:var(--a-coral)}#authLanding .btn-primary:hover,#authLanding .btn-primary:focus{background:#B83A17;border-color:#B83A17}
+#authLanding .btn-outline-primary,#authLanding .btn-outline-secondary,#authLanding .btn-light{border:1.5px solid var(--a-line);color:var(--a-ink);background:#fff}
+#authLanding .btn-outline-primary:hover,#authLanding .btn-outline-secondary:hover,#authLanding .btn-light:hover{border-color:var(--a-ink);background:#fff;color:var(--a-ink)}
+#authLanding .btn-link,#authLanding a{color:var(--a-coral)}
+#authLanding .form-check-input:checked{background-color:var(--a-coral);border-color:var(--a-coral)}
+#authLanding .text-body-secondary,#authLanding .form-text{color:var(--a-mut)!important}
+#authLanding .alert{border-radius:14px}
+#authLanding .al-foot{border-top:0;color:var(--a-mut)}#authLanding .al-foot a{color:var(--a-mut)}
+@media (max-width:900px){#authLanding{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}#authLanding .al-hero{min-height:0;border-radius:22px}#authLanding .al-card{padding:22px}}
+#authLanding .al-card a,#authLanding .al-card .btn-link{text-decoration:none;font-weight:700}#authLanding .al-card a:hover,#authLanding .al-card .btn-link:hover{text-decoration:underline}

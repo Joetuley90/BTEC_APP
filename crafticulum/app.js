@@ -12210,6 +12210,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [227, "A new front page and sign-in page", "The front page is redesigned: a bold headline with the lesson outputs floating beside it, a Build it box, what it's built for, colour tiles for everything a lesson needs, and a dark section for registers, markbooks and Second Marker. The sign-in and register page has the same look: a dark panel with coral and yellow circles and a clean white card."],
   [226, "Download and Share, rebuilt", "Download and Share on a lesson are rebuilt in the new look. Files download straight away with a progress card in the corner (PowerPoint, lesson plan form, worksheets, support worksheets, cover lesson pack). Share opens a clean panel with the link, a QR code, copy buttons, update and stop sharing, and for the quiz: taking answers, show answers and the results. Go live is on the board itself."],
   [225, "Downloads and sharing are back on every lesson", "A lesson now has Download (PowerPoint, lesson plan form, worksheets, cover lesson pack, brief support version) and Share (student page, quiz for students, cover teacher view, go live on the board). Each opens in a panel over the lesson."],
   [224, "Your name opens your profile", "Press your name at the bottom of the menu to open My profile."],

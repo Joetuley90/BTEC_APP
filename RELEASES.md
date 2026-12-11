@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.27 A new front page and sign-in page
+index.html redesigned (lp- sections in art.css), sign-in/register restyled with auth-art.css.
+
 ## 2.26 Download and Share, rebuilt
 Native Download (progress card) and Share panels, live on the board; the old export code runs hidden as an engine.
 
