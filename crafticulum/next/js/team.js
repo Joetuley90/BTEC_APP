@@ -1,6 +1,6 @@
 /* Team, HubSpot style: who's in the department, their role, what they can do, and anyone waiting to join. */
-import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=216";
-import {go} from "./main.js?v=216";
+import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=217";
+import {go} from "./main.js?v=217";
 
 const ROLE = {owner: ["Manager", "#1F2330"], hod: ["Head of department", "#7E3FBF"], teacher: ["Teacher", "#2F6FDB"]};
 let T = null, err = "", q = "";

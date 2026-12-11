@@ -3,6 +3,9 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.17 A new heading font
+Bricolage Grotesque replaces Fredoka for headings in the new app.
+
 ## 2.16 The last of the classic app, in the new one
 Colleagues directory and my profile, education profile, group subjects, Library bin with restore.
 

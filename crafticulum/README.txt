@@ -3323,4 +3323,7 @@ VERSION 2.14: THE REST OF THE CLASSIC APP, IN THE NEW ONE
 - Settings, Teaching: what each group studies. Build a lesson starts on that subject when you pick the group.
 - Library, Bin (heads of department): deleted lessons for 30 days, with Restore.
 
+2.17 - A NEW HEADING FONT
+- The new app's headings, buttons and menu use Bricolage Grotesque in place of Fredoka. Body text is still Nunito at 16px.
+
 NO CHANGES TO config.php
