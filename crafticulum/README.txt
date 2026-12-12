@@ -3535,3 +3535,17 @@ New files: app/js/extras.js, app/js/lessonx.js, app/js/film.js.
 - Second Marker: Note for other lecturers. Written from your decisions (what the learner still needs to meet), yours to change, staff only and never part of the learner's feedback. Copy it, or tick Add it to the assessment record.
 - Second Marker: Next learner, same unit. Clears the work, the decisions and the learner's details, and keeps the unit, assignment, brief and group.
 New files: app/js/regcsv.js, app/js/classlist.js, app/js/unitfile.js, app/js/subjmove.js.
+
+2.49 - AWAY AND COVER, TIMETABLE CHANGES, MY CPD, TEAM LISTS AND SAVED PROMPTS
+- Timetable: Away and cover, for heads of department and subject leaders. Mark someone away from one date to another with a note. Every lesson they'd miss is listed with a suggested person to cover it: free at that time, the same subject first, then whoever has the lightest day and week. Who else? shows everyone and why they can or can't. Cover arranged has Email them and Remove, and They're back ends an absence early.
+- Timetable: the lesson panel lists who can cover best fit first, and Mark away there opens the same sheet with the person and the day filled in.
+- Colleagues: leaders get Mark away on the card of anyone who's on the timetable, and the card says when they're away today.
+- Today: Your timetable changed. When the timetable is published, each person whose lessons moved, changed room, changed teacher, were added or were removed sees exactly what changed, with Got it to clear it. They get a notification too if they've turned notifications on (Plans and timetable).
+- Someone asked to cover a lesson gets a notification, if they've turned notifications on.
+- Learners: Add to timetable, on every group. Choose the day, times and room and the lesson shows on your Timetable, Today, This week and Registers every week, linked to the group. It's yours alone, and you can take it off again. Leaders can put it on the department timetable instead, for everyone.
+- My profile: My CPD. Log what you did with the date, hours, kind and a link to the evidence. Hours this year show against the institution's target with a bar. Qualifications I hold are added and removed one at a time. Institution managers set the target there.
+- Colleagues: the CPD CSV now has Job title, CPD hours this academic year, CPD target and Qualifications held.
+- Fixed: after a few visits to Colleagues, the CPD CSV downloaded more than once per click.
+- Team: Add a list of people. Paste lines or choose a CSV: an email, then a name, then "head" and a department's name if you need them. You see who'll be added, who's already here and which lines can't be read before anything happens.
+- Crafti: Saved prompts. Save as a prompt keeps what's in the box (or the last thing you asked). Saved prompts lists yours and your department's: tap one to put it in the box, Share with my department, Stop sharing, Remove. Learners' names are still taken out before anything goes to Crafticulum AI.
+New files: app/js/ttx.js, app/js/cpd.js, app/js/teamlist.js, app/js/prompts.js.

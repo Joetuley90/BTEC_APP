@@ -1,8 +1,8 @@
 /* The roadmap: what's coming, what's out, votes and ideas. The list is the same as the classic app's; this site's state comes from roadmap.php. */
-import {S, $, esc, icon, toast, isSuper} from "./core.js?v=248";
-import {RM_Q, RM_LIVE, RM_TOOL_WHEN, RM_KIND, RM_FEATURES} from "./rmdata.js?v=248";
-import {TK_TOOLS} from "./tools-data.js?v=248";
-import {go} from "./main.js?v=248";
+import {S, $, esc, icon, toast, isSuper} from "./core.js?v=249";
+import {RM_Q, RM_LIVE, RM_TOOL_WHEN, RM_KIND, RM_FEATURES} from "./rmdata.js?v=249";
+import {TK_TOOLS} from "./tools-data.js?v=249";
+import {go} from "./main.js?v=249";
 
 export let rm = null; let busy = false;
 export async function loadRm(force){ if(rm && !force) return rm; try{ const r = await fetch("../roadmap.php?a=list", {credentials: "same-origin"}); rm = await r.json(); }catch{ rm = {released: {}, when: {}, custom: [], counts: {}, mine: []}; } S.rm = rm; return rm; }

@@ -1,8 +1,9 @@
 /* Building the department timetable (heads of department and subject leaders): courses and their dates, staff and the days they work,
    and the sessions in each day. Changes go into the draft. Publishing copies the draft to the live timetable everyone sees. */
-import {S, $, esc, icon, toast, isLead, saveTT, newId, DAYS, colourOf, mins, classes} from "./core.js?v=248";
-import {go} from "./main.js?v=248";
-import * as G from "./ttgen.js?v=248";
+import {S, $, esc, icon, toast, isLead, saveTT, newId, DAYS, colourOf, mins, classes} from "./core.js?v=249";
+import {go} from "./main.js?v=249";
+import * as G from "./ttgen.js?v=249";
+import {logChanges} from "./ttx.js?v=249";
 
 const blank = () => ({staff: [], courses: [], rooms: [], sessions: []});
 function doc(){ if(!S.tt) S.tt = {draft: blank(), live: null, away: [], cover: [], at: 0, pubAt: 0}; if(!S.tt.draft) S.tt.draft = S.tt.live ? JSON.parse(JSON.stringify(S.tt.live)) : blank(); ["staff", "courses", "rooms", "sessions"].forEach(k => { S.tt.draft[k] = S.tt.draft[k] || []; }); return S.tt; }
@@ -49,8 +50,7 @@ export function after(r){ const main = $("#main"), tab = r.q.get("tab") || "sess
     if(b.dataset.seadd != null){ T.sessions.push({id: newId("s"), course: (T.courses[0] || {}).id || "", day: +b.dataset.seadd, start: "09:00", end: "10:30", staff: "", room: ""}); save(); return again(); }
     if(b.dataset.sedel){ T.sessions = T.sessions.filter(s => s.id !== b.dataset.sedel); save(); return again(); }
     if(b.id === "ttDiscard"){ if(!confirm("Throw away the changes since you last published?")) return; d.draft = JSON.parse(JSON.stringify(d.live)); save(); return again(); }
-    if(b.id === "ttPub"){ const iss = issues(T); if(iss.length && !confirm(`There ${iss.length === 1 ? "is 1 thing" : "are " + iss.length + " things"} worth checking. Publish anyway?`)) return; d.live = JSON.parse(JSON.stringify(T)); d.pubAt = Date.now(); clearTimeout(saveT);
-      try{ await saveTT(); toast("Published. Staff see it now, and it reaches their registers."); }catch{ toast("Couldn't publish. Only heads of department and subject leaders can.", true); } return again(); } };
+    if(b.id === "ttPub"){ const iss = issues(T); if(iss.length && !confirm(`There ${iss.length === 1 ? "is 1 thing" : "are " + iss.length + " things"} worth checking. Publish anyway?`)) return; const was = d.live; d.live = JSON.parse(JSON.stringify(T)); d.pubAt = Date.now(); const nch = logChanges(d, was); clearTimeout(saveT); try{ await saveTT(); toast(nch ? `Published. The people whose week changed are told on Today${nch > 1 ? " (" + nch + " changes)" : ""}.` : "Published. Staff see it now, and it reaches their registers."); }catch{ toast("Couldn't publish. Only heads of department and subject leaders can.", true); } return again(); } };
 }
 
 /* ---- Generate: what each course needs, rooms, who teaches what, simple rules, then work it out ---- */

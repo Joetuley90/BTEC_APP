@@ -1,9 +1,9 @@
 /* Two things for a group: get the class list (paste it or choose a CSV, matched to the learners already there so nobody is added twice),
    and make the markbook for a unit. All of it happens on this device and in your own records; names never go to Crafticulum AI. */
-import {S, $, esc, saveSet, newId, toast} from "./core.js?v=248";
-import {subjects, unitKey, unitOf} from "./subjects.js?v=248";
-import {sheet, closeSheet, download} from "./ui.js?v=248";
-import {go} from "./main.js?v=248";
+import {S, $, esc, saveSet, newId, toast} from "./core.js?v=249";
+import {subjects, unitKey, unitOf} from "./subjects.js?v=249";
+import {sheet, closeSheet, download} from "./ui.js?v=249";
+import {go} from "./main.js?v=249";
 
 const cells = line => { const out = []; let cur = "", q = false; for(let i = 0; i < line.length; i++){ const ch = line[i]; if(q){ if(ch === '"'){ if(line[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; } else if(ch === '"') q = true; else if(ch === "," || ch === "\t" || ch === ";"){ out.push(cur.trim()); cur = ""; } else cur += ch; } out.push(cur.trim()); return out; };
 /* a name; a name and an ID; first name, last name and an ID; or a spreadsheet's own headings */

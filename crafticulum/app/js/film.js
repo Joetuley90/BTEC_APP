@@ -1,6 +1,6 @@
 /* Voice the film: the super admin gives the front page's "how to use it" film a Crafticulum AI voice (speak.php?a=film).
    Each caption is spoken and laid on a timeline where it appears. Needs the voice key under Site keys, Read aloud. */
-import {$, esc, isSuper, toast} from "./core.js?v=248";
+import {$, esc, isSuper, toast} from "./core.js?v=249";
 
 let I = null, busy = false, msg = "";
 const call = async (a, opt) => { const r = await fetch("../speak.php?a=" + a, {credentials: "same-origin", ...(opt || {})}), j = await r.json().catch(() => ({})); if(!r.ok) throw Object.assign(new Error(j.error || "failed"), {code: j.error, why: j.why, status: r.status}); return j; };

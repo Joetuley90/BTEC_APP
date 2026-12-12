@@ -1,0 +1,84 @@
+/* Timetable extras: marking someone away for a day or a run of days, suggested cover for each lesson they'd miss, what changed when the
+   timetable was published (and the "Your timetable changed" card on Today), and adding a lesson to the timetable from a group.
+   Away and cover live in the department timetable (leaders change them). A teacher's own lessons live in their own settings. */
+import {S, esc, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, isLead, meEmail, saveTT, newId, toast, mins, myBits, saveBits, keyOf} from "./core.js?v=249";
+import {sheet, closeSheet} from "./ui.js?v=249";
+import {go} from "./main.js?v=249";
+
+const again = () => { const [sc, rest] = location.hash.slice(1).split("?"), [screen, id] = sc.split("/"); go(screen || "today", id ? decodeURIComponent(id) : "", rest ? Object.fromEntries(new URLSearchParams(rest)) : null); };
+const first = n => String(n || "").split(" ")[0] || "them";
+const isAway = (e, d) => ((S.tt && S.tt.away) || []).some(a => a.staff === e && d >= a.from && d <= (a.to || a.from));
+
+/* who could take this lesson, best first: free, then teaches the same subject, then the lightest day and week */
+export function suggest(T, s, d){ const day = on(T, d), wk = {}, subj = ((T.courses || []).find(c => c.id === s.course) || {}).subject || "";
+  [0, 1, 2, 3, 4].forEach(i => on(T, addDays(monday(d), i)).forEach(z => { if(z.takes) wk[z.takes] = (wk[z.takes] || 0) + 1; }));
+  return (T.staff || []).filter(p => p.id && p.id !== s.staff).map(p => { const clash = day.find(x => x.id !== s.id && x.takes === p.id && mins(x.start) < mins(s.end) && mins(s.start) < mins(x.end)), works = !Array.isArray(p.days) || !p.days.length || p.days.includes(dow(d));
+    return {p, why: isAway(p.id, d) ? "away" : !works ? "doesn't work " + DAYS[dow(d)] + "s" : clash ? "teaching " + groupOf(T, clash) : "", today: day.filter(x => x.takes === p.id).length, week: wk[p.id] || 0, same: !!(subj && (p.subjects || []).includes(subj))}; })
+    .sort((a, b) => (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.same ? 1 : 0) - (a.same ? 1 : 0) || a.today - b.today || a.week - b.week || String(a.p.name).localeCompare(String(b.p.name))); }
+/* every lesson that needs cover from today on (up to 60 days ahead) */
+export function needs(T){ const out = [], t = today(), seen = new Set(); ((S.tt && S.tt.away) || []).forEach(a => { for(let d = a.from < t ? t : a.from, k = 0; d <= (a.to || a.from) && k < 60; d = addDays(d, 1), k++){ if(dow(d) > 4) continue; on(T, d).forEach(s => { const key = s.id + "|" + d; if(s.staff === a.staff && s.away && !s.cov && !seen.has(key)){ seen.add(key); out.push({s, d, a}); } }); } });
+  return out.sort((x, y) => x.d.localeCompare(y.d) || mins(x.s.start) - mins(y.s.start)); }
+
+export function awayOpen(pre){ const T = live(); if(!T || !(T.staff || []).length) return toast("Build and publish the timetable first, so there are people and lessons to cover.", true); if(!isLead()) return toast("Only heads of department and subject leaders can mark someone away.", true);
+  let open = "", f = {staff: (pre && pre.staff) || "", from: (pre && pre.from) || today(), to: (pre && pre.from) || today(), note: ""};
+  const sh = sheet({title: "Away and cover", sub: "Mark someone away and their lessons ask for cover", wide: true, body: "", onClose: again});
+  const save = async (fn, msg) => { const before = JSON.stringify(S.tt); fn(S.tt); try{ await saveTT(); toast(msg); }catch{ S.tt = JSON.parse(before); toast("Couldn't save that. Only heads of department and subject leaders can.", true); } paint(); };
+  const paint = () => { const N = needs(T), cov = ((S.tt.cover || []).filter(c => c.date >= today())).sort((a, b) => a.date.localeCompare(b.date)), aw = (S.tt.away || []).filter(a => (a.to || a.from) >= today()).sort((a, b) => a.from.localeCompare(b.from));
+    sh.set(`<form id="awForm"><div class="pform"><label class="field">Who<select class="in" name="staff" required><option value="">Choose someone</option>${T.staff.map(p => `<option value="${esc(p.id)}" ${p.id === f.staff ? "selected" : ""}>${esc(p.name || p.id)}</option>`).join("")}</select></label>
+      <label class="field">From<input class="in" type="date" name="from" value="${esc(f.from)}" required></label><label class="field">To<input class="in" type="date" name="to" value="${esc(f.to)}"></label><label class="field">Note <span class="muted">(optional)</span><input class="in" name="note" maxlength="60" placeholder="For example, training" value="${esc(f.note)}"></label></div><button class="btn pri">Mark away</button></form>
+      <h3 class="aw-h">Needs cover ${N.length ? `<span class="pill red">${N.length}</span>` : ""}</h3>${N.length ? N.slice(0, 40).map(({s, d, a}) => { const key = s.id + "|" + d, S2 = suggest(T, s, d), ok = S2.filter(x => !x.why), best = ok[0];
+        return `<div class="aw-row"><div><b>${esc(groupOf(T, s))}</b><small>${esc(nice(d))}, ${esc(s.start)} to ${esc(s.end)}${s.room ? " · " + esc(s.room) : ""} · ${esc(staffName(T, s.staff))} is away${a.note ? " (" + esc(a.note) + ")" : ""}</small></div>
+          <div class="aw-act">${best ? `<button class="btn sm pri" data-give="${esc(key)}" data-by="${esc(best.p.id)}">Ask ${esc(first(best.p.name))} to cover</button>` : `<span class="small muted">Nobody is free then</span>`}${S2.length > (best ? 1 : 0) ? `<button class="btn sm ghost" data-who="${esc(key)}" aria-expanded="${open === key}">${open === key ? "Hide" : "Who else?"}</button>` : ""}</div>
+          ${best ? `<p class="small muted aw-why">Suggested: ${esc(best.p.name)}${best.same ? ", teaches the same subject" : ""}, ${best.today} lesson${best.today === 1 ? "" : "s"} that day and ${best.week} that week.</p>` : ""}
+          ${open === key ? `<div class="aw-who">${S2.map(x => `<div class="xrow"><span><b>${esc(x.p.name || x.p.id)}</b><small class="muted">${x.why ? esc(x.why) : `free${x.same ? " · same subject" : ""} · ${x.today} that day, ${x.week} that week`}</small></span>${x.why ? "" : `<button class="btn sm" data-give="${esc(key)}" data-by="${esc(x.p.id)}">Ask ${esc(first(x.p.name))}</button>`}</div>`).join("")}</div>` : ""}</div>`; }).join("") + (N.length > 40 ? `<p class="small muted">and ${N.length - 40} more</p>` : "") : `<p class="small muted">Nothing needs cover.</p>`}
+      ${cov.length ? `<h3 class="aw-h">Cover arranged</h3>${cov.map(c => { const s = T.sessions.find(x => x.id === c.ses); return s ? `<div class="xrow"><span><b>${esc(staffName(T, c.by))}</b><small class="muted">${esc(groupOf(T, s))}, ${esc(nice(c.date))} ${esc(s.start)}</small></span><span><a class="btn sm" href="mailto:${esc(c.by)}?subject=${encodeURIComponent("Cover: " + groupOf(T, s) + ", " + nice(c.date) + " " + s.start)}&body=${encodeURIComponent(`Could you cover ${groupOf(T, s)} on ${nice(c.date, {weekday: "long", day: "numeric", month: "long"})}, ${s.start} to ${s.end}${s.room ? " in " + s.room : ""}? It's on your timetable in Crafticulum now. Thank you.`)}">Email them</a><button class="btn sm ghost" data-uncov="${esc(c.id)}">Remove</button></span></div>` : ""; }).join("")}` : ""}
+      ${aw.length ? `<h3 class="aw-h">Away</h3>${aw.map(a => `<div class="xrow"><span><b>${esc(staffName(T, a.staff))}</b><small class="muted">${esc(nice(a.from))}${a.to && a.to !== a.from ? " to " + esc(nice(a.to)) : ""}${a.note ? " · " + esc(a.note) : ""}</small></span><button class="btn sm ghost" data-back="${esc(a.id)}">They're back</button></div>`).join("")}` : ""}`); };
+  paint();
+  sh.body.onchange = e => { const x = e.target; if(x.name && x.form && x.form.id === "awForm"){ f[x.name] = x.value; if(x.name === "from" && f.to < f.from){ f.to = f.from; const t = x.form.elements.to; if(t) t.value = f.to; } } };
+  sh.body.oninput = e => { if(e.target.name === "note") f.note = e.target.value; };
+  sh.body.onsubmit = e => { e.preventDefault(); if(!f.staff) return toast("Choose who's away.", true); const to = f.to && f.to >= f.from ? f.to : f.from, who = f.staff, entry = {id: newId("a"), staff: who, from: f.from, to, note: f.note.trim().slice(0, 60)};
+    f = {staff: "", from: today(), to: today(), note: ""}; save(tt => { (tt.away = tt.away || []).push(entry); }, `${first(staffName(T, who))} is marked away. Their lessons now need cover.`); };
+  sh.body.onclick = e => { const b = e.target.closest("button"); if(!b) return; if(b.dataset.who){ open = open === b.dataset.who ? "" : b.dataset.who; return paint(); }
+    if(b.dataset.give){ const [sid, d] = b.dataset.give.split("|"), by = b.dataset.by; open = ""; return save(tt => { tt.cover = (tt.cover || []).filter(c => !(c.ses === sid && c.date === d)); tt.cover.push({id: newId("c"), ses: sid, date: d, by}); }, `${first(staffName(T, by))} is covering. It's on their timetable now.`); }
+    if(b.dataset.uncov) return save(tt => { tt.cover = (tt.cover || []).filter(c => c.id !== b.dataset.uncov); }, "Cover removed");
+    if(b.dataset.back) return save(tt => { tt.away = (tt.away || []).filter(a => a.id !== b.dataset.back); }, "Marked as back. Their lessons are theirs again."); }; }
+
+/* ---------- what changed when the timetable was published ---------- */
+export function diff(A, B){ if(!A || !B || !Array.isArray(A.sessions) || !A.sessions.length) return []; const a = {}, out = [], g = (T, s) => groupOf(T, s) || "A lesson", nm = (T, e) => e ? staffName(T, e) : "nobody"; A.sessions.forEach(s => { a[s.id] = s; });
+  B.sessions.forEach(s => { const o = a[s.id]; delete a[s.id]; if(!o){ if(s.staff) out.push({staff: [s.staff], t: `New: ${g(B, s)} on ${DAYS[s.day]}s at ${s.start}${s.room ? " in " + s.room : ""}`}); return; }
+    const bits = []; if(o.day !== s.day || o.start !== s.start || o.end !== s.end) bits.push(`moved from ${DAYS[o.day]} ${o.start} to ${DAYS[s.day]} ${s.start}`); if((o.room || "") !== (s.room || "")) bits.push(s.room ? `now in ${s.room}` : "no room set"); if((o.staff || "") !== (s.staff || "")) bits.push(`now taught by ${nm(B, s.staff)} (was ${nm(A, o.staff)})`);
+    if(bits.length) out.push({staff: [...new Set([o.staff, s.staff].filter(Boolean))], t: `${g(B, s)}: ${bits.join(", ")}`}); });
+  Object.values(a).forEach(o => { if(o.staff) out.push({staff: [o.staff], t: `Gone: ${g(A, o)} on ${DAYS[o.day]}s at ${o.start}`}); }); return out; }
+export function logChanges(d, was){ const items = diff(was, d.live); if(items.length) d.changes = [{at: d.pubAt, by: meEmail(), items: items.slice(0, 200)}].concat(d.changes || []).slice(0, 8); return items.length; }
+export function changesForMe(){ const me = meEmail(), seen = (myBits().ttSeen || 0), out = []; ((S.tt && S.tt.changes) || []).filter(c => c && c.at > seen && c.by !== me).forEach(c => (c.items || []).forEach(x => { if((x.staff || []).includes(me)) out.push(x.t); })); return out; }
+export function changedHtml(){ let list = []; try{ list = changesForMe(); }catch{} if(!list.length) return ""; return `<div class="card ttchg" id="ttChg"><div class="card-h"><h2>Your timetable changed</h2><span class="pill orange">${list.length}</span><button class="btn sm" data-ttseen style="margin-left:auto">Got it</button></div><ul>${list.slice(0, 12).map(t => `<li>${esc(t)}</li>`).join("")}</ul>${list.length > 12 ? `<p class="small muted">and ${list.length - 12} more. <a href="#timetable">See your week</a></p>` : `<p class="small muted"><a href="#timetable">See your week</a></p>`}</div>`; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ttseen]"); if(!b) return; const m = myBits(); m.ttSeen = Date.now(); saveBits(m).catch(() => {}); const c = document.getElementById("ttChg"); if(c) c.remove(); });
+
+/* ---------- add a lesson to the timetable from a group ---------- */
+const ownOf = () => (myBits().own || []).filter(o => o && o.id);
+export async function ownRemove(id){ const m = myBits(); m.own = (m.own || []).filter(o => o.id !== id); await saveBits(m); toast("Taken off your timetable."); }
+export function slotOpen(c){ const lead = isLead(), T = live(), me = meEmail(), f = {day: 0, start: "09:00", end: "10:30", room: "", dept: false, staff: me};
+  const sh = sheet({title: "Add to timetable", sub: c.name, body: "", onClose: again});
+  const has = () => (live() ? live().sessions.filter(s => groupOf(live(), s).toLowerCase() === c.name.toLowerCase()) : []).sort((a, b) => a.day - b.day || mins(a.start) - mins(b.start));
+  const clash = () => { const L = live(); if(!L) return null; const who = f.dept ? f.staff : me; return L.sessions.find(s => s.day === +f.day && s.staff === who && mins(s.start) < mins(f.end) && mins(f.start) < mins(s.end)) || null; };
+  const paint = () => { const H = has(), cl = clash(), staff = (T && T.staff) || [];
+    sh.set(`${H.length ? `<p class="small muted" style="margin-top:0">On the timetable now</p><div class="cl-list">${H.map(s => `<div class="xrow"><span><b>${esc(DAYS[s.day])}</b><small class="muted">${esc(s.start)} to ${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}${s.own ? " · just for you" : " · " + esc(staffName(live(), s.staff))}</small></span>${s.own ? `<button class="btn sm ghost" data-ownx="${esc(s.id)}">Remove</button>` : ""}</div>`).join("")}</div>` : ""}
+      <form id="slForm"><div class="pform"><label class="field">Day<select class="in" name="day">${DAYS.slice(0, 5).map((d, i) => `<option value="${i}" ${i === +f.day ? "selected" : ""}>${d}</option>`).join("")}</select></label><label class="field">Starts<input class="in" type="time" name="start" value="${esc(f.start)}" required></label><label class="field">Ends<input class="in" type="time" name="end" value="${esc(f.end)}" required></label><label class="field">Room <span class="muted">(optional)</span><input class="in" name="room" maxlength="30" value="${esc(f.room)}"></label>
+      ${lead && f.dept && staff.length ? `<label class="field">Teacher<select class="in" name="staff">${[...(staff.some(p => p.id === me) ? [] : [{id: me, name: (S.me && S.me.name) || me}]), ...staff].map(p => `<option value="${esc(p.id)}" ${p.id === f.staff ? "selected" : ""}>${esc(p.name || p.id)}</option>`).join("")}</select></label>` : ""}</div>
+      ${lead ? `<label class="rgk"><input type="checkbox" name="dept" ${f.dept ? "checked" : ""}> Put it on the department timetable, so everyone sees it</label>` : ""}
+      <p class="small muted">${f.dept ? "It goes live straight away, every week, and into the timetable you build from." : "It shows on your timetable, Today, This week and Registers, every week. Only you see it."}</p>
+      ${cl ? `<p class="small" style="color:#B4410E">${f.dept && f.staff !== me ? esc(first(staffName(live(), f.staff))) + " already has" : "You already have"} ${esc(groupOf(live(), cl))} then (${esc(cl.start)} to ${esc(cl.end)}). You can still add it.</p>` : ""}
+      <button class="btn pri">Add to timetable</button></form>`); };
+  paint();
+  sh.body.onchange = e => { const x = e.target; if(!x.name || x.name === "room") return; f[x.name] = x.type === "checkbox" ? x.checked : x.value; paint(); };
+  sh.body.oninput = e => { if(e.target.name === "room") f.room = e.target.value; };
+  sh.body.onclick = async e => { const b = e.target.closest("[data-ownx]"); if(!b) return; await ownRemove(b.dataset.ownx); paint(); };
+  sh.body.onsubmit = async e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); f.room = (v.room || "").trim(); if(!(mins(f.end) > mins(f.start))) return toast("The end time has to be after the start.", true);
+    const id = newId(f.dept ? "s" : "o");
+    try{ if(f.dept){ const blank = () => ({staff: [], courses: [], rooms: [], sessions: []}); if(!S.tt) S.tt = {draft: blank(), live: blank(), away: [], cover: []}; S.tt.draft = S.tt.draft || blank(); S.tt.live = S.tt.live && Array.isArray(S.tt.live.sessions) ? S.tt.live : blank();
+        [S.tt.draft, S.tt.live].forEach(D => { D.courses = D.courses || []; D.staff = D.staff || []; D.sessions = D.sessions || []; let co = D.courses.find(x => String(x.group || x.name || "").toLowerCase() === c.name.toLowerCase()); if(!co){ co = {id: newId("c"), name: c.name, group: c.name}; D.courses.push(co); }
+          if(!D.staff.some(p => p.id === f.staff)) D.staff.push({id: f.staff, name: f.staff === me ? ((S.me && S.me.name) || me) : f.staff, days: [0, 1, 2, 3, 4]}); D.sessions.push({id, course: co.id, day: +f.day, start: f.start, end: f.end, staff: f.staff, room: f.room}); });
+        await saveTT(); }
+      else { const m = myBits(); m.own = [...(m.own || []), {id, day: +f.day, start: f.start, end: f.end, cls: c.name, room: f.room}].slice(-40); m.links = m.links || {}; m.links[keyOf(c.name)] = c.id; await saveBits(m); }
+      toast(`${c.name} is on ${f.dept ? "the department" : "your"} timetable, ${DAYS[+f.day]}s at ${f.start}.`); paint(); }
+    catch{ toast(f.dept ? "Couldn't save. Only heads of department and subject leaders can change the department timetable." : "Couldn't save. Check your connection.", true); } }; }

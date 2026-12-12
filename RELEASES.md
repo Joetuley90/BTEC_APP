@@ -3,6 +3,20 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.49 Away and cover, timetable changes, My CPD, team lists and saved prompts
+- Timetable: Away and cover, for heads of department and subject leaders. Mark someone away from one date to another with a note. Every lesson they'd miss is listed with a suggested person to cover it: free at that time, the same subject first, then whoever has the lightest day and week. Who else? shows everyone and why they can or can't. Cover arranged has Email them and Remove, and They're back ends an absence early.
+- Timetable: the lesson panel lists who can cover best fit first, and Mark away there opens the same sheet with the person and the day filled in.
+- Colleagues: leaders get Mark away on the card of anyone who's on the timetable, and the card says when they're away today.
+- Today: Your timetable changed. When the timetable is published, each person whose lessons moved, changed room, changed teacher, were added or were removed sees exactly what changed, with Got it to clear it. They get a notification too if they've turned notifications on (Plans and timetable).
+- Someone asked to cover a lesson gets a notification, if they've turned notifications on.
+- Learners: Add to timetable, on every group. Choose the day, times and room and the lesson shows on your Timetable, Today, This week and Registers every week, linked to the group. It's yours alone, and you can take it off again. Leaders can put it on the department timetable instead, for everyone.
+- My profile: My CPD. Log what you did with the date, hours, kind and a link to the evidence. Hours this year show against the institution's target with a bar. Qualifications I hold are added and removed one at a time. Institution managers set the target there.
+- Colleagues: the CPD CSV now has Job title, CPD hours this academic year, CPD target and Qualifications held.
+- Fixed: after a few visits to Colleagues, the CPD CSV downloaded more than once per click.
+- Team: Add a list of people. Paste lines or choose a CSV: an email, then a name, then "head" and a department's name if you need them. You see who'll be added, who's already here and which lines can't be read before anything happens.
+- Crafti: Saved prompts. Save as a prompt keeps what's in the box (or the last thing you asked). Saved prompts lists yours and your department's: tap one to put it in the box, Share with my department, Stop sharing, Remove. Learners' names are still taken out before anything goes to Crafticulum AI.
+New files: app/js/ttx.js, app/js/cpd.js, app/js/teamlist.js, app/js/prompts.js.
+
 ## 2.48 Planning, registers, class lists and markbooks
 - Planning: Fix the dates. When an assignment workshop comes before its assignment is handed out or after it's handed in, or a hand-out or hand-in date lands in a holiday week, the unit says so with a Fix the dates button. Workshops move into the weeks between hand-out and hand-in, a date in a holiday moves to the nearest teaching week, and Undo puts it all back.
 - Fixed: holidays added under Settings, Teaching, Term dates were saved but never moved any weeks in Planning. They do now: a week is skipped when three or more of its weekdays are in the holiday. Holidays kept by the old app show properly in Settings too.

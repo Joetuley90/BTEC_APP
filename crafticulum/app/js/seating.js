@@ -2,8 +2,8 @@
    Rules belong to the group: keep two learners apart, sit someone at the front, give someone a PC. Drag a learner to another seat (press and
    hold on a phone), or press two seats to swap them. Learners marked absent in today's register can be left out with one press.
    The same rooms, plans and rules as before (settings/seats). Only learner ids are saved with a plan, never names, and nothing here goes to Crafticulum AI. */
-import {$, esc, icon, classes, book, BASE, today, seats, saveSeats, toast} from "./core.js?v=248";
-import {go} from "./main.js?v=248";
+import {$, esc, icon, classes, book, BASE, today, seats, saveSeats, toast} from "./core.js?v=249";
+import {go} from "./main.js?v=249";
 
 let sd = null, st = {tab: "plan", sel: "", brush: "d", arm: "", msg: "", pk: "sides", pn: 12, lt: [], a: "", b: "", f: "", p: ""}, saveT = 0, route = null;
 const rid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);

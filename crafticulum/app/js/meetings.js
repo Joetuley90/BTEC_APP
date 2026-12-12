@@ -1,11 +1,11 @@
 /* Team meetings and agreed actions: who came, what was said, what was decided, and who is doing what by when.
    Shared with the department. The person who wrote it or a leader changes it; anyone with an action can tick it off. No learner names go in here. */
-import {S, $, esc, icon, toast, store, meEmail, isLead, newId, nice, today} from "./core.js?v=248";
-import {go} from "./main.js?v=248";
+import {S, $, esc, icon, toast, store, meEmail, isLead, newId, nice, today} from "./core.js?v=249";
+import {go} from "./main.js?v=249";
 
 const PATH = id => "data/users/teacher/meetings/" + id;
 let team = null, edit = null, filt = "all";
-const loadTeam = () => import("./core.js?v=248").then(c => c.store("directory").catch(() => c.auth("team"))).then(j => { team = (j.people || j.team || []).map(p => ({email: String(p.email || "").toLowerCase(), name: p.name || p.email})); }).catch(() => { team = []; }).finally(() => { if(location.hash.startsWith("#meetings")) go("meetings", edit ? edit.id : ""); });
+const loadTeam = () => import("./core.js?v=249").then(c => c.store("directory").catch(() => c.auth("team"))).then(j => { team = (j.people || j.team || []).map(p => ({email: String(p.email || "").toLowerCase(), name: p.name || p.email})); }).catch(() => { team = []; }).finally(() => { if(location.hash.startsWith("#meetings")) go("meetings", edit ? edit.id : ""); });
 export function all(){ return (S.dept || []).filter(d => /\/meetings\/[^/]+$/.test(d.path || "")).map(d => { try{ const x = JSON.parse(d.data.json); x.owner = d.data.owner || x.owner; return x; }catch{ return null; } }).filter(x => x && x.id).sort((a, b) => String(b.date).localeCompare(String(a.date))); }
 export function myActions(){ const me = meEmail(), out = []; all().forEach(m => (m.actions || []).forEach(a => { if(a.who === me && !a.done) out.push({...a, meeting: m}); })); return out.sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))); }
 const nameOf = e => ((team || []).find(p => p.email === e) || {}).name || e || "Nobody yet";

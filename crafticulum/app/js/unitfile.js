@@ -1,10 +1,10 @@
 /* A whole unit as one file: its sequence of learning, every built lesson and its assignment dates. One teacher saves it,
    a colleague (in any department or institution) copies it in. The same file the classic app made, so old ones still open.
    Nothing about groups or learners travels: what's been taught, notes, results and student links are all left out. */
-import {seqs, saveSeq, lessonById, saveLesson, newId, toast, esc} from "./core.js?v=248";
-import {subjects, unitKey, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=248";
-import {sheet, closeSheet, download} from "./ui.js?v=248";
-import {go} from "./main.js?v=248";
+import {seqs, saveSeq, lessonById, saveLesson, newId, toast, esc} from "./core.js?v=249";
+import {subjects, unitKey, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=249";
+import {sheet, closeSheet, download} from "./ui.js?v=249";
+import {go} from "./main.js?v=249";
 
 const PRIVATE = ["shareId", "quizShareId", "quizOpen", "quizShowAnswers", "fileKey", "filesSig", "liveKey", "coverId", "lastResults", "resultsBy", "quizOnline", "resKey", "hist", "edited", "teachCheck"];
 const clean = L => { const x = JSON.parse(JSON.stringify(L)); PRIVATE.forEach(k => delete x[k]); if(x.meta && x.meta.author) x.meta.author = {name: x.meta.author.name || ""}; return x; };

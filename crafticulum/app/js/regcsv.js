@@ -1,7 +1,7 @@
 /* The register as a CSV for a records system: one row for each learner, one column for each register in the dates you pick.
    Made on this device and downloaded; it is never sent anywhere. */
-import {book, BASE, toast, today, esc} from "./core.js?v=248";
-import {sheet, closeSheet, download} from "./ui.js?v=248";
+import {book, BASE, toast, today, esc} from "./core.js?v=249";
+import {sheet, closeSheet, download} from "./ui.js?v=249";
 
 const SYM = {p: "/", l: "L", a: "O", x: "A", s: "S", r: "R", q: "Q", v: "V", e: "E"};
 const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';

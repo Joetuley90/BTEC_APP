@@ -77,7 +77,7 @@ function kindOf(string $p): string {
     if (preg_match('#^data/users/[^/]+/settings/calendar$#', $p)) return 'dates';
     if (preg_match('#^data/users/[^/]+/settings/courses$#', $p)) return 'subjects';
     if (preg_match('#^data/users/[^/]+/settings/depttimetable$#', $p)) return 'timetable';   // the department's timetable: everyone reads it, its leaders change it
-    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs|regstatus|meetings)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
+    if (preg_match('#^data/users/[^/]+/(markbooks|secondmarks|sharedgroups|coverregs|regstatus|meetings|prompts)/#', $p)) return 'dept';   // shared with the department: everyone reads, the person who made it (or a leader) changes it
     if (preg_match('#^data/users/[^/]+/(settings/assignments$|hist/)#', $p)) return 'edit';
     if (strpos($p, 'data/users/') === 0) return 'own';
     return 'edit';
@@ -288,14 +288,14 @@ if ($action === 'directory') {   // everyone in the institution, as colleagues s
         $people[] = $row; }
     usort($people, fn($x, $y) => strcasecmp($x['name'], $y['name']));
     $depts = []; foreach (ccCollegeDepts($acc, $col) as $d) $depts[] = ['id' => (string) $d, 'name' => (string) ($acc['depts'][$d]['name'] ?? '')];
-    out(200, ['people' => $people, 'depts' => $depts, 'cpd' => $boss || !empty($me['isLead']), 'cslug' => $cslug, 'mine' => (string) $dept, 'allPublic' => !empty($acc['colleges'][$col]['profilesPublic'])]);
+    out(200, ['people' => $people, 'depts' => $depts, 'cpd' => $boss || !empty($me['isLead']), 'cpdTarget' => (int) (json_decode((string) @file_get_contents($base . '/_mgr.json'), true)[$col]['cpdTarget'] ?? 30), 'canSet' => $boss, 'cslug' => $cslug, 'mine' => (string) $dept, 'allPublic' => !empty($acc['colleges'][$col]['profilesPublic'])]);
 }
 if ($action === 'staffme') {   // your own profile: the bits only you can say about yourself
     if (!empty($me['demo'])) out(403, ['error' => 'demo']);
     $t = fn($k, $n) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($body[$k] ?? ''))), 0, $n);
     $list = fn($k, $n, $len) => array_values(array_slice(array_unique(array_filter(array_map(fn($x) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $x)), 0, $len), is_array($body[$k] ?? null) ? $body[$k] : []), 'strlen')), 0, $n));
     $link = $t('link', 200); if ($link !== '' && !preg_match('#^https://[^\s<>"]+$#i', $link)) out(400, ['error' => 'link']);
-    $cpd = []; foreach (array_slice(is_array($body['cpd'] ?? null) ? $body['cpd'] : [], 0, 60) as $c) { if (!is_array($c)) continue; $ti = mb_substr(trim((string) ($c['t'] ?? '')), 0, 120); if ($ti === '') continue; $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($c['d'] ?? '')) ? (string) $c['d'] : ''; $cpd[] = ['t' => $ti, 'd' => $d, 'h' => max(0, min(200, round((float) ($c['h'] ?? 0), 1))), 'k' => mb_substr(trim((string) ($c['k'] ?? '')), 0, 40)]; }
+    $cpd = []; foreach (array_slice(is_array($body['cpd'] ?? null) ? $body['cpd'] : [], 0, 60) as $c) { if (!is_array($c)) continue; $ti = mb_substr(trim((string) ($c['t'] ?? '')), 0, 120); if ($ti === '') continue; $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($c['d'] ?? '')) ? (string) $c['d'] : ''; $cpd[] = ['t' => $ti, 'd' => $d, 'h' => max(0, min(200, round((float) ($c['h'] ?? 0), 1))), 'k' => mb_substr(trim((string) ($c['k'] ?? '')), 0, 40), 'e' => (preg_match('#^https://[^\s<>"]+$#i', mb_substr(trim((string) ($c['e'] ?? '')), 0, 200)) ? mb_substr(trim((string) ($c['e'] ?? '')), 0, 200) : '')]; }
     usort($cpd, fn($x, $y) => strcmp($y['d'], $x['d']));
     $bio = mb_substr(trim(str_replace("\r", '', (string) ($body['bio'] ?? ''))), 0, 800);
     $ab = ['headline' => $t('headline', 80), 'pronouns' => $t('pronouns', 30), 'bio' => $bio, 'phone' => $t('phone', 40), 'room' => $t('room', 60), 'hours' => $t('hours', 140), 'campuses' => $list('campuses', 6, 40), 'skills' => $list('skills', 12, 40), 'held' => $list('held', 12, 60), 'link' => $link, 'status' => in_array((string) ($body['status'] ?? ''), ['in', 'class', 'away', 'wfh'], true) ? (string) $body['status'] : '', 'cpd' => $cpd, 'at' => time()];
@@ -611,7 +611,19 @@ if ($action === 'set') {
     $data = $body['data'];
     if ($kind === 'own') { if ($anon) $data = anonDoc($path, $data); writeDoc($udir, $path, ['data' => $data]); out(200, ['ok' => true]); }
     if ($kind === 'dates' || $kind === 'subjects') { if (!$me[$kind === 'dates' ? 'canDates' : 'canSubjects']) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
-    if ($kind === 'timetable') { if (empty($me['isLead'])) out(403, ['error' => 'noperm']); writeDoc($ddir, $path, ['data' => $data]); out(200, ['ok' => true]); }
+    if ($kind === 'timetable') { if (empty($me['isLead'])) out(403, ['error' => 'noperm']); $old = readDoc($ddir, $path); writeDoc($ddir, $path, ['data' => $data]);
+        if (function_exists('ccNotify')) { try { // 2.49: people whose week changed at a publish, and anyone newly asked to cover, hear about it
+            $o = json_decode((string) ($old['data']['json'] ?? ''), true); $n = json_decode((string) ($data['json'] ?? ''), true); $mine = strtolower((string) $me['email']); $url = ccSiteUrl() . 'app/index.html#timetable'; $sent = 0;
+            if (is_array($o) && is_array($n)) {
+                $c = $n['changes'][0] ?? null;
+                if (is_array($c) && (int) ($c['at'] ?? 0) > (int) ($o['changes'][0]['at'] ?? 0)) { $per = []; foreach ((array) ($c['items'] ?? []) as $it) { if (!is_array($it)) continue; foreach ((array) ($it['staff'] ?? []) as $e) { $e = strtolower((string) $e); if ($e !== '' && $e !== $mine) $per[$e][] = (string) ($it['t'] ?? ''); } }
+                    foreach ($per as $e => $ts) { if ($sent++ >= 40) break; ccNotify((string) $e, 'plan', 'Your timetable changed', mb_substr($ts[0] . (count($ts) > 1 ? ', and ' . (count($ts) - 1) . ' more' : ''), 0, 170), $url); } }
+                $had = []; foreach ((array) ($o['cover'] ?? []) as $x) if (is_array($x)) $had[(string) ($x['id'] ?? '')] = 1;
+                foreach ((array) ($n['cover'] ?? []) as $x) { if (!is_array($x) || isset($had[(string) ($x['id'] ?? '')])) continue; $by = strtolower((string) ($x['by'] ?? '')); $dt = (string) ($x['date'] ?? ''); if ($by === '' || $by === $mine || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dt) || $sent++ >= 40) continue; $st = ''; foreach ((array) ($n['live']['sessions'] ?? []) as $ss) if (is_array($ss) && (string) ($ss['id'] ?? '') === (string) ($x['ses'] ?? '')) $st = (string) ($ss['start'] ?? '');
+                    ccNotify($by, 'plan', 'You have a lesson to cover', date('l j F', strtotime($dt)) . ($st !== '' ? ' at ' . mb_substr($st, 0, 5) : '') . '. It is on your timetable now.', $url); }
+            }
+        } catch (Throwable $e) {} }
+        out(200, ['ok' => true]); }
     if ($kind === 'dept') { $old = readDoc($ddir, $path); $ow = strtolower((string) ($old['data']['owner'] ?? ''));
         $eds = array_map('strtolower', array_filter((array) ($old['data']['editors'] ?? []), 'is_string')); $mine = !$old || $ow === '' || $ow === strtolower($me['email']) || !empty($me['isLead']);
         if (!$mine && !in_array(strtolower($me['email']), $eds, true)) out(403, ['error' => 'noperm']);   // the person who made it, a leader, or someone who teaches the course

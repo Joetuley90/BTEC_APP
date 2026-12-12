@@ -61,7 +61,8 @@ export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sa
 export const monday = s => addDays(s, -dow(s));
 
 /* ---------- the timetable ---------- */
-export const live = () => (S.tt && S.tt.live && Array.isArray(S.tt.live.sessions)) ? S.tt.live : null;
+let ownC = null; /* 2.49: lessons a teacher added to their own timetable ride along with the published one */
+export const live = () => { const L = (S.tt && S.tt.live && Array.isArray(S.tt.live.sessions)) ? S.tt.live : null; let own = []; try{ own = (myBits().own || []).filter(o => o && o.id && o.cls); }catch{} if(!own.length) return L; const k = JSON.stringify(own) + "|" + ((S.tt && S.tt.at) || 0) + "|" + (L ? L.sessions.length : -1); if(ownC && ownC.k === k && ownC.L === L) return ownC.T; const B = L || {staff: [], courses: [], rooms: [], sessions: []}, me = meEmail(); const T = {...B, courses: [...(B.courses || []), ...own.map(o => ({id: "own-" + o.id, name: o.cls, group: o.cls}))], sessions: [...B.sessions, ...own.map(o => ({id: o.id, course: "own-" + o.id, day: +o.day, start: o.start, end: o.end, staff: me, room: o.room || "", own: true}))]}; ownC = {k, L, T}; return T; };
 export const course = (T, id) => (T.courses || []).find(c => c.id === id) || null;
 export const groupOf = (T, s) => { const c = course(T, s.course); return c ? (c.group || c.name) : ""; };
 export const staffName = (T, e) => { const x = (T.staff || []).find(p => p.id === e); return x ? x.name : (e || "Nobody"); };
