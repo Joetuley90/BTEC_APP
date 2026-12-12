@@ -44,7 +44,7 @@ button{margin-top:18px;width:100%;font:inherit;font-weight:700;padding:13px;bord
     $("#h").textContent = i.title; $("#sub").textContent = [i.college, i.group].filter(Boolean).join(" · ");
     if(!i.open) return gone(WHY.closed);
     document.title = "Hand in: " + i.title;
-    $("#body").innerHTML = `<form id="f" novalidate><label for="n">${i.anon ? "Your learner number" : "Your name"}</label><input type="text" id="n" maxlength="${i.anon ? 16 : 60}" autocomplete="${i.anon ? "off" : "name"}" ${i.anon ? 'inputmode="text" placeholder="e.g. 204518 or Learner 07"' : ""} required>${i.anon ? `<p class="hint">Your college keeps learners anonymous. Use your number, and leave your name off the file if you can.</p>` : ""}
+    $("#body").innerHTML = `<form id="f" novalidate><label for="n">${i.anon ? "Your learner number" : "Your name"}</label><input type="text" id="n" maxlength="${i.anon ? 16 : 60}" autocomplete="${i.anon ? "off" : "name"}" ${i.anon ? 'inputmode="text" placeholder="e.g. 204518 or Learner 07"' : ""} required>${i.anon ? `<p class="hint">Your institution keeps learners anonymous. Use your number, and leave your name off the file if you can.</p>` : ""}
       <label for="file">Your file</label><input type="file" id="file" required accept="${i.types.map(t => "." + t).join(",")}"><p class="hint">Up to ${i.max} MB. ${esc(i.types.join(", "))}.</p>
       <button type="submit" id="go">Hand in</button><div id="m" role="status" aria-live="polite"></div></form>`;
     $("#foot").textContent = `Your file goes to your teacher. It is kept for ${i.days} days and then deleted.${i.closes ? " This hand-in closes on " + new Date(i.closes * 1000).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}) + "." : ""}`;

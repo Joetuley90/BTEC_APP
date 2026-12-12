@@ -3637,3 +3637,14 @@ PHP files changed: store.php (new actions cpdfile and cpdget), config.example.ph
 - Directory: read in the official lists of schools and providers, or send up a file of your own.
 - Institution settings no longer loads the old whole-site screens in the background, so it opens faster for super admins.
 New files: app/js/site.js, app/js/sitedir.js. No PHP changes.
+
+2.62 - INSTITUTION SETTINGS ALL IN THE APP, AND EXIT INSTITUTION
+- Exit institution: when a super admin is working inside an institution, the menu says which one, with a button to step right out. The same button is on the institution's row and page in Admin.
+- Documents: upload your own lesson plan form and PowerPoint template, go back to the built-in ones, and download a starter form.
+- Joining and rules: link to the directory, approve requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates, download or delete your institution's data, and Give a month, get a month.
+- Integrations: Google Classroom, Microsoft Teams, your own links and Discord channels.
+- Usage: requests, tokens and rough cost by department and person, prices and limits, and the activity list with search and a spreadsheet download.
+- Data: download and restore a backup, import a unit, the server's daily backups, a copy off the server, and how long student answers are kept.
+- The old Settings panel no longer loads in the background for leaders, so the app starts lighter. The hourly and daily jobs it used to set off (notifications, tidying, the daily backup) are now asked for by the app itself.
+- Wording: the sign-in, sign-up, hand-in and contact forms say institution.
+New files: app/js/msetjoin.js, app/js/msetuse.js, app/js/msetdata.js. No PHP changes.

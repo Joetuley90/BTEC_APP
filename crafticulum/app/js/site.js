@@ -1,9 +1,9 @@
 /* Admin, Institutions and site: for super admins. Every institution, every account, the site's health and invoices,
    as pages of the new app. It talks to the same server actions the old panel did (auth.php, status.php, money.php). */
-import {S, $, esc, icon, auth, toast} from "./core.js?v=261";
-import {sheet, closeSheet} from "./ui.js?v=261";
-import * as inbox from "./inbox.js?v=261";
-import * as dirx from "./sitedir.js?v=261";
+import {S, $, esc, icon, auth, toast} from "./core.js?v=262";
+import {sheet, closeSheet} from "./ui.js?v=262";
+import * as inbox from "./inbox.js?v=262";
+import * as dirx from "./sitedir.js?v=262";
 
 const TABS = [["ov", "Overview"], ["inst", "Institutions"], ["people", "Accounts"], ["msgs", "Messages"], ["health", "Health"], ["money", "Invoices"], ["dir", "Directory"]];
 const PLAN = {free: "Free", pro: "Teacher", dept: "Department", inst: "Institution"};
@@ -65,7 +65,7 @@ function instHtml(){ need("cols", () => auth("colleges")); if(!D.cols) return wa
   return `${linkHtml()}${sec("#D4461E", "Institutions", "Each has its own name, logo, colour, departments, staff and lessons, and none can see another's.")}
     <div class="si-acts" style="margin:0 0 14px"><button class="btn pri" data-si="add">${icon("plus", 15)} Add an institution</button></div>
     <div class="card">${L.map(c => `<div class="si-row${c.off ? " off" : ""}"><span class="si-dot" style="background:${esc(c.color || "#D4461E")}"></span><div class="si-main"><b>${esc(c.name || "Institution with no name yet")}</b>${badges(c)}<small>${n(c.depts.length, "department")} · ${n(c.people, "person", "people")} · ${c.managers.length ? "Managed by " + esc(c.managers.map(m => m.name || m.email).join(", ")) : "No manager yet"}</small></div>
-      <div class="si-acts">${!here(c.id) && c.depts[0] ? `<button class="btn sm" data-si="inside" data-d="${esc(c.depts[0].id)}">Work inside it</button>` : ""}<a class="btn sm pri" href="${href("inst", c.id)}">Open</a></div></div>`).join("") || `<div class="empty"><b>No institutions yet</b>Add the first one above.</div>`}</div>
+      <div class="si-acts">${here(c.id) ? `<button class="btn sm" data-sa-leave>Exit it</button>` : c.depts[0] ? `<button class="btn sm" data-si="inside" data-d="${esc(c.depts[0].id)}">Work inside it</button>` : ""}<a class="btn sm pri" href="${href("inst", c.id)}">Open</a></div></div>`).join("") || `<div class="empty"><b>No institutions yet</b>Add the first one above.</div>`}</div>
     ${gone.length ? `${sec("#5E6575", "Deleted institutions", "Kept out of sight for 14 days, then removed for good. Nobody in them can sign in.")}<div class="card">${gone.map(d => `<div class="si-row"><div class="si-main"><b>${esc(d.name || "Institution with no name")}</b><small>${n(d.people, "person", "people")}, ${n(d.depts, "department")} · deleted ${ago(d.at).toLowerCase()}${d.by ? " by " + esc(d.by) : ""} · <span ${d.daysLeft <= 3 ? 'style="color:var(--red)"' : ""}>${d.daysLeft > 0 ? `removed for good in ${n(d.daysLeft, "day")}` : "removed for good today"}</span></small></div><div class="si-acts"><button class="btn sm" data-si="unhold" data-id="${esc(d.hold)}">Put it back</button><button class="btn sm ghost" data-si="purge" data-id="${esc(d.hold)}" style="color:var(--red)">Remove now</button></div></div>`).join("")}</div>` : ""}
     ${L.filter(c => !c.off).length > 1 ? mergeHtml() : ""}`; }
 function mergeHtml(){ need("dupes", () => auth("collegedupes")); const M = D.dupes; if(!M || M.failed) return ""; const live = M.colleges.filter(c => !c.off), G = M.dupes || [];
@@ -82,7 +82,7 @@ function oneHtml(){ need("cols", () => auth("colleges")); if(!D.cols) return wai
   if(!c) return `<div class="empty"><b>That institution isn't here any more</b><p><a class="btn" href="${href("inst")}">All institutions</a></p></div>`;
   if((!D.one || D.one.id !== cid) && !busy.one){ D.one = null; need("one", () => auth("collegeget", {id: cid}).then(j => ({...j, id: cid}))); }
   const d = D.one && D.one.id === cid ? D.one : null, first = c.depts[0], many = cols().length > 1, bill = !!billOn; if(billOn === null) need("ov", getOv);
-  const top = `<p class="si-crumb"><a href="${href("inst")}">${icon("back", 14)} All institutions</a></p>${linkHtml()}<div class="si-head"><span class="si-dot big" style="background:${esc(c.color || "#D4461E")}"></span><div class="si-main"><h2>${esc(c.name || "Institution with no name yet")}</h2><div>${badges(c)}</div></div>${first ? `<button class="btn ${here(c.id) ? "" : "pri"}" data-si="inside" data-d="${esc(first.id)}" ${here(c.id) ? "disabled" : ""}>${here(c.id) ? "You're working inside it" : "Work inside this institution"}</button>` : ""}</div>`;
+  const top = `<p class="si-crumb"><a href="${href("inst")}">${icon("back", 14)} All institutions</a></p>${linkHtml()}<div class="si-head"><span class="si-dot big" style="background:${esc(c.color || "#D4461E")}"></span><div class="si-main"><h2>${esc(c.name || "Institution with no name yet")}</h2><div>${badges(c)}</div></div>${here(c.id) ? `<button class="btn" data-sa-leave>Exit this institution</button>` : first ? `<button class="btn pri" data-si="inside" data-d="${esc(first.id)}">Work inside this institution</button>` : ""}</div>`;
   if(!d) return top + wait; if(d.failed) return top + fail("one");
   const dn = id => (c.depts.find(x => x.id === id) || {}).name || "";
   return `${top}<div class="kpis">${kpi(d.people.filter(p => !p.pending).length, "People")}${kpi(d.depts.length, d.depts.length === 1 ? "Department" : "Departments")}${kpi(d.lessons, "Shared lessons")}${kpi(d.calls, "Requests to Crafticulum AI this month")}</div>

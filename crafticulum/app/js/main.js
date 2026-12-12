@@ -1,44 +1,44 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=261";
-import * as today from "./today.js?v=261";
-import * as planning from "./planning.js?v=261";
-import {frame as fullFrame} from "./full.js?v=261";
-import * as touch from "./touch.js?v=261";
-import * as registers from "./registers.js?v=261";
-import * as timetable from "./timetable.js?v=261";
-import * as learners from "./learners.js?v=261";
-import * as marking from "./marking.js?v=261";
-import * as week from "./week.js?v=261";
-import * as build from "./build.js?v=261";
-import * as lesson from "./lesson.js?v=261";
-import * as board from "./board.js?v=261";
-import * as library from "./library.js?v=261";
-import * as tools from "./tools.js?v=261";
-import * as markbook from "./markbook.js?v=261";
-import * as results from "./results.js?v=261";
-import * as flags from "./flags.js?v=261";
-import * as reports from "./reports.js?v=261";
-import * as settings from "./settings.js?v=261";
-import * as team from "./team.js?v=261";
-import * as admin from "./admin.js?v=261";
-import * as billing from "./billing.js?v=261";
-import * as connections from "./connections.js?v=261";
-import * as vt from "./vt.js?v=261";
-import * as subjectsui from "./subjectsui.js?v=261";
-import * as ttedit from "./ttedit.js?v=261";
-import * as crafti from "./crafti.js?v=261";
-import * as handin from "./handin.js?v=261";
-import * as approve from "./approve.js?v=261";
-import * as roadmap from "./roadmap.js?v=261";
-import * as people from "./people.js?v=261";
-import * as engine from "./engine.js?v=261";
-import * as manage from "./manage.js?v=261";
-import * as meetings from "./meetings.js?v=261";
-import * as importer from "./importer.js?v=261";
-import * as seating from "./seating.js?v=261";
-import * as help from "./help.js?v=261";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=262";
+import * as today from "./today.js?v=262";
+import * as planning from "./planning.js?v=262";
+import {frame as fullFrame} from "./full.js?v=262";
+import * as touch from "./touch.js?v=262";
+import * as registers from "./registers.js?v=262";
+import * as timetable from "./timetable.js?v=262";
+import * as learners from "./learners.js?v=262";
+import * as marking from "./marking.js?v=262";
+import * as week from "./week.js?v=262";
+import * as build from "./build.js?v=262";
+import * as lesson from "./lesson.js?v=262";
+import * as board from "./board.js?v=262";
+import * as library from "./library.js?v=262";
+import * as tools from "./tools.js?v=262";
+import * as markbook from "./markbook.js?v=262";
+import * as results from "./results.js?v=262";
+import * as flags from "./flags.js?v=262";
+import * as reports from "./reports.js?v=262";
+import * as settings from "./settings.js?v=262";
+import * as team from "./team.js?v=262";
+import * as admin from "./admin.js?v=262";
+import * as billing from "./billing.js?v=262";
+import * as connections from "./connections.js?v=262";
+import * as vt from "./vt.js?v=262";
+import * as subjectsui from "./subjectsui.js?v=262";
+import * as ttedit from "./ttedit.js?v=262";
+import * as crafti from "./crafti.js?v=262";
+import * as handin from "./handin.js?v=262";
+import * as approve from "./approve.js?v=262";
+import * as roadmap from "./roadmap.js?v=262";
+import * as people from "./people.js?v=262";
+import * as engine from "./engine.js?v=262";
+import * as manage from "./manage.js?v=262";
+import * as meetings from "./meetings.js?v=262";
+import * as importer from "./importer.js?v=262";
+import * as seating from "./seating.js?v=262";
+import * as help from "./help.js?v=262";
 
-export const VERSION = "2.61";
+export const VERSION = "2.62";
 const SCREENS = {seating, import: importer, meetings, planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -57,6 +57,9 @@ const PARENT = {seating: "learners", import: "library", lesson: "library", meeti
 /* the department you're working in: for anyone in more than one, and for managers and super admins inside an institution */
 function deptPick(){ const D = S.depts || []; if(D.length < 2) return ""; const cur = D.find(d => d.mine) || D[0];
   return `<div class="dpick"><label for="deptSel">Department</label><select id="deptSel" class="in" aria-label="The department you're working in">${D.map(d => `<option value="${esc(d.id)}" ${d.id === cur.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select></div>`; }
+/* 2.62: the super admin working inside an institution sees where they are, with one button to step right back out */
+function saBar(){ const m = S.me || {}; if(m.role !== "superadmin" || m.inside === false || !m.collegeName) return ""; return `<div class="sabar"><span>Working inside <b>${esc(m.collegeName)}</b></span><button type="button" class="btn sm" data-sa-leave>Exit institution</button></div>`; }
+document.addEventListener("click", async e => { const b = e.target.closest("[data-sa-leave]"); if(!b) return; b.disabled = true; toast("Stepping out…"); try{ await auth("leave"); location.hash = "#admin/site?t=inst"; location.reload(); }catch{ b.disabled = false; toast("Couldn't step back out. Try again.", true); } });
 document.addEventListener("change", async e => { if(e.target.id !== "deptSel") return; const v = e.target.value, D = S.depts || [], cur = D.find(d => d.mine); if(cur && cur.id === v) return;
   const d = D.find(x => x.id === v); toast(`Switching to ${d ? d.name : "that department"}…`); e.target.disabled = true;
   try{ await auth("dept", {id: v}); const r = route(); location.hash = ["lesson", "board", "vt", "approve"].includes(r.screen) ? "#today" : location.hash; location.reload(); }catch{ e.target.disabled = false; toast("Couldn't switch. Try again.", true); } });
@@ -67,7 +70,7 @@ function side(){
   const m = S.me || {}, cur = route().screen, mk = canMark(), ok = n => (n[0] !== "marking" || mk) && (n[0] !== "admin" || isSuper()) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]);
   const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}>${id === "crafti" ? `<span class="ic ic-cr">${craftiSvg(26)}</span>` : `<span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>`}${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
-  ${deptPick()}
+  ${deptPick()}${saBar()}
   <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Search learners" aria-label="Find a learner or group" autocomplete="off"></label>
   <nav class="nav" aria-label="Main">${TOP.filter(ok).map(item).join("")}
     ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
@@ -126,8 +129,8 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   try{ localStorage.removeItem("cc_app"); }catch{}
   try{ await loadAll(); }catch(e){ toast("Couldn't load everything. Some screens may be empty.", true); }
   draw();
-  /* Institution settings loads quietly in the background, so it opens straight away when you go to it */
-  if(isLead()) setTimeout(() => { try{ manage.preload(); }catch{} }, 2500);
+  /* 2.62: the server's hourly and daily jobs (notifications, tidying, the daily backup and its copy off the server). The old Settings panel used to set these off from the background; nothing loads that now, so the app asks itself, at most once an hour on each device */
+  setTimeout(() => { try{ if(!S.me || S.me.demo || !navigator.onLine) return; const k = "cc_jobs_at", last = +localStorage.getItem(k) || 0; if(Date.now() - last < 36e5) return; localStorage.setItem(k, String(Date.now())); auth("tick").catch(() => {}); fetch("../backup.php?a=auto", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: "{}"}).catch(() => {}); }catch{} }, 15000);
   store("deptsubjects").then(j => { S.depts = Array.isArray(j.depts) ? j.depts.map(d => ({id: d.id, name: d.name, mine: !!d.mine})) : []; if(S.depts.length > 1) $("#side").innerHTML = side(); }).catch(() => {});
 })();
 /* 2.42: keep the app on this device so it opens and takes registers with no signal */

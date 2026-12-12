@@ -1268,7 +1268,7 @@ window.BTEC_IV_TEMPLATES = {
       return (await msal.acquireTokenPopup({ scopes, account: acct })).accessToken;
     } catch (e) {
       if (/popup_window_error|BrowserAuthError.*popup/i.test(String(e))) throw new Error('Microsoft sign-in was blocked. Allow pop-ups for this page and try again.');
-      if (/consent|AADSTS65001|AADSTS90094/i.test(String(e))) throw new Error('Your college account needs IT to approve this app before it can read files. ' + (e.message || ''));
+      if (/consent|AADSTS65001|AADSTS90094/i.test(String(e))) throw new Error('Your institution account needs IT to approve this app before it can read files. ' + (e.message || ''));
       throw new Error('Microsoft sign-in failed: ' + (e.errorMessage || e.message || e));
     }
   }
@@ -5078,7 +5078,7 @@ renderExportSummary = function () {
     ${cl.overall === 'Y' ? (ivName() ? `<p class="helper">Your name and today's date go in as the internal verifier's signature. The assessor signs when they've read it.</p>` : `<p class="helper">Add your name in step 2 so it goes on the record as the internal verifier.</p>`) : `<p class="helper">The signatures are left blank until the actions are done, as the form asks.</p>`}`;
 };
 const _ivUpdateDownloadOptions = updateDownloadOptions;
-updateDownloadOptions = function () { if (!ivMode) return _ivUpdateDownloadOptions(); const n = SMDOC.getElementById('dlNote'); if (n) n.textContent = "The college's Internal Verification of Assessment Decisions form, filled in from your decisions."; };
+updateDownloadOptions = function () { if (!ivMode) return _ivUpdateDownloadOptions(); const n = SMDOC.getElementById('dlNote'); if (n) n.textContent = "The institution's Internal Verification of Assessment Decisions form, filled in from your decisions."; };
 
 const _ivComposeEmail = composeEmail;
 composeEmail = function (force) {

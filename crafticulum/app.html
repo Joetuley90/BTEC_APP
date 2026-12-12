@@ -2655,7 +2655,7 @@ try{ if(localStorage.getItem("cc_look") === "new"){ document.documentElement.set
       </form>
       <form class="auth-v vstack gap-2" data-v="choose" id="scForm" hidden novalidate>
         <p class="small mb-1" id="scLead">One more thing before you're in.</p>
-        <div><label class="form-label small fw-semibold mb-1" for="scInst">Where do you work?</label><div class="ep-search"><input class="form-control" id="scInst" maxlength="100" autocomplete="off" placeholder="Start typing its name, town or postcode" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="scInstHits"><ul class="list-unstyled ep-hits" id="scInstHits" role="listbox"></ul></div><div class="form-text" id="scSay">Pick your college or school from the list. If it's already on Crafticulum you'll join it. Working on your own? Leave this empty.</div></div>
+        <div><label class="form-label small fw-semibold mb-1" for="scInst">Where do you work?</label><div class="ep-search"><input class="form-control" id="scInst" maxlength="100" autocomplete="off" placeholder="Start typing its name, town or postcode" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="scInstHits"><ul class="list-unstyled ep-hits" id="scInstHits" role="listbox"></ul></div><div class="form-text" id="scSay">Pick your institution from the list. If it's already on Crafticulum you'll join it. Working on your own? Leave this empty.</div></div>
         <button class="btn btn-primary" id="scGo" type="submit">Continue</button>
         <button class="btn btn-link btn-sm" type="button" id="scBack">Use a different account</button>
       </form>
@@ -2665,7 +2665,7 @@ try{ if(localStorage.getItem("cc_look") === "new"){ document.documentElement.set
         <div><label class="form-label small fw-semibold mb-1" for="suEmail">Email</label><input class="form-control" id="suEmail" type="email" autocomplete="email" required></div>
         <div><label class="form-label small fw-semibold mb-1" for="suPass" id="suPassLab">Choose a password</label><input class="form-control" id="suPass" type="password" autocomplete="new-password" minlength="10"><div class="form-text" id="suPassHelp">At least 10 characters. A short sentence is easy to remember.</div></div>
         <div id="suSpaceRow" hidden><label class="form-label small fw-semibold mb-1" for="suSpace">Your institution or team</label><div class="ep-search"><input class="form-control" id="suSpace" maxlength="60" autocomplete="off" placeholder="Start typing its name, town or postcode" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suSpaceHits"><ul class="list-unstyled ep-hits" id="suSpaceHits" role="listbox"></ul></div><div class="form-text su-inst-say" id="suSpaceSay" hidden></div><div class="form-text">Pick it from the list as you type. If it's already on Crafticulum you'll be asked to join it. Working on your own? Leave this empty.</div></div>
-        <div id="suInstRow" hidden><label class="form-label small fw-semibold mb-1" for="suInst">Your college or school</label><div class="ep-search"><input class="form-control" id="suInst" maxlength="100" autocomplete="off" placeholder="Start typing its name, town or postcode" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suInstHits"><ul class="list-unstyled ep-hits" id="suInstHits" role="listbox"></ul></div><div class="form-text su-inst-say" id="suInstSay">Pick it from the list and your request goes to its manager.</div></div>
+        <div id="suInstRow" hidden><label class="form-label small fw-semibold mb-1" for="suInst">Your institution</label><div class="ep-search"><input class="form-control" id="suInst" maxlength="100" autocomplete="off" placeholder="Start typing its name, town or postcode" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suInstHits"><ul class="list-unstyled ep-hits" id="suInstHits" role="listbox"></ul></div><div class="form-text su-inst-say" id="suInstSay">Pick it from the list and your request goes to its manager.</div></div>
         <div id="suRoleRow"><label class="form-label small fw-semibold mb-1" for="suRole">I'm a</label><select class="form-select" id="suRole"><option value="teacher">Teacher</option><option value="hod">Head of department or subject leader</option></select><div class="form-text" id="suRoleHelp">Your head of department or subject leader approves your account.</div></div>
         <div id="suDeptRow"><label class="form-label small fw-semibold mb-1" for="suDept">Department</label><select class="form-select" id="suDept"></select></div>
         <button type="submit" class="btn btn-primary mt-1" id="suGo">Ask for an account</button>
@@ -2686,7 +2686,7 @@ try{ if(localStorage.getItem("cc_look") === "new"){ document.documentElement.set
       </form>
       <form class="auth-v vstack gap-2" data-v="setup" id="stpForm" hidden novalidate>
         <p class="small text-body-secondary mb-1">Welcome. This makes your account, which is the one in charge of the whole site. It takes a minute, and there are no files to edit.</p>
-        <div><label class="form-label small fw-semibold mb-1" for="stpCollege">College or school name</label><input class="form-control" id="stpCollege" maxlength="60" placeholder="e.g. Riverside College" autocomplete="organization"></div>
+        <div><label class="form-label small fw-semibold mb-1" for="stpCollege">Institution name</label><input class="form-control" id="stpCollege" maxlength="60" placeholder="e.g. Riverside College" autocomplete="organization"></div>
         <div><label class="form-label small fw-semibold mb-1" for="stpDept">Your first department or subject</label><input class="form-control" id="stpDept" maxlength="60" placeholder="e.g. Business" required></div>
         <div class="row g-2"><div class="col-6"><label class="form-label small fw-semibold mb-1" for="stpFirst">First name</label><input class="form-control" id="stpFirst" maxlength="40" autocomplete="given-name" required></div><div class="col-6"><label class="form-label small fw-semibold mb-1" for="stpLast">Last name</label><input class="form-control" id="stpLast" maxlength="40" autocomplete="family-name"></div></div>
         <div><label class="form-label small fw-semibold mb-1" for="stpEmail">Your email</label><input class="form-control" id="stpEmail" type="email" autocomplete="username" required></div>
@@ -2796,6 +2796,6 @@ try{ if(localStorage.getItem("cc_look") === "new"){ document.documentElement.set
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="app.js?v=24fe02bb5b92"></script>
+<script src="app.js?v=452de08653de"></script>
 
 </html>

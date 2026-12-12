@@ -880,3 +880,7 @@ body.sp-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}body.
 .si-chips{display:flex;gap:6px;flex-wrap:wrap}.si-errm{font-weight:600;overflow-wrap:anywhere;margin-top:4px}.si-err code,.si-code{display:block;font-size:12px;background:var(--chip);border-radius:6px;padding:4px 8px;margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .si-line{display:grid;grid-template-columns:minmax(0,1fr) 72px 96px 36px;gap:6px;margin:6px 0}.si-total{text-align:right;margin:10px 0}.si-merge{margin:0 0 6px}
 @media (max-width:560px){.si-line{grid-template-columns:minmax(0,1fr) 60px 84px 34px}.si-stats{flex:1 1 100%}.si-head .btn{flex:1 1 100%}}
+
+/* 2.62: where the super admin is working, with the way out */
+.sabar{margin:0 4px;padding:9px 10px;border-radius:12px;background:#FFF3C8;border:1px solid #F1DC8C;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.3}
+.sabar b{font-family:var(--head)}.sabar .btn{align-self:flex-start;background:#fff}

@@ -3,6 +3,17 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.62 Institution settings all in the app, and Exit institution
+- Exit institution: when a super admin is working inside an institution, the menu says which one, with a button to step right out. The same button is on the institution's row and page in Admin.
+- Documents: upload your own lesson plan form and PowerPoint template, go back to the built-in ones, and download a starter form.
+- Joining and rules: link to the directory, approve requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates, download or delete your institution's data, and Give a month, get a month.
+- Integrations: Google Classroom, Microsoft Teams, your own links and Discord channels.
+- Usage: requests, tokens and rough cost by department and person, prices and limits, and the activity list with search and a spreadsheet download.
+- Data: download and restore a backup, import a unit, the server's daily backups, a copy off the server, and how long student answers are kept.
+- The old Settings panel no longer loads in the background for leaders, so the app starts lighter. The hourly and daily jobs it used to set off (notifications, tidying, the daily backup) are now asked for by the app itself.
+- Wording: the sign-in, sign-up, hand-in and contact forms say institution.
+New files: app/js/msetjoin.js, app/js/msetuse.js, app/js/msetdata.js. No PHP changes.
+
 ## 2.61 Institutions and site, rebuilt as pages of the app
 - Overview: every institution with its people, lessons and requests this month, and the latest activity across the site.
 - Institutions: add one, open it, change its name, colour, logo, plan and monthly limit, add departments, managers and people, work inside it, switch it off, delete it (kept for 14 days) and put it back. Institutions set up twice can be merged.
