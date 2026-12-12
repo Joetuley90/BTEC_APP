@@ -1,12 +1,13 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=251";
-import {go} from "./main.js?v=251";
-import * as film from "./film.js?v=251";
-import * as inbox from "./inbox.js?v=251";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=252";
+import {go} from "./main.js?v=252";
+import * as film from "./film.js?v=252";
+import * as inbox from "./inbox.js?v=252";
+import * as manage from "./manage.js?v=252";
 
 let D = null, busy = false, err = "";
 const embedded = () => location.hash.startsWith("#manage/general");
-const back = () => embedded() ? go("manage", "general") : go("admin");
+const back = () => embedded() ? go("manage", "general") : location.hash.startsWith("#admin/site") ? go("admin", "site") : go("admin");
 async function load(){ busy = true; const admin = !!(S.me && S.me.admin), out = {};
   await Promise.all([admin ? auth("siteget").then(j => { out.site = j; }).catch(() => {}) : null, auth("team").then(j => { out.team = j; }).catch(() => {}), (admin) ? auth("roomsget").then(j => { out.rooms = j; }).catch(() => {}) : null]);
   D = out; busy = false; if(location.hash.startsWith("#admin") || embedded()) back(); }
@@ -15,7 +16,8 @@ export function render(r, embed){ if(!embed && !isSuper()) return `<div class="e
   if(!D){ if(!busy) load(); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
   const admin = !!S.me.admin, site = D.site || {}, col = site.site || {}, depts = (D.team && D.team.depts) || [], mk = (S.conf && S.conf.marker) || {}, rooms = D.rooms;
   const head = `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#1F2330">${icon("admin", 28, "#fff")}</div></div><div class="ph"><div><h1>Admin</h1><div class="props"><span class="prop"><i style="background:#1F2330"></i>${esc(col.name || S.me.collegeName || S.me.deptName || "Your institution")}</span>${site.counts ? `<span class="prop">${site.counts.people} ${site.counts.people === 1 ? "person" : "people"}</span><span class="prop">${site.counts.depts} department${site.counts.depts === 1 ? "" : "s"}</span>` : ""}</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#team">Team</a><a class="btn" href="#billing">Billing</a><a class="btn" href="#connections">Connections</a></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#team">Team</a><a class="btn" href="#billing">Billing</a><a class="btn" href="#connections">Connections</a></div></div>${!embed && isSuper() ? `<div class="mtabs" role="tablist"><a href="#admin" role="tab" aria-selected="${r.id !== "site"}" class="${r.id !== "site" ? "on" : ""}">Settings and updates</a><a href="#admin/site" role="tab" aria-selected="${r.id === "site"}" class="${r.id === "site" ? "on" : ""}">Institutions and site</a></div>` : ""}`;
+  if(!embed && r.id === "site") return head + manage.siteHtml();
   const prof = admin ? `<div class="sec"><span style="background:#1F2330"></span><h2>The institution</h2></div><form class="card card-b pform" id="aProf"><label class="field">Name<input class="in" name="name" value="${esc(col.name || "")}"></label><label class="field">Contact email<input class="in" name="contact" type="email" value="${esc(col.contact || "")}"></label>
     <label class="field">Brand colour<input class="in" name="color" type="color" value="${esc(col.color || "#D4461E")}" style="padding:2px;height:38px"></label><div class="field">Logo<div style="display:flex;gap:10px;align-items:center">${col.logo ? `<img src="${esc(col.logo)}" alt="Current logo" style="height:38px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff">` : ""}<input class="in" type="file" id="aLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="padding:6px">${col.logo ? `<button type="button" class="btn sm ghost" id="aLogoOff">Remove</button>` : ""}</div></div>
     <div style="grid-column:1/-1"><button class="btn pri">Save</button></div></form>` : "";
@@ -72,7 +74,7 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
 async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : back(); }
 let filmWired = null;
-export function after(){ const main = $("#main"); if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); } inbox.wire(main);
+export function after(r){ const main = $("#main"); if(r && r.id === "site" && isSuper() && !embedded()){ main.onchange = main.onclick = main.onsubmit = null; return manage.siteShow(); } if(!embedded()) manage.leave(); if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); } inbox.wire(main);
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     if(e.target.id === "aProf"){ const body = {name: f.get("name"), contact: f.get("contact"), color: f.get("color")}; const file = $("#aLogo") && $("#aLogo").files[0];
       if(file){ if(file.size > 220000) return toast("That logo is too big. Use one under 200 KB.", true); body.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(file); }); }
@@ -95,7 +97,7 @@ export function after(){ const main = $("#main"); if(filmWired !== main || !main
     if(b.id === "dAdd"){ const n = prompt("What's the new department called?"); if(!n) return; try{ D.team = await auth("deptadd", {name: n}); toast("Department added"); }catch(x){ toast(x.code === "plan_depts" ? "Your plan doesn't allow another department." : "Couldn't add it.", true); } return back(); }
     if(b.dataset.ren){ const d = (D.team.depts || []).find(x => x.id === b.dataset.ren), n = prompt("New name", d ? d.name : ""); if(!n) return; try{ D.team = await auth("deptset", {id: b.dataset.ren, name: n}); toast("Renamed"); }catch{ toast("Couldn't rename it.", true); } return back(); } };
 }
-export function leave(){ D = null; inbox.leave(); }
+export function leave(){ manage.leave(); D = null; inbox.leave(); }
 
 /* the same handlers, for Institution settings */
 export async function markerEvent(e){ const x = e.target;

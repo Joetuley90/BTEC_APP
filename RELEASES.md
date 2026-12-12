@@ -3,6 +3,12 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.52 Institutions and the whole site are in Admin
+- Admin has two tabs for super admins: Settings and updates, and Institutions and site.
+- Institutions and site holds the site overview, every institution, every account, institutions set up twice, messages, the error log, the status page, the uptime monitor, invoices and the institution directory.
+- Institution settings no longer has a Site tab, and its People tab is just for adding several people at once. Old links to the Site tab open the new place.
+No new files.
+
 ## 2.51 A white front page and a simpler top bar
 - The front page and every public page have a white background, and stay white when a phone or browser is set to dark.
 - The top bar has one button. On a phone it is the logo and Start free. Sign in is at the foot of every page and on the Start free page.

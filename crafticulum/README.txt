@@ -3566,3 +3566,9 @@ New files: app/js/help.js, app/js/inbox.js, app/js/videox.js.
 - Cards on the public pages have a thin outline so they stand out on white.
 - The video lesson player uses the app's colours: coral Play button and progress, the orange Crafti and the board's dark background.
 No new files.
+
+2.52 - INSTITUTIONS AND THE WHOLE SITE ARE IN ADMIN
+- Admin has two tabs for super admins: Settings and updates, and Institutions and site.
+- Institutions and site holds the site overview, every institution, every account, institutions set up twice, messages, the error log, the status page, the uptime monitor, invoices and the institution directory.
+- Institution settings no longer has a Site tab, and its People tab is just for adding several people at once. Old links to the Site tab open the new place.
+No new files.
