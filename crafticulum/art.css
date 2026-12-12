@@ -1,6 +1,6 @@
 /* 2.18/2.19: every public page in the new app's look. Lexend headings, Nunito body, warm colours, round shapes.
    Loaded after pages.css; pages opt in with class="art" on <body>. */
-body.art{--p:#D4461E;--p2:#FFC94D;--ink:#1F2330;--mut:#5E6575;--line:#E6E8EF;--bg:#F6F7FB;--soft:#FFFFFF;--card:#FFFFFF;
+body.art{--p:#D4461E;--p2:#FFC94D;--ink:#1F2330;--mut:#5E6575;--line:#E6E8EF;--bg:#FFFFFF;--soft:#FFFFFF;--card:#FFFFFF;
   --coral:#D4461E;--yellow:#FFC94D;--teal:#2FA39A;--blue:#2F6FDB;--purple:#7E3FBF;--green:#0B8A4C;--dark:#1F2330;
   font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;background:var(--bg);color:var(--ink);color-scheme:light}
 body.art h1,body.art h2,body.art h3,body.art .btn,body.art .kick,body.art .nav nav a,body.art .wm,body.art .say-w{font-family:Lexend,Nunito,sans-serif}
@@ -232,3 +232,9 @@ body.home #free-tools h2::before{content:"";display:inline-block;width:6px;heigh
 body.home .get .btn-g{color:#fff!important;border-color:rgba(255,255,255,.4)!important;background:transparent!important}
 body.home .lp-run-in::before{left:auto;right:-80px;bottom:-110px}
 body.home .lp-card.c2{top:27%}
+
+/* 2.51: a white page whatever the phone's dark setting, and a top bar with one button */
+:root{color-scheme:only light;background:#fff}
+body.art .nav{background:rgba(255,255,255,.92)}body.art .nav-in{display:none!important}
+body.art .card,body.art .plan,body.art .mk-demo{border:1px solid var(--line)}
+@media (max-width:860px){body.art .nav nav{display:none!important}body.art .nav .btn{margin-left:auto}body.art .brand span{overflow:visible}}

@@ -3559,3 +3559,10 @@ New files: app/js/ttx.js, app/js/cpd.js, app/js/teamlist.js, app/js/prompts.js.
 - Lessons: Video lesson is back on every lesson. Crafti talks the class through it slide by slide, pausing at tasks. Write a proper script with Crafticulum AI keeps the narration with the lesson, so students hear it on their page too.
 - Today: the getting started card's last step, Plan a unit, now ticks itself when you have a sequence of learning. If you hid the card, Show the getting started steps is on the shortcuts list.
 New files: app/js/help.js, app/js/inbox.js, app/js/videox.js.
+
+2.51 - A WHITE FRONT PAGE AND A SIMPLER TOP BAR
+- The front page and every public page have a white background, and stay white when a phone or browser is set to dark.
+- The top bar has one button. On a phone it is the logo and Start free. Sign in is at the foot of every page and on the Start free page.
+- Cards on the public pages have a thin outline so they stand out on white.
+- The video lesson player uses the app's colours: coral Play button and progress, the orange Crafti and the board's dark background.
+No new files.

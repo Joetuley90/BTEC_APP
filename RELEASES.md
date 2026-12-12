@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.51 A white front page and a simpler top bar
+- The front page and every public page have a white background, and stay white when a phone or browser is set to dark.
+- The top bar has one button. On a phone it is the logo and Start free. Sign in is at the foot of every page and on the Start free page.
+- Cards on the public pages have a thin outline so they stand out on white.
+- The video lesson player uses the app's colours: coral Play button and progress, the orange Crafti and the board's dark background.
+No new files.
+
 ## 2.50 Help: shortcuts, Report a problem, thumbs up or down, and the video lesson
 - Keyboard shortcuts: press ? on any page for the list. G then a letter goes to a page (G T Today, G W This week, G R Registers, G I Timetable, G P Planning, G L Learners, G B Build a lesson, G Y Your lessons, G M Second Marker, G C Crafti, G S Settings). The list also shows the keys for registers, the board and the lesson editor. Shortcuts is in the menu too.
 - Report a problem, in the menu on every page. Choose Something's wrong or An idea or a request, write a note and add a screenshot if it helps. The page you're on, your browser, screen size and the version go with it.
