@@ -41,3 +41,18 @@
 #authLanding .al-foot{border-top:0;color:var(--a-mut)}#authLanding .al-foot a{color:var(--a-mut)}
 @media (max-width:900px){#authLanding{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}#authLanding .al-hero{min-height:0;border-radius:22px}#authLanding .al-card{padding:22px}}
 #authLanding .al-card a,#authLanding .al-card .btn-link{text-decoration:none;font-weight:700}#authLanding .al-card a:hover,#authLanding .al-card .btn-link:hover{text-decoration:underline}
+
+/* 2.53: the forms keep the app's colours whatever the device's theme: coral, never indigo, and dark text on white even on a phone set to dark */
+#authLanding{--cc-primary:#D4461E;--cc-primary-hover:#BD3D19;--cc-primary-press:#A33414;--cc-primary-text:#B23A17;--cc-primary-soft:#FCE6DC;--cc-primary-soft-2:#F9D5C6;--cc-primary-rgb:212,70,30;--cc-line:#E6E8EF;--cc-line-strong:#D9DCE5;--cc-surface:#fff;--cc-ink:#1F2330;--cc-muted:#5E6575;
+  --bs-primary:#D4461E;--bs-primary-rgb:212,70,30;--bs-link-color:#D4461E;--bs-link-color-rgb:212,70,30;--bs-link-hover-color:#B83A17;--bs-link-hover-color-rgb:184,58,23;--bs-body-color:#1F2330;--bs-body-color-rgb:31,35,48;--bs-body-bg:#fff;--bs-secondary-color:#5E6575;--bs-tertiary-bg:#F6F7FB;--bs-border-color:#E6E8EF;--bs-emphasis-color:#1F2330;--bs-heading-color:#1F2330;color:#1F2330}
+#authLanding .al-card{color:#1F2330}
+#authLanding .form-control,#authLanding .form-select{color:#1F2330}#authLanding .form-control::placeholder{color:#8A90A0;opacity:1}
+#authLanding .form-control:-webkit-autofill{-webkit-text-fill-color:#1F2330;box-shadow:0 0 0 1000px #fff inset}
+#authLanding .ep-hits{border:1.5px solid var(--a-line);border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(31,35,48,.08)}
+#authLanding .ep-hits button{color:#1F2330;min-height:44px}#authLanding .ep-hits button:hover,#authLanding .ep-hits button:focus-visible,#authLanding .ep-hits button.on{background:#FCE6DC}
+#authLanding .ep-hits mark{color:#B23A17}#authLanding .ep-hits small{color:#5E6575}#authLanding .ep-hits li+li{border-top-color:var(--a-line)}
+#authLanding .ep-none{color:#5E6575}#authLanding .ep-free{border-top-color:var(--a-line)}#authLanding .ep-hits .ep-free button{color:#D4461E;min-height:0;background:none}
+#authLanding .su-inst-say b{color:#1F2330}
+#authLanding .ep-card{border-radius:12px;background:#fff;color:#1F2330}#authLanding .ep-card.on{border-color:#D4461E;background:#FCE6DC;color:#B23A17}
+#authLanding .form-control.is-invalid,#authLanding .form-control:invalid:focus{border-color:#C8102E}
+#authLanding .badge.text-bg-success{background-color:#0B8A4C!important}

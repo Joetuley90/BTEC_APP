@@ -3572,3 +3572,9 @@ No new files.
 - Institutions and site holds the site overview, every institution, every account, institutions set up twice, messages, the error log, the status page, the uptime monitor, invoices and the institution directory.
 - Institution settings no longer has a Site tab, and its People tab is just for adding several people at once. Old links to the Site tab open the new place.
 No new files.
+
+2.53 - SIGN-IN AND SIGN-UP FORMS IN THE APP'S COLOURS
+- Sign-up: the list of institutions that appears as you type is in the app's colours, with a white background, a soft coral highlight and a coral It's not in the list link.
+- Sign-in and sign-up: what you type is dark on white whatever the phone's dark setting. Before, it could show as pale grey on white.
+- Links, ticks and the choice cards on the forms are coral instead of indigo.
+No new files.

@@ -1,6 +1,6 @@
 /* Team: add a list of people in one go. Paste lines or choose a CSV: an email on each line, with a name, role and department if you have them. */
-import {esc, icon, auth, toast} from "./core.js?v=252";
-import {sheet, closeSheet} from "./ui.js?v=252";
+import {esc, icon, auth, toast} from "./core.js?v=253";
+import {sheet, closeSheet} from "./ui.js?v=253";
 
 const ERR = {exists: "Already has an account", email: "That email doesn't look right", is_super: "Is a super admin already", noperm: "You can't add people there", seats: "Your plan has no places left"};
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

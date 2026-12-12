@@ -3,6 +3,12 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.53 Sign-in and sign-up forms in the app's colours
+- Sign-up: the list of institutions that appears as you type is in the app's colours, with a white background, a soft coral highlight and a coral It's not in the list link.
+- Sign-in and sign-up: what you type is dark on white whatever the phone's dark setting. Before, it could show as pale grey on white.
+- Links, ticks and the choice cards on the forms are coral instead of indigo.
+No new files.
+
 ## 2.52 Institutions and the whole site are in Admin
 - Admin has two tabs for super admins: Settings and updates, and Institutions and site.
 - Institutions and site holds the site overview, every institution, every account, institutions set up twice, messages, the error log, the status page, the uptime monitor, invoices and the institution directory.
