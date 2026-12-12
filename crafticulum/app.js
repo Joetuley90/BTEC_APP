@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [254, "Lessons open from Planning again", "Some lessons built from Planning would not open and showed That screen didn't open. They open now."],
+  [255, "The orange logo everywhere", "The logo is now the orange one, the same as the app icon, on every page and in the app's menu. The purple one is gone."],
+[254, "Lessons open from Planning again", "Some lessons built from Planning would not open and showed That screen didn't open. They open now."],
 [253, "Sign-in and sign-up forms in the app's colours", "The sign-in and sign-up forms now use the app's colours everywhere. The list that appears as you type your institution is coral, not purple, and the text you type stays dark and easy to read on a phone set to dark."],
 [252, "Institutions and the whole site are in Admin", "Super admins: the list of institutions and everything about the whole site is now in Admin, on its own tab beside Settings and updates. It used to sit under Institution settings."],
 [251, "A white front page and a simpler top bar", "The public pages are now white on every phone, even one set to dark. The top bar on the front page has one button, Start free. The video lesson player is in the app's colours."],
@@ -14026,7 +14027,7 @@ setTimeout(() => { let m = ""; try{ m = sessionStorage.getItem("cc_flash_mv") ||
 /* ===== round 106 (1.69): paying stays inside Crafticulum. With Stripe's publishable key saved, the payment form opens in a Crafticulum window, branded,
    with the plan, its price and what's included beside it, and nobody is sent to another site. Plans and payments now says plainly when the key is
    missing (so people would be sent to Stripe's own page) and how to make Stripe's part of the form match Crafticulum's colours. ===== */
-const BP_LOGO = `<svg class="bp-logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#c7d2fe"/></svg>`;
+const BP_LOGO = `<svg class="bp-logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></svg>`;
 const BP_LOCK = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 function bpSummary(plan){ const pl = (bill && bill.plans || []).find(p => p.id === plan); if(!pl) return "";
   const lim = (n, one, many) => +n > 0 ? `${n} ${+n === 1 ? one : many}` : `Unlimited ${many}`;

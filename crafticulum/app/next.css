@@ -403,7 +403,7 @@ html.calm *{transition:none!important;animation:none!important;scroll-behavior:a
 
 /* 2.18: Lexend for headings, and the original logo */
 h1,h2,h3,.eh{letter-spacing:-0.02em!important}
-.brand .wm{font-weight:700;letter-spacing:-.03em}.brand .wm span{color:#4f46e5}
+.brand .wm{font-weight:700;letter-spacing:-.03em}.brand .wm{color:var(--ink)}.brand .wm span{color:#D4461E}
 
 /* 2.20: full width, and a tidier sidebar */
 .side{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent;gap:12px;padding:14px 10px}

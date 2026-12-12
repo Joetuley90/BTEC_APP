@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.55 The orange logo everywhere
+- The logo beside the name is the orange tile with the white C and yellow corner, on the front page, every public page, the sign-in page and the app's menu.
+- The second half of the name, iculum, is orange instead of purple. On the dark sign-in panel it is yellow.
+- The picture shown when a link to the site is shared is new: the app's colours and a screenshot of the app as it looks now.
+- The logo used at the top of emails has a yellow corner.
+No new files. og.png and mail-logo.png are replaced.
+
 ## 2.54 Lessons open from Planning again
 - Fixed: a lesson with no assignment brief chosen, in a unit that has assignment briefs, failed to open. This mostly hit lessons built from Planning.
 - The lesson page now picks the brief that covers the lesson's criteria, as it was meant to.

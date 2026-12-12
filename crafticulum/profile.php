@@ -65,7 +65,7 @@ h2{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="<?= $h($root) ?>"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#4f46e5"/><path d="M64 8 L92 36 H64 Z" fill="#a5b4fc"/></svg><span>craft<b>iculum</b></span></a>
+<header class="top"><a class="brand" href="<?= $h($root) ?>"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg><span>craft<b>iculum</b></span></a>
   <?php if ($colleague): $self = $me['email'] === $em; $boss = $me['role'] === 'superadmin' || $me['role'] === 'owner' || (!empty($me['isLead']) && in_array((string) $me['dept'], $deptIds, true)); ?><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><?php if ($show && ($self || $boss)): ?><a class="btn" id="record" href="<?= $h($root) ?>our-team?who=<?= $h($ps) ?>"><?= $self ? 'Edit my profile' : 'Open their staff record' ?></a><?php endif; ?><a class="btn" id="back" href="<?= $h($root) ?>our-team">&larr; Back to the team</a></span><?php elseif (!$me): ?><a class="btn" href="<?= $h($root) ?>signin">Sign in</a><?php endif; ?></header>
 <main class="wrap">
 <?php if (!$show): ?>
