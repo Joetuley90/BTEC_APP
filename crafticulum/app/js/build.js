@@ -1,8 +1,8 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=249";
-import {subjects, assignmentsFor} from "./subjects.js?v=249";
-import {go} from "./main.js?v=249";
-import {EX_KINDS, exSteer, place} from "./extras.js?v=249";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine} from "./core.js?v=250";
+import {subjects, assignmentsFor} from "./subjects.js?v=250";
+import {go} from "./main.js?v=250";
+import {EX_KINDS, exSteer, place} from "./extras.js?v=250";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 let F = null, busy = false, err = "";
@@ -99,7 +99,7 @@ export async function redraft(old, steer){ const keep = F; try{ const m = old.me
 async function build(){ const cur = units().find(x => x.id === F.unit), auto = F.mode === "describe" && F.auto && !F.extra; if((!cur && !auto) || busy) return; if(F.mode === "describe" && F.desc.trim().length < 12){ err = "Say a bit more about the lesson you want, then build it."; return paint(); } const xkey = F.extra && F.xkey; busy = true; err = ""; paint();
   try{ const L = await make(cur);
     if(F.slot){ const m = myBits(); m.slots[F.slot] = L.id; await saveBits(m); }
-    busy = false; F = null; toast(xkey ? "Extra resource built. It's on the unit's Planning page too." : "Lesson built. Have a look and change anything you like."); go("lesson", L.id);
+    busy = false; F = null; toast(xkey ? "Extra resource built. It's on the unit's Planning page too." : "Lesson built. Have a look and change anything you like."); try{ sessionStorage.setItem("cc_thumb_ask", L.id); }catch{} go("lesson", L.id);
   }catch(e){ busy = false; err = e.message || String(e); paint(); } }
 const paint = () => { if(location.hash.startsWith("#build")){ $("#main").classList.remove("pg-in"); } if(location.hash.startsWith("#build")) $("#main").innerHTML = render({q: new URLSearchParams(location.hash.split("?")[1] || "")}); };
 

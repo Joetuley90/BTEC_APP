@@ -1,6 +1,6 @@
 /* Team, HubSpot style: who's in the department, their role, what they can do, and anyone waiting to join. */
-import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=249";
-import {go} from "./main.js?v=249";
+import {S, $, esc, icon, ini, AV, auth, toast, isLead} from "./core.js?v=250";
+import {go} from "./main.js?v=250";
 
 const ROOMS = [["tools", "AI Tools"], ["assistant", "Crafti"], ["library", "Resource library"], ["learners", "Learners"], ["handin", "Hand-in links"], ["marker", "Second Marker"], ["markbook", "Markbook and placements"], ["timetable", "Timetables and cover"], ["register", "Register and reports"]];
 let canOpen = "";
@@ -42,7 +42,7 @@ export function after(){ const main = $("#main");
     if(b.dataset.ok) return act("approve", {email: b.dataset.ok}, "Let in");
     if(b.dataset.no){ if(!confirm("Decline this request?")) return; return act("decline", {email: b.dataset.no}, "Declined"); }
     if(b.dataset.del){ if(!confirm(`Remove ${b.dataset.del}? Their lessons stay with the department.`)) return; return act("userdel", {email: b.dataset.del}, "Removed"); }
-    if(b.id === "tList"){ import("./teamlist.js?v=249").then(m => m.open({T, admin: !!S.me.admin, done: j => { if(j && Array.isArray(j.team)) T = j; go("team"); }})); return; } if(b.id === "tInv"){ const admin = !!S.me.admin, depts = T.depts || []; $("#invBox").innerHTML = `<div class="card card-b inv"><label class="field">Email<input class="in" id="iE" type="email" placeholder="name@college.ac.uk"></label><label class="field">Name<input class="in" id="iN" placeholder="Optional"></label>${admin ? `<label class="field">Role<select class="in" id="iR"><option value="teacher">Teacher</option><option value="hod">Head of department</option></select></label>` : ""}${admin && depts.length > 1 ? `<label class="field">Department<select class="in" id="iD">${depts.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")}</select></label>` : ""}<label class="chk"><input type="checkbox" id="iC"><span>Can edit lessons</span></label><button class="btn pri" id="iGo">Add them</button></div>`; return; }
+    if(b.id === "tList"){ import("./teamlist.js?v=250").then(m => m.open({T, admin: !!S.me.admin, done: j => { if(j && Array.isArray(j.team)) T = j; go("team"); }})); return; } if(b.id === "tInv"){ const admin = !!S.me.admin, depts = T.depts || []; $("#invBox").innerHTML = `<div class="card card-b inv"><label class="field">Email<input class="in" id="iE" type="email" placeholder="name@college.ac.uk"></label><label class="field">Name<input class="in" id="iN" placeholder="Optional"></label>${admin ? `<label class="field">Role<select class="in" id="iR"><option value="teacher">Teacher</option><option value="hod">Head of department</option></select></label>` : ""}${admin && depts.length > 1 ? `<label class="field">Department<select class="in" id="iD">${depts.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")}</select></label>` : ""}<label class="chk"><input type="checkbox" id="iC"><span>Can edit lessons</span></label><button class="btn pri" id="iGo">Add them</button></div>`; return; }
     if(b.id === "iGo"){ const email = $("#iE").value.trim(); if(!email) return toast("Add their email.", true); return act("useradd", {email, name: $("#iN").value.trim(), role: $("#iR") ? $("#iR").value : "teacher", dept: $("#iD") ? $("#iD").value : undefined, canEdit: $("#iC").checked}, "Added. They sign in with that email."); } };
 }
 export function leave(){ T = null; err = ""; q = ""; }

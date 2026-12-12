@@ -1,8 +1,8 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=249";
-import {unitOf, LN} from "./subjects.js?v=249";
-import {go} from "./main.js?v=249";
-import * as LT from "./lntools.js?v=249";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=250";
+import {unitOf, LN} from "./subjects.js?v=250";
+import {go} from "./main.js?v=250";
+import * as LT from "./lntools.js?v=250";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;
@@ -55,6 +55,6 @@ export function after(r){ const main = $("#main"), cs = classes(), c = cs.find(x
     if(x.id === "ngSave"){ const name = $("#ngName").value.trim(), ls = parse($("#ngList").value); if(!name) return toast("Give the group a name.", true); const id = keyOf(name);
       if(S.sets[id]) return toast("You already have a group with that name.", true);
       x.disabled = true; try{ await saveSet({id, name, learners: ls, marks: {}}); toast("Group saved"); go("learners", id); }catch{ x.disabled = false; toast("Couldn't save the group. Check your connection.", true); } return; }
-    if(x.id === "addL") return (await import("./classlist.js?v=249")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=249")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=249")).slotOpen(c); };
+    if(x.id === "addL") return (await import("./classlist.js?v=250")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=250")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=250")).slotOpen(c); };
   document.onkeydown = e => { if(e.key === "Escape") shut(); };
 }

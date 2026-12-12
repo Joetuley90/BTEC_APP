@@ -3549,3 +3549,13 @@ New files: app/js/regcsv.js, app/js/classlist.js, app/js/unitfile.js, app/js/sub
 - Team: Add a list of people. Paste lines or choose a CSV: an email, then a name, then "head" and a department's name if you need them. You see who'll be added, who's already here and which lines can't be read before anything happens.
 - Crafti: Saved prompts. Save as a prompt keeps what's in the box (or the last thing you asked). Saved prompts lists yours and your department's: tap one to put it in the box, Share with my department, Stop sharing, Remove. Learners' names are still taken out before anything goes to Crafticulum AI.
 New files: app/js/ttx.js, app/js/cpd.js, app/js/teamlist.js, app/js/prompts.js.
+
+2.50 - HELP: SHORTCUTS, REPORT A PROBLEM, THUMBS UP OR DOWN, AND THE VIDEO LESSON
+- Keyboard shortcuts: press ? on any page for the list. G then a letter goes to a page (G T Today, G W This week, G R Registers, G I Timetable, G P Planning, G L Learners, G B Build a lesson, G Y Your lessons, G M Second Marker, G C Crafti, G S Settings). The list also shows the keys for registers, the board and the lesson editor. Shortcuts is in the menu too.
+- Report a problem, in the menu on every page. Choose Something's wrong or An idea or a request, write a note and add a screenshot if it helps. The page you're on, your browser, screen size and the version go with it.
+- Admin, for super admins: Reports and feedback. Every report with who sent it, the page, the set-up and the screenshot. Reply (emailed to the person), Done, Open again and Delete.
+- Thumbs up or down: after a lesson is built, and beside the decisions once a piece is marked. Thumbs down asks what was off, takes a short note, and can put the note on the roadmap as an idea. Asked once for each lesson or piece.
+- Admin shows the thumbs for the last 30 days: how many up and down, split by lessons and marking, the reasons, and the latest notes. Who sent each one isn't shown.
+- Lessons: Video lesson is back on every lesson. Crafti talks the class through it slide by slide, pausing at tasks. Write a proper script with Crafticulum AI keeps the narration with the lesson, so students hear it on their page too.
+- Today: the getting started card's last step, Plan a unit, now ticks itself when you have a sequence of learning. If you hid the card, Show the getting started steps is on the shortcuts list.
+New files: app/js/help.js, app/js/inbox.js, app/js/videox.js.

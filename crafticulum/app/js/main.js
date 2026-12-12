@@ -1,43 +1,44 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=249";
-import * as today from "./today.js?v=249";
-import * as planning from "./planning.js?v=249";
-import {frame as fullFrame} from "./full.js?v=249";
-import * as touch from "./touch.js?v=249";
-import * as registers from "./registers.js?v=249";
-import * as timetable from "./timetable.js?v=249";
-import * as learners from "./learners.js?v=249";
-import * as marking from "./marking.js?v=249";
-import * as week from "./week.js?v=249";
-import * as build from "./build.js?v=249";
-import * as lesson from "./lesson.js?v=249";
-import * as board from "./board.js?v=249";
-import * as library from "./library.js?v=249";
-import * as tools from "./tools.js?v=249";
-import * as markbook from "./markbook.js?v=249";
-import * as results from "./results.js?v=249";
-import * as flags from "./flags.js?v=249";
-import * as reports from "./reports.js?v=249";
-import * as settings from "./settings.js?v=249";
-import * as team from "./team.js?v=249";
-import * as admin from "./admin.js?v=249";
-import * as billing from "./billing.js?v=249";
-import * as connections from "./connections.js?v=249";
-import * as vt from "./vt.js?v=249";
-import * as subjectsui from "./subjectsui.js?v=249";
-import * as ttedit from "./ttedit.js?v=249";
-import * as crafti from "./crafti.js?v=249";
-import * as handin from "./handin.js?v=249";
-import * as approve from "./approve.js?v=249";
-import * as roadmap from "./roadmap.js?v=249";
-import * as people from "./people.js?v=249";
-import * as engine from "./engine.js?v=249";
-import * as manage from "./manage.js?v=249";
-import * as meetings from "./meetings.js?v=249";
-import * as importer from "./importer.js?v=249";
-import * as seating from "./seating.js?v=249";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=250";
+import * as today from "./today.js?v=250";
+import * as planning from "./planning.js?v=250";
+import {frame as fullFrame} from "./full.js?v=250";
+import * as touch from "./touch.js?v=250";
+import * as registers from "./registers.js?v=250";
+import * as timetable from "./timetable.js?v=250";
+import * as learners from "./learners.js?v=250";
+import * as marking from "./marking.js?v=250";
+import * as week from "./week.js?v=250";
+import * as build from "./build.js?v=250";
+import * as lesson from "./lesson.js?v=250";
+import * as board from "./board.js?v=250";
+import * as library from "./library.js?v=250";
+import * as tools from "./tools.js?v=250";
+import * as markbook from "./markbook.js?v=250";
+import * as results from "./results.js?v=250";
+import * as flags from "./flags.js?v=250";
+import * as reports from "./reports.js?v=250";
+import * as settings from "./settings.js?v=250";
+import * as team from "./team.js?v=250";
+import * as admin from "./admin.js?v=250";
+import * as billing from "./billing.js?v=250";
+import * as connections from "./connections.js?v=250";
+import * as vt from "./vt.js?v=250";
+import * as subjectsui from "./subjectsui.js?v=250";
+import * as ttedit from "./ttedit.js?v=250";
+import * as crafti from "./crafti.js?v=250";
+import * as handin from "./handin.js?v=250";
+import * as approve from "./approve.js?v=250";
+import * as roadmap from "./roadmap.js?v=250";
+import * as people from "./people.js?v=250";
+import * as engine from "./engine.js?v=250";
+import * as manage from "./manage.js?v=250";
+import * as meetings from "./meetings.js?v=250";
+import * as importer from "./importer.js?v=250";
+import * as seating from "./seating.js?v=250";
+import * as help from "./help.js?v=250";
 
-export const VERSION = "2.49";
+export const VERSION = "2.50";
 const SCREENS = {seating, import: importer, meetings, planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
@@ -74,7 +75,7 @@ function side(){
     <div class="nfoot">${FOOT.filter(ok).map(item).join("")}</div>
     </nav>
   <div class="side-foot"><a class="me" href="#people/me" title="My profile" aria-label="My profile: ${esc(m.name || m.email || "")}"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></a>
-    <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a>
+    <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a> <div class="side-help"><button class="btn sm ghost" data-help="report">Report a problem</button><button class="btn sm ghost" data-help="keys">Shortcuts</button></div>
 </div>`;
 }
 const roleName = m => ({superadmin: "Super admin", owner: "Manager", hod: "Head of department"}[m.role] || (m.isLead ? "Subject leader" : "Teacher"));
@@ -108,8 +109,7 @@ document.addEventListener("click", e => {
 });
 /* find a learner or group from anywhere */
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "find"){ const q = e.target.value.trim(); if(q) go("learners", "", {q}); } if(e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.nodeName)){ e.preventDefault(); $("#find")?.focus(); } });
-window.addEventListener("hashchange", draw);
-touch.init();
+window.addEventListener("hashchange", draw); touch.init(); help.init(VERSION, s => go(s));
 
 /* refresh in the background so registers taken elsewhere show up */
 let busy = false;

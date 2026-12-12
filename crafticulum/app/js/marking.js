@@ -1,11 +1,12 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=249";
-import {subjects, assignmentsFor} from "./subjects.js?v=249";
-import {recordDocx} from "./docx.js?v=249";
-import * as track from "./track.js?v=249";
-import {classes} from "./core.js?v=249";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=250";
+import {subjects, assignmentsFor} from "./subjects.js?v=250";
+import {recordDocx} from "./docx.js?v=250";
+import * as track from "./track.js?v=250";
+import * as H from "./help.js?v=250";
+import {classes} from "./core.js?v=250";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -75,7 +76,7 @@ function right(){ const us = unitList(), u = curUnit(), subj = [...new Set(us.ma
     <button class="btn pri" style="width:100%;margin:6px 0 12px" id="check" ${can ? "" : "disabled"}>${busy ? `<span class="spin"></span> Crafticulum AI is checking…` : Object.keys(M.res).length ? "Check again" : "Check with Crafticulum AI"}</button>
     ${Object.keys(M.res).length || M.overall ? `<label class="field">Feedback for the learner<textarea class="in" rows="5" id="overall">${esc(M.overall)}</textarea></label>` : ""}${staffHtml()}
     ${M.file && u ? `<div style="display:flex;flex-direction:column;gap:8px">${M.file.driveId && M.dr && M.dr.connected ? `<button class="btn dark" id="saveDrive" ${M.busy ? "disabled" : ""}>${M.busy === "save" ? `<span class="spin"></span> Saving to Drive…` : `${icon("folder", 15)} Save to the learner's Drive folder`}</button>` : M.dr && M.dr.connected ? `<button class="btn dark" id="saveDrive" ${M.busy ? "disabled" : ""}>${M.busy === "save" ? `<span class="spin"></span> Saving…` : `${icon("folder", 15)} Save to Crafticulum marked work`}</button>` : ""}
-      <div style="display:flex;gap:8px"><button class="btn sm" id="dlPdf" style="flex:1">Marked PDF</button><button class="btn sm" id="dlRec" style="flex:1">Assessment record</button></div>${Object.keys(M.final).some(k => M.final[k]) && !M.batch.length ? `<button class="btn" id="nextL">${icon("next", 15)} Next learner, same unit</button>` : ""}
+      <div style="display:flex;gap:8px"><button class="btn sm" id="dlPdf" style="flex:1">Marked PDF</button><button class="btn sm" id="dlRec" style="flex:1">Assessment record</button></div>${Object.keys(M.final).some(k => M.final[k]) && !M.batch.length ? `<button class="btn" id="nextL">${icon("next", 15)} Next learner, same unit</button>` : ""}${Object.keys(M.final).some(k => M.final[k]) ? H.thumbs("marking", {id: "mk-" + ((M.file && M.file.name) || "") + "-" + Object.keys(M.res || {}).length, subject: (M.unit && ((M.unit.L && M.unit.L.s) || M.unit.s)) || "", level: (M.unit && ((M.unit.L && M.unit.L.l) || M.unit.l)) || ""}) : ""}
       ${M.saved ? `<p class="small">Saved to <a href="${esc(M.saved.folder)}" target="_blank" rel="noopener">${esc(M.saved.path.join(" / "))}</a></p>` : ""}</div>` : ""}${ivHtml()}</div>`; }
 /* the note for other lecturers: staff only, never part of the learner's feedback. Written from the decisions, and yours to change */
 function autoNote(){ const g = gradeNow(), on = critList().filter(c => M.on.has(c.key)), need = on.filter(c => M.final[c.key] === "N").map(c => c.key), met = on.filter(c => M.final[c.key] === "Y").length; if(!need.length && !met) return ""; return (need.length ? `Currently ${(g || "not yet achieved").toLowerCase()}. Still needs to meet ${need.join(", ")}.` : `${g || "Achieved"}. All targeted criteria achieved, no further action needed.`) + (M.resub ? " This was a resubmission." : ""); }

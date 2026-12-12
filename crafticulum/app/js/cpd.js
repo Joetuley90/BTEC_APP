@@ -1,6 +1,6 @@
 /* My CPD, on your own profile: log what you did, see the hours against the institution's target, keep a link to the evidence,
    and list the qualifications you hold. Leaders see the hours on Colleagues and in the CSV. */
-import {esc, icon, today, toast, nice} from "./core.js?v=249";
+import {esc, icon, today, toast, nice} from "./core.js?v=250";
 
 export const KINDS = ["Training", "Standardisation", "Industry", "Observation", "Reading", "Course", "Other"];
 export const yearStart = () => { const d = new Date(); return (d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1) + "-09-01"; };

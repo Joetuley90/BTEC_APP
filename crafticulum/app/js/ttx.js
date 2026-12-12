@@ -1,9 +1,9 @@
 /* Timetable extras: marking someone away for a day or a run of days, suggested cover for each lesson they'd miss, what changed when the
    timetable was published (and the "Your timetable changed" card on Today), and adding a lesson to the timetable from a group.
    Away and cover live in the department timetable (leaders change them). A teacher's own lessons live in their own settings. */
-import {S, esc, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, isLead, meEmail, saveTT, newId, toast, mins, myBits, saveBits, keyOf} from "./core.js?v=249";
-import {sheet, closeSheet} from "./ui.js?v=249";
-import {go} from "./main.js?v=249";
+import {S, esc, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, isLead, meEmail, saveTT, newId, toast, mins, myBits, saveBits, keyOf} from "./core.js?v=250";
+import {sheet, closeSheet} from "./ui.js?v=250";
+import {go} from "./main.js?v=250";
 
 const again = () => { const [sc, rest] = location.hash.slice(1).split("?"), [screen, id] = sc.split("/"); go(screen || "today", id ? decodeURIComponent(id) : "", rest ? Object.fromEntries(new URLSearchParams(rest)) : null); };
 const first = n => String(n || "").split(" ")[0] || "them";

@@ -1,7 +1,7 @@
 /* Learners, the rest of what the page did before: progress across units, where the group needs help (with a catch-up lesson),
    emailing the group, a printed report for each learner, and the group's class page for students. */
-import {S, $, esc, icon, book, stats, rawDoc, saveRaw, toast, myBits} from "./core.js?v=249";
-import {unitOf} from "./subjects.js?v=249";
+import {S, $, esc, icon, book, stats, rawDoc, saveRaw, toast, myBits} from "./core.js?v=250";
+import {unitOf} from "./subjects.js?v=250";
 
 const units = c => { const s = S.sets[c.id] || {}; return Object.keys(s.marks || {}).map(k => ({k, U: unitOf(k), rows: s.marks[k] || {}})).filter(x => x.U); };
 const pcOf = (u, lid) => { const r = u.rows[lid] || {}, n = u.U.u.c.length, a = u.U.u.c.filter(([cd]) => r[cd] === "a").length; return n ? Math.round(a / n * 100) : null; };
@@ -58,10 +58,10 @@ export async function click(e, c){ const b = e.target.closest("[data-lt]"); if(!
     if(k === "copyem"){ try{ await navigator.clipboard.writeText(list.join("; ")); toast("Addresses copied. Paste them into Bcc."); }catch{ toast("Copying is blocked here.", true); } }
     else location.href = `mailto:${encodeURIComponent((S.me || {}).email || "")}?bcc=${encodeURIComponent(list.join(","))}&subject=${encodeURIComponent($("#ltS").value)}&body=${encodeURIComponent($("#ltB").value)}`; }
   else if(k === "paste"){ const lines = $("#ltPaste").value.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean), bad = lines.find(x => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)); if(bad) return toast(`"${bad}" doesn't look like an email address.`, true), true;
-    const bk = book(c.id); bk.emails = bk.emails || {}; c.learners.forEach((l, i) => { if(lines[i]) bk.emails[l.id] = lines[i]; }); const {saveBook} = await import("./core.js?v=249"); await saveBook(bk); toast(`Filled in ${Math.min(lines.length, c.learners.length)}`); open(mailHtml(c)); }
+    const bk = book(c.id); bk.emails = bk.emails || {}; c.learners.forEach((l, i) => { if(lines[i]) bk.emails[l.id] = lines[i]; }); const {saveBook} = await import("./core.js?v=250"); await saveBook(bk); toast(`Filled in ${Math.min(lines.length, c.learners.length)}`); open(mailHtml(c)); }
   return true; }
 export async function change(e, c){ const x = e.target; if(x.dataset.lte == null) return false; const v = x.value.trim(); if(v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast("That email address doesn't look right.", true); return true; }
-  const bk = book(c.id); bk.emails = bk.emails || {}; if(v) bk.emails[x.dataset.lte] = v; else delete bk.emails[x.dataset.lte]; const {saveBook} = await import("./core.js?v=249"); await saveBook(bk); return true; }
+  const bk = book(c.id); bk.emails = bk.emails || {}; if(v) bk.emails[x.dataset.lte] = v; else delete bk.emails[x.dataset.lte]; const {saveBook} = await import("./core.js?v=250"); await saveBook(bk); return true; }
 
 /* follow up with a learner: who to contact at home, a log of calls, emails and meetings, and an email home written from the register */
 const KIND = {call: "Phone call", email: "Email home", meeting: "Meeting", note: "Note"};
@@ -71,7 +71,7 @@ export function followHtml(c, lid){ const b = book(c.id), ct = (b.contacts || {}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px"><button class="btn sm" data-fu="call">Log a call</button><button class="btn sm" data-fu="meeting">Book a meeting</button><button class="btn sm" data-fu="note">Add a note</button><button class="btn sm pri" data-fu="mail" ${ct.e ? "" : 'disabled title="Add their email first"'}>Email home about attendance</button></div>
     <div id="fuForm"></div>
     ${log.length ? log.map(x => `<div class="need"><span class="dot" style="background:${x.kind === "meeting" ? "var(--purple)" : x.kind === "call" ? "var(--blue)" : "var(--chip)"}"></span><div><b>${esc(KIND[x.kind] || "Note")}${x.when ? " · " + esc(String(x.when).replace("T", " at ")) : ""}</b><span>${esc([x.who ? "with " + x.who : "", x.place, x.note].filter(Boolean).join(" · "))}</span></div><button class="btn sm ghost" data-fudel="${esc(x.id)}" aria-label="Remove">×</button></div>`).join("") : `<p class="small muted" style="margin:0">Nothing logged yet. Meetings you book show on Today.</p>`}</div>`; }
-export async function followClick(e, c, lid, redraw){ const b0 = e.target.closest("[data-fu],[data-fudel],[data-fusave]"); if(!b0) return false; const bk = book(c.id), {saveBook} = await import("./core.js?v=249");
+export async function followClick(e, c, lid, redraw){ const b0 = e.target.closest("[data-fu],[data-fudel],[data-fusave]"); if(!b0) return false; const bk = book(c.id), {saveBook} = await import("./core.js?v=250");
   if(b0.dataset.fudel){ bk.log = (bk.log || []).filter(x => x.id !== b0.dataset.fudel); await saveBook(bk); redraw(); return true; }
   if(b0.dataset.fusave){ const k = b0.dataset.fusave, f = $("#fuForm"), g = n => (f.querySelector(`[name="${n}"]`) || {}).value || ""; const when = k === "meeting" ? (g("d") + (g("t") ? "T" + g("t") : "")) : new Date().toISOString().slice(0, 16);
     if(k === "meeting" && !g("d")) return toast("Pick the day of the meeting.", true), true;
@@ -82,4 +82,4 @@ export async function followClick(e, c, lid, redraw){ const b0 = e.target.closes
     (bk.log = bk.log || []).push({id: Math.random().toString(36).slice(2, 10), lid, kind: "email", at: Date.now(), when: new Date().toISOString().slice(0, 16), note: "Attendance email", by: (S.me || {}).name || ""}); await saveBook(bk);
     location.href = `mailto:${encodeURIComponent(ct.e)}?subject=${encodeURIComponent(l.name + ": attendance in " + c.name)}&body=${encodeURIComponent(body)}`; return true; }
   $("#fuForm").innerHTML = `<div class="card card-b" style="background:#FAFAFC;margin-bottom:10px">${k === "meeting" ? `<div class="pform" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"><label class="field">Day<input class="in" type="date" name="d"></label><label class="field">Time<input class="in" type="time" name="t"></label><label class="field">With<input class="in" name="who" placeholder="For example, mum"></label><label class="field">Where<input class="in" name="place" placeholder="Room or online"></label></div>` : k === "call" ? `<label class="field">Who you spoke to<input class="in" name="who"></label>` : ""}<label class="field">${k === "note" ? "Note" : "What was said or agreed"}<textarea class="in" name="note" rows="2"></textarea></label><button class="btn sm pri" data-fusave="${k}">Save</button></div>`; return true; }
-export async function followChange(e, c, lid){ const x = e.target; if(!x.dataset.fc) return false; const bk = book(c.id), {saveBook} = await import("./core.js?v=249"); bk.contacts = bk.contacts || {}; const ct = bk.contacts[lid] = bk.contacts[lid] || {}; ct[x.dataset.fc] = x.value.trim().slice(0, 120); await saveBook(bk); toast("Saved"); return true; }
+export async function followChange(e, c, lid){ const x = e.target; if(!x.dataset.fc) return false; const bk = book(c.id), {saveBook} = await import("./core.js?v=250"); bk.contacts = bk.contacts || {}; const ct = bk.contacts[lid] = bk.contacts[lid] || {}; ct[x.dataset.fc] = x.value.trim().slice(0, 120); await saveBook(bk); toast("Saved"); return true; }

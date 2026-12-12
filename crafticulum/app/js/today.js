@@ -1,10 +1,10 @@
 /* Today: what's on, which registers need taking, and anything that needs you. */
-import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $, monday} from "./core.js?v=249";
-import {slotsOf} from "./week.js?v=249";
-import * as MT from "./meetings.js?v=249";
-import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=249";
-import {go} from "./main.js?v=249";
-import {changedHtml} from "./ttx.js?v=249";
+import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $, monday, seqs} from "./core.js?v=250";
+import {slotsOf} from "./week.js?v=250";
+import * as MT from "./meetings.js?v=250";
+import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=250";
+import {go} from "./main.js?v=250";
+import {changedHtml} from "./ttx.js?v=250";
 export const autoRefresh = true;
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -96,7 +96,7 @@ function more(T, t){ const bits = myBits(), todo = bits.todo || [];
   const recent = lessons().slice(0, 5);
   let teach = ""; try{ const mine2 = slotsOf(monday(t)).filter(x => x.d === t && x.L); if(mine2.length) teach = `<div class="card"><div class="card-h"><h2>Teaching today</h2></div>${mine2.map(x => `<div class="need tdteach"><span class="dot" style="background:${colourOf(x.g)}"></span><div><b>${esc(x.L.title)}</b><span>${esc(x.s.start)} · ${esc(x.g)}</span></div><span class="tdt-b"><a class="btn sm pri" href="#board/${encodeURIComponent(x.L.id)}">${icon("play", 13)} Teach</a><a class="btn sm" href="#board/${encodeURIComponent(x.L.id)}?live=1" title="Go live: their pages follow the slide and task you're showing">Send to their screens</a></span></div>`).join("")}</div>`; }catch{}
   /* getting started: ticks itself off */
-  const steps = [["Add your groups and learners", "#learners", classes().length > 0], ["Say what you teach", "#settings", !!S.ep], ["Build your first lesson", "#build", lessons().length > 0], ["Take a register", "#registers", classes().some(c => Object.keys((book(c.id).sessions) || {}).length)], ["Plan a unit", "#planning", false]];
+  const steps = [["Add your groups and learners", "#learners", classes().length > 0], ["Say what you teach", "#settings", !!S.ep], ["Build your first lesson", "#build", lessons().length > 0], ["Take a register", "#registers", classes().some(c => Object.keys((book(c.id).sessions) || {}).length)], ["Plan a unit", "#planning", (() => { try{ return Object.values(seqs() || {}).some(s => s && (s.rows || []).length); }catch{ return false; } })()]];
   const left = steps.filter(x => !x[2]).length, showQs = !bits.qsHide && left > 1;
   const compose = `<div class="card tcomp" style="margin-top:0"><div class="card-h"><h2>What are you teaching?</h2><a class="btn sm" href="#tools">Or pick an AI tool</a></div><form id="tdCompose" class="tcomp-b"><textarea class="in" id="tdAim" rows="2" placeholder="Describe the lesson in your own words. For example: a practical lesson where pairs shoutcast a 2 minute match clip"></textarea><button class="btn pri">${icon("lessons", 15)} Build it</button></form>
     <div class="tcomp-s">${["A practical lesson where pairs shoutcast a 2 minute match clip", "How esports teams and players make their money", "Assignment workshop to get everyone started on Task 1"].map(x => `<button type="button" class="chipb" data-aim="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
@@ -128,5 +128,5 @@ export function after(){ const main = $("#main");
 /* bringing lessons in: the importer from before, in a window over the page */
 function bringIn(){ if($("#bringWin")) return; document.body.insertAdjacentHTML("beforeend", `<div class="bwin" id="bringWin" role="dialog" aria-modal="true" aria-label="Bring your lessons in"><div class="bwin-in"><div class="bwin-h"><b>Bring your lessons in</b><button class="btn sm ghost" id="bringX" aria-label="Close">×</button></div><iframe src="../app.html?tool=view&v=home&do=import" title="Bring your lessons in"></iframe></div></div>`);
   const shut = () => { const w = $("#bringWin"); if(w) w.remove(); window.removeEventListener("message", on); };
-  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=249").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
+  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=250").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
   window.addEventListener("message", on); $("#bringX").onclick = shut; }

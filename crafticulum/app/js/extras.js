@@ -1,8 +1,8 @@
 /* Extra resources for a unit, on its Planning page: build one with Crafticulum AI (a practical task, revision, a case study and so on)
    or upload your own file. They sit beside the unit's lessons, never in place of one, and show on the unit's student page.
    Stored on the unit's sequence as before: s.extras = [{lessonId, kind, title, at}] and, for a file, {id, file: true, name, ext, size}. */
-import {$, esc, icon, saveSeq, seqs, lessons, toast} from "./core.js?v=249";
-import {go} from "./main.js?v=249";
+import {$, esc, icon, saveSeq, seqs, lessons, toast} from "./core.js?v=250";
+import {go} from "./main.js?v=250";
 
 export const EX_KINDS = [["Practical task", "a hands-on task with clear steps, the kit or software needed, and a finished product the teacher can check."], ["Assessment practice", "practice in the style of the unit's assessment, with a mark guide against the criteria. It is formative practice only: never the real assignment, and never something learners could copy into their evidence."], ["Revision", "recap activities and a quiz covering the whole unit, so learners can check what they know and what to go over."], ["Homework", "work learners do on their own outside the lesson, with clear instructions and a guide to how long it takes."], ["Worksheet", "a printable worksheet with questions and tasks that build in difficulty."], ["Case study", "a realistic case study from the industry, with questions that apply the unit's content to it."], ["Stretch and challenge", "harder extension work aimed at merit and distinction criteria."], ["Catch-up", "work for learners who missed lessons or fell behind, covering the key content simply."], ["Other", "a resource that fits what the teacher asks for in the notes."]];
 export const exSteer = k => `This is an extra resource for the unit, not one of the taught lessons in its sequence. Make it a ${k.toLowerCase()}: ${(EX_KINDS.find(x => x[0] === k) || EX_KINDS[EX_KINDS.length - 1])[1]} Teachers use it alongside the lessons, so it must make sense on its own.`;

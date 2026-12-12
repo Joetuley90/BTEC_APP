@@ -1,10 +1,10 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=249";
-import {go} from "./main.js?v=249";
-import * as adminMod from "./admin.js?v=249";
-import {markerHtml, markerEvent} from "./admin.js?v=249";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=250";
+import {go} from "./main.js?v=250";
+import * as adminMod from "./admin.js?v=250";
+import {markerHtml, markerEvent} from "./admin.js?v=250";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],

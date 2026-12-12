@@ -553,7 +553,13 @@ if ($action === 'feedback') {   // was that build any good? One line for each an
     $f = ccFeedbackFile(); if (is_file($f) && filesize($f) > 1500000) { $l = file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []; @file_put_contents($f, implode("\n", array_slice($l, -4000)) . "\n", LOCK_EX); }
     @file_put_contents($f, json_encode($row, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX); out(200, ['ok' => true]);
 }
-if ($action === 'shot') {   // the screenshot sent with a report
+if ($action === 'feedbacklist') { // 2.50: the thumbs up and down of the last 30 days, for the super admin. Who sent each one is left out
+    if ($me['role'] !== 'superadmin') out(403, ['error' => 'noperm']);
+    $fb = ['n' => 0, 'good' => 0, 'why' => [], 'kinds' => [], 'recent' => []]; $kinds = []; $since = time() - 30 * 86400;
+    foreach (array_reverse(@file(ccFeedbackFile(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) as $l) { $j = json_decode($l, true); if (!is_array($j) || (int) ($j['t'] ?? 0) < $since) continue; $fb['n']++; $k = (string) ($j['kind'] ?? 'lesson') ?: 'lesson'; $kinds[$k] = $kinds[$k] ?? ['kind' => $k, 'n' => 0, 'good' => 0]; $kinds[$k]['n']++;
+        if (!empty($j['good'])) { $fb['good']++; $kinds[$k]['good']++; } else { $w = (string) ($j['why'] ?? '') ?: 'other'; $fb['why'][$w] = (int) ($fb['why'][$w] ?? 0) + 1; if ((string) ($j['note'] ?? '') !== '' && count($fb['recent']) < 12) $fb['recent'][] = ['t' => (int) $j['t'], 'why' => $w, 'note' => (string) $j['note'], 'kind' => $k, 'subject' => (string) ($j['subject'] ?? ''), 'level' => (string) ($j['level'] ?? '')]; } }
+    $fb['kinds'] = array_values($kinds); if (!$fb['why']) $fb['why'] = new stdClass(); out(200, $fb); }
+if ($action === 'shot') { // the screenshot sent with a report
     if ($me['role'] !== 'superadmin') out(403, ['error' => 'noperm']); $id = (string) ($_GET['id'] ?? ''); if (!preg_match('/^[a-f0-9]{12}$/', $id)) out(404, ['error' => 'gone']);
     foreach (['jpg' => 'image/jpeg', 'png' => 'image/png'] as $ext => $type) { $f = ccDataDir() . '/_shots/' . $id . '.' . $ext; if (is_file($f)) { header('Content-Type: ' . $type); header('Cache-Control: private, max-age=600'); header('X-Content-Type-Options: nosniff'); readfile($f); exit; } }
     out(404, ['error' => 'gone']);
