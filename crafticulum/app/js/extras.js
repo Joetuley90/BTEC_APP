@@ -1,8 +1,8 @@
 /* Extra resources for a unit, on its Planning page: build one with Crafticulum AI (a practical task, revision, a case study and so on)
    or upload your own file. They sit beside the unit's lessons, never in place of one, and show on the unit's student page.
    Stored on the unit's sequence as before: s.extras = [{lessonId, kind, title, at}] and, for a file, {id, file: true, name, ext, size}. */
-import {$, esc, icon, saveSeq, seqs, lessons, toast} from "./core.js?v=247";
-import {go} from "./main.js?v=247";
+import {$, esc, icon, saveSeq, seqs, lessons, toast} from "./core.js?v=248";
+import {go} from "./main.js?v=248";
 
 export const EX_KINDS = [["Practical task", "a hands-on task with clear steps, the kit or software needed, and a finished product the teacher can check."], ["Assessment practice", "practice in the style of the unit's assessment, with a mark guide against the criteria. It is formative practice only: never the real assignment, and never something learners could copy into their evidence."], ["Revision", "recap activities and a quiz covering the whole unit, so learners can check what they know and what to go over."], ["Homework", "work learners do on their own outside the lesson, with clear instructions and a guide to how long it takes."], ["Worksheet", "a printable worksheet with questions and tasks that build in difficulty."], ["Case study", "a realistic case study from the industry, with questions that apply the unit's content to it."], ["Stretch and challenge", "harder extension work aimed at merit and distinction criteria."], ["Catch-up", "work for learners who missed lessons or fell behind, covering the key content simply."], ["Other", "a resource that fits what the teacher asks for in the notes."]];
 export const exSteer = k => `This is an extra resource for the unit, not one of the taught lessons in its sequence. Make it a ${k.toLowerCase()}: ${(EX_KINDS.find(x => x[0] === k) || EX_KINDS[EX_KINDS.length - 1])[1]} Teachers use it alongside the lessons, so it must make sense on its own.`;
@@ -33,7 +33,7 @@ export function wire(main, cur, ensure, redraw){
       (s.extras = s.extras || []).push({id, file: true, kind: U.kind, title: f.name.replace(/\.[^.]+$/, "").slice(0, 120), name: f.name.slice(0, 160), ext, size: f.size, at: Date.now()}); await saveSeq(s); toast("Added to the unit's extra resources."); }
     catch(err){ toast(err.message === "Failed to fetch" ? "No connection. Try again when you're back online." : err.message, true); }
     U.busy = ""; redraw(); });
-  main.addEventListener("click", async e => { const b = e.target.closest("[data-ex]"); if(!b) return; const o = cur();
+  main.addEventListener("click", async e => { const b = e.target.closest("button[data-ex]"); if(!b || !b.closest("#exCard, #extras")) return; const o = cur();
     if(b.dataset.ex === "upload") return $("#exFile").click();
     if(b.dataset.ex === "build"){ const s = await ensure(o.s); return go("build", "", {u: (o.L.s + "|" + o.L.l + "|" + o.u.t).slice(0, 160), extra: $("#exKind").value, xkey: s.key}); }
     if(b.dataset.ex === "drop"){ const i = +b.dataset.i, k = "x" + i; if(U.arm !== k){ U.arm = k; redraw(); setTimeout(() => { if(U.arm === k){ U.arm = ""; redraw(); } }, 4000); return; } U.arm = "";

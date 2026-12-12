@@ -1,6 +1,6 @@
 /* Generating the timetable: every course gets its hours with someone who can teach it, in a room that fits, avoiding clashes and the rules.
    The same worker as before, brought into the new app. It runs here in the browser; nothing about learners leaves it. */
-import {DAYS, mins as rgMin, newId, classes} from "./core.js?v=247";
+import {DAYS, mins as rgMin, newId, classes} from "./core.js?v=248";
 const RG_DAYS = DAYS.concat(["Saturday", "Sunday"]).slice(0, 7);
 const ttId = p => newId(p);
 const ttCourse = (T, id) => T.courses.find(c => c.id === id) || null;

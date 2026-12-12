@@ -1,5 +1,5 @@
 /* Small shared pieces for the pages added from 2.46: a sheet (a panel on a computer, a bottom sheet on a phone), QR codes, copying and downloads. */
-import {$, esc, toast} from "./core.js?v=247";
+import {$, esc, toast} from "./core.js?v=248";
 
 export function qrInto(box, text, size = 168){ if(!box || !text) return; const draw = () => { box.innerHTML = ""; try{ new window.QRCode(box, {text, width: size, height: size}); }catch{ box.textContent = ""; } };
   if(window.QRCode) return draw(); const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload = draw; document.head.appendChild(sc); }

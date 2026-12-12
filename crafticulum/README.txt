@@ -3520,3 +3520,18 @@ New files: app/js/seating.js, app/js/board.js (rewritten), app/js/retro.js, app/
 - Admin (super admins) has Voice the film: choose a voice and give the front page's film a Crafticulum AI voice, play it back and download the track. Needs the voice key under Site keys.
 - Fixed: Build no longer fades the whole page each time you pick a criterion.
 New files: app/js/extras.js, app/js/lessonx.js, app/js/film.js.
+
+2.48 - PLANNING, REGISTERS, CLASS LISTS AND MARKBOOKS
+- Planning: Fix the dates. When an assignment workshop comes before its assignment is handed out or after it's handed in, or a hand-out or hand-in date lands in a holiday week, the unit says so with a Fix the dates button. Workshops move into the weeks between hand-out and hand-in, a date in a holiday moves to the nearest teaching week, and Undo puts it all back.
+- Fixed: holidays added under Settings, Teaching, Term dates were saved but never moved any weeks in Planning. They do now: a week is skipped when three or more of its weekdays are in the holiday. Holidays kept by the old app show properly in Settings too.
+- Planning, More: Save the unit as a file, and Copy a colleague's unit. The file carries the sequence of learning, every built lesson and the assignment dates. Nothing about groups or learners goes with it: what's been taught, notes, results and student links are left out. Copying gives you your own copies to change, and you choose the unit it goes under.
+- Fixed: on a computer, Planning's Download, Share and More menus opened behind the week cards.
+- Subjects: Move or rename, on each subject your department added. Move it under another subject as a new level, or give it a new name, and its lessons, plans and class marks follow. You see what will happen first, a copy is kept, and Undo it is on the page afterwards.
+- Subjects, for super admins: Split by subject. A new department takes the subjects you tick, with their lessons, plans and classes. Everyone stays in both. Preview first, press twice to split, and Undo the last split puts it back.
+- Registers: Everyone present when nobody's marked yet, then Everyone else present and Everyone else absent once you've marked a few.
+- Registers, History: Download for your records system. Pick the dates and get a CSV with a row for each learner and a column for each register, plus attendance and punctuality. It is made on your device.
+- Learners: Get the class list replaces the old pop-up box. Paste the list or choose a CSV file (a name, a name and an ID, or first name, last name and ID, with or without headings). Learners already in the group are matched by ID or name, repeats are left out, and you see who is new before anything is saved. There's a template to download.
+- Learners: Make the markbook, on every group. Pick the unit and the criteria markbook opens with every learner in it, or go to a marks and grades markbook with the group already chosen.
+- Second Marker: Note for other lecturers. Written from your decisions (what the learner still needs to meet), yours to change, staff only and never part of the learner's feedback. Copy it, or tick Add it to the assessment record.
+- Second Marker: Next learner, same unit. Clears the work, the decisions and the learner's details, and keeps the unit, assignment, brief and group.
+New files: app/js/regcsv.js, app/js/classlist.js, app/js/unitfile.js, app/js/subjmove.js.

@@ -1,13 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=247";
-import {subjects, assignmentsFor} from "./subjects.js?v=247";
-import {recordDocx} from "./docx.js?v=247";
-import * as track from "./track.js?v=247";
-import {classes} from "./core.js?v=247";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=248";
+import {subjects, assignmentsFor} from "./subjects.js?v=248";
+import {recordDocx} from "./docx.js?v=248";
+import * as track from "./track.js?v=248";
+import {classes} from "./core.js?v=248";
 
-const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
+const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
 function engine(){ if(E) return Promise.resolve(E); if(eLoad) return eLoad;
   window.ccMarkerCtx = () => ({...((S.conf && S.conf.marker) || {}), name: (S.me && S.me.name) || "", dept: (S.me && S.me.deptName) || "", group: "", theme: "light"});
@@ -73,10 +73,15 @@ function right(){ const us = unitList(), u = curUnit(), subj = [...new Set(us.ma
   return `<div class="pane-h"><h2>Criteria</h2>${grade ? `<span class="pill ${/Not/.test(grade) ? "red" : "green"}">${esc(grade)}</span>` : ""}</div><div class="pane-b">${unitSel}${cmb}${who}${crits}
     ${M.err ? `<p class="small" style="color:var(--red)">${esc(M.err)}</p>` : ""}
     <button class="btn pri" style="width:100%;margin:6px 0 12px" id="check" ${can ? "" : "disabled"}>${busy ? `<span class="spin"></span> Crafticulum AI is checking…` : Object.keys(M.res).length ? "Check again" : "Check with Crafticulum AI"}</button>
-    ${Object.keys(M.res).length || M.overall ? `<label class="field">Feedback for the learner<textarea class="in" rows="5" id="overall">${esc(M.overall)}</textarea></label>` : ""}
+    ${Object.keys(M.res).length || M.overall ? `<label class="field">Feedback for the learner<textarea class="in" rows="5" id="overall">${esc(M.overall)}</textarea></label>` : ""}${staffHtml()}
     ${M.file && u ? `<div style="display:flex;flex-direction:column;gap:8px">${M.file.driveId && M.dr && M.dr.connected ? `<button class="btn dark" id="saveDrive" ${M.busy ? "disabled" : ""}>${M.busy === "save" ? `<span class="spin"></span> Saving to Drive…` : `${icon("folder", 15)} Save to the learner's Drive folder`}</button>` : M.dr && M.dr.connected ? `<button class="btn dark" id="saveDrive" ${M.busy ? "disabled" : ""}>${M.busy === "save" ? `<span class="spin"></span> Saving…` : `${icon("folder", 15)} Save to Crafticulum marked work`}</button>` : ""}
-      <div style="display:flex;gap:8px"><button class="btn sm" id="dlPdf" style="flex:1">Marked PDF</button><button class="btn sm" id="dlRec" style="flex:1">Assessment record</button></div>
+      <div style="display:flex;gap:8px"><button class="btn sm" id="dlPdf" style="flex:1">Marked PDF</button><button class="btn sm" id="dlRec" style="flex:1">Assessment record</button></div>${Object.keys(M.final).some(k => M.final[k]) && !M.batch.length ? `<button class="btn" id="nextL">${icon("next", 15)} Next learner, same unit</button>` : ""}
       ${M.saved ? `<p class="small">Saved to <a href="${esc(M.saved.folder)}" target="_blank" rel="noopener">${esc(M.saved.path.join(" / "))}</a></p>` : ""}</div>` : ""}${ivHtml()}</div>`; }
+/* the note for other lecturers: staff only, never part of the learner's feedback. Written from the decisions, and yours to change */
+function autoNote(){ const g = gradeNow(), on = critList().filter(c => M.on.has(c.key)), need = on.filter(c => M.final[c.key] === "N").map(c => c.key), met = on.filter(c => M.final[c.key] === "Y").length; if(!need.length && !met) return ""; return (need.length ? `Currently ${(g || "not yet achieved").toLowerCase()}. Still needs to meet ${need.join(", ")}.` : `${g || "Achieved"}. All targeted criteria achieved, no further action needed.`) + (M.resub ? " This was a resubmission." : ""); }
+const staffText = () => String(M.staff || autoNote()).trim();
+function staffHtml(){ if(!Object.keys(M.final).some(k => M.final[k])) return ""; return `<label class="field">Note for other lecturers <span class="muted">(staff only, never sent to the learner)</span><textarea class="in" rows="3" id="lecNote" placeholder="What a colleague picking this learner up needs to know">${esc(M.staff || autoNote())}</textarea></label><div class="snote"><button class="btn sm" data-snote="copy">Copy note</button>${M.staff ? `<button class="btn sm ghost" data-snote="auto">Write it again</button>` : ""}<label class="rgk small" style="padding:0"><input type="checkbox" id="staffOn" ${M.staffOn ? "checked" : ""}> Add it to the assessment record</label></div>`; }
+function nextLearner(){ M.file = null; M.blocks = []; M.res = {}; M.final = {}; M.notes = {}; M.anns = []; M.overall = ""; M.staff = ""; M.learner = ""; M.sid = ""; M.saved = null; M.err = ""; M.prev = {}; M.resub = false; M.iv = null; M.sel = -1; M.busy = ""; paintAll(); toast("Ready for the next learner. Same unit, assignment and brief."); const up = $("#upFile"); if(up) up.closest("label").scrollIntoView({block: "center", behavior: "smooth"}); }
 function ivHtml(){ const u = curUnit(); if(!u || !M.file || !isLead() || !Object.keys(M.final).length) return "";
   if(!M.iv) return `<div class="ivbox"><b>Internal verification</b><p class="small muted">Sample this marked work: agree or disagree with each decision and the grade.</p><button class="btn sm" data-ivstart>IV sample this work</button></div>`;
   const rows = critList().filter(c => M.on.has(c.key) && M.final[c.key]), G = [["P", "Pass"], ["M", "Merit"], ["D", "Distinction"], ["U", "Not yet achieved"], ["L1", "Level 1"]];
@@ -111,7 +116,7 @@ function gradeNow(){ const u = curUnit(); if(!u) return ""; try{ return fn("grad
 const b64Of = buf => { let s = ""; const b = new Uint8Array(buf); for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 async function openFile(name, buf, extra){ const pdf = /\.pdf$/i.test(name) || (extra && /pdf/.test(extra.type || ""));
   M.file = {name, b64: b64Of(buf), kind: pdf ? "pdf" : "docx", media: pdf ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ...(extra || {})};
-  M.res = {}; M.final = {}; M.notes = {}; M.anns = []; M.overall = ""; M.saved = null; M.err = ""; M.sel = -1; M.busy = "open"; paintAll();
+  M.res = {}; M.final = {}; M.notes = {}; M.anns = []; M.overall = ""; M.staff = ""; M.saved = null; M.err = ""; M.sel = -1; M.busy = "open"; paintAll();
   const guess = String((extra && extra.parent) || name).replace(/\.[a-z0-9]+$/i, ""), id = (guess.match(/\b\d{6,10}\b/) || name.match(/\b\d{6,10}\b/) || [""])[0]; if(id && !M.sid) M.sid = id;
   if(!M.learner && !(extra && extra.parent)){ const g = nameFrom(name); if(g.name && /\s/.test(g.name)) M.learner = g.name; }
   if(extra && extra.parent && !M.learner){ const nm = extra.parent.replace(/\b\d{6,10}\b/, "").replace(/[()\-_]+/g, " ").trim(); if(nm && nm.split(" ").length <= 4) M.learner = nm; }
@@ -157,7 +162,7 @@ function info(){ const u = curUnit(); return {student_name: M.learner, student_r
 const base = () => [M.sid, M.learner || M.file.name.replace(/\.[^.]+$/, "")].map(x => String(x || "").trim()).filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, "").slice(0, 120) || "Assessment";
 function record(){ const i = info(); return recordDocx([{h: M.resub ? "Resubmission record" : "Assessment record", big: true}, {kv: [["Learner", i.student_name || ""], ["Learner ID", i.student_reg || ""], ["Programme", i.programme_title], ["Unit", i.unit_title], ...(i.assignment_title ? [["Assignment", i.assignment_title]] : []), ["Assessor", i.assessor_name], ["Date", new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})], ["Work checked", i.fileName], ["Grade", i.gradeLabel || ""]]},
   {h: "Criteria"}, M.resub ? {table: {head: ["Criterion", "First time", "Now", "Comment"], w: [1500, 1100, 1100, 5300], rows: i.rows.map(r => [r.code + "\n" + r.desc, M.prev[r.code] === "Y" ? "Met" : "Not met", r.achieved === "Y" ? "Yes" : r.achieved === "N" ? "Not yet" : "", r.comment])}} : {table: {head: ["Criterion", "Achieved", "Comment"], w: [1500, 1200, 6300], rows: i.rows.map(r => [r.code + "\n" + r.desc, r.achieved === "Y" ? "Yes" : r.achieved === "N" ? "Not yet" : "", r.comment])}},
-  {h: "Feedback for the learner"}, {p: i.feedback || ""}, {p: "Checked with Crafticulum AI as a second marker. The assessor made the final decisions."}]); }
+  {h: "Feedback for the learner"}, {p: i.feedback || ""}, ...(M.staffOn && staffText() ? [{h: "Note for other lecturers (staff only)"}, {p: staffText()}] : []), {p: "Checked with Crafticulum AI as a second marker. The assessor made the final decisions."}]); }
 /* the official Pearson assessment record (the built-in template the Second Marker has always used); a plain record if it's missing */
 async function officialRecord(){ await engine(); let tb = null; try{ tb = fn("templateBuffer"); }catch{} if(!tb || !window.JSZip) return record();
   try{ const P = fn("PARA_IDS"), RS = fn("RESUB_IDS"), fp = fn("fillParagraph"), i = info(), nd = t => String(t || "").replace(/\s*[—–]\s*/g, ", ");
@@ -168,8 +173,7 @@ async function officialRecord(){ await engine(); let tb = null; try{ tb = fn("te
       const extra = rws.slice(3).map(r => `${r.code} (${r.achieved || "-"})${r.comment ? ": " + r.comment : ""}`).join("\n"); return fp(xml, ids.general_comments, [general, extra].filter(Boolean).join("\n\n"), 24); };
     const zip = await window.JSZip.loadAsync(tb.slice(0)); let xml = await zip.file("word/document.xml").async("string");
     if(M.resub && xml.includes(RS.general_comments)){ xml = fill(xml, P, rows.map(r => ({code: r.code, achieved: M.prev[r.code] === "Y" ? "Y" : "N", comment: ""})), ""); xml = fill(xml, RS, rows, nd(i.feedback)); xml = fp(xml, RS.resub_or_retake, "Resubmission"); }
-    else xml = fill(xml, P, rows, nd(i.feedback));
-    zip.file("word/document.xml", xml); return await zip.generateAsync({type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}); }
+    else xml = fill(xml, P, rows, nd(i.feedback)); if(M.staffOn && staffText()){ try{ xml = fn("appendStaffBox")(xml, staffText()); }catch(er){ console.error(er); } } zip.file("word/document.xml", xml); return await zip.generateAsync({type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}); }
   catch(e){ console.error(e); return record(); } }
 async function markedPdf(){ await engine(); return window.buildMarkedPdf({kind: M.file.kind, base64: M.file.b64, name: M.file.name}, M.anns.filter(a => a.include !== false), info()); }
 const download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -186,9 +190,9 @@ async function saveDrive(){ const u = curUnit(); if(!u || !M.file) return; if(cr
 
 const curAsg = () => { const u = curUnit(); if(!u || M.asg === "") return null; return assignmentsFor(u.L, u.u)[+M.asg] || null; };
 /* class sets: each learner's work and decisions are kept while you move between them */
-const KEEP = ["file", "blocks", "res", "final", "notes", "anns", "overall", "learner", "sid", "saved", "err", "prev", "iv"];
+const KEEP = ["file", "blocks", "res", "final", "notes", "anns", "overall", "learner", "sid", "saved", "err", "prev", "iv", "staff"];
 const snap = () => Object.fromEntries(KEEP.map(k => [k, M[k]]));
-function restore(x){ KEEP.forEach(k => { M[k] = x && x[k] !== undefined ? x[k] : ({blocks: [], res: {}, final: {}, notes: {}, anns: [], prev: {}, overall: "", learner: "", sid: "", saved: null, err: "", iv: null, file: null})[k]; }); M.sel = -1; }
+function restore(x){ KEEP.forEach(k => { M[k] = x && x[k] !== undefined ? x[k] : ({blocks: [], res: {}, final: {}, notes: {}, anns: [], prev: {}, overall: "", learner: "", sid: "", saved: null, err: "", iv: null, file: null, staff: ""})[k]; }); M.sel = -1; }
 function keepCur(){ if(M.bi >= 0 && M.batch[M.bi]){ const b = M.batch[M.bi]; b.snap = snap(); if(b.state !== "checking" && b.state !== "waiting" && b.state !== "error") b.state = critList().filter(c => M.on.has(c.key)).every(c => M.final[c.key]) && Object.keys(M.final).length ? "ready" : "needs"; } }
 const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\b\d{6,10}\b/) || [""])[0], nm = base.replace(/\b\d{6,10}\b/, "").replace(/[()\-_]+/g, " ").replace(/\s+/g, " ").trim(); return {id, name: nm.split(" ").length <= 4 ? nm : ""}; };
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
@@ -264,7 +268,7 @@ export async function after(r){ if(!canMark()) return; const main = $("#main"); 
     if(x.dataset.iva){ M.iv.agree[x.dataset.iva] = x.dataset.v === "1"; return paintRight(); }
     if(x.dataset.ivsave != null) return ivSave();
     if(x.dataset.yn){ M.final[x.dataset.yn] = M.final[x.dataset.yn] === x.dataset.v ? "" : x.dataset.v; return paintRight(); }
-    if(x.id === "check") return check();
+    if(x.id === "nextL") return nextLearner(); if(x.dataset.snote === "copy"){ navigator.clipboard.writeText(staffText()).then(() => toast("Note copied"), () => toast("Copying is blocked here. Select the note and copy it.", true)); return; } if(x.dataset.snote === "auto"){ M.staff = ""; return paintRight(); } if(x.id === "check") return check();
     if(x.id === "saveDrive") return saveDrive();
     if(x.id === "dlPdf") return markedPdf().then(b => download(b, base() + " - marked.pdf")).catch(err => toast(err.message || "The marked PDF couldn't be made.", true));
     if(x.id === "dlRec") return officialRecord().then(b => download(b, base() + " - assessment record.docx")); };
@@ -277,7 +281,7 @@ export async function after(r){ if(!canMark()) return; const main = $("#main"); 
     if(x.id === "mGroup"){ M.group = x.value; return; }
     if(x.id === "cmbSel" && x.value){ M.extra.push(x.value); M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.id === "unitSel"){ M.unit = x.value; M.extra = []; M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
-    if(x.dataset.on){ x.checked ? M.on.add(x.dataset.on) : M.on.delete(x.dataset.on); return paintRight(); } };
-  main.oninput = e => { const x = e.target; if(x.id === "lName") M.learner = x.value; if(x.id === "lId") M.sid = x.value.replace(/[^A-Za-z0-9_-]/g, ""); if(x.id === "overall") M.overall = x.value; if(M.iv && x.id === "ivNote") M.iv.note = x.value; if(M.iv && x.id === "ivActs") M.iv.acts = x.value; if(M.iv && x.id === "ivAsr") M.iv.assessor = x.value; if(x.dataset.note) M.notes[x.dataset.note] = x.value; };
+    if(x.id === "staffOn"){ M.staffOn = x.checked; return; } if(x.dataset.on){ x.checked ? M.on.add(x.dataset.on) : M.on.delete(x.dataset.on); return paintRight(); } };
+  main.oninput = e => { const x = e.target; if(x.id === "lName") M.learner = x.value; if(x.id === "lId") M.sid = x.value.replace(/[^A-Za-z0-9_-]/g, ""); if(x.id === "overall") M.overall = x.value; if(x.id === "lecNote") M.staff = x.value; if(M.iv && x.id === "ivNote") M.iv.note = x.value; if(M.iv && x.id === "ivActs") M.iv.acts = x.value; if(M.iv && x.id === "ivAsr") M.iv.assessor = x.value; if(x.dataset.note) M.notes[x.dataset.note] = x.value; };
   window.onresize = () => requestAnimationFrame(margin);
 }

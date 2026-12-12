@@ -1,10 +1,10 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead, store, classes} from "./core.js?v=247";
-import {subjects, assignmentsFor} from "./subjects.js?v=247";
-import {go} from "./main.js?v=247";
-import * as eng from "./engine.js?v=247";
-import * as imp from "./improve.js?v=247";
-import * as lx from "./lessonx.js?v=247";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead, store, classes} from "./core.js?v=248";
+import {subjects, assignmentsFor} from "./subjects.js?v=248";
+import {go} from "./main.js?v=248";
+import * as eng from "./engine.js?v=248";
+import * as imp from "./improve.js?v=248";
+import * as lx from "./lessonx.js?v=248";
 
 /* the slides for the board, worked out from the lesson */
 export const SHOW = [["students", "Put this lesson on their screens", "A QR code for the lesson's student page, with Go live"], ["phone", "Anonymous phone quiz", "The exit quiz on their own phones. Initials only, deleted when it ends"], ["results", "How did we do?", "The class's score on each question, from hands up or phones"]];
@@ -83,7 +83,7 @@ async function openShare(id, kind){ closeShare(); SS = {lid: id, kind, busy: tru
   sharePaint(); }
 async function shareClick(e){ const b = e.target.closest("[data-sx]"); if(!b || !SS) return; const s = SS, k = b.dataset.sx, I = eng.info() || {}, url = (I.urls || {})[s.kind] || "", L = (lessonById(s.lid) || {get: () => ({})}).get() || {};
   if(k === "cls"){ const g = ($("#sxCls") || {}).value, id = (String(url).match(/[?&]id=([^&#]+)/) || String(url).match(/\/s\/([^/?#]+)/) || [])[1]; if(!g || !id) return toast("Make the link first.", true);
-    try{ const LT = await import("./lntools.js?v=247"); await LT.addToClass(g, s.kind === "lquiz" ? "test" : "lesson", {id: decodeURIComponent(id), title: L.title || "Lesson", unit: (L.meta || {}).unit || "", tasks: (L.tasks || []).length}); toast("It's on " + g + "'s class page"); }catch(er){ toast(er.message || "Couldn't add it.", true); } return; }
+    try{ const LT = await import("./lntools.js?v=248"); await LT.addToClass(g, s.kind === "lquiz" ? "test" : "lesson", {id: decodeURIComponent(id), title: L.title || "Lesson", unit: (L.meta || {}).unit || "", tasks: (L.tasks || []).length}); toast("It's on " + g + "'s class page"); }catch(er){ toast(er.message || "Couldn't add it.", true); } return; }
   if(k === "make") return publish();
   if(k === "copy" || k === "msg"){ const text = k === "copy" ? url : s.kind === "cover" ? `Cover for "${L.title}". The plan, answers, worksheets and a board view are all here:\n${url}` : s.kind === "lesson" ? `Here's today's lesson, "${L.title}", with the tasks and independent study:\n${url}` : `Here's the quiz for "${L.title}". Type your name, answer every question and hand in:\n${url}`;
     try{ await navigator.clipboard.writeText(text); s.msg = k === "copy" ? "Link copied." : "Message copied."; s.bad = false; }catch{ s.msg = "Select the link and copy it."; s.bad = true; } return sharePaint(); }
@@ -131,7 +131,7 @@ function briefHtml(L){ const m = L.meta || {}, f = unitFor(m); if(!f) return "";
   return `<h2>Assignment brief</h2><div class="card lbrief"><div class="lb-h">${list.length > 1 ? `<select class="in" data-brief="${esc(L.id)}">${list.map((x, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(x.a + ": " + x.t)}</option>`).join("")}</select>` : `<b>${esc(b.a + ": " + b.t)}</b>`}
     <span class="small muted">${esc(b.codes.join(", "))}${b.out ? " · out " + esc(b.out.split("-").reverse().join("/")) : ""}${b.due ? " · due " + esc(b.due.split("-").reverse().join("/")) : ""}</span></div>
     <pre class="lb-text" id="lbText" data-id="${esc(b.id)}">${b.x ? esc(b.x) : "Loading the brief…"}</pre></div>`; }
-async function fillBrief(){ const el = $("#lbText"); if(!el || !/Loading the brief/.test(el.textContent)) return; try{ const {BRIEF_TEXT} = await import("./briefs-text.js?v=247"); el.textContent = BRIEF_TEXT[el.dataset.id] || "The text of this brief isn't stored here. Open it from where your department keeps briefs."; }catch{ el.textContent = "The brief couldn't be loaded."; } }
+async function fillBrief(){ const el = $("#lbText"); if(!el || !/Loading the brief/.test(el.textContent)) return; try{ const {BRIEF_TEXT} = await import("./briefs-text.js?v=248"); el.textContent = BRIEF_TEXT[el.dataset.id] || "The text of this brief isn't stored here. Open it from where your department keeps briefs."; }catch{ el.textContent = "The brief couldn't be loaded."; } }
 async function loadComments(L){ const box = $("#lcom"); if(!box) return; let list = [];
   try{ list = (await store("notes", {lesson: L.id})).notes || []; }catch{ box.innerHTML = `<p class="small muted">Comments couldn't be loaded.</p>`; return; }
   const me = (S.me || {}).email; box.innerHTML = `${list.length ? list.map(n => `<div class="lc"><span class="av" style="background:#FFE6A8;color:#7A4A00">${esc(String(n.by || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(n.by)}</b><small>${esc(new Date(n.at * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small><p>${esc(n.text)}</p></div>${n.email === me || isLead() ? `<button class="btn sm ghost" data-cdel="${esc(n.id)}" aria-label="Delete this comment">×</button>` : ""}</div>`).join("") : `<p class="small muted" style="margin:0 0 10px">No comments yet. Notes here are for the author and the team. Learners never see them.</p>`}
@@ -144,7 +144,7 @@ export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = 
   main.addEventListener("change", e => { const x = e.target; if(x.dataset.brief == null) return; briefPick[x.dataset.brief] = +x.value; go("lesson", r.id); });
   setTimeout(() => { if(location.hash.startsWith("#lesson/") && !r.q.get("edit")) eng.prepare(it.id).catch(() => {}); }, 1200);   // the downloads are ready before you ask
   main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh],[data-cp]"); if(!b) return; b.closest("details")?.removeAttribute("open");
-    if(b.dataset.cp){ import("./ui.js?v=247").then(u => u.copy(textFor(it.get(), b.dataset.cp), CP.find(x => x[0] === b.dataset.cp)[1].replace(/^Copy( for)? /, "") + " copied")); return; }
+    if(b.dataset.cp){ import("./ui.js?v=248").then(u => u.copy(textFor(it.get(), b.dataset.cp), CP.find(x => x[0] === b.dataset.cp)[1].replace(/^Copy( for)? /, "") + " copied")); return; }
     if(b.dataset.dl) return download(it.id, b.dataset.dl); if(b.dataset.sh === "live") return go("board", it.id, {live: 1}); openShare(it.id, b.dataset.sh); });
   main.onclick = async e => { const rc = () => { const c = $("#improve"); if(c) c.outerHTML = imp.card(it.get(), (it.get().tasks || []).length > 0, lx.more(it.get())); }; if(lx.handle(e, it.get(), rc, () => go("lesson", r.id))) return;
     const ib = e.target.closest("[data-imp],[data-undo],[data-ver]");

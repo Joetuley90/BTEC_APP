@@ -1,8 +1,8 @@
 /* More for a lesson's page: pictures and diagrams on the teaching content, Check the facts, and Regenerate (keeping the parts you choose).
    Pictures come from Wikimedia Commons, straight from the browser. Only the search words are sent, never anything about learners. */
-import {$, $$, esc, icon, ai, json, saveLesson, toast, S} from "./core.js?v=247";
-import {sheet, closeSheet} from "./ui.js?v=247";
-import * as imp from "./improve.js?v=247";
+import {$, $$, esc, icon, ai, json, saveLesson, toast, S} from "./core.js?v=248";
+import {sheet, closeSheet} from "./ui.js?v=248";
+import * as imp from "./improve.js?v=248";
 
 /* the parts of a lesson, as Edit and Regenerate see them */
 export const PARTS = [["head", "Title and objectives", ["title", "objectives"]], ["starter", "Starter", ["starter"]], ["plan", "Plan and steps", ["plan", "steps", "doneBy", "studentPlan", "howTo"]], ["tasks", "Tasks", ["tasks"]], ["quiz", "Exit quiz", ["quiz"]], ["end", "Plenary, stretch and support", ["plenary", "stretch", "support"]], ["study", "Independent study", ["study"]]];
@@ -74,7 +74,7 @@ function regenOpen(L, done){ const ed = L.edited || {}, el = sheet({title: "Rege
   el.addEventListener("submit", async e => { e.preventDefault(); if(regenBusy) return; const keepSet = new Set([...el.querySelectorAll('[name="keep"]:checked')].map(x => x.value)), steer = el.querySelector("#rgSteer").value.trim();
     if(keepSet.size === PARTS.length) return toast("Everything is ticked to keep, so there's nothing to regenerate.", true);
     regenBusy = true; paint();
-    try{ const {redraft} = await import("./build.js?v=247"), nw = await redraft(L, steer), keys = PARTS.filter(([k]) => !keepSet.has(k)).flatMap(x => x[2]);
+    try{ const {redraft} = await import("./build.js?v=248"), nw = await redraft(L, steer), keys = PARTS.filter(([k]) => !keepSet.has(k)).flatMap(x => x[2]);
       imp.keep(L, [...keys, "edited", "teachCheck"], "Before regenerating"); keys.forEach(k => { if(nw[k] === undefined || nw[k] === null) { if(k !== "study") return; } L[k] = nw[k]; });
       const e2 = {...(L.edited || {})}; PARTS.forEach(([k]) => { if(!keepSet.has(k)) delete e2[k]; }); L.edited = e2; L.mkc = null; if(!keepSet.has("quiz")) delete L.quizRoom; delete L.teachCheck;
       await saveLesson(L); regenBusy = false; closeSheet(); toast(keepSet.size ? "Regenerated, keeping what you ticked. Undo is there if you want the old one back." : "Regenerated. Undo is there if you want the old one back."); done(); }

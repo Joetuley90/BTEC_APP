@@ -1,8 +1,8 @@
 /* Bring your lessons in: drop in your own Word, PowerPoint or PDF lessons, see which criteria they cover and what's missing,
    then Crafticulum AI brings each one in and builds lessons for the gaps in the same style. The reading and building happen
    out of sight with the same code as before; this page is what you see. Learner names are taken out before anything goes to the AI. */
-import {$, esc, icon, toast, loadAll} from "./core.js?v=247";
-import {go} from "./main.js?v=247";
+import {$, esc, icon, toast, loadAll} from "./core.js?v=248";
+import {go} from "./main.js?v=248";
 
 let F = null, units = null, st = null, fail = "";
 const O = location.origin;

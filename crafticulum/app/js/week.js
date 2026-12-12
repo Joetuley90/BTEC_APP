@@ -1,8 +1,8 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=247";
-import {subjects} from "./subjects.js?v=247";
-import {go} from "./main.js?v=247";
-import * as retro from "./retro.js?v=247";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=248";
+import {subjects} from "./subjects.js?v=248";
+import {go} from "./main.js?v=248";
+import * as retro from "./retro.js?v=248";
 export const autoRefresh = true;
 
 export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = myBits(), out = [];
@@ -44,7 +44,7 @@ function autoSeq(L, u){ const rows = [], P = u.c.filter(c => !/[MD]\d/.test(c[0]
   return {key: [L.s, L.l, u.t].join("|"), course: L.s, level: L.l, unit: u.t, perWeek: 1, rows, auto: true}; }
 
 let wired = null;
-export function after(){ const main = $("#main"); if(wired !== main || !main.dataset.rt){ wired = main; main.dataset.rt = "1"; retro.wire(main); }
+export function after(){ const main = $("#main"); if(wired !== main || !main.dataset.wiredr){ wired = main; main.dataset.wiredr = "1"; retro.wire(main); }
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.seq){ const s = seqs()[b.dataset.seq], i = +b.dataset.i, l = built(s.key)[i]; return l ? go("lesson", l.id) : go("build", "", {seq: s.key, i}); }
     if(b.id === "newSeq"){ const us = []; subjects().forEach((L, li) => L.u.forEach((u, ui) => us.push({L, u, id: li + ":" + ui})));

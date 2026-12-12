@@ -1,7 +1,7 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=247";
-import {go} from "./main.js?v=247";
-import * as film from "./film.js?v=247";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=248";
+import {go} from "./main.js?v=248";
+import * as film from "./film.js?v=248";
 
 let D = null, busy = false, err = "";
 const embedded = () => location.hash.startsWith("#manage/general");
@@ -71,7 +71,7 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
 async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : back(); }
 let filmWired = null;
-export function after(){ const main = $("#main"); if(filmWired !== main || !main.dataset.film){ filmWired = main; main.dataset.film = "1"; film.wire(main); }
+export function after(){ const main = $("#main"); if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); }
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     if(e.target.id === "aProf"){ const body = {name: f.get("name"), contact: f.get("contact"), color: f.get("color")}; const file = $("#aLogo") && $("#aLogo").files[0];
       if(file){ if(file.size > 220000) return toast("That logo is too big. Use one under 200 KB.", true); body.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(file); }); }

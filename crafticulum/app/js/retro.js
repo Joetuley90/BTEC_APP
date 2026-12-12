@@ -1,8 +1,8 @@
 /* The weekly retrieval quiz, on This week: questions from earlier lessons, picked more often where the class found them hard.
    Share it with students on one link that stays the same every week, show it on the board, or copy it as text.
    Only scores for the class are read here. Nobody is named. */
-import {$, esc, icon, lessons, myBits, saveBits, toast, today, monday} from "./core.js?v=247";
-import {sheet, qrInto, copy} from "./ui.js?v=247";
+import {$, esc, icon, lessons, myBits, saveBits, toast, today, monday} from "./core.js?v=248";
+import {sheet, qrInto, copy} from "./ui.js?v=248";
 
 const R = () => (myBits() || {}).retro || null;
 const st = {unit: null, n: 0, busy: false, open: false};

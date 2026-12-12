@@ -2,12 +2,12 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=247";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=247";
-import {buildRow} from "./build.js?v=247";
-import {runQuiet, shareBridge} from "./full.js?v=247";
-import * as extras from "./extras.js?v=247";
-import {go} from "./main.js?v=247";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=248";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=248";
+import {buildRow} from "./build.js?v=248";
+import {runQuiet, shareBridge} from "./full.js?v=248";
+import * as extras from "./extras.js?v=248";
+import {go} from "./main.js?v=248";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -21,9 +21,11 @@ const monday = s => { const d = new Date(s + "T00:00:00Z"); if(isNaN(d)) return 
 const todayIso = () => { const n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()); };
 const fmt = s => s ? new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"}) : "";
 const acYear = () => { const n = new Date(); return n.getMonth() >= 7 ? n.getFullYear() : n.getFullYear() - 1; };
-function cal(){ const c = rawDoc("calendar") || {}, mine = c.custom && c.start && c.start >= acYear() + "-07-15", p = PRESETS[acYear()];
-  let start = mine ? c.start : p ? p.start : ""; if(!start){ const d = new Date(Date.UTC(acYear(), 8, 1)); while(d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1); start = iso(d); }
-  return {start, hols: new Set(mine ? (c.hols || []) : p ? p.hols : [])}; }
+/* a holiday is either a week's Monday (how the classic app kept them) or {name, from, to} from Settings: a week is skipped when three or more of its weekdays are in the holiday */
+function holSet(list){ const out = new Set(); (list || []).forEach(h => { if(typeof h === "string") return out.add(h); if(!h || !h.from || !h.to) return; for(let m = monday(h.from), k = 0; m && m <= h.to && k < 60; m = add(m, 7), k++){ let n = 0; for(let d = 0; d < 5; d++){ const x = add(m, d); if(x >= h.from && x <= h.to) n++; } if(n >= 3) out.add(m); } }); return out; }
+function cal(){ const c = rawDoc("calendar") || {}, own = c.custom && c.start && c.start >= acYear() + "-07-15", mine = own || !!(c.custom && (c.hols || []).some(h => String((h && h.to) || h || "") >= acYear() + "-08-01")), p = PRESETS[acYear()];
+  let start = own ? c.start : p ? p.start : ""; if(!start){ const d = new Date(Date.UTC(acYear(), 8, 1)); while(d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1); start = iso(d); }
+  return {start, hols: holSet(mine ? c.hols : p ? p.hols : [])}; }
 function weeks(n){ const c = cal(), out = []; let d = c.start; for(let g = 0; out.length < n && g < 400; g++){ if(!c.hols.has(d)) out.push(d); d = add(d, 7); } return out; }
 const yearEnd = () => add(cal().start, 41 * 7);
 
@@ -56,6 +58,27 @@ function builtMap(s){ const have = new Set(lessons().map(l => l.id)), m = {}; s.
 async function ensure(s){ if(!s.auto && seqs()[s.key]) return s; delete s.auto; await saveSeq(s); return s; }
 const groupsList = () => { const g = rawDoc("groups"), names = (g && Array.isArray(g.names) ? g.names : []); return [...new Set([...classes().map(c => c.name), ...names])].filter(Boolean); };
 
+/* ---------- fix the dates: assignment workshops that sit outside their assignment's dates, and hand-out or hand-in dates that land in a holiday ---------- */
+function dateIssues(s, L, u, g){ const asg = assignmentsFor(L, u), pw = s.perWeek || 1, sw = startOf(s, g, L, u), all = weeks(sw - 1 + 120), hol = cal().hols;
+  const wkOf = (d, after) => { const m = monday(d); let k = -1; if(after) k = all.findIndex(x => x >= m); else all.forEach((x, i) => { if(x <= m) k = i; }); return k < 0 ? null : k - (sw - 1); };
+  const briefOf = r => { if(r.kind !== "Assignment workshop") return null; const byId = r.briefId && asg.find(a => a.id === r.briefId); if(byId) return byId; let best = null, n = 0; asg.forEach(a => { const k = (r.criteria || []).filter(c => (a.codes || []).includes(c)).length; if(k > n){ n = k; best = a; } }); return best; };
+  const rows = []; s.rows.forEach((r, i) => { const a = briefOf(r); if(!a) return; const ow = a.out ? wkOf(a.out, true) : null, dw = a.due ? wkOf(a.due, false) : null, w = Math.floor(i / pw), lo = ow == null ? 0 : Math.max(0, ow), hi = dw == null ? Infinity : dw; if(ow != null && w < ow) rows.push({i, row: r, lo, hi, why: "early"}); else if(dw != null && w > dw && dw >= 0) rows.push({i, row: r, lo, hi, why: "late"}); });
+  const dates = []; asg.forEach(a => { if(!a.id) return; ["out", "due"].forEach(k => { if(a[k] && hol.has(monday(a[k]))) dates.push({a, k}); }); });
+  return {rows, dates}; }
+function datesHtml(s, L, u, g){ const di = dateIssues(s, L, u, g), nE = di.rows.filter(x => x.why === "early").length, nL = di.rows.length - nE, nD = di.dates.length, bits = [nE ? `${nE} assignment workshop${nE === 1 ? " comes" : "s come"} before the hand-out` : "", nL ? `${nL} assignment workshop${nL === 1 ? " comes" : "s come"} after the hand-in` : "", nD ? `${nD} hand-out or hand-in date${nD === 1 ? " lands" : "s land"} in a holiday` : ""].filter(Boolean);
+  if(bits.length) return `<div class="callout" id="plDates" style="margin:12px 0 0"><span>📅</span><div><b>The dates don't line up.</b> ${bits.join(", ")}.<p style="margin-top:8px"><button class="btn sm pri" data-fixdates ${UI.busy ? "disabled" : ""}>Fix the dates</button> <span class="small">Workshops move into the weeks between hand-out and hand-in. A date in a holiday moves to the nearest teaching week.</span></p></div></div>`;
+  return UI.undoDates && UI.undoDates.key === s.key ? `<div class="callout green" id="plDates" style="margin:12px 0 0"><span>✅</span><div>${esc(UI.undoDates.say)} <button class="btn sm" data-undodates>Undo</button></div></div>` : ""; }
+async function fixDates(o){ const {L, u, g} = o, s = seqFor(L, u), before = {rows: s.rows.slice(), ov: JSON.parse(JSON.stringify(asgOv()))}, first = dateIssues(s, L, u, g), nR = first.rows.length, nD = first.dates.length; if(!nR && !nD) return;
+  try{ if(nD){ const ov = asgOv(), all = weeks(160); first.dates.forEach(({a, k}) => { const m = monday(a[k]), to = k === "due" ? (() => { const p = all.filter(x => x < m).pop(); return p ? add(p, 4) : ""; })() : (all.find(x => x > m) || ""); if(to) ov[a.id] = {...(ov[a.id] || {}), [k]: to}; }); await saveAsgOv(ov); }
+    const pw = s.perWeek || 1; for(let pass = 0; pass < 5; pass++){ const is = dateIssues(s, L, u, g).rows; if(!is.length) break; const mv = new Set(is.map(x => x.row)), rest = s.rows.filter(r => !mv.has(r)), want = [], used = new Set();
+      is.forEach(x => { const loP = Math.max(0, x.lo * pw), hiP = Number.isFinite(x.hi) ? Math.max(loP, x.hi * pw + pw - 1) : loP; let p = x.why === "early" ? loP : hiP; while(used.has(p) && (x.why === "early" ? p < hiP : p > loP)) p += x.why === "early" ? 1 : -1; used.add(p); want.push([p, x.row]); });
+      want.sort((a, b) => a[0] - b[0]).forEach(([p, r]) => rest.splice(Math.min(p, rest.length), 0, r)); s.rows = rest; }
+    if(nR){ s.edited = true; await ensure(s); await saveSeq(s); }
+    const left = dateIssues(s, L, u, g).rows.length; UI.undoDates = {key: s.key, ...before, say: [nR - left > 0 ? `Moved ${nR - left} workshop${nR - left === 1 ? "" : "s"} into the weeks between hand-out and hand-in.` : "", nD ? `Moved ${nD} date${nD === 1 ? "" : "s"} out of the holidays.` : ""].filter(Boolean).join(" ") || "Dates checked."};
+    toast(left ? `Moved what fits. ${left} workshop${left === 1 ? "" : "s"} still sit${left === 1 ? "s" : ""} outside the dates: change Starts or the lessons a week, or move ${left === 1 ? "it" : "them"} in Edit the sequence.` : "Dates fixed.", !!left); }
+  catch{ toast("Couldn't fix the dates. Only people who can change assignment dates can move them.", true); }
+  redraw(); }
+async function undoDates(o){ const s = seqFor(o.L, o.u), b = UI.undoDates; if(!b || b.key !== s.key) return; UI.undoDates = null; try{ s.rows = b.rows; await ensure(s); await saveSeq(s); await saveAsgOv(b.ov); toast("Put back as it was."); }catch{ toast("Couldn't undo that.", true); } redraw(); }
 /* ---------- where we are ---------- */
 function pick(r){ const all = subjects(), bits = myBits(), last = bits.plan || {}; const courses = [...new Set(all.map(L => L.s))];
   const c = r.q.get("c") || last.c || courses[0] || "", lv = all.filter(L => L.s === c), l = r.q.get("l") || (lv.some(L => L.l === last.l) && last.c === c ? last.l : (lv[0] || {}).l), L = lv.find(x => x.l === l) || lv[0];
@@ -83,7 +106,7 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
       <div class="plh-rings"><div class="ring" style="--p:${pct};--c:#0B8A4C"><b>${nBuilt}</b><small>built</small></div><div class="ring" style="--p:${tpct};--c:#2F6FDB"><b>${nTaught}</b><small>taught</small></div></div></div>
     <div class="plh-crit">${u.c.map(([c, d]) => `<span class="cc ${missing.includes(c) ? "miss" : ""}" title="${esc(d)}">${esc(c)}</span>`).join("")}${missing.length ? `<span class="small" style="color:#B4410E;font-weight:700">${missing.length} not in the sequence yet</span>` : `<span class="small" style="color:var(--green);font-weight:700">Every criterion is covered</span>`}</div>
     ${asg.length ? `<div class="plh-asg">${asg.map(a => `<div class="asgc"><b>${esc(a.a)}</b><span>${esc(a.t)}</span><small>${esc(a.codes.join(", "))}</small><small class="d">${a.out ? "Out " + esc(fmt(a.out)) : ""}${a.out && a.due ? " · " : ""}${a.due ? "Due " + esc(fmt(a.due)) : ""}${!a.out && !a.due ? "No dates yet" : ""}</small><a class="btn sm" href="#marking">Mark work</a></div>`).join("")}</div>` : ""}
-    ${over ? `<div class="callout" style="margin:12px 0 0"><span>⚠️</span><div>${over} week${over === 1 ? "" : "s"} of this run past the end of the year. Start earlier, teach more lessons a week, or ask Crafticulum AI for fewer weeks.</div></div>` : ""}</section>`;
+    ${over ? `<div class="callout" style="margin:12px 0 0"><span>⚠️</span><div>${over} week${over === 1 ? "" : "s"} of this run past the end of the year. Start earlier, teach more lessons a week, or ask Crafticulum AI for fewer weeks.</div></div>` : ""}${datesHtml(s, L, u, g)}</section>`;
 
   const yw = weeks(42).filter(d => d <= yearEnd()), N = yw.length, nowCol = yw.indexOf(thisMon);
   const planner = `<div class="card ypl"><div class="card-h"><h2>The year for ${esc(L.l)}</h2><span class="small muted">Each bar is a unit. Green fills as lessons are built.</span></div><div class="ypl-in"><div class="yp2" style="--n:${N}">
@@ -119,7 +142,7 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
       <button class="btn ${UI.edit ? "dark" : ""}" data-edit>${UI.edit ? "Done editing" : "Edit the sequence"}</button>
       ${menu("Download", [["sol", "Sequence of learning", left ? `Build ${left} more lesson${left === 1 ? "" : "s"} to unlock it` : "On the institution's template", !!left], ["solOwn", "Fill in my own master document", "Pick your course's Word file and its weekly table is filled in", !!left], ["pack", "Lesson pack", "A PowerPoint and worksheet for every built lesson", !nBuilt], ["plan", "Assessment plan", "Every assignment in " + esc(L.l) + ", with hand-ins and the lessons that teach it"], ["copy", "Copy the sequence as text", "To paste anywhere"]])}
       ${menu("Share with students", [["shareUnit", "Unit page", nBuilt ? "Every built lesson and its tasks, by week" : "Build a lesson first", !nBuilt], ["shareTest", "End of unit assessment", "Questions on every lesson, marked straight away"]])}
-      ${menu("More", [["asg", "Assignment dates", "Change hand-out and hand-in dates, add resubmissions"], ["quiz", "Quiz results", "Class scores for this unit"], ["terms", "Term dates", "In Settings, for every unit"], ["reset", "Back to the starter sequence", "Your built lessons stay in the library", s.auto]])}</div>
+      ${menu("More", [["asg", "Assignment dates", "Change hand-out and hand-in dates, add resubmissions"], ["quiz", "Quiz results", "Class scores for this unit"], ["terms", "Term dates", "In Settings, for every unit"], ["unitOut", "Save the unit as a file", "To send to a colleague, with its built lessons"], ["unitIn", "Copy a colleague's unit", "From a unit file they send you"], ["reset", "Back to the starter sequence", "Your built lessons stay in the library", s.auto]])}</div>
     ${q.length ? `<p class="small muted" style="margin:10px 0 0">Keep this page open while the lessons build. Each one takes about a minute.</p>` : ""}${UI.msg ? `<p class="small" style="margin:10px 0 0">${esc(UI.msg)}</p>` : ""}</div>`;
 
   const weeksHtml = `<div class="sec"><span style="background:#0F7C86"></span><h2>Week by week</h2><p>${nBuilt} of ${s.rows.length} built · ${nTaught} taught</p><button class="btn sm" data-openall style="margin-left:auto">${UI.open.set.size >= nW ? "Close all" : "Open all"}</button></div>
@@ -218,14 +241,14 @@ function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(u
       ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
       <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
     ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
-    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=247").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=248").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
   sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
     if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
   sh.body.onchange = e => { const x = e.target; if(x.dataset.sht) br.send({ccSh: "toggle", id: x.dataset.sht, on: x.checked}); }; }
 
 let exWired = null;
-export function after(){ const main = $("#main"), o = cur(); remember(o); if(exWired !== main || !main.dataset.ex){ exWired = main; main.dataset.ex = "1"; extras.wire(main, () => { const c = cur(); return {...c, s: seqFor(c.L, c.u)}; }, ensure, redraw); }
+export function after(){ const main = $("#main"), o = cur(); remember(o); if(exWired !== main || !main.dataset.wiredx){ exWired = main; main.dataset.wiredx = "1"; extras.wire(main, () => { const c = cur(); return {...c, s: seqFor(c.L, c.u)}; }, ensure, redraw); }
   main.onchange = async e => { const x = e.target, o = cur();
     if(x.dataset.pl === "l"){ return go("planning", "", {c: o.c, l: x.value, u: "0", g: o.g}); }
     if(x.dataset.pl === "u"){ return go("planning", "", {c: o.c, l: o.L.l, u: x.value, g: o.g}); }
@@ -242,10 +265,10 @@ export function after(){ const main = $("#main"), o = cur(); remember(o); if(exW
       if(k === "copy"){ const pw = s.perWeek || 1, sw = startOf(s, o.g, o.L, o.u), tw = weeks(sw - 1 + Math.ceil(s.rows.length / pw));
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
-      if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=247"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=248"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=248"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
-    if(x.dataset.write != null) return write(o);
+    if(x.dataset.fixdates != null) return fixDates(o); if(x.dataset.undodates != null) return undoDates(o); if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }
     if(x.dataset.openall != null){ const nW = Math.ceil(s.rows.length / (s.perWeek || 1)); UI.open.set = UI.open.set.size >= nW ? new Set() : new Set(Array.from({length: nW}, (_, w) => w)); return redraw(); }
     if(x.dataset.build){ await ensure(s); return go("build", "", {seq: s.key, i: x.dataset.build}); }

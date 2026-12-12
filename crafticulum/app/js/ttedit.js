@@ -1,8 +1,8 @@
 /* Building the department timetable (heads of department and subject leaders): courses and their dates, staff and the days they work,
    and the sessions in each day. Changes go into the draft. Publishing copies the draft to the live timetable everyone sees. */
-import {S, $, esc, icon, toast, isLead, saveTT, newId, DAYS, colourOf, mins, classes} from "./core.js?v=247";
-import {go} from "./main.js?v=247";
-import * as G from "./ttgen.js?v=247";
+import {S, $, esc, icon, toast, isLead, saveTT, newId, DAYS, colourOf, mins, classes} from "./core.js?v=248";
+import {go} from "./main.js?v=248";
+import * as G from "./ttgen.js?v=248";
 
 const blank = () => ({staff: [], courses: [], rooms: [], sessions: []});
 function doc(){ if(!S.tt) S.tt = {draft: blank(), live: null, away: [], cover: [], at: 0, pubAt: 0}; if(!S.tt.draft) S.tt.draft = S.tt.live ? JSON.parse(JSON.stringify(S.tt.live)) : blank(); ["staff", "courses", "rooms", "sessions"].forEach(k => { S.tt.draft[k] = S.tt.draft[k] || []; }); return S.tt; }
