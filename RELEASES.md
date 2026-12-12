@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.57 The free tools, status page, profiles and invoices in orange
+- Free tools: the classroom screen, seating plan maker, exam countdown and quiz maker are in the app's colours.
+- The status page, public staff profile pages and invoices are orange instead of purple.
+- The public pages' own styles no longer carry purple, so nothing flashes purple in dark mode or while a page loads.
+- Diagrams in lessons use orange as their accent when a page sets no colour of its own.
+PHP files changed: status.php, profile.php, money.php, drive.php, integrate.php.
+
 ## 2.56 Emails, student pages and cover pages in orange
 - Emails: the band across the top, the button, links and numbered steps are orange, and the name has a yellow second half.
 - Students' pages and the cover teacher's page: the last purple outlines and glows are orange, and the page no longer flashes purple while it loads.

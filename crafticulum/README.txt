@@ -3598,3 +3598,10 @@ No new files. og.png and mail-logo.png are replaced.
 - On a phone, the top bar of a student or cover page wraps, so Download no longer runs off the edge.
 - The page you see after stopping tips emails uses the app's colours.
 PHP files changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php.
+
+2.57 - THE FREE TOOLS, STATUS PAGE, PROFILES AND INVOICES IN ORANGE
+- Free tools: the classroom screen, seating plan maker, exam countdown and quiz maker are in the app's colours.
+- The status page, public staff profile pages and invoices are orange instead of purple.
+- The public pages' own styles no longer carry purple, so nothing flashes purple in dark mode or while a page loads.
+- Diagrams in lessons use orange as their accent when a page sets no colour of its own.
+PHP files changed: status.php, profile.php, money.php, drive.php, integrate.php.

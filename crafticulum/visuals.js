@@ -45,7 +45,7 @@
   function diagramSvg(d, pal){
     d = cleanDiagram(d); if(!d) return "";
     pal = pal || {};
-    var C = {ink: pal.ink || "var(--dg-ink,#111827)", mute: pal.mute || "var(--dg-mute,#4b5563)", line: pal.line || "var(--dg-line,#c3c8d4)", box: pal.box || "var(--dg-box,#eef2ff)", acc: pal.accent || "var(--dg-accent,#4f46e5)", on: pal.on || "var(--dg-on,#ffffff)"};
+    var C = {ink: pal.ink || "var(--dg-ink,#111827)", mute: pal.mute || "var(--dg-mute,#4b5563)", line: pal.line || "var(--dg-line,#c3c8d4)", box: pal.box || "var(--dg-box,#FDF1EB)", acc: pal.accent || "var(--dg-accent,#D4461E)", on: pal.on || "var(--dg-on,#ffffff)"};
     var font = pal.font || "inherit", out = [], y = PAD;
     var T = function(x, yy, lines, size, color, weight, anchor){ return '<text x="' + x + '" y="' + yy + '" font-size="' + size + '" font-weight="' + (weight || 400) + '" text-anchor="' + (anchor || "start") + '" style="fill:' + color + '">' +
       lines.map(function(l, i){ return '<tspan x="' + x + '" dy="' + (i ? size * 1.25 : 0) + '">' + esc(l) + "</tspan>"; }).join("") + "</text>"; };

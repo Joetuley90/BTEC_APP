@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [256, "Emails, student pages and cover pages in orange", "Emails from Crafticulum, students' pages, the cover teacher's page and the video lesson player are all in the app's orange now. No purple is left on them."],
+  [257, "The free tools, status page, profiles and invoices in orange", "The free classroom tools, the status page, staff profile pages and invoices now use the app's orange. That was the last of the purple on the public side."],
+[256, "Emails, student pages and cover pages in orange", "Emails from Crafticulum, students' pages, the cover teacher's page and the video lesson player are all in the app's orange now. No purple is left on them."],
 [255, "The orange logo everywhere", "The logo is now the orange one, the same as the app icon, on every page and in the app's menu. The purple one is gone."],
 [254, "Lessons open from Planning again", "Some lessons built from Planning would not open and showed That screen didn't open. They open now."],
 [253, "Sign-in and sign-up forms in the app's colours", "The sign-in and sign-up forms now use the app's colours everywhere. The list that appears as you type your institution is coral, not purple, and the text you type stays dark and easy to read on a phone set to dark."],
@@ -16806,7 +16807,7 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
 (function(){ const q = new URLSearchParams(location.search); if(q.get("tool") !== "settings") return;
   let want = (q.get("secs") || "").split(",").map(x => x.trim()).filter(x => /^st[A-Za-z]+$/.test(x)); if(!want.length) return;
   document.documentElement.classList.add("cc-tool", "cc-panel");
-  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=2"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=3"; document.head.appendChild(l);
   const st = document.createElement("style"); st.textContent = `html.cc-panel .side,html.cc-panel .topbar,html.cc-panel #ccNewPill,html.cc-panel #saBar,html.cc-panel #cfRoot,html.cc-panel .skip-link,html.cc-panel #wnBox,html.cc-panel .mob-nav,html.cc-panel .bottom-nav{display:none!important}
     html.cc-panel #out>.hero,html.cc-panel #out>nav.st-jump,html.cc-panel #out .st-sec,html.cc-panel #stLegal,html.cc-panel #out>p,html.cc-panel #out>footer,html.cc-panel #out .made-by{display:none!important}`; document.head.appendChild(st);
   /* which parts show: the app can change it without reloading this page, so switching tabs is instant */
@@ -16845,7 +16846,7 @@ if(typeof rgHtml === "function"){ const _rgh207 = rgHtml; rgHtml = function(){ l
   const want = tool === "planning" ? "seq" : String(q.get("v") || ""), lid = q.get("id") || "";
   if(!/^(seq|marker|results|team|markbook|learners|lesson|register|timetable|tools|home|week|assistant)$/.test(want)) return;
   const r = document.documentElement; r.classList.add("cc-tool", "cc-plan");
-  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=3"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "settings-art.css?v=4"; document.head.appendChild(l);
   const st = document.createElement("style"); st.textContent = `html.cc-plan .side,html.cc-plan .topbar,html.cc-plan #ccNewPill,html.cc-plan #saBar,html.cc-plan #cfRoot,html.cc-plan .skip-link,html.cc-plan #wnBox,html.cc-plan .mob-nav,html.cc-plan .bottom-nav,html.cc-plan #out>footer,html.cc-plan #out .made-by,html.cc-plan .app-foot,html.cc-plan #ccFab,html.cc-plan .cr-fab{display:none!important}
     html.cc-plan body,html.cc-plan .wrap.app,html.cc-plan .app-main,html.cc-plan #out{background:transparent!important}html.cc-plan .app-main{padding:0!important;margin:0!important;max-width:none!important}html.cc-plan #out{padding:2px!important;max-width:none!important}html.cc-plan #appShell,html.cc-plan .app-body{display:block!important;width:100%!important}html.cc-plan .app-main{width:100%!important}html.cc-plan .app-main>.row>[class*=col-lg-7]{width:100%!important;flex:0 0 100%!important;max-width:100%!important}html.cc-plan .app-main>.row>[class*=col-lg-5]{display:none!important}`; document.head.appendChild(st);
   const O = location.origin, post = o => { try{ parent.postMessage(o, O); }catch{} };

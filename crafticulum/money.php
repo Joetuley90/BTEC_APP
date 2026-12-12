@@ -43,17 +43,17 @@ if ($action === 'view') {
     $label = $st === 'paid' ? 'Paid ' . date('j M Y', (int) ($inv['paidAt'] ?? time())) : ($st === 'void' ? 'Cancelled' : ($st === 'draft' ? 'Draft' : ($over ? 'Overdue' : 'Awaiting payment')));
     $d = fn($ts) => $ts ? date('j F Y', (int) $ts) : '';
     echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ' . $h($inv['number'] ?: 'draft') . ' · Crafticulum</title><style>
-*{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e1b4b;margin:0;background:#f5f5fb}
-.sheet{max-width:820px;margin:28px auto;background:#fff;border-radius:16px;padding:44px 48px;box-shadow:0 10px 40px rgba(79,70,229,.10)}
-.top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #4f46e5;padding-bottom:22px}
-.brand{font-weight:800;font-size:26px;letter-spacing:-.02em;color:#4f46e5}.brand span{color:#7c3aed}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1F2330;margin:0;background:#f5f5fb}
+.sheet{max-width:820px;margin:28px auto;background:#fff;border-radius:16px;padding:44px 48px;box-shadow:0 10px 40px rgba(212,70,30,.10)}
+.top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #D4461E;padding-bottom:22px}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.02em;color:#D4461E}.brand span{color:#E0582E}
 h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}.mut{color:#6b6b8a}.pre{white-space:pre-line}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;background:#eef2ff;color:#4338ca}.badge.paid{background:#dcfce7;color:#166534}.badge.over{background:#fee2e2;color:#991b1b}.badge.void{background:#f3f4f6;color:#4b5563}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;background:#FDF1EB;color:#B23A17}.badge.paid{background:#dcfce7;color:#166534}.badge.over{background:#fee2e2;color:#991b1b}.badge.void{background:#f3f4f6;color:#4b5563}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:26px 0}.k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b8a;font-weight:700;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;margin-top:8px}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6b8a;text-align:left;border-bottom:1px solid #e0e0f0;padding:8px 6px}td{padding:12px 6px;border-bottom:1px solid #eeeef7;vertical-align:top}
-.r{text-align:right;white-space:nowrap}.tot td{border:0;padding:6px}.tot .big td{font-size:19px;font-weight:800;border-top:2px solid #1e1b4b;padding-top:12px}
+.r{text-align:right;white-space:nowrap}.tot td{border:0;padding:6px}.tot .big td{font-size:19px;font-weight:800;border-top:2px solid #1F2330;padding-top:12px}
 .pay{margin-top:28px;padding:18px 20px;border-radius:12px;background:#f5f5ff;border:1px solid #e0e0ff}.foot{margin-top:26px;font-size:12.5px;color:#6b6b8a}
-.bar{max-width:820px;margin:18px auto 0;display:flex;justify-content:flex-end;gap:10px;padding:0 8px}.bar .pdfb{font-weight:700;color:#4338ca;background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:10px 18px;text-decoration:none}.bar button{font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.bar{max-width:820px;margin:18px auto 0;display:flex;justify-content:flex-end;gap:10px;padding:0 8px}.bar .pdfb{font-weight:700;color:#B23A17;background:#fff;border:1px solid #FCD9CB;border-radius:10px;padding:10px 18px;text-decoration:none}.bar button{font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#D4461E,#E0582E);border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
 @media (max-width:640px){.sheet{margin:0;border-radius:0;padding:24px 18px}.grid{grid-template-columns:1fr}}
 @media print{body{background:#fff}.sheet{box-shadow:none;margin:0;max-width:none;padding:0}.bar{display:none}}
 </style></head><body><div class="bar"><a class="pdfb" href="money.php?a=pdf&amp;dl=1&amp;i=' . $h($inv['token']) . '">Download the PDF</a><button type="button" onclick="window.print()">Print</button></div><div class="sheet">

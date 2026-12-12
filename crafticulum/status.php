@@ -26,8 +26,8 @@ if ($action === '' || $action === 'json') {
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff'); header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'");
     $d = fn($t) => date('j M Y, H:i', (int) $t);
     echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Status · Crafticulum</title><meta name="description" content="Whether Crafticulum is working right now, and anything that has gone wrong lately."><link rel="icon" href="favicon.svg?v=6" type="image/svg+xml"><style>
-*{box-sizing:border-box}body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e1b4b;margin:0;background:#f7f7fc}main{max-width:760px;margin:0 auto;padding:32px 16px 60px}
-a{color:#4f46e5}.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;color:#4f46e5;text-decoration:none}.brand span{color:#7c3aed}
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1F2330;margin:0;background:#f7f7fc}main{max-width:760px;margin:0 auto;padding:32px 16px 60px}
+a{color:#D4461E}.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;color:#D4461E;text-decoration:none}.brand span{color:#E0582E}
 .now{margin:22px 0;border-radius:16px;padding:22px 24px;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d)}.now.bad{background:linear-gradient(135deg,#d97706,#b45309)}.now h1{margin:0;font-size:1.5rem}.now p{margin:4px 0 0;opacity:.9}
 .card{background:#fff;border:1px solid #e6e6f2;border-radius:14px;padding:6px 18px;margin-bottom:18px}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eeeef7}.row:last-child{border:0}
 .ok,.no{font-weight:700;white-space:nowrap}.ok{color:#15803d}.no{color:#b45309}.ok:before{content:"\25CF  "}.no:before{content:"\25B2  "}

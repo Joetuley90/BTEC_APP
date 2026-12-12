@@ -48,7 +48,7 @@ html.cc-panel .modal-content,html.cc-panel .offcanvas{border-radius:20px!importa
 
 /* 2.33: no dark gaps between the parts, and the purple boxes in the app's colours */
 html.cc-panel,html.cc-panel body,html.cc-panel #appShell,html.cc-panel .wrap.app,html.cc-panel .app-body,html.cc-panel .app-main,html.cc-panel #out{background:transparent!important;background-color:transparent!important}
-html.cc-panel [style*="linear-gradient(135deg,#4f46e5"],html.cc-panel [style*="linear-gradient(120deg,#4f46e5"],html.cc-panel .ib-claude,html.cc-panel .inbox-claude{background:#1F2330!important;color:#fff!important;border-radius:16px!important}
+html.cc-panel [style*="linear-gradient(135deg,#D4461E"],html.cc-panel [style*="linear-gradient(120deg,#D4461E"],html.cc-panel .ib-claude,html.cc-panel .inbox-claude{background:#1F2330!important;color:#fff!important;border-radius:16px!important}
 html.cc-panel .fx-panel{background:#1F2330!important;color:#fff!important;border-radius:16px!important;position:relative;overflow:hidden}
 html.cc-panel .fx-panel::after{content:"";position:absolute;right:-40px;top:-50px;width:140px;height:140px;border-radius:50%;background:#D4461E;opacity:.9}
 html.cc-panel .fx-panel>*{position:relative;z-index:1}

@@ -38,18 +38,18 @@ $status = ['in' => 'In today', 'class' => 'Teaching now', 'away' => 'Away', 'wfh
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--pri:#4f46e5;--pri-t:#4338ca;--tint:#eef2ff}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#131a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#263050;--pri:#6366f1;--pri-t:#a5b4fc;--tint:#1e2444}}
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--pri:#D4461E;--pri-t:#B23A17;--tint:#FDF1EB}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#131a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#263050;--pri:#D4461E;--pri-t:#FF9C78;--tint:#1e2444}}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 a{color:var(--pri-t)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:860px;margin:0 auto;padding:16px 20px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none}.brand b{color:var(--pri-t)}.brand svg{width:26px;height:26px}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none}
-.btn.pri{background:linear-gradient(135deg,#4f46e5,#7c3aed);border:0;color:#fff}
+.btn.pri{background:linear-gradient(135deg,#D4461E,#E0582E);border:0;color:#fff}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px 56px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cover{height:132px;background:linear-gradient(120deg,#4f46e5,#7c3aed 60%,#a855f7)}
+.cover{height:132px;background:linear-gradient(120deg,#D4461E,#E0582E 60%,#F08A3C)}
 .head{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-end;padding:0 24px 20px;margin-top:-52px}
 .av{width:112px;height:112px;border-radius:50%;border:4px solid var(--card);background:var(--tint);color:var(--pri-t);display:grid;place-items:center;font-weight:800;font-size:2.2rem;overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover;display:block}
 h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;letter-spacing:-.02em;margin:0}

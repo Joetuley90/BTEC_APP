@@ -1,8 +1,8 @@
 /* More for a lesson's page: pictures and diagrams on the teaching content, Check the facts, and Regenerate (keeping the parts you choose).
    Pictures come from Wikimedia Commons, straight from the browser. Only the search words are sent, never anything about learners. */
-import {$, $$, esc, icon, ai, json, saveLesson, toast, S} from "./core.js?v=256";
-import {sheet, closeSheet} from "./ui.js?v=256";
-import * as imp from "./improve.js?v=256";
+import {$, $$, esc, icon, ai, json, saveLesson, toast, S} from "./core.js?v=257";
+import {sheet, closeSheet} from "./ui.js?v=257";
+import * as imp from "./improve.js?v=257";
 
 /* the parts of a lesson, as Edit and Regenerate see them */
 export const PARTS = [["head", "Title and objectives", ["title", "objectives"]], ["starter", "Starter", ["starter"]], ["plan", "Plan and steps", ["plan", "steps", "doneBy", "studentPlan", "howTo"]], ["tasks", "Tasks", ["tasks"]], ["quiz", "Exit quiz", ["quiz"]], ["end", "Plenary, stretch and support", ["plenary", "stretch", "support"]], ["study", "Independent study", ["study"]]];
@@ -12,7 +12,7 @@ export function markEdited(before, after){ const e = {...(after.edited || {})}; 
 
 /* ---------- pictures and diagrams ---------- */
 let visReady = null;
-const loadVis = () => visReady || (visReady = new Promise(res => { if(window.ccVisualHtml) return res(true); const s = document.createElement("script"); s.src = "../visuals.js?v=2"; s.onload = () => res(true); s.onerror = () => { visReady = null; res(false); }; document.head.appendChild(s); }));
+const loadVis = () => visReady || (visReady = new Promise(res => { if(window.ccVisualHtml) return res(true); const s = document.createElement("script"); s.src = "../visuals.js?v=3"; s.onload = () => res(true); s.onerror = () => { visReady = null; res(false); }; document.head.appendChild(s); }));
 const PIC_SKIP = /nude|naked|nsfw|erotic|sex|porn|genital|breast|penis|vulva|corpse|gore|wound|swastika|\blogo\b|\bicon\b|screenshot|\bflag of\b|\bmap of\b|diagram|cover art|poster/i;
 const picText = h => { try{ return (new DOMParser().parseFromString(String(h || ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim(); }catch{ return ""; } };
 export async function picFind(search, skip){ const u = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=14&gsrsearch=" + encodeURIComponent(search + " filetype:bitmap") + "&prop=imageinfo&iiprop=url%7Cextmetadata%7Csize%7Cmime&iiurlwidth=960&iiextmetadatafilter=Artist%7CLicenseShortName&format=json&origin=*";
@@ -74,7 +74,7 @@ function regenOpen(L, done){ const ed = L.edited || {}, el = sheet({title: "Rege
   el.addEventListener("submit", async e => { e.preventDefault(); if(regenBusy) return; const keepSet = new Set([...el.querySelectorAll('[name="keep"]:checked')].map(x => x.value)), steer = el.querySelector("#rgSteer").value.trim();
     if(keepSet.size === PARTS.length) return toast("Everything is ticked to keep, so there's nothing to regenerate.", true);
     regenBusy = true; paint();
-    try{ const {redraft} = await import("./build.js?v=256"), nw = await redraft(L, steer), keys = PARTS.filter(([k]) => !keepSet.has(k)).flatMap(x => x[2]);
+    try{ const {redraft} = await import("./build.js?v=257"), nw = await redraft(L, steer), keys = PARTS.filter(([k]) => !keepSet.has(k)).flatMap(x => x[2]);
       imp.keep(L, [...keys, "edited", "teachCheck"], "Before regenerating"); keys.forEach(k => { if(nw[k] === undefined || nw[k] === null) { if(k !== "study") return; } L[k] = nw[k]; });
       const e2 = {...(L.edited || {})}; PARTS.forEach(([k]) => { if(!keepSet.has(k)) delete e2[k]; }); L.edited = e2; L.mkc = null; if(!keepSet.has("quiz")) delete L.quizRoom; delete L.teachCheck;
       await saveLesson(L); regenBusy = false; closeSheet(); toast(keepSet.size ? "Regenerated, keeping what you ticked. Undo is there if you want the old one back." : "Regenerated. Undo is there if you want the old one back."); done(); }
