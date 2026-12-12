@@ -1,8 +1,8 @@
 /* Improve a lesson with Crafticulum AI, as the classic lesson page did: a new starter, a wildcard or recap starter, new teaching
    content, a new plan and tasks, a new exit quiz, a new study task, and support versions of every task. The prompts are the
    classic ones. Every change keeps the version before it, so Undo and Earlier versions can bring it back. */
-import {S, esc, icon, ai, json, saveLesson, lessons, toast, epLine} from "./core.js?v=246";
-import {subjects} from "./subjects.js?v=246";
+import {S, esc, icon, ai, json, saveLesson, lessons, toast, epLine} from "./core.js?v=247";
+import {subjects} from "./subjects.js?v=247";
 
 const KIND = {
   starter: ["New starter", "A different 5 minute activity", ["starter"]],
@@ -20,7 +20,7 @@ const noCodes = s => str(s).replace(/[(\[]\s*(?:(?:criteri(?:on|a)\s*)?\d?[A-E]{
 const tasksOf = d => Array.isArray(d.tasks) ? d.tasks.filter(t => t && t.title) : [];
 const teachOf = d => Array.isArray(d.teach) ? d.teach.filter(t => t && (t.title || t.explain)) : [];
 
-function context(d){ const m = d.meta || {}, o = d.objectives || {}; let crit = m.critText || "";
+export function context(d){ const m = d.meta || {}, o = d.objectives || {}; let crit = m.critText || "";
   if(!crit) for(const L of subjects()) for(const u of (L.u || [])) if(u.t === m.unit){ const rows = u.c.filter(([c]) => (m.criteria || []).includes(c)); if(rows.length) crit = rows.map(([c, x]) => c + " " + x).join("\n"); }
   const ep = epLine();
   return `You are an experienced UK further education teacher${ep ? " (" + ep + ")" : ""}. Lesson for a ${m.level || ""} ${m.course || ""} group.
@@ -140,17 +140,17 @@ function apply(kind, d, r){
   delete d.example; }
 
 /* versions: the parts a change touched, as they were before it */
-function keep(d, keys, label){ const data = {}; keys.forEach(k => { data[k] = d[k] === undefined ? null : JSON.parse(JSON.stringify(d[k])); });
+export function keep(d, keys, label){ const data = {}; keys.forEach(k => { data[k] = d[k] === undefined ? null : JSON.parse(JSON.stringify(d[k])); });
   d.hist = [{at: Date.now(), label, by: (S.me && S.me.name) || "", data}, ...(Array.isArray(d.hist) ? d.hist : [])].slice(0, 10); }
 export async function restore(d, i){ const h = (d.hist || [])[i]; if(!h) return; const keys = Object.keys(h.data || {}); const now = {}; keys.forEach(k => { now[k] = d[k] === undefined ? null : JSON.parse(JSON.stringify(d[k])); });
   keys.forEach(k => { if(h.data[k] === null) delete d[k]; else d[k] = h.data[k]; }); d.hist.splice(i, 1); d.hist.unshift({at: Date.now(), label: "Before bringing back: " + h.label, by: (S.me && S.me.name) || "", data: now}); d.hist = d.hist.slice(0, 10); await saveLesson(d); }
 
 let busy = "";
 export const isBusy = () => busy;
-export function card(d, hasTasks){ const h = Array.isArray(d.hist) ? d.hist : [];
+export function card(d, hasTasks, more){ const h = Array.isArray(d.hist) ? d.hist : [];
   return `<section class="imp" id="improve"><div class="imp-h"><span class="imp-ic">${icon("chat", 18, "#fff")}</span><div><b>Improve it with Crafticulum AI</b><small>Change one part and keep the rest. Every change can be undone.</small></div></div>
   <label class="field" style="margin:10px 0">Steer <span class="muted">(optional)</span><input class="in" id="impSteer" placeholder="For example: more practical, shorter tasks, use Rocket League examples" autocomplete="off"></label>
-  <div class="imp-grid">${Object.entries(KIND).filter(([k]) => k !== "sup" || hasTasks).map(([k, [n, hint]]) => `<button class="impb" data-imp="${k}" ${busy ? "disabled" : ""}>${busy === k ? `<span class="spin"></span> Working…` : `<b>${esc(n)}</b><small>${esc(hint)}</small>`}</button>`).join("")}</div>
+  <div class="imp-grid">${Object.entries(KIND).filter(([k]) => k !== "sup" || hasTasks).map(([k, [n, hint]]) => `<button class="impb" data-imp="${k}" ${busy ? "disabled" : ""}>${busy === k ? `<span class="spin"></span> Working…` : `<b>${esc(n)}</b><small>${esc(hint)}</small>`}</button>`).join("")}</div>${more || ""}
   ${h.length ? `<div class="imp-foot"><button class="btn sm" data-undo>${icon("refresh", 14)} Undo: ${esc(h[0].label)}</button><details class="vers"><summary>Earlier versions (${h.length})</summary>${h.map((x, i) => `<div class="ver"><span><b>${esc(x.label)}</b><small>${esc(new Date(x.at).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}${x.by ? " · " + esc(x.by) : ""}</small></span><button class="btn sm" data-ver="${i}">Bring this back</button></div>`).join("")}</details></div>` : ""}</section>`; }
 export async function run(kind, d, steer, redraw){ if(busy || !KIND[kind]) return; busy = kind; redraw();
   try{ const twist = kind === "wildcard" ? TWISTS[Math.floor(Math.random() * TWISTS.length)] : "";

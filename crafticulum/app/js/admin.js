@@ -1,6 +1,7 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=246";
-import {go} from "./main.js?v=246";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=247";
+import {go} from "./main.js?v=247";
+import * as film from "./film.js?v=247";
 
 let D = null, busy = false, err = "";
 const embedded = () => location.hash.startsWith("#manage/general");
@@ -27,7 +28,7 @@ export function render(r, embed){ if(!embed && !isSuper()) return `<div class="e
   const keys = isSuper() && site.conf ? `<div class="sec"><span style="background:#C8102E"></span><h2>Site keys</h2><p>For the whole site. Keys in config.php show as set there and aren't changed here unless you type a new one.</p></div><form class="card kcard" id="aKeys">${KEYS.map(([g, ks]) => { const n = ks.filter(([k]) => { const c = site.conf[k] || {}; return c.set || c.value; }).length, st = n === ks.length ? ["All set", "green"] : n ? [n + " of " + ks.length + " set", "orange"] : ["Not set up", ""];
       return `<details class="kgrp"><summary><b>${g}</b><span class="pill ${st[1]}">${st[0]}</span><i class="chev" aria-hidden="true"></i></summary><div class="pform">${ks.map(([k, label]) => { const c = site.conf[k] || {}, sec = SECRET.includes(k); return `<label class="field">${label}<input class="in" name="${k}" ${sec ? 'type="password" autocomplete="new-password"' : ""} value="${sec ? "" : esc(c.value || "")}" placeholder="${c.set ? (c.from === "config" ? "Set in config.php" : sec ? "Set. Type to change" : "") : "Not set"}"></label>`; }).join("")}</div></details>`; }).join("")}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn pri">Save the keys</button> <span class="small muted">Secret boxes left empty keep what's there.</span></div></form>` : "";
   if(embed) return prof + dep + rm || `<div class="card"><div class="empty"><b>Nothing to change here</b>The institution's name, logo, departments and parts of Crafticulum are set by its manager.</div></div>`;
-  return head + updates() + prof + dep + rm + (isLead() ? `<div class="sec"><span style="background:#C25E00"></span><h2>Second Marker</h2><p>Now in Institution settings</p><a class="btn sm" href="#manage/marker" style="margin-left:auto">Open Second Marker settings</a></div>` : "") + sign + keys; }
+  return head + updates() + prof + dep + rm + (isLead() ? `<div class="sec"><span style="background:#C25E00"></span><h2>Second Marker</h2><p>Now in Institution settings</p><a class="btn sm" href="#manage/marker" style="margin-left:auto">Open Second Marker settings</a></div>` : "") + sign + keys + (embed ? "" : film.card()); }
 /* ---------- updates: the site fetches its own release from GitHub (update.php), for the super admin ---------- */
 let U = null, uBusy = false, uMsg = "", uBad = false, uArm = false;
 const upCall = async (a, body) => { const r = await fetch("../update.php?a=" + a, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "update"); e.code = j.error || ""; e.j = j; throw e; } return j; };
@@ -69,7 +70,8 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <div class="srow"><div><b>Learners' email domain</b><small>For emailing feedback</small></div><input class="in" data-mktxt="emailDomain" value="${esc(mk.emailDomain || "")}" placeholder="college.ac.uk" style="max-width:220px"></div>
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
 async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : back(); }
-export function after(){ const main = $("#main");
+let filmWired = null;
+export function after(){ const main = $("#main"); if(filmWired !== main || !main.dataset.film){ filmWired = main; main.dataset.film = "1"; film.wire(main); }
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     if(e.target.id === "aProf"){ const body = {name: f.get("name"), contact: f.get("contact"), color: f.get("color")}; const file = $("#aLogo") && $("#aLogo").files[0];
       if(file){ if(file.size > 220000) return toast("That logo is too big. Use one under 200 KB.", true); body.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(file); }); }

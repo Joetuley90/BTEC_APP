@@ -1,8 +1,8 @@
 /* Markbooks for V Levels, T Levels and certificates: marks for each component, grades so far against targets, task records,
    key dates, placement hours and the setup. The rules come from vtcore.js, the same as the classic app. */
-import {S, $, esc, icon, ini, AV, classes, toast, isLead, today, nice, stats} from "./core.js?v=246";
-import {syncG, onSaveError, MK_SCALES, MK_TYPES, MK_KIND, MK_AO, MK_PT, MK_DK, mkBooks, mkCan, mkNum, mkNew, mkCls, mkLs, mkCell, mkRaw, mkWork, mkGrades, mkBelow, mkSecond, mkWhen, mkDates, mkHours, mkId, glSet, glMine, putLocal, mkSecondId, mkSeconds, glDocs} from "./vtcore.js?v=246";
-import {go} from "./main.js?v=246";
+import {S, $, esc, icon, ini, AV, classes, toast, isLead, today, nice, stats} from "./core.js?v=247";
+import {syncG, onSaveError, MK_SCALES, MK_TYPES, MK_KIND, MK_AO, MK_PT, MK_DK, mkBooks, mkCan, mkNum, mkNew, mkCls, mkLs, mkCell, mkRaw, mkWork, mkGrades, mkBelow, mkSecond, mkWhen, mkDates, mkHours, mkId, glSet, glMine, putLocal, mkSecondId, mkSeconds, glDocs} from "./vtcore.js?v=247";
+import {go} from "./main.js?v=247";
 
 const TABS = [["marks", "Marks"], ["records", "Task records"], ["dates", "Key dates"], ["hours", "Placement hours"], ["std", "Standardising"], ["reports", "Reports"], ["setup", "Setup"]];
 const GCOL = g => /^(A\*|Distinction\*)$/.test(g) ? "#0B8A4C" : /^(A|B|Distinction)$/.test(g) ? "#2FA39A" : /^(C|Merit)$/.test(g) ? "#7E3FBF" : /^(D|E|Pass|P)$/.test(g) ? "#2F6FDB" : g === "U" ? "#C8102E" : "#9AA0AE";
@@ -57,7 +57,7 @@ export function after(r){ const main = $("#main"), tab = r.q.get("tab") || "mark
     if(x.dataset.deldate){ b.dates = (b.dates || []).filter(d => d.id !== x.dataset.deldate); save(b); return again(b, "dates"); }
     if(x.id === "vtAddComp"){ b.comps.push({id: mkId("c"), kind: "nea", name: "New task", max: 60, weight: 0, ao: null, by: "centre", sup: "", net: "", cond: "", due: "", who: "", ses: []}); save(b); return again(b, "setup"); }
     if(x.dataset.delcomp){ if(!confirm("Remove this component and its marks?")) return; b.comps = b.comps.filter(c => c.id !== x.dataset.delcomp); save(b); return again(b, "setup"); }
-    if(x.id === "vtDel"){ if(!confirm(`Delete "${b.name}" and all its marks? This can't be undone.`)) return; try{ const {store} = await import("./core.js?v=246"); await store("del", {path: "data/users/teacher/markbooks/" + b.id}); S.dept = (S.dept || []).filter(d => !(d.path || "").endsWith("/markbooks/" + b.id)); toast("Deleted"); go("vt"); }catch{ toast("Couldn't delete it.", true); } } };
+    if(x.id === "vtDel"){ if(!confirm(`Delete "${b.name}" and all its marks? This can't be undone.`)) return; try{ const {store} = await import("./core.js?v=247"); await store("del", {path: "data/users/teacher/markbooks/" + b.id}); S.dept = (S.dept || []).filter(d => !(d.path || "").endsWith("/markbooks/" + b.id)); toast("Deleted"); go("vt"); }catch{ toast("Couldn't delete it.", true); } } };
 }
 
 /* Reports, as before: working grades, below target, by assessment objective, marks beside attendance, beside other groups, and a spreadsheet */

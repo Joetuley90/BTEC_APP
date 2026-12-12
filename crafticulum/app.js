@@ -3790,6 +3790,7 @@ function studentLesson(L){
     assignments: asgForStudents(m.course, m.level, m.unit),
     study: L.study ? {title: L.study.title, mins: L.study.mins || "", goal: L.study.goal || "", steps: L.study.steps || [], sources: L.study.sources || [], bring: L.study.bring || "", stretch: L.study.stretch || ""} : null};
 }
+async function unitExtras(s){ const extras = []; for(const x of (Array.isArray(s.extras) ? s.extras : [])){ try{ if(x.file && s.resKey) extras.push({kind: x.kind || "", title: x.title || x.name || "File", ext: x.ext || "", url: "share.php?a=res&k=" + encodeURIComponent(s.resKey) + "&f=" + encodeURIComponent(x.id) + "&n=" + encodeURIComponent(x.name || x.title || "file")}); else if(x.lessonId){ const L = await fetchLesson(x.lessonId); if(L) extras.push({kind: x.kind || "", title: L.title, lesson: await withFiles(L)}); } }catch{} } return extras; }
 async function unitData(s, onLesson){
   const pw = s.perWeek || 1, sw = startOf(s), tw = calWeeks(sw - 1 + Math.ceil(s.rows.length / pw)), lessons = [];
   for(const [i, r] of s.rows.entries()){
@@ -3797,7 +3798,7 @@ async function unitData(s, onLesson){
     if(typeof onLesson === "function") onLesson(lessons.length + 1);
     const w = Math.floor(i / pw); lessons.push({...(await withFiles(L)), week: w + 1, wc: tw[sw - 1 + w] ? fmtDay(tw[sw - 1 + w]) : ""});
   }
-  return {course: s.course, level: s.level, unit: s.unit, lessons, assignments: asgForStudents(s.course, s.level, s.unit)};
+  return {course: s.course, level: s.level, unit: s.unit, lessons, extras: await unitExtras(s), assignments: asgForStudents(s.course, s.level, s.unit)};
 }
 const testData = T => ({title: T.title, course: T.course || "", level: T.level || "", unit: T.unit || "", intro: T.intro || "", questions: T.questions.map(q => ({q: q.q, options: q.options, answer: q.answer, why: q.why || ""}))});
 function cleanTest(r, codes){
@@ -12211,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [246, "The room is back: seating plans, board widgets and the class quiz", "Seating plans for every group: drag and drop (press and hold on a phone), keep apart, sit at the front, reseat without today's absent learners, several rooms, copy a room and show it on the board. The teaching board has a widget tray (timer with +1 minute, pick a name, noise, tally, clock, a QR for the lesson, seating), remembered for you, and a plain board for your own tasks. New slides: Put this lesson on their screens, an anonymous phone quiz and How did we do? A weekly retrieval quiz on This week, Send to their screens on Today, and four Copy options under Share."],
+  [247, "Lessons: describe it, extras, pictures, check the facts and undo", "Build has a Describe it tab: say what you want in your own words and Crafticulum AI matches it to the criteria. Each unit's Planning page has Extra resources (build one, or upload your own), shown on the unit's student page. A lesson's teaching content shows its diagrams and pictures, with Different picture, Add a picture and Remove. Improve has Check the facts and Regenerate the lesson, which keeps the parts you edited. The editor has Undo and Redo. The library has Across the institution, with Save a copy to my department. Super admins can Voice the film from Admin."],
+[246, "The room is back: seating plans, board widgets and the class quiz", "Seating plans for every group: drag and drop (press and hold on a phone), keep apart, sit at the front, reseat without today's absent learners, several rooms, copy a room and show it on the board. The teaching board has a widget tray (timer with +1 minute, pick a name, noise, tally, clock, a QR for the lesson, seating), remembered for you, and a plain board for your own tasks. New slides: Put this lesson on their screens, an anonymous phone quiz and How did we do? A weekly retrieval quiz on This week, Send to their screens on Today, and four Copy options under Share."],
 [245, "Students' pages in the new look, with help for every learner", "Lesson, unit, class and cover links, assessments, exit quizzes and hand-in now match the app. Each has a Reading and access button: read aloud (the whole page, or tap any line to hear it), light, dark or high contrast, bigger text, easier fonts, wider spacing, colour overlays, a reading ruler, calmer movement and bigger buttons, remembered on the student's device. The loading screen is white."],
   [244, "A footer on every page", "The copyright, Powered by Next Level Labs with its logo, and the version now sit at the bottom of every page instead of in the menu."],
   [243, "The last old windows are gone", "Assignment dates, the student page for a unit, the end of unit assessment and filling in your own master document now open in the new look, in a panel on Planning. Your own assignment dates now show on lessons and the board as well."],

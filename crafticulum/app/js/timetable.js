@@ -1,6 +1,6 @@
 /* Timetable: the week as cards, a panel for each lesson, and cover for leaders. Reads and writes the department timetable. */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=246";
-import {go} from "./main.js?v=246";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=247";
+import {go} from "./main.js?v=247";
 export const autoRefresh = true;
 
 let who = "mine";

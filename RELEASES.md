@@ -3,6 +3,18 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.47 Lessons: describe it, extras, pictures, check the facts and undo
+- Build a lesson has two tabs: From the criteria, and Describe it. Describe the lesson in your own words (up to 1,200 characters), pick a unit or leave it on Best matching unit, and Crafticulum AI chooses the criteria that fit and builds the whole lesson. The box on Today opens this tab with your words in it.
+- Extra resources are back on each unit's Planning page, under the weeks. Build an extra resource (practical task, assessment practice, revision, homework, worksheet, case study, stretch and challenge, catch-up or other) or Upload your own file (PDF, Word, PowerPoint, Excel, picture, sound or video, up to 25 MB). They sit beside the lessons and never take a lesson's place. The unit's student page now has an Extra resources section showing them; press Share with students, Unit page again to update a page you've already shared.
+- Pictures and diagrams: a lesson's Teaching section now shows each part's diagram and picture, with Different picture, Remove picture, Remove diagram and Add a picture (you say what it should show). Pictures come from Wikimedia Commons with the credit under them. Only the search words are sent.
+- Improve has Check the facts. Crafticulum AI reads the teaching content (or the starter, tasks and quiz if there's none) as a subject expert and lists anything likely wrong or worth checking, with a suggested fix. Hide clears the list.
+- Improve has Regenerate the lesson: the same unit, criteria and brief, written fresh. Tick the parts to keep; the parts you've edited by hand are ticked for you. The lesson as it was goes into Earlier versions, so Undo brings it back.
+- The lesson editor has Undo and Redo at the top, for typing, added rows and removed rows. Ctrl+Z and Ctrl+Y work when you're not in a text box.
+- The library has Across the institution: finished lessons from other departments, with Look and Save a copy to my department. The copy arrives as a draft with new links of its own.
+- Admin (super admins) has Voice the film: choose a voice and give the front page's film a Crafticulum AI voice, play it back and download the track. Needs the voice key under Site keys.
+- Fixed: Build no longer fades the whole page each time you pick a criterion.
+New files: app/js/extras.js, app/js/lessonx.js, app/js/film.js.
+
 ## 2.46 The room is back: seating plans, board widgets and the class quiz
 - Seating plans are back, as their own page in the new look (Learners, open a group, Seating plan; or Tools, Seating plan). One plan for each group and room. Drag a learner to a seat with the mouse, or press and hold on a phone; tapping two seats swaps them. Rules for each group: keep two learners apart, sit at the front, needs a computer. Arrange for me follows the rules, and Reseat without them leaves out anyone marked absent on today's register. Several rooms, each with its own layout (rows, pairs, a horseshoe, groups, a computer room, or paint your own), and Copy this room. Show on the board fills the screen with first names; Print gives a paper copy.
 - The teaching board has a Widgets button. Switch on what you want beside the slides: timer (1, 5 and 10 minutes, +1 minute, Start, Reset), Pick a name, noise meter, tally (up to four counters you can name), clock, a QR code for the lesson's student page, and the seating plan. Your choice and the tally are remembered for you, on any device.

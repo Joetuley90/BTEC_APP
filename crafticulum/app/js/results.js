@@ -1,8 +1,8 @@
 /* Results, HubSpot style: how a group is doing against the criteria, its grades, and its attendance week by week. */
-import {S, $, esc, icon, classes, stats, book, BASE, gradeFrom, GRADE_COL, monday, addDays, nice, today} from "./core.js?v=246";
-import {unitOf} from "./subjects.js?v=246";
-import {unitsOf} from "./markbook.js?v=246";
-import * as R2 from "./results2.js?v=246";
+import {S, $, esc, icon, classes, stats, book, BASE, gradeFrom, GRADE_COL, monday, addDays, nice, today} from "./core.js?v=247";
+import {unitOf} from "./subjects.js?v=247";
+import {unitsOf} from "./markbook.js?v=247";
+import * as R2 from "./results2.js?v=247";
 
 const R2HEAD = `<div class="cover blue"><div class="pgicon" style="background:#2F6FDB">${icon("results", 28, "#fff")}</div></div><div class="ph"><div><h1>Results</h1><div class="props"><span class="prop"><i style="background:#2F6FDB"></i>Quiz results and your department</span></div></div></div>`;
 export function render(r){ const v = r.q.get("v"); if(v === "quiz") return R2HEAD + R2.tabs("quiz", r.id) + R2.quiz(r); if(v === "dept") return R2HEAD + R2.tabs("dept", r.id) + R2.dept(); R2.reset(); return renderGroups(r); }

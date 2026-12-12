@@ -1,7 +1,8 @@
 /* The library, Twinkl style: a big search, a tile for each kind of resource, and cards with a preview of each one. */
-import {S, $, esc, icon, lessons, resources, nice, isLead, store, toast, loadAll} from "./core.js?v=246";
-import {TK_TOOLS} from "./tools-data.js?v=246";
-import {go} from "./main.js?v=246";
+import {S, $, esc, icon, lessons, resources, nice, isLead, store, toast, loadAll, saveLesson} from "./core.js?v=247";
+import {sheet, closeSheet} from "./ui.js?v=247";
+import {TK_TOOLS} from "./tools-data.js?v=247";
+import {go} from "./main.js?v=247";
 
 const TYPES = [["lesson", "Lessons", "#DCF2EF", "#2FA39A"], ["worksheet", "Worksheets", "#DCE7FB", "#2F6FDB"], ["quiz", "Quizzes", "#EEE3FA", "#7E3FBF"], ["flash", "Flashcards", "#FCE6DC", "#D4461E"], ["revision", "Revision", "#FBE9D6", "#C25E00"], ["other", "Everything else", "#FFF3C8", "#B8860B"]];
 const typeOf = x => x.kind === "lesson" ? "lesson" : ["worksheet", "quiz", "flash", "revision"].includes(x.tool) ? x.tool : "other";
@@ -10,12 +11,39 @@ function items(){ const toolName = id => (TK_TOOLS.find(t => t.id === id) || {})
     ...resources().map(r => ({kind: "res", tool: r.tool, id: r.id, title: r.title, sub: toolName(r.tool), who: r.shared ? "The department" : "Just me", course: "", level: "", unit: "", mine: !r.shared, at: r.updatedAt, href: "#tools/" + encodeURIComponent(r.id), label: toolName(r.tool)}))].map(x => ({...x, type: typeOf(x)})); }
 function thumb(c, kind){ return `<div class="thumb" style="background:${c}"><div class="sheet"><i style="background:${kind === "lesson" ? "#2FA39A" : "#1F2330"}"></i>${[90, 75, 85, 60].map(w => `<em style="width:${w}%"></em>`).join("")}<span></span><span></span></div></div>`; }
 
+/* ---------- across the institution: what other departments have built, to look at and copy ---------- */
+let inst = null, instQ = "";
+function instView(r){ if(!inst){ store("library").then(j => { inst = {list: (j.lessons || []).filter(x => !x.mine && !x.draft), shut: !!j.shut}; }).catch(() => { inst = {list: [], bad: true}; }).finally(() => { if(location.hash.includes("t=inst")) go("library", "", {t: "inst"}); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  const q = instQ.toLowerCase(), list = inst.list.filter(x => !q || [x.title, x.unit, x.course, x.deptName].join(" ").toLowerCase().includes(q)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  return `<div class="ph" style="margin-top:6px"><div><h1>Across the institution</h1><div class="props"><span class="prop"><i style="background:#2F6FDB"></i>${inst.list.length} lesson${inst.list.length === 1 ? "" : "s"} from other departments</span><span class="prop">Copies are yours to change</span></div></div><a class="btn" href="#library">Back to the library</a></div>
+  ${inst.bad ? `<div class="card"><div class="empty"><b>Couldn't load it</b>Check your connection and try again.</div></div>` : inst.shut ? `<div class="card"><div class="empty"><b>Sharing between departments is switched off</b>Your institution's manager can switch it on in Institution settings.</div></div>`
+  : `<form class="hsearch" id="instFind" style="margin:0 0 14px;max-width:520px"><label class="vh" for="instQ">Search other departments' lessons</label><input id="instQ" value="${esc(instQ)}" placeholder="Search by title, unit or department" autocomplete="off"><button class="btn pri">Search</button></form>
+  ${list.length ? `<div class="rgrid">${list.slice(0, 120).map(x => `<article class="rcard">${thumb("#DCE7FB", "lesson")}<div class="rc-b"><div class="rc-tags"><span>${esc(x.deptName || "Another department")}</span></div><b>${esc(x.title)}</b><small>${esc([x.level, String(x.unit || "").replace(/^Unit (\d+):.*/, "Unit $1")].filter(Boolean).join(" · "))}</small><small class="muted">${esc(x.by || "")}${x.uses ? " · copied " + x.uses + " time" + (x.uses === 1 ? "" : "s") : ""}</small>
+    <div class="rc-go"><button class="btn sm" data-il="look" data-d="${esc(x.dept)}" data-p="${esc(x.path)}">Look</button><button class="btn pri sm" data-il="keep" data-d="${esc(x.dept)}" data-p="${esc(x.path)}">Save a copy to my department</button></div></div></article>`).join("")}</div>`
+  : `<div class="card"><div class="empty"><b>${inst.list.length ? "Nothing matches" : "Nothing shared yet"}</b>${inst.list.length ? "Try another word." : "When other departments finish lessons, they show here for you to copy."}</div></div>`}`}`; }
+async function instGet(d, p){ const j = await store("libget", {dept: d, path: p}); if(!j || !j.lesson) throw new Error("gone"); const L = typeof j.lesson === "string" ? JSON.parse(j.lesson) : (j.lesson.lesson ? JSON.parse(j.lesson.lesson) : j.lesson); return {L, deptName: j.deptName || ""}; }
+async function instKeep(d, p, b){ if(b) b.disabled = true; try{ const {L, deptName} = await instGet(d, p); L.id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); ["shareId", "quizShareId", "quizOpen", "quizShowAnswers", "fileKey", "liveKey", "coverId", "resKey", "resources", "hist", "lastResults", "quizOnline", "resultsBy", "teachCheck"].forEach(k => delete L[k]);
+    L.meta = L.meta || {}; delete L.meta.seq; delete L.meta.extra; L.meta.status = "draft"; L.meta.from = deptName; L.meta.author = {name: (S.me && S.me.name) || "", email: (S.me && S.me.email) || ""};
+    await saveLesson(L); closeSheet(); toast("Saved to your department as a draft."); go("lesson", L.id); }
+  catch(e){ if(b) b.disabled = false; toast(e.status === 403 ? "You need permission to edit lessons to save a copy." : "Couldn't copy that lesson. It may have been removed.", true); } }
+async function instLook(d, p){ const el = sheet({title: "Loading…", wide: true, body: `<div class="empty"><span class="spin"></span></div>`});
+  try{ const {L, deptName} = await instGet(d, p), o = L.objectives || {}; el.querySelector(".tsheet-h b").textContent = L.title;
+    el.set(`<p class="small muted" style="margin:0 0 10px">${esc([deptName, (L.meta || {}).unit, (L.meta || {}).length].filter(Boolean).join(" · "))}</p>
+      ${o.all ? `<h3 class="eh">Objectives</h3><ul>${[o.all, o.most, o.some].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${L.starter ? `<h3 class="eh">Starter</h3><p><b>${esc(L.starter.title || "")}</b> ${esc(L.starter.prompt || "")}</p>` : ""}
+      ${(L.plan || []).length ? `<h3 class="eh">Plan</h3><ol>${L.plan.map(x => `<li><b>${esc(x.time || "")}</b> ${esc(x.activity || "")}</li>`).join("")}</ol>` : ""}
+      ${(L.tasks || []).length ? `<h3 class="eh">Tasks</h3><ol>${L.tasks.map(t => `<li><b>${esc(t.title || "")}</b>${t.goal ? ": " + esc(t.goal) : ""}</li>`).join("")}</ol>` : ""}
+      <p class="small muted">${(L.quiz || []).length} quiz question${(L.quiz || []).length === 1 ? "" : "s"}.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn pri" data-keep>Save a copy to my department</button></div>`);
+    el.addEventListener("click", e => { const b = e.target.closest("[data-keep]"); if(b) instKeep(d, p, b); }); }
+  catch{ el.set(`<div class="empty"><b>That lesson isn't there any more</b>It may have been removed or set back to a draft.</div>`); } }
+
 let bin = null;
 function binView(r){ if(!bin){ store("bin").then(j => { bin = j.bin || []; }).catch(() => { bin = []; }).finally(() => { if(location.hash.includes("t=bin")) go("library", "", {t: "bin"}); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
   const left = at => Math.max(0, 30 - Math.floor((Date.now() / 1000 - at) / 86400));
   return `<div class="ph" style="margin-top:6px"><div><h1>Bin</h1><div class="props"><span class="prop"><i style="background:#C8102E"></i>${bin.length} deleted lesson${bin.length === 1 ? "" : "s"}</span><span class="prop">Kept for 30 days</span></div></div><a class="btn" href="#library">Back to the library</a></div>
   ${bin.length ? `<div class="card">${bin.map(x => `<div class="kvrow" style="padding:12px 16px"><span><b>${esc(x.title)}</b><br><span class="small muted">${esc(x.unit)}${x.by ? " · deleted by " + esc(x.by) : ""} · ${left(x.at)} day${left(x.at) === 1 ? "" : "s"} left</span></span><button class="btn sm" data-restore="${esc(x.id)}">Restore</button></div>`).join("")}</div>` : `<div class="card"><div class="empty"><b>Nothing in the bin</b>Deleted department lessons wait here for 30 days.</div></div>`}`; }
-export function render(r){ if(r.q.get("t") === "bin" && isLead()) return binView(r); const all = items(), q = (r.q.get("q") || "").toLowerCase(), t = r.q.get("t") || "", count = k => all.filter(x => x.type === k).length;
+export function render(r){ if(r.q.get("t") === "bin" && isLead()) return binView(r); if(r.q.get("t") === "inst") return instView(r); const all = items(), q = (r.q.get("q") || "").toLowerCase(), t = r.q.get("t") || "", count = k => all.filter(x => x.type === k).length;
   const F = {c: r.q.get("c") || "", l: r.q.get("l") || "", u: r.q.get("u") || "", w: r.q.get("w") || "", s: r.q.get("s") || "", o: r.q.get("o") || ""};
   const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, undefined, {numeric: true}));
   const base = all.filter(x => !t || x.type === t), courses = uniq(base.map(x => x.course)), levels = uniq(base.filter(x => !F.c || x.course === F.c).map(x => x.level)), units = uniq(base.filter(x => (!F.c || x.course === F.c) && (!F.l || x.level === F.l)).map(x => x.unit));
@@ -29,7 +57,7 @@ export function render(r){ if(r.q.get("t") === "bin" && isLead()) return binView
     ${nOn ? `<button class="btn sm" data-lfclear>Clear ${nOn} filter${nOn === 1 ? "" : "s"}</button>` : ""}</div>`;
   const hero = `<div class="hero"><span class="b1"></span><span class="b2"></span><div class="hero-in"><h1>Find it, use it, teach it</h1><p>${all.length} lesson${all.length === 1 ? "" : "s"} and resources from you and your department</p>
     <form class="hsearch" id="libFind"><label class="vh" for="libQ">Search the library</label><input id="libQ" value="${esc(r.q.get("q") || "")}" placeholder="Search, for example brackets or networks" autocomplete="off"><button class="btn pri">Search</button></form>
-    <div class="hchips">${TYPES.filter(x => count(x[0])).map(x => `<a href="#library?t=${x[0]}" class="hchip">${x[1]}</a>`).join("")}<a href="#build" class="hchip">+ Build a lesson</a>${isLead() ? `<a href="#library?t=bin" class="hchip">Bin</a>` : ""}</div></div></div>`;
+    <div class="hchips">${TYPES.filter(x => count(x[0])).map(x => `<a href="#library?t=${x[0]}" class="hchip">${x[1]}</a>`).join("")}<a href="#library?t=inst" class="hchip">Across the institution</a><a href="#build" class="hchip">+ Build a lesson</a>${isLead() ? `<a href="#library?t=bin" class="hchip">Bin</a>` : ""}</div></div></div>`;
   const tiles = `<div class="tiles">${TYPES.map(([k, n, bg, dot]) => `<a class="tile ${t === k ? "on" : ""}" href="#library${t === k ? "" : "?t=" + k}" style="background:${bg}"><b>${n}</b><small>${count(k)}</small><span style="background:${dot}"></span></a>`).join("")}</div>`;
   const cards = list.length ? `<div class="rgrid">${list.slice(0, 120).map(x => { const ty = TYPES.find(y => y[0] === x.type);
     return `<article class="rcard">${thumb(ty[2], x.kind)}<div class="rc-b"><div class="rc-tags"><span>${esc(x.label)}</span>${x.status === "draft" ? '<span class="orange">Draft</span>' : '<span class="green">Editable</span>'}</div><b>${esc(x.title)}</b><small>${esc(x.sub)}</small><small class="muted">${esc(x.who)}${x.at ? " · " + esc(nice(new Date(x.at).toISOString().slice(0, 10), {day: "numeric", month: "short"})) : ""}</small>
@@ -40,7 +68,8 @@ export function render(r){ if(r.q.get("t") === "bin" && isLead()) return binView
 export function after(r){
   const qs = () => { const o = {}; ["t", "q", "c", "l", "u", "w", "s", "o"].forEach(k => { const v = r.q.get(k); if(v) o[k] = v; }); return o; };
   $("#main").onchange = e => { const x = e.target; if(!x.dataset.lf) return; const o = qs(); if(x.value) o[x.dataset.lf] = x.value; else delete o[x.dataset.lf]; if(x.dataset.lf === "c"){ delete o.l; delete o.u; } if(x.dataset.lf === "l") delete o.u; go("library", "", o); };
-  $("#main").onclick = async e => { if(e.target.closest("[data-lfclear]")){ const o = qs(); ["c", "l", "u", "w", "s"].forEach(k => delete o[k]); return go("library", "", o); } const b = e.target.closest("[data-restore]"); if(!b) return; b.disabled = true; try{ await store("restore", {id: b.dataset.restore}); toast("Restored. It's back in the library."); bin = null; await loadAll().catch(() => {}); }catch(x){ toast(x.code === "exists" ? "A lesson with that ID already exists, so it can't come back." : "Couldn't restore it.", true); b.disabled = false; return; } go("library", "", {t: "bin"}); };
-  $("#main").onsubmit = e => { if(e.target.id !== "libFind") return; e.preventDefault(); const q = $("#libQ").value.trim(); const o = qs(); if(q) o.q = q; else delete o.q; go("library", "", o); }; }
+  $("#main").onclick = async e => { const il = e.target.closest("[data-il]"); if(il) return il.dataset.il === "look" ? instLook(il.dataset.d, il.dataset.p) : instKeep(il.dataset.d, il.dataset.p, il);
+    if(e.target.closest("[data-lfclear]")){ const o = qs(); ["c", "l", "u", "w", "s"].forEach(k => delete o[k]); return go("library", "", o); } const b = e.target.closest("[data-restore]"); if(!b) return; b.disabled = true; try{ await store("restore", {id: b.dataset.restore}); toast("Restored. It's back in the library."); bin = null; await loadAll().catch(() => {}); }catch(x){ toast(x.code === "exists" ? "A lesson with that ID already exists, so it can't come back." : "Couldn't restore it.", true); b.disabled = false; return; } go("library", "", {t: "bin"}); };
+  $("#main").onsubmit = e => { if(e.target.id === "instFind"){ e.preventDefault(); instQ = $("#instQ").value.trim(); return go("library", "", {t: "inst", _: String(Date.now() % 1000)}); } if(e.target.id !== "libFind") return; e.preventDefault(); const q = $("#libQ").value.trim(); const o = qs(); if(q) o.q = q; else delete o.q; go("library", "", o); }; }
 
-export function leave(){ bin = null; }
+export function leave(){ bin = null; inst = null; }

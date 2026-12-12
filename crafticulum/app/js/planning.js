@@ -2,11 +2,12 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=246";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=246";
-import {buildRow} from "./build.js?v=246";
-import {runQuiet, shareBridge} from "./full.js?v=246";
-import {go} from "./main.js?v=246";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=247";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=247";
+import {buildRow} from "./build.js?v=247";
+import {runQuiet, shareBridge} from "./full.js?v=247";
+import * as extras from "./extras.js?v=247";
+import {go} from "./main.js?v=247";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -123,7 +124,7 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
 
   const weeksHtml = `<div class="sec"><span style="background:#0F7C86"></span><h2>Week by week</h2><p>${nBuilt} of ${s.rows.length} built · ${nTaught} taught</p><button class="btn sm" data-openall style="margin-left:auto">${UI.open.set.size >= nW ? "Close all" : "Open all"}</button></div>
     <div class="swks">${wk}</div>${UI.edit ? `<button class="btn" data-addrow style="margin-top:10px">${icon("plus", 14)} Add a lesson</button>` : ""}`;
-  return head + picker + hero + controls + weeksHtml + planner;
+  return head + picker + hero + controls + weeksHtml + extras.card(s) + planner;
 }
 
 /* ---------- doing things ---------- */
@@ -217,13 +218,14 @@ function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(u
       ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
       <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
     ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
-    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=246").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=247").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
   sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
     if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
   sh.body.onchange = e => { const x = e.target; if(x.dataset.sht) br.send({ccSh: "toggle", id: x.dataset.sht, on: x.checked}); }; }
 
-export function after(){ const main = $("#main"), o = cur(); remember(o);
+let exWired = null;
+export function after(){ const main = $("#main"), o = cur(); remember(o); if(exWired !== main || !main.dataset.ex){ exWired = main; main.dataset.ex = "1"; extras.wire(main, () => { const c = cur(); return {...c, s: seqFor(c.L, c.u)}; }, ensure, redraw); }
   main.onchange = async e => { const x = e.target, o = cur();
     if(x.dataset.pl === "l"){ return go("planning", "", {c: o.c, l: x.value, u: "0", g: o.g}); }
     if(x.dataset.pl === "u"){ return go("planning", "", {c: o.c, l: o.L.l, u: x.value, g: o.g}); }
@@ -241,7 +243,7 @@ export function after(){ const main = $("#main"), o = cur(); remember(o);
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
       if(k === "terms") return go("settings");
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=246"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=247"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }

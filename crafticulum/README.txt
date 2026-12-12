@@ -3508,3 +3508,15 @@ NO CHANGES TO config.php
 - The privacy page says institution throughout.
 - The seating view inside Tools has gone; its plans, rooms and rules open in the new page as they were.
 New files: app/js/seating.js, app/js/board.js (rewritten), app/js/retro.js, app/js/ui.js.
+
+2.47 - LESSONS: DESCRIBE IT, EXTRAS, PICTURES, CHECK THE FACTS AND UNDO
+- Build a lesson has two tabs: From the criteria, and Describe it. Describe the lesson in your own words (up to 1,200 characters), pick a unit or leave it on Best matching unit, and Crafticulum AI chooses the criteria that fit and builds the whole lesson. The box on Today opens this tab with your words in it.
+- Extra resources are back on each unit's Planning page, under the weeks. Build an extra resource (practical task, assessment practice, revision, homework, worksheet, case study, stretch and challenge, catch-up or other) or Upload your own file (PDF, Word, PowerPoint, Excel, picture, sound or video, up to 25 MB). They sit beside the lessons and never take a lesson's place. The unit's student page now has an Extra resources section showing them; press Share with students, Unit page again to update a page you've already shared.
+- Pictures and diagrams: a lesson's Teaching section now shows each part's diagram and picture, with Different picture, Remove picture, Remove diagram and Add a picture (you say what it should show). Pictures come from Wikimedia Commons with the credit under them. Only the search words are sent.
+- Improve has Check the facts. Crafticulum AI reads the teaching content (or the starter, tasks and quiz if there's none) as a subject expert and lists anything likely wrong or worth checking, with a suggested fix. Hide clears the list.
+- Improve has Regenerate the lesson: the same unit, criteria and brief, written fresh. Tick the parts to keep; the parts you've edited by hand are ticked for you. The lesson as it was goes into Earlier versions, so Undo brings it back.
+- The lesson editor has Undo and Redo at the top, for typing, added rows and removed rows. Ctrl+Z and Ctrl+Y work when you're not in a text box.
+- The library has Across the institution: finished lessons from other departments, with Look and Save a copy to my department. The copy arrives as a draft with new links of its own.
+- Admin (super admins) has Voice the film: choose a voice and give the front page's film a Crafticulum AI voice, play it back and download the track. Needs the voice key under Site keys.
+- Fixed: Build no longer fades the whole page each time you pick a criterion.
+New files: app/js/extras.js, app/js/lessonx.js, app/js/film.js.
