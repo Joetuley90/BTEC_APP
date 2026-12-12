@@ -1,6 +1,6 @@
 /* The engine behind Download and Share: a hidden copy of the sign-in page's lesson tools (app.html?tool=engine) that makes the
    PowerPoint, the Word files and the share links with the same code as always. It's never shown; what it's doing shows in a card here. */
-import {$, esc, icon, loadAll} from "./core.js?v=245";
+import {$, esc, icon, loadAll} from "./core.js?v=246";
 
 let E = null, card = null, hideT = 0;
 const O = location.origin;
@@ -17,6 +17,7 @@ export async function prepare(id){ const e = engine(id); const t = new Promise((
 export async function run(id, act, opts){ await prepare(id); const rid = Math.random().toString(36).slice(2);
   return new Promise(res => { E.pending[rid] = res; E.frame.contentWindow.postMessage({ccRun: true, rid, act, opts}, O); setTimeout(() => { if(E && E.pending[rid]){ delete E.pending[rid]; res({ok: false, msg: "That took too long. Try again."}); } }, 240000); }); }
 export const info = () => (E && E.info) || null;
+export const forId = () => (E && E.id) || "";
 
 /* the progress card, bottom right */
 function say(t){ const s = $("#jobSay"); if(s) s.textContent = t; }

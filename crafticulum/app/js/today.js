@@ -1,8 +1,9 @@
 /* Today: what's on, which registers need taking, and anything that needs you. */
-import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $} from "./core.js?v=245";
-import * as MT from "./meetings.js?v=245";
-import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=245";
-import {go} from "./main.js?v=245";
+import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $, monday} from "./core.js?v=246";
+import {slotsOf} from "./week.js?v=246";
+import * as MT from "./meetings.js?v=246";
+import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=246";
+import {go} from "./main.js?v=246";
 export const autoRefresh = true;
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -93,6 +94,7 @@ function more(T, t){ const bits = myBits(), todo = bits.todo || [];
   /* assessment dates from markbooks */
   let dates = []; try{ mkBooks().filter(glMine).forEach(b => mkDates(b).forEach(d => { const n = mkDays(d.date); if(n >= 0 && n <= 42) dates.push({b, d, n}); })); }catch{} dates.sort((a, b) => a.n - b.n);
   const recent = lessons().slice(0, 5);
+  let teach = ""; try{ const mine2 = slotsOf(monday(t)).filter(x => x.d === t && x.L); if(mine2.length) teach = `<div class="card"><div class="card-h"><h2>Teaching today</h2></div>${mine2.map(x => `<div class="need tdteach"><span class="dot" style="background:${colourOf(x.g)}"></span><div><b>${esc(x.L.title)}</b><span>${esc(x.s.start)} · ${esc(x.g)}</span></div><span class="tdt-b"><a class="btn sm pri" href="#board/${encodeURIComponent(x.L.id)}">${icon("play", 13)} Teach</a><a class="btn sm" href="#board/${encodeURIComponent(x.L.id)}?live=1" title="Go live: their pages follow the slide and task you're showing">Send to their screens</a></span></div>`).join("")}</div>`; }catch{}
   /* getting started: ticks itself off */
   const steps = [["Add your groups and learners", "#learners", classes().length > 0], ["Say what you teach", "#settings", !!S.ep], ["Build your first lesson", "#build", lessons().length > 0], ["Take a register", "#registers", classes().some(c => Object.keys((book(c.id).sessions) || {}).length)], ["Plan a unit", "#planning", false]];
   const left = steps.filter(x => !x[2]).length, showQs = !bits.qsHide && left > 1;
@@ -107,7 +109,7 @@ function more(T, t){ const bits = myBits(), todo = bits.todo || [];
     <form id="todoAdd" class="chk-add"><input class="in" id="todoT" placeholder="Add a job, for example: chase Unit 4 hand-ins" autocomplete="off"><button class="btn sm">Add</button></form>${todo.some(x => x.done) ? `<button class="btn sm ghost" data-todoclear style="margin-top:6px">Clear done</button>` : ""}</div></div>`;
   const recentHtml = recent.length ? `<div class="card"><div class="card-h"><h2>Carry on where you left off</h2><a class="btn sm" href="#library">Library</a></div>${recent.map(l => `<a class="need" style="text-decoration:none;color:inherit" href="#lesson/${encodeURIComponent(l.id)}"><span class="dot" style="background:${l.status === "draft" ? "var(--orange)" : "var(--green)"}"></span><div><b>${esc(l.title)}</b><span>${esc([l.level, String(l.unit).replace(/^Unit (\d+):.*/, "Unit $1")].filter(Boolean).join(" · "))}${l.status === "draft" ? " · Draft" : ""}</span></div>${icon("next", 16)}</a>`).join("")}</div>` : "";
   const bring = `<div class="card bring"><div><b>Already got lessons? Bring them in.</b><span>Word, PowerPoint or PDF. Crafticulum AI checks them against the criteria, fills the gaps and adds them to your library.</span></div><button class="btn dark" data-bring>Bring lessons in</button></div>`;
-  return {top, left: compose + recentHtml + bring, side: lateHtml + meetHtml + todoHtml}; }
+  return {top, left: teach + compose + recentHtml + bring, side: lateHtml + meetHtml + todoHtml}; }
 export function after(){ const main = $("#main");
   const save = async m => { try{ await saveBits(m); }catch{ toast("Couldn't save that.", true); } go("today"); };
   main.onsubmit = e => { if(e.target.id === "todoAdd"){ e.preventDefault(); const v = $("#todoT").value.trim(); if(!v) return; const m = myBits(); (m.todo = m.todo || []).push({t: v.slice(0, 160), done: false, at: Date.now()}); return save(m); }
@@ -126,5 +128,5 @@ export function after(){ const main = $("#main");
 /* bringing lessons in: the importer from before, in a window over the page */
 function bringIn(){ if($("#bringWin")) return; document.body.insertAdjacentHTML("beforeend", `<div class="bwin" id="bringWin" role="dialog" aria-modal="true" aria-label="Bring your lessons in"><div class="bwin-in"><div class="bwin-h"><b>Bring your lessons in</b><button class="btn sm ghost" id="bringX" aria-label="Close">×</button></div><iframe src="../app.html?tool=view&v=home&do=import" title="Bring your lessons in"></iframe></div></div>`);
   const shut = () => { const w = $("#bringWin"); if(w) w.remove(); window.removeEventListener("message", on); };
-  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=245").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
+  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=246").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
   window.addEventListener("message", on); $("#bringX").onclick = shut; }

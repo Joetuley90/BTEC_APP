@@ -3,6 +3,19 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.46 The room is back: seating plans, board widgets and the class quiz
+- Seating plans are back, as their own page in the new look (Learners, open a group, Seating plan; or Tools, Seating plan). One plan for each group and room. Drag a learner to a seat with the mouse, or press and hold on a phone; tapping two seats swaps them. Rules for each group: keep two learners apart, sit at the front, needs a computer. Arrange for me follows the rules, and Reseat without them leaves out anyone marked absent on today's register. Several rooms, each with its own layout (rows, pairs, a horseshoe, groups, a computer room, or paint your own), and Copy this room. Show on the board fills the screen with first names; Print gives a paper copy.
+- The teaching board has a Widgets button. Switch on what you want beside the slides: timer (1, 5 and 10 minutes, +1 minute, Start, Reset), Pick a name, noise meter, tally (up to four counters you can name), clock, a QR code for the lesson's student page, and the seating plan. Your choice and the tally are remembered for you, on any device.
+- A plain board (Tools, Plain board): a title and your own tasks, big on the screen, with the same widgets and no lesson needed. New board starts another; up to 12 are kept for you.
+- Three new slides on every lesson's board, each one switchable in Edit under Slides on the board. Put this lesson on their screens: makes the student page, shows its QR code and offers Go live. Anonymous phone quiz: the exit quiz on students' own phones through the quiz room, initials only, answers deleted when you end it. How did we do?: the class's score on each question, the one to go over, and Save to Results.
+- On a quiz slide, press an answer once for each hand that goes up. The counts feed How did we do?. Only the class's score for each question is ever saved, never who answered what.
+- This week has a Weekly retrieval quiz card: 5, 10 or 15 questions from your earlier lessons, from every unit or one, picked more often where the class scored lowest. Show it on the board, share it with students on a link that stays the same every week, or copy it as text with the answers at the end.
+- Today lists the lessons you're teaching today, with Teach and Send to their screens (opens the board and goes live in one press).
+- A lesson's Share menu has four more: Copy for Classroomscreen, Copy board text, Copy student plan and Copy teacher plan.
+- The privacy page says institution throughout.
+- The seating view inside Tools has gone; its plans, rooms and rules open in the new page as they were.
+New files: app/js/seating.js, app/js/board.js (rewritten), app/js/retro.js, app/js/ui.js.
+
 ## 2.45 Students' pages in the new look, with help for every learner
 - Student links (lesson, unit, class page), cover links, the end of unit assessment, the exit quiz and hand-in now use the new look: white, coral, the app's fonts and soft covers. They start white whatever the device is set to.
 - A Reading and access button on every one of those pages: read aloud (the whole page, or switch on Tap a line to hear it, with a speed setting), light, dark or high contrast, four text sizes, Easy read and Clear letters fonts, wider spacing, seven colour overlays, a reading ruler, calmer movement and bigger buttons. Remembered on the student's device; nothing is sent anywhere.

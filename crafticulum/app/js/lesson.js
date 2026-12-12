@@ -1,18 +1,22 @@
 /* A lesson as a page, Notion style: properties, the aim in a callout, the slides, the plan you can open and close, a checklist and resources. */
-import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead, store, classes} from "./core.js?v=245";
-import {subjects, assignmentsFor} from "./subjects.js?v=245";
-import {go} from "./main.js?v=245";
-import * as eng from "./engine.js?v=245";
-import * as imp from "./improve.js?v=245";
+import {S, $, $$, esc, icon, lessonById, saveLesson, myBits, saveBits, toast, isLead, store, classes} from "./core.js?v=246";
+import {subjects, assignmentsFor} from "./subjects.js?v=246";
+import {go} from "./main.js?v=246";
+import * as eng from "./engine.js?v=246";
+import * as imp from "./improve.js?v=246";
 
 /* the slides for the board, worked out from the lesson */
-export function slidesOf(L){ const out = [], o = L.objectives || {};
+export const SHOW = [["students", "Put this lesson on their screens", "A QR code for the lesson's student page, with Go live"], ["phone", "Anonymous phone quiz", "The exit quiz on their own phones. Initials only, deleted when it ends"], ["results", "How did we do?", "The class's score on each question, from hands up or phones"]];
+export function slidesOf(L){ const out = [], o = L.objectives || {}, show = L.show || {};
   out.push({k: "title", bg: "#1F2330", h: L.title, sub: [L.meta && L.meta.unit, L.meta && L.meta.length].filter(Boolean).join(" · ")});
+  if(show.students !== false) out.push({k: "students", bg: "#2F6FDB", tag: "Students", h: "On their screens"});
   if(o.all) out.push({k: "obj", bg: "#2F6FDB", h: "Today you will", list: [o.all, o.most, o.some].filter(Boolean)});
   if(L.starter) out.push({k: "starter", bg: "#D4461E", tag: "Starter · 5 minutes", h: L.starter.title || "Starter", body: L.starter.prompt, list: L.starter.instructions || [], timer: 300});
   if((L.steps || []).length) out.push({k: "steps", bg: "#0F7C86", h: "What to do", list: L.steps, done: L.doneBy || []});
   (L.tasks || []).forEach((t, i) => out.push({k: "task", bg: "#0B8A4C", tag: `Task ${i + 1}${t.mins ? " · " + t.mins + " minutes" : ""}`, h: t.title, body: t.goal, list: t.steps || [], tip: t.tip, stretch: t.stretch, timer: (t.mins || 0) * 60}));
-  (L.quiz || []).forEach((q, i) => out.push({k: "quiz", bg: "#7E3FBF", tag: `Quick quiz · ${i + 1} of ${L.quiz.length}`, h: q.q, opts: q.options, ans: q.answer, why: q.why}));
+  (L.quiz || []).forEach((q, i) => out.push({k: "quiz", qi: i, bg: "#7E3FBF", tag: `Quick quiz · ${i + 1} of ${L.quiz.length}`, h: q.q, opts: q.options, ans: q.answer, why: q.why}));
+  if((L.quiz || []).length && show.phone !== false) out.push({k: "phone", bg: "#7E3FBF", tag: "Exit quiz · on phones", h: "Answer on your phone"});
+  if((L.quiz || []).length && show.results !== false) out.push({k: "results", bg: "#7E3FBF", tag: "Exit quiz", h: "How did we do?"});
   if(L.plenary) out.push({k: "plenary", bg: "#C25E00", tag: "Plenary", h: L.plenary.title || "Plenary", body: L.plenary.prompt, list: L.plenary.instructions || []});
   return out; }
 
@@ -20,11 +24,20 @@ let draftL = null;
 const PLAN_COL = ["#FFC94D", "#2F6FDB", "#0B8A4C", "#7E3FBF", "#0F7C86", "#D4461E", "#C25E00"];
 /* ---------- Download and Share. The files and links are made by the same code as always (engine.js); everything you see is here ---------- */
 const DL = [["deck", "PowerPoint", "On your institution's template, with the quiz QR", "slides"], ["lp", "Lesson plan form", "Your institution's Word form, filled in from this lesson", "doc"], ["sheets", "Worksheets", "A task sheet for each task, in Word", "doc"], ["support", "Support worksheets", "Simpler steps and sentence starters, in Word", "doc"], ["cover", "Cover lesson pack", "A word-for-word script a cover teacher can follow, in Word", "doc"]];
-const SH = [["lesson", "Student page", "The objectives, tasks and independent study, with the downloads. A link and a QR code."], ["lquiz", "Quiz for students", "The exit quiz as a link. Marked straight away, with every result here."], ["cover", "Cover teacher view", "Your plan, the answers, worksheets and a simple board view. Read-only, and not for students."], ["live", "Go live on the board", "Students' pages follow the slide and task you're showing."]];
+const SH = [["lesson", "Student page", "The objectives, tasks and independent study, with the downloads. A link and a QR code."], ["lquiz", "Quiz for students", "The exit quiz as a link. Marked straight away, with every result here."], ["cover", "Cover teacher view", "Your plan, the answers, worksheets and a simple board view. Read-only, and not for students."], ["live", "Put it on their screens", "Go live on the board. Students' pages follow the slide and task you're showing."]];
+const CP = [["screen", "Copy for Classroomscreen", "Objectives, today's task and done by the end, as plain text"], ["board", "Copy board text", "The starter, the steps and what to finish"], ["student", "Copy student plan", "The times, how to work and every task"], ["plan", "Copy teacher plan", "The plan with times, criteria, stretch and support"]];
 function menus(L){ const has = k => k === "sheets" || k === "support" ? (L.tasks || []).length : k === "lquiz" ? (L.quiz || []).length : true;
   const item = (k, t, d, kind) => `<button class="mi" data-${kind}="${k}"><b>${t}</b><small>${d}</small></button>`;
   return `<details class="ddm"><summary class="btn">${icon("download", 15)} Download</summary><div class="ddm-p">${DL.filter(x => has(x[0])).map(x => item(x[0], x[1], x[2], "dl")).join("")}</div></details>
-    <details class="ddm"><summary class="btn">${icon("share", 15)} Share</summary><div class="ddm-p">${SH.filter(x => has(x[0])).map(x => item(x[0], x[1], x[2], "sh")).join("")}</div></details>`; }
+    <details class="ddm"><summary class="btn">${icon("share", 15)} Share</summary><div class="ddm-p">${SH.filter(x => has(x[0])).map(x => item(x[0], x[1], x[2], "sh")).join("")}<div class="ddm-sep" role="separator"></div>${CP.map(x => item(x[0], x[1], x[2], "cp")).join("")}</div></details>`; }
+/* the lesson as plain text, to paste into Classroomscreen, a chat or a document */
+export function textFor(L, kind){ const o = L.objectives || {}, n = a => (a || []).map((x, i) => `${i + 1}. ${x}`).join("\n"), ticks = a => (a || []).map(x => "☐ " + x).join("\n"), m = L.meta || {};
+  const obj = `LEARNING OBJECTIVES\nAll will: ${o.all || ""}\nMost will: ${o.most || ""}\nSome will: ${o.some || ""}`;
+  if(kind === "screen") return [obj, (L.steps || []).length ? "TODAY'S TASK\n" + n(L.steps) : "", (L.doneBy || []).length ? "DONE BY END OF LESSON\n" + ticks(L.doneBy) : ""].filter(Boolean).join("\n\n");
+  if(kind === "board"){ const s = L.starter; return [L.title, obj, s ? `STARTER: ${s.title || ""}\n${s.prompt || ""}${(s.instructions || []).length ? "\n" + n(s.instructions) : ""}` : "", (L.steps || []).length ? "WHAT TO DO\n" + n(L.steps) : "", (L.doneBy || []).length ? "DONE BY THE END\n" + ticks(L.doneBy) : "", L.plenary ? `PLENARY: ${L.plenary.title || ""}\n${L.plenary.prompt || ""}` : ""].filter(Boolean).join("\n\n"); }
+  if(kind === "student"){ const tasks = (L.tasks || []).map((t, i) => [`TASK ${i + 1}: ${t.title}${t.mins ? ` (${t.mins} min)` : ""}${t.criteria ? ` [${t.criteria}]` : ""}`, t.goal ? "You will produce: " + t.goal : "", n(t.steps), (t.check || []).length ? "Check before you move on:\n" + ticks(t.check) : "", t.tip ? "Tip: " + t.tip : "", t.stretch ? "Stretch: " + t.stretch : ""].filter(Boolean).join("\n")).join("\n\n");
+    return [`TODAY'S PLAN: ${L.title}\n${m.unit || ""}`, (L.plan || []).map(r => `${r.time || ""}  ${String(r.activity || "").split(/[.:]/)[0]}`).join("\n"), (L.steps || []).length ? "WHAT TO DO\n" + n(L.steps) : "", tasks ? "YOUR TASKS\n\n" + tasks : "", L.study ? `INDEPENDENT STUDY: ${L.study.title || ""}\n${n(L.study.steps)}${L.study.bring ? "\nBring next lesson: " + L.study.bring : ""}` : ""].filter(Boolean).join("\n\n"); }
+  return [`${L.title}\n${[m.unit, m.aim, (m.criteria || []).join(", ")].filter(Boolean).join(" | ")}`, (L.plan || []).map(r => `${r.time || ""} (${r.mins || 0} min) ${r.activity || ""}${r.criteria ? " [" + r.criteria + "]" : ""}`).join("\n"), L.stretch ? "Stretch: " + L.stretch : "", L.support ? "Support: " + L.support : "", L.plenary ? `Plenary: ${L.plenary.title || ""} - ${L.plenary.prompt || ""}` : ""].filter(Boolean).join("\n\n"); }
 const DONE_RX = /saved|couldn'?t|didn'?t|blocked|isn'?t available|failed|not accepted/i;
 async function download(id, k){ const t = DL.find(x => x[0] === k), j = eng.job(t[1], k === "deck" ? "Building the PowerPoint…" : k === "cover" ? "Writing the cover lesson pack. This can take up to a minute…" : "Making the Word file…");
   let last = ""; const obs = new MutationObserver(() => { last = ($("#jobSay") || {}).textContent || ""; if(waiting && DONE_RX.test(last)){ obs.disconnect(); j.end(!/couldn'?t|didn'?t|blocked|isn'?t|failed|not accepted/i.test(last)); } });
@@ -69,7 +82,7 @@ async function openShare(id, kind){ closeShare(); SS = {lid: id, kind, busy: tru
   sharePaint(); }
 async function shareClick(e){ const b = e.target.closest("[data-sx]"); if(!b || !SS) return; const s = SS, k = b.dataset.sx, I = eng.info() || {}, url = (I.urls || {})[s.kind] || "", L = (lessonById(s.lid) || {get: () => ({})}).get() || {};
   if(k === "cls"){ const g = ($("#sxCls") || {}).value, id = (String(url).match(/[?&]id=([^&#]+)/) || String(url).match(/\/s\/([^/?#]+)/) || [])[1]; if(!g || !id) return toast("Make the link first.", true);
-    try{ const LT = await import("./lntools.js?v=245"); await LT.addToClass(g, s.kind === "lquiz" ? "test" : "lesson", {id: decodeURIComponent(id), title: L.title || "Lesson", unit: (L.meta || {}).unit || "", tasks: (L.tasks || []).length}); toast("It's on " + g + "'s class page"); }catch(er){ toast(er.message || "Couldn't add it.", true); } return; }
+    try{ const LT = await import("./lntools.js?v=246"); await LT.addToClass(g, s.kind === "lquiz" ? "test" : "lesson", {id: decodeURIComponent(id), title: L.title || "Lesson", unit: (L.meta || {}).unit || "", tasks: (L.tasks || []).length}); toast("It's on " + g + "'s class page"); }catch(er){ toast(er.message || "Couldn't add it.", true); } return; }
   if(k === "make") return publish();
   if(k === "copy" || k === "msg"){ const text = k === "copy" ? url : s.kind === "cover" ? `Cover for "${L.title}". The plan, answers, worksheets and a board view are all here:\n${url}` : s.kind === "lesson" ? `Here's today's lesson, "${L.title}", with the tasks and independent study:\n${url}` : `Here's the quiz for "${L.title}". Type your name, answer every question and hand in:\n${url}`;
     try{ await navigator.clipboard.writeText(text); s.msg = k === "copy" ? "Link copied." : "Message copied."; s.bad = false; }catch{ s.msg = "Select the link and copy it."; s.bad = true; } return sharePaint(); }
@@ -117,7 +130,7 @@ function briefHtml(L){ const m = L.meta || {}, f = unitFor(m); if(!f) return "";
   return `<h2>Assignment brief</h2><div class="card lbrief"><div class="lb-h">${list.length > 1 ? `<select class="in" data-brief="${esc(L.id)}">${list.map((x, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(x.a + ": " + x.t)}</option>`).join("")}</select>` : `<b>${esc(b.a + ": " + b.t)}</b>`}
     <span class="small muted">${esc(b.codes.join(", "))}${b.out ? " · out " + esc(b.out.split("-").reverse().join("/")) : ""}${b.due ? " · due " + esc(b.due.split("-").reverse().join("/")) : ""}</span></div>
     <pre class="lb-text" id="lbText" data-id="${esc(b.id)}">${b.x ? esc(b.x) : "Loading the brief…"}</pre></div>`; }
-async function fillBrief(){ const el = $("#lbText"); if(!el || !/Loading the brief/.test(el.textContent)) return; try{ const {BRIEF_TEXT} = await import("./briefs-text.js?v=245"); el.textContent = BRIEF_TEXT[el.dataset.id] || "The text of this brief isn't stored here. Open it from where your department keeps briefs."; }catch{ el.textContent = "The brief couldn't be loaded."; } }
+async function fillBrief(){ const el = $("#lbText"); if(!el || !/Loading the brief/.test(el.textContent)) return; try{ const {BRIEF_TEXT} = await import("./briefs-text.js?v=246"); el.textContent = BRIEF_TEXT[el.dataset.id] || "The text of this brief isn't stored here. Open it from where your department keeps briefs."; }catch{ el.textContent = "The brief couldn't be loaded."; } }
 async function loadComments(L){ const box = $("#lcom"); if(!box) return; let list = [];
   try{ list = (await store("notes", {lesson: L.id})).notes || []; }catch{ box.innerHTML = `<p class="small muted">Comments couldn't be loaded.</p>`; return; }
   const me = (S.me || {}).email; box.innerHTML = `${list.length ? list.map(n => `<div class="lc"><span class="av" style="background:#FFE6A8;color:#7A4A00">${esc(String(n.by || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><div><b>${esc(n.by)}</b><small>${esc(new Date(n.at * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small><p>${esc(n.text)}</p></div>${n.email === me || isLead() ? `<button class="btn sm ghost" data-cdel="${esc(n.id)}" aria-label="Delete this comment">×</button>` : ""}</div>`).join("") : `<p class="small muted" style="margin:0 0 10px">No comments yet. Notes here are for the author and the team. Learners never see them.</p>`}
@@ -129,7 +142,8 @@ export function after(r){ if(r.q.get("edit")) return editAfter(r); const main = 
   main.addEventListener("click", async e => { const b = e.target.closest("[data-cdel]"); if(!b) return; try{ await store("notedel", {lesson: r.id, id: b.dataset.cdel}); loadComments({id: r.id}); }catch{ toast("Couldn't delete that.", true); } });
   main.addEventListener("change", e => { const x = e.target; if(x.dataset.brief == null) return; briefPick[x.dataset.brief] = +x.value; go("lesson", r.id); });
   setTimeout(() => { if(location.hash.startsWith("#lesson/") && !r.q.get("edit")) eng.prepare(it.id).catch(() => {}); }, 1200);   // the downloads are ready before you ask
-  main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh]"); if(!b) return; b.closest("details")?.removeAttribute("open");
+  main.addEventListener("click", e => { const b = e.target.closest("[data-dl],[data-sh],[data-cp]"); if(!b) return; b.closest("details")?.removeAttribute("open");
+    if(b.dataset.cp){ import("./ui.js?v=246").then(u => u.copy(textFor(it.get(), b.dataset.cp), CP.find(x => x[0] === b.dataset.cp)[1].replace(/^Copy( for)? /, "") + " copied")); return; }
     if(b.dataset.dl) return download(it.id, b.dataset.dl); if(b.dataset.sh === "live") return go("board", it.id, {live: 1}); openShare(it.id, b.dataset.sh); });
   main.onclick = async e => { const ib = e.target.closest("[data-imp],[data-undo],[data-ver]");
     if(ib){ const L = it.get(); const redraw = () => { const c = $("#improve"); if(c) c.outerHTML = imp.card(it.get(), (it.get().tasks || []).length > 0); };
@@ -156,6 +170,7 @@ function editor(r){ const it = lessonById(r.id); if(!it) return `<div class="emp
   <button type="button" class="btn" data-add="task">${icon("plus", 15)} Add a task</button>
   <div class="card card-b"><h2 class="eh">Exit quiz</h2>${(L.quiz || []).map((q, i) => `<div class="qedit">${ta("q_q_" + i, q.q, 1, "Question " + (i + 1))}${ta("q_o_" + i, lines(q.options), 4, "Options, one on each line")}<div style="display:grid;grid-template-columns:160px 1fr auto;gap:10px;align-items:end"><label class="field">Right answer<select class="in" name="q_a_${i}">${(q.options || []).map((x, j) => `<option value="${j}" ${j === q.answer ? "selected" : ""}>${"ABCD"[j] || j + 1}</option>`).join("")}</select></label>${ta("q_w_" + i, q.why, 1, "Why")}<button type="button" class="btn sm ghost" data-rm="quiz" data-i="${i}" style="margin-bottom:10px">Remove</button></div></div>`).join("")}<button type="button" class="btn sm" data-add="quiz">${icon("plus", 14)} Add a question</button></div>
   <div class="card card-b"><h2 class="eh">Plenary, stretch and support</h2>${inp("pl_title", pl.title, "Plenary title")}${ta("pl_prompt", pl.prompt, 2, "Plenary prompt")}${ta("pl_ins", lines(pl.instructions), 2, "Plenary instructions")}${ta("stretch", L.stretch, 2, "Stretch")}${ta("support", L.support, 2, "Support")}</div>
+  <div class="card card-b"><h2 class="eh">Slides on the board</h2><p class="small muted" style="margin:-4px 0 8px">The board makes its slides from the lesson. These three are extra, and you choose which to show.</p>${SHOW.map(([k, n, d]) => `<label class="srow"><div><b>${n}</b><small>${d}</small></div><span class="switch" style="border:0;padding:0"><input type="checkbox" name="show_${k}" ${(L.show || {})[k] !== false ? "checked" : ""}><i></i></span></label>`).join("")}</div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><a class="btn" href="#lesson/${encodeURIComponent(L.id)}">Cancel</a><button class="btn pri">Save the lesson</button></div></form>`; }
 function collect(L, f){ const g = k => (f.get(k) ?? "").toString().trim();
   L.title = g("title") || L.title; L.objectives = {all: g("o_all"), most: g("o_most"), some: g("o_some")};
@@ -164,7 +179,7 @@ function collect(L, f){ const g = k => (f.get(k) ?? "").toString().trim();
   L.steps = unlines(g("steps")); L.doneBy = unlines(g("doneBy"));
   L.tasks = (L.tasks || []).map((t, i) => ({...t, title: g("t_title_" + i), mins: +g("t_mins_" + i) || 0, criteria: g("t_crit_" + i), goal: g("t_goal_" + i), steps: unlines(g("t_steps_" + i)), check: unlines(g("t_check_" + i)), tip: g("t_tip_" + i), stretch: g("t_stretch_" + i)})).filter(t => t.title);
   L.quiz = (L.quiz || []).map((q, i) => ({q: g("q_q_" + i), options: unlines(g("q_o_" + i)).slice(0, 4), answer: +g("q_a_" + i) || 0, why: g("q_w_" + i)})).filter(q => q.q && q.options.length >= 2);
-  L.plenary = {...(L.plenary || {}), title: g("pl_title"), prompt: g("pl_prompt"), instructions: unlines(g("pl_ins"))}; L.stretch = g("stretch"); L.support = g("support"); return L; }
+  L.plenary = {...(L.plenary || {}), title: g("pl_title"), prompt: g("pl_prompt"), instructions: unlines(g("pl_ins"))}; L.stretch = g("stretch"); L.support = g("support"); L.show = Object.fromEntries(SHOW.map(([k]) => [k, f.get("show_" + k) === "on"])); return L; }
 function editAfter(r){ const main = $("#main"), it = lessonById(r.id); if(!it || !draftL) return;
   main.onclick = e => { const b = e.target.closest("button[data-add],button[data-rm]"); if(!b) return; const f = new FormData($("#lEdit")); collect(draftL, f);
     if(b.dataset.add === "plan") (draftL.plan = draftL.plan || []).push({time: "", mins: 10, criteria: "", activity: "New activity"});

@@ -1,7 +1,8 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=245";
-import {subjects} from "./subjects.js?v=245";
-import {go} from "./main.js?v=245";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=246";
+import {subjects} from "./subjects.js?v=246";
+import {go} from "./main.js?v=246";
+import * as retro from "./retro.js?v=246";
 export const autoRefresh = true;
 
 export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = myBits(), out = [];
@@ -20,7 +21,7 @@ export function render(r){ if(location.hash.startsWith("#planning")) return `<di
   const board = !live() ? `<div class="card"><div class="empty"><b>No timetable yet</b>Once your department's timetable is published, your week's lessons show here as cards. Planning still works below.</div></div>`
     : `<div class="pipe">${["need", "draft", "ready", "taught"].map(k => { const list = slots.filter(x => x.st === k);
       return `<section class="pcol" aria-label="${ST[k][0]}"><div class="pcol-h" style="border-top-color:${ST[k][1]}">${ST[k][0]}<span>${list.length}</span></div>${list.map(x => card(x)).join("") || `<p class="small muted" style="margin:4px">None</p>`}</section>`; }).join("")}</div>`;
-  return head + kpis + board + `<p class="small muted" style="margin:16px 0 0">Each unit's sequence of learning is in <a href="#planning">Planning</a>.</p>`;
+  return head + kpis + board + retro.card() + `<p class="small muted" style="margin:16px 0 0">Each unit's sequence of learning is in <a href="#planning">Planning</a>.</p>`;
 }
 function card(x){ const href = x.L ? `#lesson/${encodeURIComponent(x.L.id)}` : `#build?slot=${encodeURIComponent(x.key)}&g=${encodeURIComponent(x.g)}&d=${x.d}`;
   return `<a class="pcard" href="${href}"><b>${esc(x.L ? x.L.title : x.g)}</b><span><i style="background:${colourOf(x.g)}"></i>${esc(x.L ? x.g + " · " : "")}${esc(DAYS[dow(x.d)].slice(0, 3))} ${esc(x.s.start)}</span>${x.st === "need" ? `<em>+ Build with Crafticulum AI</em>` : ""}</a>`; }
@@ -42,7 +43,8 @@ function autoSeq(L, u){ const rows = [], P = u.c.filter(c => !/[MD]\d/.test(c[0]
   rows.push({title: "Review, catch-up and resubmission", focus: "Learners close gaps, act on feedback and finish outstanding evidence for the unit.", criteria: [], kind: "Revision / catch-up", activity: "", check: ""});
   return {key: [L.s, L.l, u.t].join("|"), course: L.s, level: L.l, unit: u.t, perWeek: 1, rows, auto: true}; }
 
-export function after(){ const main = $("#main");
+let wired = null;
+export function after(){ const main = $("#main"); if(wired !== main || !main.dataset.rt){ wired = main; main.dataset.rt = "1"; retro.wire(main); }
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.seq){ const s = seqs()[b.dataset.seq], i = +b.dataset.i, l = built(s.key)[i]; return l ? go("lesson", l.id) : go("build", "", {seq: s.key, i}); }
     if(b.id === "newSeq"){ const us = []; subjects().forEach((L, li) => L.u.forEach((u, ui) => us.push({L, u, id: li + ":" + ui})));

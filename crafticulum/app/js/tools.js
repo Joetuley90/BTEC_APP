@@ -1,14 +1,14 @@
 /* Tools: every Crafticulum AI tool from the classic app (same prompts), the free tools, and seating plans.
    What a tool makes is saved as a resource, the same as the classic app, so it shows in both libraries. */
-import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, seats, saveSeats, book, BASE, today, isLead} from "./core.js?v=245";
-import {TK_TOOLS} from "./tools-data.js?v=245";
-import {subjects} from "./subjects.js?v=245";
-import {recordDocx} from "./docx.js?v=245";
-import {go} from "./main.js?v=245";
-import {loadRm, toolLive} from "./roadmap.js?v=245";
+import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, isLead} from "./core.js?v=246";
+import {TK_TOOLS} from "./tools-data.js?v=246";
+import {subjects} from "./subjects.js?v=246";
+import {recordDocx} from "./docx.js?v=246";
+import {go} from "./main.js?v=246";
+import {loadRm, toolLive} from "./roadmap.js?v=246";
 
 const CATS = [["plan", "Planning", "#DCF2EF", "#2FA39A"], ["res", "Resources", "#DCE7FB", "#2F6FDB"], ["comms", "Reports and emails", "#FCE6DC", "#D4461E"], ["send", "Support and SEND", "#EEE3FA", "#7E3FBF"], ["lead", "Leading a department", "#FBE9D6", "#C25E00"]];
-const FREE = [["Classroom screen", "../classroom-screen.html", "📺", "#FFF3C8"], ["Seating plan", "#tools?seat=1", "🪑", "#DCE7FB"], ["Exam countdown", "../exam-countdown.html", "📅", "#FBE9D6"], ["Quiz maker", "../quiz-maker.html", "✅", "#DDF1E6"], ["Teaching board", "#library?t=lesson", "⏱️", "#FCE6DC"], ["All free tools", "../free-tools.html", "🧰", "#EEE3FA"]];
+const FREE = [["Classroom screen", "../classroom-screen.html", "📺", "#FFF3C8"], ["Seating plan", "#seating", "🪑", "#DCE7FB"], ["Exam countdown", "../exam-countdown.html", "📅", "#FBE9D6"], ["Quiz maker", "../quiz-maker.html", "✅", "#DDF1E6"], ["Plain board", "#board/plain", "⏱️", "#FCE6DC"], ["All free tools", "../free-tools.html", "🧰", "#EEE3FA"]];
 const RULES = `Rules:
 - British English, the way UK teachers write. Plain words. No filler, no praise for the request, no closing remarks.
 - Do not use em dashes.
@@ -33,7 +33,7 @@ export function clean(html){ const d = new DOMParser().parseFromString("<div>" +
   const walk = n => [...n.childNodes].forEach(c => { if(c.nodeType === 3) return; if(c.nodeType !== 1){ c.remove(); return; } if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|SVG|MATH|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/i.test(c.nodeName)){ c.remove(); return; } walk(c);
     if(!TAGS[c.nodeName]){ while(c.firstChild) c.parentNode.insertBefore(c.firstChild, c); c.remove(); return; } [...c.attributes].forEach(a => c.removeAttribute(a.name)); }); walk(root); return root.innerHTML; }
 
-let V = {}, doc = null, busy = false, err = "", seat = {cls: "", room: "", swap: -1};
+let V = {}, doc = null, busy = false, err = "";
 const tool = id => TK_TOOLS.find(t => t.id === id);
 const units = () => { const out = []; subjects().forEach((L, li) => L.u.forEach((u, ui) => out.push({id: li + ":" + ui, L, u}))); return out; };
 function promptOf(t, v){ const safe = {}; Object.keys(v).forEach(k => { if(k[0] !== "_" && k !== "name") safe[k] = typeof v[k] === "string" ? scrub(v[k], v.name) : v[k]; });
@@ -44,7 +44,7 @@ Reply with JSON only, no code fence, in this shape:
 In "body" use only: paragraphs, "- " bullets, "1. " numbered lists, **bold**, and tables written as | a | b | rows with a |---|---| line under the header. No headings inside a body and no HTML.`; }
 
 export function render(r){ if(r.id){ const x = resources().find(z => z.id === r.id); if(x && (!doc || doc.id !== x.id)) doc = {...x, saved: true}; else if(!x && doc && doc.id !== r.id) doc = null; return docView(); }
-  if(r.q.get("seat")) return seatView();
+  if(r.q.get("seat")){ location.replace("#seating"); return ""; }
   if(!S.rm){ loadRm().then(() => { if(location.hash.startsWith("#tools")) go("tools", r.id || "", Object.fromEntries(r.q)); }); }
   const open = r.q.get("tool"); if(open && tool(open) && tool(open).ask){ if(!toolLive(open)) return `<div class="empty"><b>${esc(tool(open).name)} isn't out yet</b>It's on the roadmap. Vote for it to bring it sooner.<p><a class="btn" href="#roadmap">See the roadmap</a></p></div>`; return form(tool(open), r); }
   const tile = t => { const c = CATS.find(x => x[0] === t.cat); return `<a class="atile" href="${t.go ? (t.go === "seq" ? "#week" : "#build") : "#tools?tool=" + t.id}" style="background:${c[2]}"><span style="background:${c[3]}"></span><b>${esc(t.name)}</b><small>${esc(t.desc || "")}</small><em style="color:${c[3]}">${t.go ? (t.go === "seq" ? "Plan a unit" : "Build a lesson") : "Make one"} →</em></a>`; };
@@ -74,21 +74,7 @@ function blocksOf(){ const out = [{h: doc.title, big: true}]; doc.sections.forEa
   [...d.children].forEach(el => { if(el.nodeName === "TABLE"){ const rows = [...el.querySelectorAll("tr")].map(r => [...r.children].map(c => c.textContent.trim())); if(rows.length){ const w = Math.floor(9000 / rows[0].length); out.push({table: {head: rows[0], rows: rows.slice(1), w: rows[0].map(() => w)}}); } }
     else if(el.nodeName === "UL" || el.nodeName === "OL") [...el.children].forEach((li, i) => out.push({p: (el.nodeName === "OL" ? (i + 1) + ". " : "• ") + li.textContent.trim()})); else out.push({p: el.textContent.trim()}); }); }); return out; }
 
-/* ---------- seating plans: the same rooms and plans as the classic app ---------- */
-function seatView(){ const sd = seats(), cs = classes(); if(!seat.cls && cs[0]) seat.cls = cs[0].id; if(!seat.room && sd.rooms[0]) seat.room = sd.rooms[0].id;
-  const c = cs.find(x => x.id === seat.cls), room = sd.rooms.find(x => x.id === seat.room), plan = c && room ? (sd.plans[c.id + "|" + room.id] || []) : [];
-  const away = new Set(); if(c) Object.entries(book(c.id).sessions || {}).filter(([k]) => k.startsWith(today())).forEach(([, v]) => Object.entries(v.marks || {}).forEach(([id, m]) => { if(BASE[m] === "a" || BASE[m] === "x") away.add(id); }));
-  const nm = id => { const l = c && c.learners.find(x => x.id === id); return l ? l.name.split(" ")[0] + (l.name.split(" ")[1] ? " " + l.name.split(" ")[1][0] + "." : "") : ""; };
-  const grid = room ? `<div class="room"><div class="front">FRONT · SCREEN</div><div class="desks" style="grid-template-columns:repeat(${room.cols},minmax(0,1fr))">${room.cells.map((k, i) => k === "d" || k === "p" ? `<button class="desk ${k === "p" ? "pc" : ""} ${seat.swap === i ? "sel" : ""} ${plan[i] && away.has(plan[i]) ? "away" : ""}" data-seat="${i}">${esc(nm(plan[i])) || '<span class="muted">Empty</span>'}${k === "p" ? "<small>PC</small>" : ""}</button>` : `<span class="gap"></span>`).join("")}</div></div>` : "";
-  return `<div class="cover blue"><div class="pgicon" style="background:#2F6FDB">${icon("seat", 28, "#fff")}</div></div><div class="ph"><div><h1>Seating plans</h1><div class="props"><span class="prop">One for each group and room</span><span class="prop">Red means absent today, from the register</span></div></div><a class="btn" href="#tools">All tools</a></div>
-  <div class="regbar"><label class="vh" for="sCls">Group</label><select class="in" id="sCls">${cs.map(x => `<option value="${esc(x.id)}" ${x.id === seat.cls ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-  <label class="vh" for="sRoom">Room</label><select class="in" id="sRoom">${sd.rooms.map(x => `<option value="${esc(x.id)}" ${x.id === seat.room ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="+">+ Add a room</option></select>
-  ${room && c ? `<button class="btn" id="sShuffle">Shuffle</button><button class="btn" id="sClear">Clear</button>` : ""}</div>
-  ${!cs.length ? `<div class="card"><div class="empty"><b>No groups yet</b>Add a group in Learners first.</div></div>` : !room ? `<div class="card"><div class="empty"><b>Add your room first</b>Say how many desks across and how many rows. You can mark PCs and gaps after.<p><button class="btn pri" id="sAddRoom">Add a room</button></p></div></div>`
-    : `<div class="card card-b">${grid}<p class="small muted" style="margin:10px 0 0">Click one desk, then another, to swap them. Shift-click a desk to switch between desk, PC and gap.</p></div>`}`; }
-async function addRoom(){ const sd = seats(), name = prompt("What's the room called?", "Room " + (sd.rooms.length + 1)); if(!name) return go("tools", "", {seat: 1}); const cols = Math.max(2, Math.min(12, +prompt("How many desks across?", "6") || 6)), rows = Math.max(1, Math.min(12, +prompt("How many rows?", "5") || 5));
-  const rm = {id: "r" + Date.now().toString(36), name: name.slice(0, 40), cols, rows, cells: Array(cols * rows).fill("d")}; sd.rooms.push(rm); seat.room = rm.id; await seatSave(sd); go("tools", "", {seat: 1}); }
-async function seatSave(sd){ try{ await saveSeats(sd); }catch{ toast("Couldn't save the seating plan.", true); } }
+
 
 export function after(r){ const main = $("#main");
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
@@ -106,13 +92,5 @@ export function after(r){ const main = $("#main");
       try{ await saveRes(rec, shared); doc.saved = true; doc.shared = shared; toast(shared ? "Saved for the department" : "Saved to your library"); main.innerHTML = docView(); }catch(x){ toast(x.status === 403 ? "You need permission to edit lessons before you can share with the department." : "Couldn't save it.", true); } return; }
     if(b.id === "rWord"){ sync(); const a = document.createElement("a"); a.href = URL.createObjectURL(recordDocx(blocksOf())); a.download = doc.title.replace(/[\\/:*?"<>|]+/g, "").slice(0, 80) + ".docx"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if(b.id === "rPrint") return window.print();
-    /* seating */
-    const sd = seats(), cs = classes(), c = cs.find(x => x.id === seat.cls), room = sd.rooms.find(x => x.id === seat.room);
-    if(b.id === "sAddRoom") return addRoom();
-    if(b.id === "sShuffle" && c && room){ const ids = c.learners.map(l => l.id).sort(() => Math.random() - .5), plan = Array(room.cells.length).fill(""); let k = 0; room.cells.forEach((x, i) => { if((x === "d" || x === "p") && k < ids.length) plan[i] = ids[k++]; }); sd.plans[c.id + "|" + room.id] = plan; await seatSave(sd); return go("tools", "", {seat: 1}); }
-    if(b.id === "sClear" && c && room){ delete sd.plans[c.id + "|" + room.id]; await seatSave(sd); return go("tools", "", {seat: 1}); }
-    if(b.dataset.seat != null && c && room){ const i = +b.dataset.seat, key = c.id + "|" + room.id;
-      if(e.shiftKey){ const order = ["d", "p", "g"]; room.cells[i] = order[(order.indexOf(room.cells[i]) + 1) % 3]; await seatSave(sd); return go("tools", "", {seat: 1}); }
-      if(seat.swap < 0){ seat.swap = i; return go("tools", "", {seat: 1}); } const plan = (sd.plans[key] || Array(room.cells.length).fill("")).slice(); [plan[seat.swap], plan[i]] = [plan[i] || "", plan[seat.swap] || ""]; sd.plans[key] = plan; seat.swap = -1; await seatSave(sd); return go("tools", "", {seat: 1}); } };
-  main.onchange = e => { const x = e.target; if(x.id === "sCls"){ seat.cls = x.value; seat.swap = -1; return go("tools", "", {seat: 1}); } if(x.id === "sRoom"){ if(x.value === "+") return addRoom(); seat.room = x.value; return go("tools", "", {seat: 1}); } };
+  };
 }

@@ -1,8 +1,8 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=245";
-import {unitOf, LN} from "./subjects.js?v=245";
-import {go} from "./main.js?v=245";
-import * as LT from "./lntools.js?v=245";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=246";
+import {unitOf, LN} from "./subjects.js?v=246";
+import {go} from "./main.js?v=246";
+import * as LT from "./lntools.js?v=246";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;
@@ -28,7 +28,7 @@ export function render(r){ const cs = classes(), q = (r.q.get("q") || "").toLowe
       <td class="hide-sm">${pc == null ? '<span class="muted small">Not marked</span>' : `<div style="display:flex;align-items:center;gap:8px"><span class="bar" style="width:70px"><i style="width:${pc}%;background:var(--purple)"></i></span>${p.a}/${p.n}</div>`}</td>
       <td>${x.flag ? `<span class="pill ${x.run >= 3 || x.att < 80 ? "red" : "orange"}">${esc(x.flag)}</span>` : (x.att == null ? '<span class="pill">No registers yet</span>' : '<span class="pill green">On track</span>')}</td></tr>`; }).join("");
   return head + `<div class="ph"><div><h1>${esc(c.name)}</h1><div class="props"><span class="prop"><i style="background:${colourOf(c.name)}"></i>${c.learners.length} learners</span><span class="prop">Attendance ${avg == null ? "not taken yet" : avg + "%"}</span><span class="prop">${flagged} flagged</span>${c.mine ? "" : `<span class="prop">Shared by ${esc(c.owner || "a colleague")}</span>`}</div></div>
-    <div style="display:flex;gap:8px"><a class="btn" href="#registers/${encodeURIComponent(c.id)}">${icon("register", 15)} Register</a>${c.mine ? `<button class="btn" id="addL">${icon("plus", 15)} Add learners</button>` : ""}</div></div>
+    <div style="display:flex;gap:8px"><a class="btn" href="#registers/${encodeURIComponent(c.id)}">${icon("register", 15)} Register</a><a class="btn" href="#seating/${encodeURIComponent(c.id)}">${icon("seat", 15)} Seating plan</a>${c.mine ? `<button class="btn" id="addL">${icon("plus", 15)} Add learners</button>` : ""}</div></div>
     ${tabs}${c.learners.length ? LT.bar(c) : ""}<div class="card tblwrap" style="margin-top:12px">${c.learners.length ? `<table class="tbl"><thead><tr><th>Learner</th><th class="hide-sm">ID</th><th>Attendance</th><th class="hide-sm">Last 5</th><th class="hide-sm">Criteria achieved</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty"><b>No learners in this group</b>Add them and they'll show here.</div>`}</div>
     <div class="scrim" id="scrim"></div><aside class="panel" id="panel" aria-label="Learner" aria-hidden="true"></aside>`;
 }
