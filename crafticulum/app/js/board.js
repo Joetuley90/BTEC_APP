@@ -1,12 +1,12 @@
 /* The teaching board: the lesson's slides big on the screen, with widgets beside them (timer, Pick a name, noise meter, tally, clock, a QR for the
    lesson and the seating plan). Which widgets show is remembered for each teacher. #board/plain is a plain board for your own tasks, with no lesson.
    Learners' names only ever show in the room. The anonymous phone quiz takes initials only, and its answers are deleted the moment it ends. */
-import {$, $$, esc, icon, lessonById, classes, book, BASE, today, myBits, saveBits, saveLesson, toast, newId} from "./core.js?v=253";
-import {slidesOf} from "./lesson.js?v=253";
-import * as eng from "./engine.js?v=253";
-import {qrInto, sheet, closeSheet} from "./ui.js?v=253";
-import {planFor, absentToday, isSeat} from "./seating.js?v=253";
-import * as retro from "./retro.js?v=253";
+import {$, $$, esc, icon, lessonById, classes, book, BASE, today, myBits, saveBits, saveLesson, toast, newId} from "./core.js?v=254";
+import {slidesOf} from "./lesson.js?v=254";
+import * as eng from "./engine.js?v=254";
+import {qrInto, sheet, closeSheet} from "./ui.js?v=254";
+import {planFor, absentToday, isSeat} from "./seating.js?v=254";
+import * as retro from "./retro.js?v=254";
 /* a lesson by its id. "retro" is the weekly retrieval quiz, shown as a lesson with only a quiz. */
 const getL = id => { if(id === "retro") return retro.asLesson(); const it = lessonById(id); return it ? it.get() : null; };
 

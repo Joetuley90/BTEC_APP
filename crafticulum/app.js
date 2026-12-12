@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [253, "Sign-in and sign-up forms in the app's colours", "The sign-in and sign-up forms now use the app's colours everywhere. The list that appears as you type your institution is coral, not purple, and the text you type stays dark and easy to read on a phone set to dark."],
+  [254, "Lessons open from Planning again", "Some lessons built from Planning would not open and showed That screen didn't open. They open now."],
+[253, "Sign-in and sign-up forms in the app's colours", "The sign-in and sign-up forms now use the app's colours everywhere. The list that appears as you type your institution is coral, not purple, and the text you type stays dark and easy to read on a phone set to dark."],
 [252, "Institutions and the whole site are in Admin", "Super admins: the list of institutions and everything about the whole site is now in Admin, on its own tab beside Settings and updates. It used to sit under Institution settings."],
 [251, "A white front page and a simpler top bar", "The public pages are now white on every phone, even one set to dark. The top bar on the front page has one button, Start free. The video lesson player is in the app's colours."],
 [250, "Help: shortcuts, Report a problem, thumbs up or down, and the video lesson", "Press ? on any page for the keyboard shortcuts. Report a problem is in the menu: it sends your note with the page, the version and a screenshot if you add one. After a lesson is built or a piece is marked you can give a thumbs up or down. Every lesson has a Video lesson button again, and Crafticulum AI can write the narration. The getting started card on Today now ticks off Plan a unit."],

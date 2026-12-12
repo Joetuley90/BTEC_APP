@@ -3578,3 +3578,8 @@ No new files.
 - Sign-in and sign-up: what you type is dark on white whatever the phone's dark setting. Before, it could show as pale grey on white.
 - Links, ticks and the choice cards on the forms are coral instead of indigo.
 No new files.
+
+2.54 - LESSONS OPEN FROM PLANNING AGAIN
+- Fixed: a lesson with no assignment brief chosen, in a unit that has assignment briefs, failed to open. This mostly hit lessons built from Planning.
+- The lesson page now picks the brief that covers the lesson's criteria, as it was meant to.
+No new files.

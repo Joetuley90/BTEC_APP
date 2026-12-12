@@ -3,6 +3,11 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.54 Lessons open from Planning again
+- Fixed: a lesson with no assignment brief chosen, in a unit that has assignment briefs, failed to open. This mostly hit lessons built from Planning.
+- The lesson page now picks the brief that covers the lesson's criteria, as it was meant to.
+No new files.
+
 ## 2.53 Sign-in and sign-up forms in the app's colours
 - Sign-up: the list of institutions that appears as you type is in the app's colours, with a white background, a soft coral highlight and a coral It's not in the list link.
 - Sign-in and sign-up: what you type is dark on white whatever the phone's dark setting. Before, it could show as pale grey on white.
