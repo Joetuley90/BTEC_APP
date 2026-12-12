@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.59 A proper header on phones and tablets
+- The top bar shows the logo, with the name crafticulum above the page's name. Tap the logo to go to Today.
+- Pages inside another, like a lesson or a seating plan, show where they belong (Library, Learners) instead of just Crafticulum.
+- Your initials sit on the right and open Settings.
+- The menu button is bigger and easier to hit, and the bar stays readable over the page as you scroll.
+No new files.
+
 ## 2.58 The last of the purple: downloads, invoices and the old screens
 - Downloads: PowerPoints on the plain template, lesson plans, worksheets and reports use orange for their headings and accents instead of purple. A template of your own is not changed.
 - Invoice PDFs: the logo, the bar across the top, headings and the How to pay box are orange.

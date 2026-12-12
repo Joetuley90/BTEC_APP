@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [258, "The last of the purple: downloads, invoices and the old screens", "Everything is orange now. The PowerPoints, lesson plans and worksheets you download, invoice PDFs, and the older screens behind sign-in all use the app's colours."],
+  [259, "A proper header on phones and tablets", "The bar across the top on a phone or tablet now has the orange logo, the name of the page you're on, and your initials on the right, which open your settings."],
+[258, "The last of the purple: downloads, invoices and the old screens", "Everything is orange now. The PowerPoints, lesson plans and worksheets you download, invoice PDFs, and the older screens behind sign-in all use the app's colours."],
 [257, "The free tools, status page, profiles and invoices in orange", "The free classroom tools, the status page, staff profile pages and invoices now use the app's orange. That was the last of the purple on the public side."],
 [256, "Emails, student pages and cover pages in orange", "Emails from Crafticulum, students' pages, the cover teacher's page and the video lesson player are all in the app's orange now. No purple is left on them."],
 [255, "The orange logo everywhere", "The logo is now the orange one, the same as the app icon, on every page and in the app's menu. The purple one is gone."],

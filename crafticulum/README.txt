@@ -3612,3 +3612,10 @@ PHP files changed: status.php, profile.php, money.php, drive.php, integrate.php.
 - The sign-in page and the older screens shown inside Admin and Institution settings no longer carry any purple underneath, in light or dark.
 - Second Marker's own script uses the app's colours.
 Changed: app.js, app.html, invoice-lib.php, marker/sm.js, assets/tpl-plain.pptx.
+
+2.59 - A PROPER HEADER ON PHONES AND TABLETS
+- The top bar shows the logo, with the name crafticulum above the page's name. Tap the logo to go to Today.
+- Pages inside another, like a lesson or a seating plan, show where they belong (Library, Learners) instead of just Crafticulum.
+- Your initials sit on the right and open Settings.
+- The menu button is bigger and easier to hit, and the bar stays readable over the page as you scroll.
+No new files.
