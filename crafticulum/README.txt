@@ -3627,3 +3627,13 @@ No new files.
 - Wording: the sign-up form and the single sign-on button now say institution.
 - The repository no longer holds three old phone screenshots.
 PHP files changed: store.php (new actions cpdfile and cpdget), config.example.php.
+
+2.61 - INSTITUTIONS AND SITE, REBUILT AS PAGES OF THE APP
+- Overview: every institution with its people, lessons and requests this month, and the latest activity across the site.
+- Institutions: add one, open it, change its name, colour, logo, plan and monthly limit, add departments, managers and people, work inside it, switch it off, delete it (kept for 14 days) and put it back. Institutions set up twice can be merged.
+- Accounts: search every account, confirm an email by hand, approve or move someone, send a password link or remove the account.
+- Health: what's working right now, the address for an uptime monitor, notes for the public status page and the error log.
+- Invoices: your details, new invoices with lines and VAT, send, mark as paid, cancel, and the PDF.
+- Directory: read in the official lists of schools and providers, or send up a file of your own.
+- Institution settings no longer loads the old whole-site screens in the background, so it opens faster for super admins.
+New files: app/js/site.js, app/js/sitedir.js. No PHP changes.

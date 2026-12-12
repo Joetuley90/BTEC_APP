@@ -3,6 +3,16 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.61 Institutions and site, rebuilt as pages of the app
+- Overview: every institution with its people, lessons and requests this month, and the latest activity across the site.
+- Institutions: add one, open it, change its name, colour, logo, plan and monthly limit, add departments, managers and people, work inside it, switch it off, delete it (kept for 14 days) and put it back. Institutions set up twice can be merged.
+- Accounts: search every account, confirm an email by hand, approve or move someone, send a password link or remove the account.
+- Health: what's working right now, the address for an uptime monitor, notes for the public status page and the error log.
+- Invoices: your details, new invoices with lines and VAT, send, mark as paid, cancel, and the PDF.
+- Directory: read in the official lists of schools and providers, or send up a file of your own.
+- Institution settings no longer loads the old whole-site screens in the background, so it opens faster for super admins.
+New files: app/js/site.js, app/js/sitedir.js. No PHP changes.
+
 ## 2.60 CPD evidence files, better name guessing and tidy-ups
 - My CPD: upload the evidence itself, as a PDF, a picture or a Word file up to 1 MB. A phone photo is made smaller for you. Only you can open it; leaders still see hours, never the detail.
 - Second Marker: the learner's name guessed from a file name no longer picks up words like Unit 1, Assignment 2, final or draft.

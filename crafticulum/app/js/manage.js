@@ -1,10 +1,10 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=260";
-import {go} from "./main.js?v=260";
-import * as adminMod from "./admin.js?v=260";
-import {markerHtml, markerEvent} from "./admin.js?v=260";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=261";
+import {go} from "./main.js?v=261";
+import * as adminMod from "./admin.js?v=261";
+import {markerHtml, markerEvent} from "./admin.js?v=261";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
@@ -17,10 +17,9 @@ const TABS = [
   ["site", "Institutions and the whole site", "Every institution, every account, messages, errors, status page, uptime, invoices and the institution directory.", ["stOverview", "stColleges", "stAllUsers", "stMerge", "stInbox", "stErrors", "stStatus", "stMonitor", "stInvoices", "stPayInv", "stInst"], "super"]];
 /* 2.52: the whole-site tab is the super admin's, so it lives in Admin (#admin/site), not here */
 const SITE = TABS[TABS.length - 1];
-export const siteHtml = () => `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>This is for the super admin.</div>`;
-export const siteShow = () => show(SITE);
+
 const tabsFor = () => TABS.filter(t => t[4] !== "super" && isLead());
-const ALL = () => TABS.filter(t => t[4] === "super" ? isSuper() : isLead()).flatMap(t => t[3] || []);
+const ALL = () => TABS.filter(t => t[4] !== "super" && isLead()).flatMap(t => t[3] || []);   /* 2.61: the whole-site screens are pages of the app now (site.js), so the panel no longer loads them */
 
 /* the panel: one iframe on the page itself, laid over the slot in the page, and moved out of sight when you're elsewhere */
 let F = null, ready = false, H = 0, cur = null, shown = null, present = null;
