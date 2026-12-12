@@ -3619,3 +3619,11 @@ Changed: app.js, app.html, invoice-lib.php, marker/sm.js, assets/tpl-plain.pptx.
 - Your initials sit on the right and open Settings.
 - The menu button is bigger and easier to hit, and the bar stays readable over the page as you scroll.
 No new files.
+
+2.60 - CPD EVIDENCE FILES, BETTER NAME GUESSING AND TIDY-UPS
+- My CPD: upload the evidence itself, as a PDF, a picture or a Word file up to 1 MB. A phone photo is made smaller for you. Only you can open it; leaders still see hours, never the detail.
+- Second Marker: the learner's name guessed from a file name no longer picks up words like Unit 1, Assignment 2, final or draft.
+- Institution settings: the People tab has gone, because Add a list of people is on Team. Old links go to Team.
+- Wording: the sign-up form and the single sign-on button now say institution.
+- The repository no longer holds three old phone screenshots.
+PHP files changed: store.php (new actions cpdfile and cpdget), config.example.php.

@@ -43,11 +43,11 @@ const SMTP_USER = '';
 const SMTP_PASS = '';
 const SMTP_SECURE = 'tls';
 
-// Any OpenID Connect sign-in (Okta, Auth0, Keycloak, OneLogin, college single sign-on). See the README.
+// Any OpenID Connect sign-in (Okta, Auth0, Keycloak, OneLogin, your institution's single sign-on). See the README.
 const OIDC_ISSUER = '';
 const OIDC_CLIENT_ID = '';
 const OIDC_CLIENT_SECRET = '';
-const OIDC_NAME = 'College login';
+const OIDC_NAME = 'Institution login';
 
 // The site's addresses. Both open the same site. Links in emails and links given to students use the main address
 // as soon as the site answers there, and the address in use until then. You can also set these in Settings, Site setup,

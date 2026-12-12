@@ -1,12 +1,12 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=259";
-import {subjects, assignmentsFor} from "./subjects.js?v=259";
-import {recordDocx} from "./docx.js?v=259";
-import * as track from "./track.js?v=259";
-import * as H from "./help.js?v=259";
-import {classes} from "./core.js?v=259";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=260";
+import {subjects, assignmentsFor} from "./subjects.js?v=260";
+import {recordDocx} from "./docx.js?v=260";
+import * as track from "./track.js?v=260";
+import * as H from "./help.js?v=260";
+import {classes} from "./core.js?v=260";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -119,8 +119,8 @@ async function openFile(name, buf, extra){ const pdf = /\.pdf$/i.test(name) || (
   M.file = {name, b64: b64Of(buf), kind: pdf ? "pdf" : "docx", media: pdf ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ...(extra || {})};
   M.res = {}; M.final = {}; M.notes = {}; M.anns = []; M.overall = ""; M.staff = ""; M.saved = null; M.err = ""; M.sel = -1; M.busy = "open"; paintAll();
   const guess = String((extra && extra.parent) || name).replace(/\.[a-z0-9]+$/i, ""), id = (guess.match(/\b\d{6,10}\b/) || name.match(/\b\d{6,10}\b/) || [""])[0]; if(id && !M.sid) M.sid = id;
-  if(!M.learner && !(extra && extra.parent)){ const g = nameFrom(name); if(g.name && /\s/.test(g.name)) M.learner = g.name; }
-  if(extra && extra.parent && !M.learner){ const nm = extra.parent.replace(/\b\d{6,10}\b/, "").replace(/[()\-_]+/g, " ").trim(); if(nm && nm.split(" ").length <= 4) M.learner = nm; }
+  if(!M.learner && !(extra && extra.parent)){ const g = nameFrom(name); if(g.name) M.learner = g.name; }
+  if(extra && extra.parent && !M.learner){ const nm = nameFrom(extra.parent).name; if(nm) M.learner = nm; }
   try{ await engine(); M.blocks = pdf ? pdfBlocks((await fn("pdfTextOf")(M.file.b64)).text) : await fn("docxBlocks")(M.file.b64).catch(async () => (await fn("docxToText")(M.file.b64)).split(/\n+/).filter(Boolean).map(text => ({type: "p", text}))); }
   catch(e){ M.blocks = []; M.err = e.message || String(e); }
   M.busy = ""; paintAll(); }
@@ -195,7 +195,8 @@ const KEEP = ["file", "blocks", "res", "final", "notes", "anns", "overall", "lea
 const snap = () => Object.fromEntries(KEEP.map(k => [k, M[k]]));
 function restore(x){ KEEP.forEach(k => { M[k] = x && x[k] !== undefined ? x[k] : ({blocks: [], res: {}, final: {}, notes: {}, anns: [], prev: {}, overall: "", learner: "", sid: "", saved: null, err: "", iv: null, file: null, staff: ""})[k]; }); M.sel = -1; }
 function keepCur(){ if(M.bi >= 0 && M.batch[M.bi]){ const b = M.batch[M.bi]; b.snap = snap(); if(b.state !== "checking" && b.state !== "waiting" && b.state !== "error") b.state = critList().filter(c => M.on.has(c.key)).every(c => M.final[c.key]) && Object.keys(M.final).length ? "ready" : "needs"; } }
-const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\b\d{6,10}\b/) || [""])[0], nm = base.replace(/\b\d{6,10}\b/, "").replace(/[()\-_]+/g, " ").replace(/\s+/g, " ").trim(); return {id, name: nm.split(" ").length <= 4 ? nm : ""}; };
+const NOT_NAME = /^(unit|assignment|assessment|task|brief|learning|aim|aims|la|final|draft|copy|submission|submitted|resubmission|resub|coursework|work|report|essay|evidence|version|part|doc|document|btec|level|criteria|portfolio|project|homework|answers?|esports|new|edited|marked|of|and|the|for|on|in|to|about|my|an|is|with|from|v\d*|[a-d]?\.?[pmd]\d+|[a-z]?\d+[a-z]?)$/i;
+const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").replace(/_+/g, " "), id = (base.match(/\b\d{6,10}\b/) || [""])[0], words = base.replace(/\b\d{6,10}\b/, "").replace(/[()\[\]_,.]+|\s-\s|-(?=\d)|(?<=\d)-/g, " ").split(/\s+/).filter(w => w.length > 1 && !NOT_NAME.test(w) && /^[\p{L}][\p{L}'’-]*$/u.test(w)); return {id, name: words.length >= 2 && words.length <= 4 ? words.join(" ") : ""}; };
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {});

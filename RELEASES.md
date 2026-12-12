@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.60 CPD evidence files, better name guessing and tidy-ups
+- My CPD: upload the evidence itself, as a PDF, a picture or a Word file up to 1 MB. A phone photo is made smaller for you. Only you can open it; leaders still see hours, never the detail.
+- Second Marker: the learner's name guessed from a file name no longer picks up words like Unit 1, Assignment 2, final or draft.
+- Institution settings: the People tab has gone, because Add a list of people is on Team. Old links go to Team.
+- Wording: the sign-up form and the single sign-on button now say institution.
+- The repository no longer holds three old phone screenshots.
+PHP files changed: store.php (new actions cpdfile and cpdget), config.example.php.
+
 ## 2.59 A proper header on phones and tablets
 - The top bar shows the logo, with the name crafticulum above the page's name. Tap the logo to go to Today.
 - Pages inside another, like a lesson or a seating plan, show where they belong (Library, Learners) instead of just Crafticulum.

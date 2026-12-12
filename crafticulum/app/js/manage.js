@@ -1,17 +1,16 @@
 /* Institution settings. Second Marker is built here; the other tabs show parts of the old Settings in the app's look.
    Those come from one panel (app.html?tool=settings) that loads once, in the background, and stays loaded: switching tabs
    only changes which parts it shows, so it's instant after the first time. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=259";
-import {go} from "./main.js?v=259";
-import * as adminMod from "./admin.js?v=259";
-import {markerHtml, markerEvent} from "./admin.js?v=259";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=260";
+import {go} from "./main.js?v=260";
+import * as adminMod from "./admin.js?v=260";
+import {markerHtml, markerEvent} from "./admin.js?v=260";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
   ["marker", "Second Marker", "How Second Marker checks work in your department.", null, "lead"],
   ["docs", "Documents", "Your institution's lesson plan form and PowerPoint template, used by every download.", ["stTpl"], "lead"],
   ["inst", "Joining and rules", "Requests to join, anonymous learners, house rules for Crafticulum AI, assignment dates and your institution's data.", ["stInstLink", "stAnon", "stHouse", "stAsg", "stInstData", "stRefer"], "lead"],
-  ["people", "People", "Add several people at once.", ["stBulk"], "lead"],
   ["integrations", "Integrations", "Discord, Teams and other tools that hear about what happens here.", ["stIntegr", "stDiscord"], "lead"],
   ["usage", "Usage", "What Crafticulum AI has been asked and roughly what it costs, and who did what.", ["stUsage", "stLog"], "lead"],
   ["data", "Data", "Backups, automatic backups and how long students' details are kept.", ["stData", "stAuto", "stPriv"], "lead"],
@@ -51,13 +50,13 @@ function instMarker(){ const role = (S.me || {}).role; if(!["owner", "superadmin
     <div class="srow" style="padding-top:0"><div><b>Second Marker in this institution</b><small>${siteOff ? "It's switched off for the whole site." : on ? "Every department has it, unless a department switches it off below." : "Off for every department. Nobody in the institution sees it."}</small></div><label class="switch" style="border:0;padding:0"><span class="vh">Second Marker in this institution</span><input type="checkbox" id="instMk" ${on ? "checked" : ""} ${siteOff ? "disabled" : ""}><i></i></label></div></div>`; }
 function mkStatus(){ const m = (S.conf && S.conf.marker) || {}; const can = canMark();
   return `<div class="callout" style="margin-bottom:16px;background:${can ? "#DDF1E6" : "#FFF3C8"}"><span>${can ? "✓" : "!"}</span><div>${can ? "Second Marker is in your menu, under Tracking." + ((S.me || {}).role === "superadmin" && RM && (RM.collegeOff || []).includes("marker") ? " You still see it as super admin, but nobody in the institution does." : "") : !m.on ? "Second Marker is switched off for this department. Switch it on below." : m.who !== "all" && !isLead() ? "Only heads of department and subject leaders can use it here." : "It's switched off for your institution, or for your role. Check the switch above, or Parts of Crafticulum in Admin."}</div></div>`; }
-export function render(r){ if(r.id === "site" && isSuper()){ setTimeout(() => go("admin", "site")); return `<div class="empty"><span class="spin"></span> Loading…</div>`; } const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
+export function render(r){ if(r.id === "people"){ setTimeout(() => go("team")); return `<div class="empty"><span class="spin"></span> Loading…</div>`; } if(r.id === "site" && isSuper()){ setTimeout(() => go("admin", "site")); return `<div class="empty"><span class="spin"></span> Loading…</div>`; } const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
   const t = ts.find(x => x[0] === r.id) || ts[0];
   return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(t[1])}</span><span class="prop">${esc(t[2])}</span></div></div></div>
   <div class="mtabs" role="tablist">${ts.map(x => `<a href="#manage/${x[0]}" role="tab" aria-selected="${x === t}" class="${x === t ? "on" : ""}">${esc(x[1])}</a>`).join("")}</div>
   ${t[0] === "general" ? adminMod.render(r, true) : t[3] ? `<div class="mload" id="mLoad"><span class="spin"></span> Loading…</div><div id="mSlot" style="height:${ready ? Math.max(H, 120) : 60}px"></div><div class="empty" id="mEmpty" hidden><b>Nothing here for your account</b>These settings are for the institution's manager or the super admin.</div>` : instMarker() + mkStatus() + markerHtml()}`; }
-export function after(r){ if(r.id === "site" && isSuper()) return; const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return; show(t);
+export function after(r){ if(r.id === "people" || (r.id === "site" && isSuper())) return; const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return; show(t);
   if(t[0] === "general") return adminMod.after(r);
   if(!t[3]){ const main = $("#main"); main.onclick = e => markerEvent(e); main.onsubmit = e => markerEvent(e);
     main.onchange = async e => { if(e.target.id === "instMk"){ try{ RM = await auth("roomsset", {room: "marker", on: e.target.checked, scope: "college"}); await loadMe().catch(() => {}); toast(e.target.checked ? "Second Marker is on for the institution" : "Second Marker is off for the whole institution"); }catch{ toast("Couldn't change that.", true); } return go("manage", "marker"); } markerEvent(e); }; }

@@ -295,14 +295,31 @@ if ($action === 'staffme') {   // your own profile: the bits only you can say ab
     $t = fn($k, $n) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($body[$k] ?? ''))), 0, $n);
     $list = fn($k, $n, $len) => array_values(array_slice(array_unique(array_filter(array_map(fn($x) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $x)), 0, $len), is_array($body[$k] ?? null) ? $body[$k] : []), 'strlen')), 0, $n));
     $link = $t('link', 200); if ($link !== '' && !preg_match('#^https://[^\s<>"]+$#i', $link)) out(400, ['error' => 'link']);
-    $cpd = []; foreach (array_slice(is_array($body['cpd'] ?? null) ? $body['cpd'] : [], 0, 60) as $c) { if (!is_array($c)) continue; $ti = mb_substr(trim((string) ($c['t'] ?? '')), 0, 120); if ($ti === '') continue; $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($c['d'] ?? '')) ? (string) $c['d'] : ''; $cpd[] = ['t' => $ti, 'd' => $d, 'h' => max(0, min(200, round((float) ($c['h'] ?? 0), 1))), 'k' => mb_substr(trim((string) ($c['k'] ?? '')), 0, 40), 'e' => (preg_match('#^https://[^\s<>"]+$#i', mb_substr(trim((string) ($c['e'] ?? '')), 0, 200)) ? mb_substr(trim((string) ($c['e'] ?? '')), 0, 200) : '')]; }
+    $cpd = []; foreach (array_slice(is_array($body['cpd'] ?? null) ? $body['cpd'] : [], 0, 60) as $c) { if (!is_array($c)) continue; $ti = mb_substr(trim((string) ($c['t'] ?? '')), 0, 120); if ($ti === '') continue; $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($c['d'] ?? '')) ? (string) $c['d'] : ''; $cpd[] = ['t' => $ti, 'd' => $d, 'h' => max(0, min(200, round((float) ($c['h'] ?? 0), 1))), 'k' => mb_substr(trim((string) ($c['k'] ?? '')), 0, 40), 'e' => (preg_match('#^https://[^\s<>"]+$#i', mb_substr(trim((string) ($c['e'] ?? '')), 0, 200)) ? mb_substr(trim((string) ($c['e'] ?? '')), 0, 200) : ''), 'f' => '', 'fn' => ''];
+        $cf = (string) ($c['f'] ?? ''); if (preg_match('/^[a-f0-9]{16}\.(pdf|jpg|png|webp|docx)$/', $cf) && is_file($base . '/u/' . sha1($me['email']) . '/cpd/' . $cf)) { $cpd[count($cpd) - 1]['f'] = $cf; $cpd[count($cpd) - 1]['fn'] = mb_substr(trim((string) ($c['fn'] ?? '')), 0, 120) ?: 'Evidence'; } }
     usort($cpd, fn($x, $y) => strcmp($y['d'], $x['d']));
     $bio = mb_substr(trim(str_replace("\r", '', (string) ($body['bio'] ?? ''))), 0, 800);
     $ab = ['headline' => $t('headline', 80), 'pronouns' => $t('pronouns', 30), 'bio' => $bio, 'phone' => $t('phone', 40), 'room' => $t('room', 60), 'hours' => $t('hours', 140), 'campuses' => $list('campuses', 6, 40), 'skills' => $list('skills', 12, 40), 'held' => $list('held', 12, 60), 'link' => $link, 'status' => in_array((string) ($body['status'] ?? ''), ['in', 'class', 'away', 'wfh'], true) ? (string) $body['status'] : '', 'cpd' => $cpd, 'at' => time()];
     $d = $base . '/u/' . sha1($me['email']); if (!is_dir($d)) @mkdir($d, 0700, true);
     $was = json_decode((string) @file_get_contents($d . '/_about.json'), true); if (is_array($was) && array_key_exists('public', $was)) $ab['public'] = !empty($was['public']);
     if (@file_put_contents($d . '/_about.json', json_encode($ab, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) === false) out(500, ['error' => 'write']);
+    $keep = array_filter(array_column($cpd, 'f')); foreach (glob($d . '/cpd/*') ?: [] as $cf) if (!in_array(basename($cf), $keep, true) && filemtime($cf) < time() - 3600) @unlink($cf);   // evidence for something since removed
     out(200, ['ok' => true, 'about' => $ab]);
+}
+if ($action === 'cpdfile') {   // a file as evidence for something on your own CPD log. Only you can open it: leaders see hours, never the detail
+    if (!empty($me['demo'])) out(403, ['error' => 'demo']);
+    if (!preg_match('#^data:[a-z0-9.+/-]*;base64,([A-Za-z0-9+/=]+)$#i', (string) ($body['data'] ?? ''), $m)) out(400, ['error' => 'type']);
+    $bin = base64_decode($m[1], true); if ($bin === false || strlen($bin) < 8) out(400, ['error' => 'type']); if (strlen($bin) > 1400000) out(400, ['error' => 'size']);
+    $ext = strncmp($bin, '%PDF-', 5) === 0 ? 'pdf' : (strncmp($bin, "\xFF\xD8\xFF", 3) === 0 ? 'jpg' : (strncmp($bin, "\x89PNG\r\n\x1a\n", 8) === 0 ? 'png' : (substr($bin, 0, 4) === 'RIFF' && substr($bin, 8, 4) === 'WEBP' ? 'webp' : (strncmp($bin, "PK\x03\x04", 4) === 0 && preg_match('/\.docx$/i', (string) ($body['name'] ?? '')) ? 'docx' : ''))));
+    if ($ext === '') out(400, ['error' => 'type']);
+    $d = $base . '/u/' . sha1($me['email']) . '/cpd'; if (!is_dir($d)) @mkdir($d, 0700, true); if (count(glob($d . '/*') ?: []) >= 80) out(400, ['error' => 'many']);
+    $id = bin2hex(random_bytes(8)) . '.' . $ext; if (@file_put_contents($d . '/' . $id, $bin, LOCK_EX) === false) out(500, ['error' => 'write']);
+    out(200, ['ok' => true, 'f' => $id, 'fn' => mb_substr(trim(preg_replace('/[^\p{L}\p{N} ._()-]+/u', ' ', (string) ($body['name'] ?? ''))), 0, 120) ?: ('Evidence.' . $ext)]);
+}
+if ($action === 'cpdget') {   // your own evidence back
+    $f = (string) ($body['f'] ?? ''); if (!preg_match('/^[a-f0-9]{16}\.(pdf|jpg|png|webp|docx)$/', $f, $m)) out(400, ['error' => 'bad']);
+    $p = $base . '/u/' . sha1($me['email']) . '/cpd/' . $f; if (!is_file($p)) out(404, ['error' => 'gone']);
+    out(200, ['ok' => true, 'type' => ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'][$m[1]], 'data' => base64_encode((string) file_get_contents($p))]);
 }
 if ($action === 'staffpublic') {   // your choice: can someone who isn't signed in see your profile page
     if (!empty($me['demo']) || $me['role'] === 'superadmin') out(403, ['error' => 'noperm']);
