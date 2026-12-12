@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.58 The last of the purple: downloads, invoices and the old screens
+- Downloads: PowerPoints on the plain template, lesson plans, worksheets and reports use orange for their headings and accents instead of purple. A template of your own is not changed.
+- Invoice PDFs: the logo, the bar across the top, headings and the How to pay box are orange.
+- The sign-in page and the older screens shown inside Admin and Institution settings no longer carry any purple underneath, in light or dark.
+- Second Marker's own script uses the app's colours.
+Changed: app.js, app.html, invoice-lib.php, marker/sm.js, assets/tpl-plain.pptx.
+
 ## 2.57 The free tools, status page, profiles and invoices in orange
 - Free tools: the classroom screen, seating plan maker, exam countdown and quiz maker are in the app's colours.
 - The status page, public staff profile pages and invoices are orange instead of purple.

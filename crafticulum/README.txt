@@ -3605,3 +3605,10 @@ PHP files changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php.
 - The public pages' own styles no longer carry purple, so nothing flashes purple in dark mode or while a page loads.
 - Diagrams in lessons use orange as their accent when a page sets no colour of its own.
 PHP files changed: status.php, profile.php, money.php, drive.php, integrate.php.
+
+2.58 - THE LAST OF THE PURPLE: DOWNLOADS, INVOICES AND THE OLD SCREENS
+- Downloads: PowerPoints on the plain template, lesson plans, worksheets and reports use orange for their headings and accents instead of purple. A template of your own is not changed.
+- Invoice PDFs: the logo, the bar across the top, headings and the How to pay box are orange.
+- The sign-in page and the older screens shown inside Admin and Institution settings no longer carry any purple underneath, in light or dark.
+- Second Marker's own script uses the app's colours.
+Changed: app.js, app.html, invoice-lib.php, marker/sm.js, assets/tpl-plain.pptx.

@@ -1,12 +1,12 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=257";
-import {subjects, assignmentsFor} from "./subjects.js?v=257";
-import {recordDocx} from "./docx.js?v=257";
-import * as track from "./track.js?v=257";
-import * as H from "./help.js?v=257";
-import {classes} from "./core.js?v=257";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=258";
+import {subjects, assignmentsFor} from "./subjects.js?v=258";
+import {recordDocx} from "./docx.js?v=258";
+import * as track from "./track.js?v=258";
+import * as H from "./help.js?v=258";
+import {classes} from "./core.js?v=258";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -15,7 +15,7 @@ function engine(){ if(E) return Promise.resolve(E); if(eLoad) return eLoad;
   window.ccMarkerData = () => ({units: subjects(), briefs: [], sel: null, groups: [], group: ""});
   window.ccMarkerSub = () => {}; window.ccMarkerLogged = () => {}; window.ccMarkerActive = () => false;
   const load = src => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("The marking engine didn't load. Check your connection.")); document.head.appendChild(s); });
-  eLoad = (window.JSZip ? Promise.resolve() : load("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")).then(() => window.SMinit ? null : load("../marker/sm.js?v=208"))
+  eLoad = (window.JSZip ? Promise.resolve() : load("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")).then(() => window.SMinit ? null : load("../marker/sm.js?v=209"))
     .then(() => { const w = document.createElement("div"); w.id = "smEngine"; w.setAttribute("aria-hidden", "true"); w.style.cssText = "display:none!important"; const h = document.createElement("div"); w.appendChild(h); document.body.appendChild(w); E = window.SMinit(h); return E; });
   eLoad.catch(() => { eLoad = null; }); return eLoad; }
 const fn = name => E.run(name);
