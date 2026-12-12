@@ -18,13 +18,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f5f6fa;--card:#fff;--soft:#f1f3f8;--line:#e5e7ef;--ink:#0f172a;--muted:#5c6579;--faint:#6b7489;--p:#4f46e5;--pt:#4338ca;--ps:#eef0ff;
+:root{--bg:#f5f6fa;--card:#fff;--soft:#f1f3f8;--line:#e5e7ef;--ink:#0f172a;--muted:#5c6579;--faint:#6b7489;--p:#D4461E;--pt:#B23A18;--ps:#FCE6DC;
   --ok:#059669;--oks:#e6f6ef;--okt:#065f46;--bad:#e11d48;--bads:#fdebef;--badt:#9f1239;--warn:#fef4e2;--warnt:#92400e;
-  --grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 55%,#a855f7 100%);--sh:0 1px 3px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.12);
+  --grad:linear-gradient(135deg,#D4461E 0%,#E8743F 100%);--sh:0 1px 3px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.12);
   --f:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d16;--card:#111623;--soft:#171d2d;--line:#232a3b;--ink:#e7eaf3;--muted:#9aa3b8;--faint:#8a94ad;--p:#818cf8;--pt:#a5b4fc;--ps:rgba(99,102,241,.15);
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d16;--card:#111623;--soft:#171d2d;--line:#232a3b;--ink:#e7eaf3;--muted:#9aa3b8;--faint:#8a94ad;--p:#F07A52;--pt:#FF9C78;--ps:rgba(240,122,82,.16);
   --ok:#34d399;--oks:rgba(16,185,129,.13);--okt:#6ee7b7;--bad:#fb7185;--bads:rgba(244,63,94,.13);--badt:#fda4af;--warn:rgba(245,158,11,.13);--warnt:#fcd34d;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0a0d16;--card:#111623;--soft:#171d2d;--line:#232a3b;--ink:#e7eaf3;--muted:#9aa3b8;--faint:#8a94ad;--p:#818cf8;--pt:#a5b4fc;--ps:rgba(99,102,241,.15);
+:root[data-theme=dark]{--bg:#0a0d16;--card:#111623;--soft:#171d2d;--line:#232a3b;--ink:#e7eaf3;--muted:#9aa3b8;--faint:#8a94ad;--p:#F07A52;--pt:#FF9C78;--ps:rgba(240,122,82,.16);
   --ok:#34d399;--oks:rgba(16,185,129,.13);--okt:#6ee7b7;--bad:#fb7185;--bads:rgba(244,63,94,.13);--badt:#fda4af;--warn:rgba(245,158,11,.13);--warnt:#fcd34d;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -60,7 +60,7 @@ body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f);-webkit-fo
 :root[data-ov=green] body::after{background:#b9efb0}
 :root[data-ov=pink] body::after{background:#ffc2d6}
 :root[data-ov=grey] body::after{background:#c9ccd3}
-.dl-btn{display:inline-flex;align-items:center;gap:7px;font:700 15px var(--f);color:#fff;background-image:var(--grad);border:0;border-radius:11px;padding:9px 15px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(99,102,241,.75)}
+.dl-btn{display:inline-flex;align-items:center;gap:7px;font:700 15px var(--f);color:#fff;background-image:var(--grad);border:0;border-radius:11px;padding:9px 15px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(212,70,30,.75)}
 .dl-btn svg{width:18px;height:18px}
 .dl-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(330px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -20px rgba(15,23,42,.45);padding:6px}
 .dl-menu h4{margin:8px 10px 4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -118,7 +118,7 @@ li{margin-bottom:5px}
 .lesson-in+.lesson-in{margin-top:16px}
 label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 input[type=text]{width:100%;font:inherit;font-size:17px;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
-input[type=text]:focus{outline:3px solid rgba(99,102,241,.3);border-color:var(--p)}
+input[type=text]:focus{outline:3px solid rgba(212,70,30,.3);border-color:var(--p)}
 .q{margin-bottom:14px}
 .q p{font-weight:700;margin-bottom:10px}
 .opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
@@ -130,7 +130,7 @@ input[type=text]:focus{outline:3px solid rgba(99,102,241,.3);border-color:var(--
 .opt.wrong{border-color:var(--bad);background:var(--bads)}.opt.wrong .l{background:var(--bad);color:#fff}
 .opt:disabled{cursor:default}
 .vd-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}.vd-row .muted{font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px var(--f);color:#fff;background-image:var(--grad);border:0;border-radius:12px;padding:13px 22px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(99,102,241,.7)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px var(--f);color:#fff;background-image:var(--grad);border:0;border-radius:12px;padding:13px 22px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(212,70,30,.7)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:var(--card);background-image:none;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px}
@@ -233,13 +233,13 @@ body.has-nav .wrap{padding-bottom:110px}
 .cboard li{margin-bottom:.3em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.livebar .ld::before{animation:none}}
 .cc-visual{display:grid;gap:14px;margin:12px 0}.cc-visual figure{margin:0}
-.cc-dg{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:6px;background:var(--card,#fff);overflow:hidden;--dg-ink:var(--ink,#111827);--dg-mute:var(--muted,#4b5563);--dg-box:var(--ps,#eef2ff);--dg-line:var(--line,#c3c8d4);--dg-accent:var(--p,#4f46e5)}
+.cc-dg{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:6px;background:var(--card,#fff);overflow:hidden;--dg-ink:var(--ink,#111827);--dg-mute:var(--muted,#4b5563);--dg-box:var(--ps,#FCE6DC);--dg-line:var(--line,#c3c8d4);--dg-accent:var(--p,#D4461E)}
 .cc-dg svg{display:block;width:100%;height:auto}
 .cc-pic img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:14px;background:var(--soft,#f3f4f6)}
 .cc-pic figcaption{font-size:.84rem;margin-top:6px}.cc-credit{color:var(--muted,#6b7280);font-size:.74rem}.cc-credit a{color:inherit}
 @media print{.cc-pic img{max-height:260px}}
 </style>
-<link rel="stylesheet" href="student-look.css?v=1">
+<link rel="stylesheet" href="student-look.css?v=2">
 <link rel="stylesheet" href="access.css?v=1">
 </head>
 <body>
@@ -261,7 +261,7 @@ body.has-nav .wrap{padding-bottom:110px}
 <div class="foot">Shared by your teacher. Bookmark this page to come back to it. <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="cookies.html" style="color:inherit">Cookies</a></div>
 </div>
 <script src="visuals.js?v=1"></script>
-<script src="video.js?v=2"></script>
+<script src="video.js?v=3"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -581,9 +581,9 @@ function showClass(C){
       (who ? "" : `<form class="card" id="clsWho"><h2 style="margin-top:0">What's your name?</h2><p class="muted">So your teacher knows who's who when you ask for help or hand in a quiz. It's saved on this device.</p><div class="who-row"><input id="clsName" maxlength="30" placeholder="First name and last initial" autocomplete="name" required><button type="submit" class="go">Save</button></div></form>`) +
       `<div class="card"><div class="cls-stats"><div><b>${lessons.length}</b><span>lessons</span></div><div><b>${nDone}</b><span>finished</span></div><div><b>${nSc} of ${tests.length}</b><span>quizzes done</span></div></div></div>` +
       ((C.assess || []).length ? (() => { const iso = new Date().toISOString().slice(0, 10), list = C.assess.filter(a => a.date >= iso); if(!list.length) return ""; const nice = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"}), days = d => Math.round((new Date(d + "T12:00:00") - new Date(iso + "T12:00:00")) / 864e5);
-        return `<div class="card" id="clsAssess"><h2 style="margin-top:0">Coming up</h2>${list.map(a => { const n = days(a.date); return `<div class="cls-row" style="display:block${n <= 7 ? ";border-color:#4f46e5" : ""}"><div class="cls-main"><span><b>${esc(a.kind)}:</b> ${esc(a.name)}</span><small>${esc(nice(a.date))}${n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : ` (in ${n} days)`}${a.start ? " · " + esc(a.start) + (a.end ? " to " + esc(a.end) : "") : ""}${a.room ? " · " + esc(a.room) : ""}${a.site ? " · " + esc(a.site) : ""}</small></div><small class="muted">${esc(a.course || "")}</small></div>`; }).join("")}</div>`; })() : "") +
+        return `<div class="card" id="clsAssess"><h2 style="margin-top:0">Coming up</h2>${list.map(a => { const n = days(a.date); return `<div class="cls-row" style="display:block${n <= 7 ? ";border-color:var(--p)" : ""}"><div class="cls-main"><span><b>${esc(a.kind)}:</b> ${esc(a.name)}</span><small>${esc(nice(a.date))}${n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : ` (in ${n} days)`}${a.start ? " · " + esc(a.start) + (a.end ? " to " + esc(a.end) : "") : ""}${a.room ? " · " + esc(a.room) : ""}${a.site ? " · " + esc(a.site) : ""}</small></div><small class="muted">${esc(a.course || "")}</small></div>`; }).join("")}</div>`; })() : "") +
       ((C.timetable || []).length ? (() => { const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], today = (new Date().getDay() + 6) % 7, iso = new Date().toISOString().slice(0, 10), on = C.timetable.filter(s => (!s.from || iso >= s.from) && (!s.to || iso <= s.to)), list = on.length ? on : C.timetable;
-        return `<div class="card" id="clsTT"><h2 style="margin-top:0">Your timetable</h2>${[0, 1, 2, 3, 4, 5, 6].map(d => { const ss = list.filter(s => s.day === d); return ss.length ? `<div class="cls-row" style="display:block${d === today ? ";border-color:#4f46e5" : ""}"><b>${DAYS[d]}${d === today ? " (today)" : ""}</b>${ss.map(s => `<div class="cls-main" style="margin-top:6px"><span>${esc(s.start)} to ${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}${s.site ? " · " + esc(s.site) : ""}</span><small>${esc(s.course || "")}${s.staff ? " · " + esc(s.staff) : ""}</small></div>`).join("")}</div>` : ""; }).join("")}${on.length ? "" : `<p class="muted" style="margin:8px 0 0">This course isn't running this week. These are its usual times.</p>`}</div>`; })() : "") +
+        return `<div class="card" id="clsTT"><h2 style="margin-top:0">Your timetable</h2>${[0, 1, 2, 3, 4, 5, 6].map(d => { const ss = list.filter(s => s.day === d); return ss.length ? `<div class="cls-row" style="display:block${d === today ? ";border-color:var(--p)" : ""}"><b>${DAYS[d]}${d === today ? " (today)" : ""}</b>${ss.map(s => `<div class="cls-main" style="margin-top:6px"><span>${esc(s.start)} to ${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}${s.site ? " · " + esc(s.site) : ""}</span><small>${esc(s.course || "")}${s.staff ? " · " + esc(s.staff) : ""}</small></div>`).join("")}</div>` : ""; }).join("")}${on.length ? "" : `<p class="muted" style="margin:8px 0 0">This course isn't running this week. These are its usual times.</p>`}</div>`; })() : "") +
       (tests.length ? `<div class="card"><h2 style="margin-top:0">Quizzes and assessments</h2>${tests.map(T => { const sc = scores[T.id]; return `<a class="cls-row" href="student.html?id=${esc(T.id)}&c=${esc(id)}"><span class="cls-main"><b>${esc(T.title)}</b><small>${esc(T.unit || "")} · ${day(T.at)}</small></span>${sc ? `<span class="cls-pill ok">${sc.score} / ${sc.of}</span>` : `<span class="cls-pill">To do</span>`}</a>`; }).join("")}</div>` : "") +
       `<div class="card"><h2 style="margin-top:0">Lessons</h2>${lessons.length ? lessons.map(L => { const d = done(L), all = L.tasks && d >= L.tasks; return `<a class="cls-row" href="student.html?id=${esc(L.id)}&c=${esc(id)}"><span class="cls-main"><b>${esc(L.title)}</b><small>${esc(L.unit || "")} · ${day(L.at)}</small></span>${L.tasks ? `<span class="cls-pill${all ? " ok" : ""}">${all ? "Finished" : d ? `${d} of ${L.tasks} tasks` : "Not started"}</span>` : ""}</a>`; }).join("") : `<p class="muted" style="margin:0">Nothing has been shared yet. Check back after your next lesson.</p>`}</div>` +
       `<p class="muted" style="text-align:center;font-size:13px">Your progress and scores are kept on this device. Use the same phone or computer to see them again.</p>`;

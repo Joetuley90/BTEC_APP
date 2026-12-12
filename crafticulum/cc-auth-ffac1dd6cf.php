@@ -558,7 +558,7 @@ function ccMailButton(string $url): string {
 }
 function ccMailHtml(string $subject, string $text): string {
     $e = fn(string $x): string => htmlspecialchars($x, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $site = ccSiteUrl(); $P = '#4f46e5'; $ink = '#0f172a'; $soft = '#475569';
+    $site = ccSiteUrl(); $P = '#D4461E'; $ink = '#0f172a'; $soft = '#475569';
     $font = "font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
     $link = fn(string $x): string => preg_replace_callback('~https?://[^\s<>"]+[^\s<>".,;:!?)]~', fn($m) => '<a href="' . $m[0] . '" style="color:' . $P . ';font-weight:600">' . $m[0] . '</a>', $x) ?? $x;
     $blocks = preg_split('/\n{2,}/', trim(str_replace(["\r\n", "\r"], "\n", $text))) ?: []; $out = ''; $pre = ''; $first = true;
@@ -576,7 +576,7 @@ function ccMailHtml(string $subject, string $text): string {
                 $i++; continue; }
             if (preg_match('/^(\d+)\.\s+(.+)$/u', $l)) { $out .= '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 18px">';
                 while ($i < $n && preg_match('/^(\d+)\.\s+(.+)$/u', $lines[$i], $m)) { [$h, $rest] = array_pad(explode(': ', $m[2], 2), 2, '');
-                    $out .= '<tr><td width="44" valign="top" style="padding:8px 0"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#eef2ff;color:' . $P . ';font-weight:800;font-size:14px;text-align:center;' . $font . '">' . $m[1] . '</div></td><td valign="top" style="padding:8px 0;' . $font . ';font-size:15px;line-height:1.55;color:' . $soft . '">' . ($rest !== '' ? '<b style="color:' . $ink . '">' . $e($h) . '</b><br>' . $link($e($rest)) : $link($e($m[2]))) . '</td></tr>'; $i++; }
+                    $out .= '<tr><td width="44" valign="top" style="padding:8px 0"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#FCE6DC;color:' . $P . ';font-weight:800;font-size:14px;text-align:center;' . $font . '">' . $m[1] . '</div></td><td valign="top" style="padding:8px 0;' . $font . ';font-size:15px;line-height:1.55;color:' . $soft . '">' . ($rest !== '' ? '<b style="color:' . $ink . '">' . $e($h) . '</b><br>' . $link($e($rest)) : $link($e($m[2]))) . '</td></tr>'; $i++; }
                 $out .= '</table>'; continue; }
             if (preg_match('/^[-•]\s+/u', $l)) { $out .= '<ul style="margin:0 0 16px;padding-left:20px;color:' . $soft . '">';
                 while ($i < $n && preg_match('/^[-•]\s+(.+)$/u', $lines[$i], $m)) { $out .= '<li style="margin:0 0 6px;font-size:15px;line-height:1.55">' . $link($e($m[1])) . '</li>'; $i++; }
@@ -592,8 +592,8 @@ function ccMailHtml(string $subject, string $text): string {
         . '<body style="margin:0;padding:0;background:#f5f6fa;-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f5f6fa">' . $e(mb_substr($pre, 0, 140)) . '</div>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f6fa" style="background:#f5f6fa"><tr><td align="center" style="padding:28px 12px">'
         . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">'
-        . '<tr><td bgcolor="' . $P . '" style="padding:22px 32px;border-radius:16px 16px 0 0;background:' . $P . ';background-image:linear-gradient(135deg,#312e81 0%,' . $P . ' 60%,#7c3aed 100%)">'
-        . '<a href="' . $e($site) . '" style="text-decoration:none"><img src="' . $e($site) . 'mail-logo.png" width="30" height="30" alt="" style="vertical-align:middle;border:0;margin-right:10px"><span style="vertical-align:middle;' . $font . ';font-size:23px;font-weight:800;letter-spacing:-1px;color:#ffffff">craft<span style="color:#c7d2fe">iculum</span></span></a></td></tr>'
+        . '<tr><td bgcolor="' . $P . '" style="padding:22px 32px;border-radius:16px 16px 0 0;background:' . $P . ';background-image:linear-gradient(135deg,#B23A17 0%,' . $P . ' 60%,#F0753F 100%)">'
+        . '<a href="' . $e($site) . '" style="text-decoration:none"><img src="' . $e($site) . 'mail-logo.png" width="30" height="30" alt="" style="vertical-align:middle;border:0;margin-right:10px"><span style="vertical-align:middle;' . $font . ';font-size:23px;font-weight:800;letter-spacing:-1px;color:#ffffff">craft<span style="color:#FFC94D">iculum</span></span></a></td></tr>'
         . '<tr><td bgcolor="#ffffff" style="padding:32px 32px 18px;background:#ffffff;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;' . $font . '">'
         . '<h1 style="margin:0 0 18px;' . $font . ';font-size:24px;line-height:1.2;letter-spacing:-.5px;font-weight:800;color:' . $ink . '">' . $e($subject) . '</h1>' . $out . '</td></tr>'
         . '<tr><td bgcolor="#ffffff" style="padding:0 32px 26px;background:#ffffff;border:1px solid #e2e8f0;border-top:0;border-radius:0 0 16px 16px;' . $font . '"><div style="border-top:1px solid #e2e8f0;padding-top:16px;font-size:13px;line-height:1.5;color:#64748b"><b style="color:' . $ink . '">Plan it. Teach it. Share it.</b><br>From one sentence to a full lesson, built against your specification.</div></td></tr>'

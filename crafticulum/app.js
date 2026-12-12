@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [255, "The orange logo everywhere", "The logo is now the orange one, the same as the app icon, on every page and in the app's menu. The purple one is gone."],
+  [256, "Emails, student pages and cover pages in orange", "Emails from Crafticulum, students' pages, the cover teacher's page and the video lesson player are all in the app's orange now. No purple is left on them."],
+[255, "The orange logo everywhere", "The logo is now the orange one, the same as the app icon, on every page and in the app's menu. The purple one is gone."],
 [254, "Lessons open from Planning again", "Some lessons built from Planning would not open and showed That screen didn't open. They open now."],
 [253, "Sign-in and sign-up forms in the app's colours", "The sign-in and sign-up forms now use the app's colours everywhere. The list that appears as you type your institution is coral, not purple, and the text you type stays dark and easy to read on a phone set to dark."],
 [252, "Institutions and the whole site are in Admin", "Super admins: the list of institutions and everything about the whole site is now in Admin, on its own tab beside Settings and updates. It used to sit under Institution settings."],

@@ -1,12 +1,12 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=255";
-import {subjects, assignmentsFor} from "./subjects.js?v=255";
-import {recordDocx} from "./docx.js?v=255";
-import * as track from "./track.js?v=255";
-import * as H from "./help.js?v=255";
-import {classes} from "./core.js?v=255";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=256";
+import {subjects, assignmentsFor} from "./subjects.js?v=256";
+import {recordDocx} from "./docx.js?v=256";
+import * as track from "./track.js?v=256";
+import * as H from "./help.js?v=256";
+import {classes} from "./core.js?v=256";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;

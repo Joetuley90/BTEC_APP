@@ -30,3 +30,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--p)!important;outline:
 :focus-visible{outline:3px solid #2F6FDB;outline-offset:2px}
 .brand-ic{width:32px;height:32px;flex:none;border-radius:8px;display:block}
 :root[data-theme=contrast] .hero::before{background:#000!important;height:8px!important;border-bottom:2px solid #fff}
+
+/* 2.56: on a phone the top bar wraps, so Download never runs off the edge */
+@media (max-width:560px){.top{flex-wrap:wrap;row-gap:8px}.top>div:not(.tools){flex:1 1 150px;min-width:0}.top .tools{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}}

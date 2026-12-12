@@ -3590,3 +3590,11 @@ No new files.
 - The picture shown when a link to the site is shared is new: the app's colours and a screenshot of the app as it looks now.
 - The logo used at the top of emails has a yellow corner.
 No new files. og.png and mail-logo.png are replaced.
+
+2.56 - EMAILS, STUDENT PAGES AND COVER PAGES IN ORANGE
+- Emails: the band across the top, the button, links and numbered steps are orange, and the name has a yellow second half.
+- Students' pages and the cover teacher's page: the last purple outlines and glows are orange, and the page no longer flashes purple while it loads.
+- The video lesson player is in the app's colours on students' pages too, with the orange Crafti.
+- On a phone, the top bar of a student or cover page wraps, so Download no longer runs off the edge.
+- The page you see after stopping tips emails uses the app's colours.
+PHP files changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php.
