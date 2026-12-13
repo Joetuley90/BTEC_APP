@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [262, "Institution settings all in the app, and Exit institution", "Every tab of Institution settings is now a proper page of the app, so it opens straight away and works on a phone. Super admins get an Exit institution button in the menu."],
+  [263, "Build or rebuild a whole level", "In Planning, under the year, you can now build every missing lesson in a level, or rebuild every lesson in it, with one button."],
+[262, "Institution settings all in the app, and Exit institution", "Every tab of Institution settings is now a proper page of the app, so it opens straight away and works on a phone. Super admins get an Exit institution button in the menu."],
 [261, "Institutions and site, rebuilt as pages of the app", "For super admins: Institutions and site in Admin is now a proper part of the app, with tabs for the overview, institutions, accounts, messages, health, invoices and the directory. It works on a phone."],
 [260, "CPD evidence files, better name guessing and tidy-ups", "You can now upload a certificate or a photo of it as evidence on your CPD log. Second Marker is better at reading a learner's name from a file name."],
 [259, "A proper header on phones and tablets", "The bar across the top on a phone or tablet now has the orange logo, the name of the page you're on, and your initials on the right, which open your settings."],

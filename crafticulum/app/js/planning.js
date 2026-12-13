@@ -2,12 +2,12 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
-import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=262";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=262";
-import {buildRow} from "./build.js?v=262";
-import {runQuiet, shareBridge} from "./full.js?v=262";
-import * as extras from "./extras.js?v=262";
-import {go} from "./main.js?v=262";
+import {S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=263";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=263";
+import {buildRow} from "./build.js?v=263";
+import {runQuiet, shareBridge} from "./full.js?v=263";
+import * as extras from "./extras.js?v=263";
+import {go} from "./main.js?v=263";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -113,7 +113,7 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
     <div class="yr head"><span class="yl"></span>${yw.map((d, k) => `<span class="yc ${k === nowCol ? "now" : ""}" title="Week ${k + 1}, w/c ${fmt(d)}">${k === 0 || d.slice(5, 7) !== yw[k - 1].slice(5, 7) ? new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"}) : ""}</span>`).join("")}</div>
     ${L.u.map((x, i) => { const q = seqFor(L, x), st = startOf(q, g, L, x), wk = Math.ceil(q.rows.length / (q.perWeek || 1)), bm = Object.keys(builtMap(q)).length;
       return `<div class="yr ${i === o.ui ? "cur" : ""}"><a class="yl" href="${href({...o, ui: i})}" title="${esc(x.t)}">${esc(x.t.replace(/^Unit (\d+):\s*/, "U$1 "))}<small>${bm}/${q.rows.length}</small></a>${nowCol >= 0 ? `<i class="ynow" style="grid-column:${nowCol + 2}"></i>` : ""}${wk && st <= N ? `<span class="ybar" style="grid-column:${st + 1} / span ${Math.max(1, Math.min(wk, N - st + 1))};--c:${["#2F6FDB", "#0F7C86", "#7E3FBF", "#C25E00", "#D4461E", "#0B8A4C"][i % 6]}"><i style="width:${q.rows.length ? Math.round(bm / q.rows.length * 100) : 0}%"></i></span>` : ""}${assignmentsFor(L, x).flatMap(a => [[a.out, "out"], [a.due, "due"]]).filter(z => z[0]).map(([d, k]) => { const c = yw.findIndex((w, j) => w <= monday(d) && (!yw[j + 1] || yw[j + 1] > monday(d))); return c >= 0 ? `<b class="y${k}" style="grid-column:${c + 2}" title="${k === "due" ? "Hand-in" : "Hand-out"} ${fmt(d)}"></b>` : ""; }).join("")}</div>`; }).join("")}</div></div>
-    <div class="props" style="padding:0 16px 14px;margin:0"><span class="prop"><i style="background:#0B8A4C"></i>Built</span><span class="prop"><i style="background:#FFC94D"></i>Hand-out</span><span class="prop"><i style="background:#C8102E"></i>Hand-in</span><span class="prop"><i style="background:#D4461E"></i>This week</span></div></div>`;
+    <div class="props" style="padding:0 16px 14px;margin:0"><span class="prop"><i style="background:#0B8A4C"></i>Built</span><span class="prop"><i style="background:#FFC94D"></i>Hand-out</span><span class="prop"><i style="background:#C8102E"></i>Hand-in</span><span class="prop"><i style="background:#D4461E"></i>This week</span></div>${levelActs(L, g)}</div>`;
 
   const q = UI.queue, busyRow = i => q.length && q[0].key === s.key && q[0].i === i, queued = i => q.some(j => j.key === s.key && j.i === i);
   const notes = gOf(s, g).notes || {};
@@ -188,12 +188,16 @@ Reply with only this JSON:
     const s = {...s0, rows, weeks: nW, steer, auto: false, author: {name: (S.me && S.me.name) || "", email: (S.me && S.me.email) || ""}}; delete s.auto; s.edited = false; await saveSeq(s); UI.msg = `Written: ${rows.length} lessons. Build them one at a time, or all at once.`; }
   catch(e){ UI.msg = e.message || "Couldn't write the sequence. Try again."; toast(UI.msg, true); }
   UI.busy = ""; redraw(); }
+/* 2.63: the whole level at once. Build what is missing, or write every lesson again. A rebuilt lesson is a new one: the sequence points at it and the one from before stays in the Library, so nothing edited is lost. */
+function levelActs(L){ let tot = 0, built = 0; L.u.forEach(x => { const q = seqFor(L, x); tot += q.rows.length; built += Object.keys(builtMap(q)).length; }); const miss = tot - built, n = UI.queue.length; if(!tot) return "";
+  return `<div class="ypl-acts">${n ? `<span class="small"><span class="spin"></span> Building ${esc(L.l)}: ${UI.done} done, ${n} to go</span><button class="btn sm" data-stop>Stop after this one</button>` : `${miss ? `<button class="btn sm pri" data-lvbuild ${UI.busy ? "disabled" : ""}>Build the ${miss === tot ? "" : "other "}${miss} lesson${miss === 1 ? "" : "s"} in ${esc(L.l)}</button>` : ""}${built ? `<button class="btn sm ${UI.arm === "lvre" ? "danger" : ""}" data-lvrebuild ${UI.busy ? "disabled" : ""}>${UI.arm === "lvre" ? `Rebuild all ${tot}? That asks Crafticulum AI ${tot} times` : `Rebuild every lesson in ${esc(L.l)}`}</button>` : ""}`}<span class="small muted">${n ? "You can carry on working. Stay on Crafticulum until it finishes." : built ? "Rebuilding writes each lesson fresh from its sequence. The lessons you have now stay in your Library." : "Builds every lesson in every unit, one after another."}</span></div>`; }
+async function levelBuild(o, again){ const jobs = []; for(const x of o.L.u){ const q = seqFor(o.L, x); if(!q.rows.length) continue; await ensure(q); const b = again ? {} : builtMap(q), len = q.length || (myBits().defaults || {}).length || "1.5 hours"; q.rows.forEach((r, i) => { if(!b[i]) jobs.push({key: q.key, i, len}); }); }
+  if(!jobs.length) return toast("Every lesson in this level is built."); UI.queue = jobs; UI.done = 0; toast(`${again ? "Rebuilding" : "Building"} ${jobs.length} lesson${jobs.length === 1 ? "" : "s"}. This takes a while.`); return runQueue(); }
 async function runQueue(){ if(UI.running) return; UI.running = true;
   while(UI.queue.length){ const j = UI.queue[0]; redraw();
-    try{ const L = await buildRow(j.key, j.i, j.len); const s = seqs()[j.key]; if(s && s.rows[j.i]){ s.rows[j.i].lessonId = L.id; await saveSeq(s); } UI.done++; }
-    catch(e){ toast(`Lesson ${j.i + 1} didn't build: ${e.message || e}`, true); UI.queue = []; break; }
-    UI.queue.shift(); }
-  UI.running = false; if(UI.done) toast(`${UI.done} lesson${UI.done === 1 ? "" : "s"} built.`); UI.done = 0; redraw(); }
+    try{ const L = await buildRow(j.key, j.i, j.len); const s = seqs()[j.key]; if(s && s.rows[j.i]){ s.rows[j.i].lessonId = L.id; await saveSeq(s); } UI.done++; UI.fails = 0; }
+    catch(e){ UI.fails = (UI.fails || 0) + 1; toast(`Lesson ${j.i + 1} didn't build: ${e.message || e}`, true); if(UI.fails >= 3 || UI.queue.length < 2){ UI.queue = []; break; } } UI.queue.shift(); }
+  UI.running = false; if(UI.fails >= 3) toast("Stopped after three lessons in a row didn't build. Try again later.", true); UI.fails = 0; if(UI.done) toast(`${UI.done} lesson${UI.done === 1 ? "" : "s"} built.`); UI.done = 0; redraw(); }
 function classic(o, act){ const p = new URLSearchParams({tool: "planning", sq: act, course: o.L.s, level: o.L.l, unit: o.u.t, group: o.g || ""});
   const names = {sol: "Sequence of learning", solOwn: "Fill in my own master document", pack: "Lesson pack", plan: "Assessment plan", shareUnit: "Unit page for students", shareTest: "End of unit assessment", asg: "Assignment dates", quiz: "Quiz results"};
   if(act === "quiz") return go("results", "", {v: "quiz", c: o.L.s, l: o.L.l});
@@ -241,7 +245,7 @@ function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(u
       ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
       <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
     ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
-    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=262").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=263").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
   sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
     if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
@@ -265,10 +269,10 @@ export function after(){ const main = $("#main"), o = cur(); remember(o); if(exW
       if(k === "copy"){ const pw = s.perWeek || 1, sw = startOf(s, o.g, o.L, o.u), tw = weeks(sw - 1 + Math.ceil(s.rows.length / pw));
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
-      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=262"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=262"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=263"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=263"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
-    if(x.dataset.fixdates != null) return fixDates(o); if(x.dataset.undodates != null) return undoDates(o); if(x.dataset.write != null) return write(o);
+    if(x.dataset.lvbuild != null) return levelBuild(o, false); if(x.dataset.lvrebuild != null){ if(!arm("lvre")) return; return levelBuild(o, true); } if(x.dataset.fixdates != null) return fixDates(o); if(x.dataset.undodates != null) return undoDates(o); if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }
     if(x.dataset.openall != null){ const nW = Math.ceil(s.rows.length / (s.perWeek || 1)); UI.open.set = UI.open.set.size >= nW ? new Set() : new Set(Array.from({length: nW}, (_, w) => w)); return redraw(); }
     if(x.dataset.build){ await ensure(s); return go("build", "", {seq: s.key, i: x.dataset.build}); }

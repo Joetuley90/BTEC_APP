@@ -3648,3 +3648,10 @@ New files: app/js/site.js, app/js/sitedir.js. No PHP changes.
 - The old Settings panel no longer loads in the background for leaders, so the app starts lighter. The hourly and daily jobs it used to set off (notifications, tidying, the daily backup) are now asked for by the app itself.
 - Wording: the sign-in, sign-up, hand-in and contact forms say institution.
 New files: app/js/msetjoin.js, app/js/msetuse.js, app/js/msetdata.js. No PHP changes.
+
+2.63 - BUILD OR REBUILD A WHOLE LEVEL
+- Build the other lessons in the level: every unit's missing lessons, one after another.
+- Rebuild every lesson in the level: each lesson is written fresh from its sequence. The button asks first and says how many requests to Crafticulum AI it will make.
+- The lessons you had before stay in your Library, so nothing you edited is lost. The sequence points at the new ones.
+- Stop after this one ends the run early. A lesson that doesn't build is skipped and the run carries on; three in a row stops it.
+No new files. No PHP changes.

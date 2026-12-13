@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.63 Build or rebuild a whole level
+- Build the other lessons in the level: every unit's missing lessons, one after another.
+- Rebuild every lesson in the level: each lesson is written fresh from its sequence. The button asks first and says how many requests to Crafticulum AI it will make.
+- The lessons you had before stay in your Library, so nothing you edited is lost. The sequence points at the new ones.
+- Stop after this one ends the run early. A lesson that doesn't build is skipped and the run carries on; three in a row stops it.
+No new files. No PHP changes.
+
 ## 2.62 Institution settings all in the app, and Exit institution
 - Exit institution: when a super admin is working inside an institution, the menu says which one, with a button to step right out. The same button is on the institution's row and page in Admin.
 - Documents: upload your own lesson plan form and PowerPoint template, go back to the built-in ones, and download a starter form.
