@@ -3,6 +3,12 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.64 The institution and its departments live in Institution settings
+- Admin no longer shows The institution and Departments. It has a short line with a button to Institution settings instead.
+- Institution settings, Profile and departments, is the one place to change them.
+- When a super admin is outside every institution, Admin's header says The whole site and the button goes to Institutions.
+No new files. No PHP changes.
+
 ## 2.63 Build or rebuild a whole level
 - Build the other lessons in the level: every unit's missing lessons, one after another.
 - Rebuild every lesson in the level: each lesson is written fresh from its sequence. The button asks first and says how many requests to Crafticulum AI it will make.

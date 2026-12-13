@@ -3655,3 +3655,9 @@ New files: app/js/msetjoin.js, app/js/msetuse.js, app/js/msetdata.js. No PHP cha
 - The lessons you had before stay in your Library, so nothing you edited is lost. The sequence points at the new ones.
 - Stop after this one ends the run early. A lesson that doesn't build is skipped and the run carries on; three in a row stops it.
 No new files. No PHP changes.
+
+2.64 - THE INSTITUTION AND ITS DEPARTMENTS LIVE IN INSTITUTION SETTINGS
+- Admin no longer shows The institution and Departments. It has a short line with a button to Institution settings instead.
+- Institution settings, Profile and departments, is the one place to change them.
+- When a super admin is outside every institution, Admin's header says The whole site and the button goes to Institutions.
+No new files. No PHP changes.
