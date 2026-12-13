@@ -1,6 +1,6 @@
 /* Admin, Institutions and site, Directory: the list of schools and providers people search when they sign up or set up their profile.
    It's read in from official lists and kept on this server (register.php). */
-import {$, esc, toast} from "./core.js?v=264";
+import {$, esc, toast} from "./core.js?v=265";
 
 const COUNTRIES = [["eng", "England"], ["wal", "Wales"], ["sco", "Scotland"], ["ni", "Northern Ireland"], ["other", "International or other"]];
 const WHY = {url: "That web address can't be used. It has to start with https:// and be a public site.", fetch: "The file couldn't be fetched.", nofile: "That file isn't on the server any more. Send it up again.", columns: "No column with that name was found. The file's columns are listed below: copy the right one into the Name column box.", norows: "The file was read, but no institutions were found in it.", save: "The server couldn't write to its data folder.", empty: "That file is empty, or has no sheet with a row of column names.", ods: "This server can't open that kind of file. Save it as .xlsx or .csv and add that instead.", id: "Give the list a name."};

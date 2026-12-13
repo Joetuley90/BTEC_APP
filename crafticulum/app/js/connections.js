@@ -1,6 +1,6 @@
 /* Connections: the other services Crafticulum works with, whether each is connected, and what's changed lately. */
-import {S, $, esc, icon, auth, drive, toast, isLead, isSuper, nice} from "./core.js?v=264";
-import {go} from "./main.js?v=264";
+import {S, $, esc, icon, auth, drive, toast, isLead, isSuper, nice} from "./core.js?v=265";
+import {go} from "./main.js?v=265";
 
 let C = null, busy = false;
 async function load(){ busy = true; const o = {};

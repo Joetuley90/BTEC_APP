@@ -3661,3 +3661,8 @@ No new files. No PHP changes.
 - Institution settings, Profile and departments, is the one place to change them.
 - When a super admin is outside every institution, Admin's header says The whole site and the button goes to Institutions.
 No new files. No PHP changes.
+
+2.65 - ONLY YOUR INSTITUTION'S DEPARTMENTS
+- A super admin working inside an institution no longer sees departments from other institutions in its Departments list.
+- The other institutions' departments are still under Admin, Institutions and site.
+No new files. No PHP changes.

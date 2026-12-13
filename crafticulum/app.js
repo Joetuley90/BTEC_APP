@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [264, "The institution and its departments live in Institution settings", "Admin is now only about the whole site. An institution's name, contact, colour, logo and departments are in Institution settings."],
+  [265, "Only your institution's departments", "In Institution settings, Departments now shows only the institution you are in."],
+[264, "The institution and its departments live in Institution settings", "Admin is now only about the whole site. An institution's name, contact, colour, logo and departments are in Institution settings."],
 [263, "Build or rebuild a whole level", "In Planning, under the year, you can now build every missing lesson in a level, or rebuild every lesson in it, with one button."],
 [262, "Institution settings all in the app, and Exit institution", "Every tab of Institution settings is now a proper page of the app, so it opens straight away and works on a phone. Super admins get an Exit institution button in the menu."],
 [261, "Institutions and site, rebuilt as pages of the app", "For super admins: Institutions and site in Admin is now a proper part of the app, with tabs for the overview, institutions, accounts, messages, health, invoices and the directory. It works on a phone."],

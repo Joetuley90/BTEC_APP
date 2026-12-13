@@ -3,6 +3,11 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 2.65 Only your institution's departments
+- A super admin working inside an institution no longer sees departments from other institutions in its Departments list.
+- The other institutions' departments are still under Admin, Institutions and site.
+No new files. No PHP changes.
+
 ## 2.64 The institution and its departments live in Institution settings
 - Admin no longer shows The institution and Departments. It has a short line with a button to Institution settings instead.
 - Institution settings, Profile and departments, is the one place to change them.
