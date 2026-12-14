@@ -1,11 +1,12 @@
 /* Admin, Institutions and site: for super admins. Every institution, every account, the site's health and invoices,
    as pages of the new app. It talks to the same server actions the old panel did (auth.php, status.php, money.php). */
-import {S, $, esc, icon, auth, toast} from "./core.js?v=301";
-import {sheet, closeSheet} from "./ui.js?v=301";
-import * as inbox from "./inbox.js?v=301";
-import * as dirx from "./sitedir.js?v=301";
+import {S, $, esc, icon, auth, toast} from "./core.js?v=302";
+import {sheet, closeSheet} from "./ui.js?v=302";
+import * as inbox from "./inbox.js?v=302";
+import * as dirx from "./sitedir.js?v=302";
+import * as biz from "./sitebiz.js?v=302";
 
-const TABS = [["ov", "Overview"], ["inst", "Institutions"], ["people", "Accounts"], ["msgs", "Messages"], ["health", "Health"], ["money", "Invoices"], ["dir", "Directory"]];
+const TABS = [["ov", "Overview"], ["biz", "Business"], ["inst", "Institutions"], ["people", "Accounts"], ["msgs", "Messages"], ["health", "Health"], ["money", "Invoices"], ["dir", "Directory"]];
 const PLAN = {free: "Free", pro: "Teacher", dept: "Department", inst: "Institution"};
 const ROLE = {owner: "Institution manager", hod: "Head of department", teacher: "Teacher"};
 let tab = "ov", cid = "", D = {}, busy = {}, link = null, uq = "", uf = "all", uopen = "", ulink = "", mg = {}, billOn = null;
@@ -43,8 +44,8 @@ const cols = () => (D.cols && D.cols.colleges) || [];
 /* ---------- the page ---------- */
 export function render(r){ tab = TABS.some(t => t[0] === r.q.get("t")) ? r.q.get("t") : "ov"; cid = r.q.get("c") || "";
   return `<nav class="si-tabs" aria-label="Institutions and site">${TABS.map(([k, t]) => `<a href="${href(k)}" ${k === tab ? 'aria-current="page" class="on"' : ""}>${t}</a>`).join("")}</nav><div id="siteBox">${body()}</div>`; }
-function body(){ return tab === "inst" ? (cid ? oneHtml() : instHtml()) : tab === "people" ? peopleHtml() : tab === "msgs" ? inbox.card() : tab === "health" ? healthHtml() : tab === "money" ? moneyHtml() : tab === "dir" ? dirx.html() : ovHtml(); }
-export function leave(){ D = {}; busy = {}; link = null; uopen = ""; ulink = ""; mg = {}; dirx.leave(); closeSheet(); }
+function body(){ return tab === "inst" ? (cid ? oneHtml() : instHtml()) : tab === "people" ? peopleHtml() : tab === "msgs" ? inbox.card() : tab === "health" ? healthHtml() : tab === "money" ? moneyHtml() : tab === "dir" ? dirx.html() : tab === "biz" ? biz.html() : ovHtml(); }
+export function leave(){ D = {}; busy = {}; link = null; uopen = ""; ulink = ""; mg = {}; dirx.leave(); biz.leave(); closeSheet(); }
 
 /* ---------- overview ---------- */
 const getOv = () => auth("overview").then(j => { billOn = !!j.billing; return j; });
@@ -186,7 +187,7 @@ const setCol = async (patch, said) => { try{ took(await auth("collegeset", {id: 
 const logoData = f => new Promise((done, no) => { const rd = new FileReader(); rd.onerror = no; rd.onload = () => { if(f.type === "image/svg+xml") return done(rd.result); const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, 256 / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); done(cv.toDataURL("image/png")); }; im.src = rd.result; }; rd.readAsDataURL(f); });
 
 /* ---------- what the buttons do ---------- */
-export function wire(main){ inbox.wire(main); dirx.wire(main, paint);
+export function wire(main){ inbox.wire(main); dirx.wire(main, paint); biz.wire(main, paint);
   main.oninput = e => { if(e.target.id === "suQ"){ uq = e.target.value; uopen = ""; const l = $("#suList"); if(l) l.innerHTML = userRows(); } };
   main.onsubmit = async e => { const id = e.target.id; if(id !== "siDept" && id !== "siNote") return; e.preventDefault(); const v = Object.fromEntries(new FormData(e.target));
     if(id === "siDept"){ const name = v.name.trim(); if(!name) return toast("Give the department a name.", true); try{ await auth("deptadd", {name, college: cid}); toast(`Added ${name}.`); wipe("#siDept"); await fresh(); }catch(x){ oops(x); } }

@@ -3677,3 +3677,16 @@ No new files. No PHP changes.
 - The class set now shows above the Drive list when Drive is connected.
 - The Drive full access message now says where to go: Admin, Connections.
 New file: app/js/markdrive.js. No PHP changes.
+
+3.02 - BUSINESS: REVENUE, SUBSCRIPTIONS AND USAGE FOR THE SUPER ADMIN
+- Business tab in Admin, Institutions and site, straight after Overview. For super admins only.
+- Headline figures: monthly recurring revenue, a year at this rate, paying institutions, average each pays, who left this month, lifetime value, what is at risk and what is left after Crafticulum AI.
+- Monthly recurring revenue for the last 12 months as a chart, with the numbers underneath.
+- What moved it this month: new, came back, moved up, moved down and left, with the latest changes.
+- Subscriptions by plan, the next three months with what needs attention, and renewals coming up.
+- Invoices owed, paid and asked for, and refunds this month.
+- From visitor to paying over 30 days, and Give a month, get a month.
+- People: staff accounts, signed in this week and month, and new people each day. Learners are not counted or named.
+- Crafticulum AI requests and cost, voice allowance used and thumbs up.
+- Every institution with plan, status, what it pays and how much it is used. Filter, order and download as CSV.
+New file: app/js/sitebiz.js. No PHP changes: it reads money.php?a=overview, which was already there.
