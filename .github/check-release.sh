@@ -30,4 +30,50 @@ for u in "" "app.html" "terms.html" "accessibility.html" "$src"; do c=$(curl -s 
 h=$(curl -s "http://127.0.0.1:8123/auth.php?a=health"); echo "$h" | php -r 'exit(is_array(json_decode(stream_get_contents(STDIN),true))?0:1);' || fail "the health check didn't answer: $h"
 echo "9. Offline saves and class list imports"
 node --test .github/regression.test.mjs
+echo "10. Workspace, data and module tests"
+node --experimental-vm-modules --test .github/preview.test.mjs
+echo "11. Build and verify the isolated preview"
+python3 - <<'PY'
+import json, zipfile, pathlib
+root = pathlib.Path("crafticulum")
+version = json.loads((root/"version.json").read_bytes())["v"]
+archive = pathlib.Path("crafticulum-release.zip")
+tagged = pathlib.Path(f"crafticulum-v{version//100}.{version%100:02d}.zip")
+assert archive.read_bytes() == tagged.read_bytes(), "The two release archives differ"
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    for name in z.namelist():
+        actual = (root/name).read_bytes()
+        packaged = z.read(name)
+        if b'\x00' not in actual:
+            actual, packaged = (v.replace(b'\r\n', b'\n') for v in (actual, packaged))
+        assert actual == packaged, f"Package mismatch in {name}"
+    print("Release archives match source", version, len(z.namelist()), "files")
+PY
+out=$(mktemp -d)
+python3 .github/preview.py "$out"
+# Keep the preview fixture outside the deployable application.
+python3 - "$out" "$tmp" <<'PY'
+from pathlib import Path
+import sys
+page=(Path(sys.argv[1])/'Crafticulum-3.0-preview.html').read_text()
+script=Path('.github/journeys.js').read_text()
+(Path(sys.argv[2])/'preview.html').write_text(page.replace('</body>', '<script>'+script+'</script></body>'))
+app=Path(sys.argv[2])/'app'
+source=(app/'index.html').read_text()
+sample=Path('.github/sample.js').read_text()
+source='\n'.join(line for line in source.splitlines() if 'fonts.googleapis.com' not in line)
+source=source.replace('<body>', '<body><script>'+sample+'</script>')
+(app/'journey.html').write_text(source.replace('</body>', '<script>'+script+'</script></body>'))
+PY
+for width in 1440 390 1280; do
+  target=app/journey.html
+  if [ "$width" = 1280 ]; then target=preview.html; fi
+  echo "Teacher journey, $target, ${width}px"
+  google-chrome --headless --disable-gpu --user-data-dir="$out/chrome-$width" --window-size="$width,900" \
+    --virtual-time-budget=18000 --dump-dom "http://127.0.0.1:8123/$target" > "$out/$width.html" 2>"$out/$width.log" || { tail -c 500 "$out/$width.log"; fail "Chrome did not start"; }
+  grep -Eo '<body[^>]*>' "$out/$width.html" | head -c 500 || true
+  grep -q '<body[^>]*data-result="passed"' "$out/$width.html" || fail "Teacher journey failed at ${width}px"
+done
 echo "All checks passed."
+
