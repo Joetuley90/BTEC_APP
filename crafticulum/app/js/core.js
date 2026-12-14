@@ -8,23 +8,93 @@ const ME = "teacher";   // the server maps this to the signed-in person's own sp
 /* ---------- the server ---------- */
 /* 2.42 offline: with no signal, changes (registers, notes, lessons, markbooks) wait on this device and go up by themselves when you're back online */
 const QK = "cc_queue_v1", WRITES = /store\.php\?a=(set|del|note|notedel)$/;
-const qGet = () => { try{ return JSON.parse(localStorage.getItem(QK) || "[]"); }catch{ return []; } };
-const qPut = q => { try{ localStorage.setItem(QK, JSON.stringify(q)); }catch{} offlineMark(); };
-export const queued = () => qGet().length;
-function queue(url, body){ const q = qGet(), p = body && body.path; const i = p ? q.findIndex(x => x.url === url && x.body && x.body.path === p && /a=set$/.test(url)) : -1; if(i >= 0) q[i] = {url, body, at: Date.now()}; else q.push({url, body, at: Date.now()}); qPut(q); }
+// Separate pending work by signed-in teacher and department on shared devices.
+const scope = me => me?.email ? JSON.stringify([me.email.toLowerCase(), me.college || "", me.dept || ""]) : "";
+const queueKey = () => scope(S.me) && "cc_queue_v2:" + scope(S.me);
+function readQueue(key){
+  if(!key) return [];
+  const items = JSON.parse(localStorage.getItem(key) || "[]");
+  if(!Array.isArray(items)) throw new Error("Cannot read pending changes");
+  return items;
+}
+export function queued(){ try{ return readQueue(queueKey()).length; }catch{ return 0; } }
+const target = body => body?.path ? "path:" + body.path : "lesson:" + body?.lesson;
+function queue(url, body, key){
+  if(!key) throw new Error("Sign in before saving offline");
+  const items = readQueue(key);
+  const entry = {id:newId("q"), url, body};
+  // Only replace the last write for this path. Never move a set ahead of a deletion.
+  let i = items.length - 1;
+  while(i >= 0 && target(items[i].body) !== target(body)) i--;
+  if(body?.path && url.endsWith("=set") && items[i]?.url === url) items[i] = entry;
+  else items.push(entry);
+  // Let callers report quota or storage errors instead of confirming a lost edit.
+  localStorage.setItem(key, JSON.stringify(items));
+  offlineMark();
+  return {ok:true, queued:true};
+}
+
+const confirmed = (url, result) => /a=note(del)?$/.test(url) ? Array.isArray(result?.notes) : result?.ok === true;
 let flushing = false;
-export async function flush(){ if(flushing || !navigator.onLine) return 0; const q = qGet(); if(!q.length) return 0; flushing = true; let n = 0;
-  try{ while(true){ const cur = qGet(); if(!cur.length) break; const x = cur[0]; try{ const r = await fetch(x.url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(x.body || {})}); if(r.status >= 500) break; }catch{ break; } qPut(qGet().slice(1)); n++; } }
-  finally{ flushing = false; offlineMark(); } if(n) toast(`Back online. ${n} ${n === 1 ? "change" : "changes"} saved.`); return n; }
-function offlineMark(){ try{ const off = !navigator.onLine, n = qGet().length; document.body.classList.toggle("is-offline", off); let b = document.getElementById("offBar");
-  if(!off && !n){ if(b) b.remove(); return; } if(!b){ b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
-  b.textContent = off ? (n ? `No signal. ${n} ${n === 1 ? "change is" : "changes are"} saved on this device and will go up when you're back online.` : "No signal. You can still take registers and teach from your lessons.") : `Saving ${n} ${n === 1 ? "change" : "changes"}…`; }catch{} }
+export async function flush(){
+  const key = queueKey();
+  if(!key || flushing || !navigator.onLine || !queued()) return 0;
+  flushing = true;
+  let n = 0;
+  try{
+    // A different tab may have changed the server session since this page loaded.
+    const session = await fetch("../auth.php?a=me", {method:"POST", credentials:"same-origin", cache:"no-store"});
+    if(!session.ok || session.headers.get("X-CC-Offline") || "cc_queue_v2:" + scope((await session.json()).me) !== key) return 0;
+    const blocked = new Set();
+    for(const item of readQueue(key)){
+      if(!navigator.onLine || key !== queueKey()) break;
+      const path = target(item.body);
+      if(blocked.has(path) || !readQueue(key).some(x => x.id === item.id)) continue;
+      const r = await fetch(item.url, {method:"POST", headers:{"Content-Type":"application/json"},
+        credentials:"same-origin", body:JSON.stringify(item.body || {})});
+      if(r.status === 401 || r.status === 429 || r.status >= 500) break;
+      const result = r.ok ? await r.json() : null;
+      const ok = confirmed(item.url, result);
+      if(!ok){ blocked.add(path); continue; }
+      // A newer edit may have replaced this entry while the request was in flight.
+      const current = readQueue(key);
+      localStorage.setItem(key, JSON.stringify(current.filter(x => x.id !== item.id)));
+      n++;
+    }
+  }catch{ /* Unconfirmed changes stay on this device for the next retry. */ }
+  finally{ flushing = false; offlineMark(); }
+  if(n) toast(`${n} ${n === 1 ? "change" : "changes"} saved.`);
+  return n;
+}
+function offlineMark(){
+  try{
+    const off = !navigator.onLine, n = queued();
+    // Old entries have no owner information. Preserve them without guessing who owns them.
+    const legacy = readQueue(QK).length;
+    document.body.classList.toggle("is-offline", off);
+    let b = document.getElementById("offBar");
+    if(!off && !n && !legacy){ b?.remove(); return; }
+    if(!b){ b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role","status"); document.body.appendChild(b); }
+    const status = n ? `${n} ${n === 1 ? "change is" : "changes are"} on this device, waiting to sync. ` +
+      (off ? "Will retry when online." : "Check your sign-in and connection. Will retry automatically.") :
+      off ? "No signal. You can still take registers and teach from your lessons." : "";
+    b.textContent = [status, legacy ? "Older unsent changes need an administrator to check the account before recovery. Keep this device's site data." : ""].filter(Boolean).join(" ");
+  }catch{}
+}
 if(typeof window !== "undefined"){ addEventListener("online", () => { offlineMark(); flush(); }); addEventListener("offline", offlineMark); setTimeout(() => { offlineMark(); flush(); }, 2500); setInterval(flush, 60000); }
 async function post(url, body){
-  if(WRITES.test(url) && typeof navigator !== "undefined" && !navigator.onLine){ queue(url, body); return {ok: true, queued: true}; }
+  const write = WRITES.test(url), key = write && queueKey();
+  if(write && !navigator.onLine) return queue(url, body, key);
+  if(write && queued() && readQueue(key).some(x => target(x.body) === target(body))){
+    const pending = queue(url, body, key);
+    await flush();
+    return queued() ? pending : {ok:true};
+  }
   let r; try{ r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); }
-  catch(err){ if(WRITES.test(url)){ queue(url, body); return {ok: true, queued: true}; } throw err; }
-  let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "server"); e.code = j.error || "server"; e.status = r.status; throw e; } return j; }
+  catch(err){ if(write) return queue(url, body, key); throw err; }
+  let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "server"); e.code = j.error || "server"; e.status = r.status; throw e; }
+  if(write && !confirmed(url, j)) throw new Error("Save was not confirmed. Check your sign-in.");
+  return j; }
 export const auth = (a, body) => post("../auth.php?a=" + a, body);
 export const store = (a, body) => post("../store.php?a=" + a, body);
 export const drive = (a, body) => post("../drive.php?a=" + a, body);
