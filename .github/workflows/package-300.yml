@@ -1,0 +1,44 @@
+name: Package build 300 on the candidate branch
+on:
+  push:
+    branches: [preview/crafticulum-3]
+    paths: [.github/workflows/package-300.yml]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'Joetuley90/BTEC_APP' && github.actor == 'Joetuley90'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the two ZIPs from tracked production files only
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil,zipfile
+          root=Path("crafticulum")
+          sources={f.relative_to(root).as_posix():f for f in root.rglob("*") if f.is_file()}
+          assert len(sources)==207
+          with zipfile.ZipFile("crafticulum-v2.65.zip") as old:
+              assert set(old.namelist())==set(sources)
+          assert json.loads(sources["version.json"].read_bytes())["v"]==300
+          release=Path("crafticulum-release.zip")
+          with zipfile.ZipFile(release,"w") as z:
+              for name in sorted(sources):
+                  assert not sources[name].is_symlink() and "data" not in Path(name).parts and Path(name).name!="config.php"
+                  info=zipfile.ZipInfo(name,(2026,12,14,0,0,0))
+                  info.external_attr=0o100644<<16
+                  z.writestr(info,sources[name].read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+          with zipfile.ZipFile(release) as z:
+              assert z.testzip() is None and all(z.read(n)==f.read_bytes() for n,f in sources.items())
+          shutil.copyfile(release,"crafticulum-v3.00.zip")
+          print(len(sources),"files",release.stat().st_size,"bytes",hashlib.sha256(release.read_bytes()).hexdigest())
+          PY
+      - name: Commit only the archives to the release candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- crafticulum-release.zip crafticulum-v3.00.zip
+          git commit -m 'Package Crafticulum 3.00 from the release candidate'
+          git push origin HEAD:refs/heads/preview/crafticulum-3
