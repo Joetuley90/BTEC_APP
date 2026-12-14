@@ -1,12 +1,12 @@
 /* Institution settings. Every tab is a page of the app now (2.62). Documents, Joining and rules, Integrations, Usage and Data
    were the last parts shown from the old Settings through a background panel; they are msetjoin.js, msetuse.js and msetdata.js. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=303";
-import {go} from "./main.js?v=303";
-import * as adminMod from "./admin.js?v=303";
-import {markerHtml, markerEvent} from "./admin.js?v=303";
-import * as mjoin from "./msetjoin.js?v=303";
-import * as muse from "./msetuse.js?v=303";
-import * as mdata from "./msetdata.js?v=303";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=304";
+import {go} from "./main.js?v=304";
+import * as adminMod from "./admin.js?v=304";
+import {markerHtml, markerEvent} from "./admin.js?v=304";
+import * as mjoin from "./msetjoin.js?v=304";
+import * as muse from "./msetuse.js?v=304";
+import * as mdata from "./msetdata.js?v=304";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
@@ -33,7 +33,7 @@ function instMarker(){ const role = (S.me || {}).role; if(!["owner", "superadmin
   return `<div class="sec"><span style="background:#1F2330"></span><h2>For the whole institution</h2><p>${esc(RM.collegeName || "Your institution")}</p></div><div class="card card-b" style="margin-bottom:18px">
     <div class="srow" style="padding-top:0"><div><b>Second Marker in this institution</b><small>${siteOff ? "It's switched off for the whole site." : on ? "Every department has it, unless a department switches it off below." : "Off for every department. Nobody in the institution sees it."}</small></div><label class="switch" style="border:0;padding:0"><span class="vh">Second Marker in this institution</span><input type="checkbox" id="instMk" ${on ? "checked" : ""} ${siteOff ? "disabled" : ""}><i></i></label></div></div>`; }
 function mkStatus(){ const m = (S.conf && S.conf.marker) || {}; const can = canMark();
-  return `<div class="callout" style="margin-bottom:16px;background:${can ? "#DDF1E6" : "#FFF3C8"}"><span>${can ? "✓" : "!"}</span><div>${can ? "Second Marker is in your menu, under Tracking." + ((S.me || {}).role === "superadmin" && RM && (RM.collegeOff || []).includes("marker") ? " You still see it as super admin, but nobody in the institution does." : "") : !m.on ? "Second Marker is switched off for this department. Switch it on below." : m.who !== "all" && !isLead() ? "Only heads of department and subject leaders can use it here." : "It's switched off for your institution, or for your role. Check the switch above, or Parts of Crafticulum in Admin."}</div></div>`; }
+  return `<div class="callout" style="margin-bottom:16px;background:${can ? "#DDF1E6" : "#FFF3C8"}"><span>${can ? "✓" : "!"}</span><div>${can ? "Second Marker is in your menu, under Tracking." + ((S.me || {}).role === "superadmin" && RM && (RM.collegeOff || []).includes("marker") ? " You still see it as super admin, but nobody in the institution does." : "") : !m.on ? "Second Marker is switched off for this department. Switch it on below." : m.who !== "all" && !isLead() ? "Only heads of department and subject leaders can use it here." : "It's switched off for your institution, or for your role. Check the switch above, or Parts of Crafticulum in Profile and departments."}</div></div>`; }
 export function render(r){ if(r.id === "people"){ setTimeout(() => go("team")); return `<div class="empty"><span class="spin"></span> Loading…</div>`; } if(r.id === "site" && isSuper()){ setTimeout(() => go("admin", "site")); return `<div class="empty"><span class="spin"></span> Loading…</div>`; } const ts = tabsFor(); if(!ts.length) return `<div class="empty"><b>Institution settings are for heads of department and managers</b></div>`;
   const t = ts.find(x => x[0] === r.id) || ts[0];
   return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>

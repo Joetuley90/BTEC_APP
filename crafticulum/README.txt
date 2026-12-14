@@ -3697,3 +3697,10 @@ New file: app/js/sitebiz.js. No PHP changes: it reads money.php?a=overview, whic
 - The bar stays put as you scroll. On a phone it sits above the header and shortens to Inside and Exit.
 - It is hidden on the board while teaching and when printing.
 No new files. No PHP changes.
+
+3.04 - ADMIN IS WHOLE SITE ONLY: PARTS AND SECOND MARKER FOR AN INSTITUTION ARE IN INSTITUTION SETTINGS
+- Admin, Parts of Crafticulum, now has one switch for each part: on or off for the whole site.
+- Heads of department and Teachers switches for each part are in Institution settings, Profile and departments, only.
+- The Second Marker section is gone from Admin. Its settings are the Second Marker tab in Institution settings.
+- Admin has one line and a button to Institution settings for everything that belongs to one institution.
+No new files. No PHP changes.

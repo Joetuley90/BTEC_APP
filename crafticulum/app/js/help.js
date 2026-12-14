@@ -1,7 +1,7 @@
 /* Help: keyboard shortcuts on "?", Report a problem (sends the page, the version and a note), and the light thumbs up or down
    after a build or a marked piece. One set of listeners on the document, so every page gets them. */
-import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=303";
-import {sheet, closeSheet} from "./ui.js?v=303";
+import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=304";
+import {sheet, closeSheet} from "./ui.js?v=304";
 
 let VERSION = "", goTo = null;
 const typing = () => { const a = document.activeElement; return !!a && (/INPUT|TEXTAREA|SELECT/.test(a.nodeName) || a.isContentEditable); };

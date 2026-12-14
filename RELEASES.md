@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.04 Admin is whole site only: parts and Second Marker for an institution are in Institution settings
+- Admin, Parts of Crafticulum, now has one switch for each part: on or off for the whole site.
+- Heads of department and Teachers switches for each part are in Institution settings, Profile and departments, only.
+- The Second Marker section is gone from Admin. Its settings are the Second Marker tab in Institution settings.
+- Admin has one line and a button to Institution settings for everything that belongs to one institution.
+No new files. No PHP changes.
+
 ## 3.03 Working inside an institution shows across the top
 - The Working inside note has moved out of the menu to a dark bar with a yellow edge across the top of every page.
 - Exit institution is a yellow button on the right of the bar. It steps you out and lands you on Institutions.

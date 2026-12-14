@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [303, "Working inside an institution shows across the top", "When a super admin is working inside an institution, a dark bar across the top of every page says which one, with Exit institution on the right."],
+  [304, "Admin is whole site only: parts and Second Marker for an institution are in Institution settings", "Who can use each part of Crafticulum in an institution, and Second Marker, are set in Institution settings. Admin keeps only the whole-site switch for each part."],
+[303, "Working inside an institution shows across the top", "When a super admin is working inside an institution, a dark bar across the top of every page says which one, with Exit institution on the right."],
 [302, "Business: revenue, subscriptions and usage for the super admin", "Admin, Institutions and site has a Business tab: monthly recurring revenue, subscriptions by plan, who is at risk, sign-ups, people and what Crafticulum AI cost."],
 [301, "Second Marker: dates, the learner's signature, and finding a unit's work in Drive", "Second Marker has Deadline, Date submitted and the learner's signature, all on the assessment record. It can also look through every learner's Drive folder and load one assignment's work as a class set."],
 [265, "Only your institution's departments", "In Institution settings, Departments now shows only the institution you are in."],
