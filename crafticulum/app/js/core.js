@@ -8,23 +8,94 @@ const ME = "teacher";   // the server maps this to the signed-in person's own sp
 /* ---------- the server ---------- */
 /* 2.42 offline: with no signal, changes (registers, notes, lessons, markbooks) wait on this device and go up by themselves when you're back online */
 const QK = "cc_queue_v1", WRITES = /store\.php\?a=(set|del|note|notedel)$/;
-const qGet = () => { try{ return JSON.parse(localStorage.getItem(QK) || "[]"); }catch{ return []; } };
-const qPut = q => { try{ localStorage.setItem(QK, JSON.stringify(q)); }catch{} offlineMark(); };
-export const queued = () => qGet().length;
-function queue(url, body){ const q = qGet(), p = body && body.path; const i = p ? q.findIndex(x => x.url === url && x.body && x.body.path === p && /a=set$/.test(url)) : -1; if(i >= 0) q[i] = {url, body, at: Date.now()}; else q.push({url, body, at: Date.now()}); qPut(q); }
+// Separate pending work by signed-in teacher and department on shared devices.
+const scope = me => me?.email ? JSON.stringify([me.email.toLowerCase(), me.college || "", me.dept || ""]) : "";
+const queueKey = () => scope(S.me) && "cc_queue_v2:" + scope(S.me);
+function readQueue(key){
+  if(!key) return [];
+  const items = JSON.parse(localStorage.getItem(key) || "[]");
+  if(!Array.isArray(items)) throw new Error("Cannot read pending changes");
+  return items;
+}
+export function queued(){ try{ return readQueue(queueKey()).length; }catch{ return 0; } }
+const target = body => body?.path ? "path:" + body.path : "lesson:" + body?.lesson;
+function queue(url, body, key){
+  if(!key) throw new Error("Sign in before saving offline");
+  const items = readQueue(key);
+  const entry = {id:newId("q"), url, body};
+  // Only replace the last write for this path. Never move a set ahead of a deletion.
+  let i = items.length - 1;
+  while(i >= 0 && target(items[i].body) !== target(body)) i--;
+  if(body?.path && url.endsWith("=set") && items[i]?.url === url) items[i] = entry;
+  else items.push(entry);
+  // Let callers report quota or storage errors instead of confirming a lost edit.
+  localStorage.setItem(key, JSON.stringify(items));
+  offlineMark();
+  return {ok:true, queued:true};
+}
+
+const confirmed = (url, result) => /a=note(del)?$/.test(url) ? Array.isArray(result?.notes) : result?.ok === true;
 let flushing = false;
-export async function flush(){ if(flushing || !navigator.onLine) return 0; const q = qGet(); if(!q.length) return 0; flushing = true; let n = 0;
-  try{ while(true){ const cur = qGet(); if(!cur.length) break; const x = cur[0]; try{ const r = await fetch(x.url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(x.body || {})}); if(r.status >= 500) break; }catch{ break; } qPut(qGet().slice(1)); n++; } }
-  finally{ flushing = false; offlineMark(); } if(n) toast(`Back online. ${n} ${n === 1 ? "change" : "changes"} saved.`); return n; }
-function offlineMark(){ try{ const off = !navigator.onLine, n = qGet().length; document.body.classList.toggle("is-offline", off); let b = document.getElementById("offBar");
-  if(!off && !n){ if(b) b.remove(); return; } if(!b){ b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
-  b.textContent = off ? (n ? `No signal. ${n} ${n === 1 ? "change is" : "changes are"} saved on this device and will go up when you're back online.` : "No signal. You can still take registers and teach from your lessons.") : `Saving ${n} ${n === 1 ? "change" : "changes"}…`; }catch{} }
+export async function flush(){
+  const key = queueKey();
+  if(!key || flushing || !navigator.onLine || !queued()) return 0;
+  flushing = true;
+  let n = 0;
+  try{
+    // A different tab may have changed the server session since this page loaded.
+    const session = await fetch("../auth.php?a=me", {method:"POST", credentials:"same-origin", cache:"no-store"});
+    if(!session.ok || session.headers.get("X-CC-Offline") || "cc_queue_v2:" + scope((await session.json()).me) !== key) return 0;
+    const blocked = new Set();
+    for(const item of readQueue(key)){
+      if(!navigator.onLine || key !== queueKey()) break;
+      const path = target(item.body);
+      if(blocked.has(path) || !readQueue(key).some(x => x.id === item.id)) continue;
+      const r = await fetch(item.url, {method:"POST", headers:{"Content-Type":"application/json"},
+        credentials:"same-origin", body:JSON.stringify(item.body || {})});
+      if(r.status === 401 || r.status === 429 || r.status >= 500) break;
+      const result = r.ok ? await r.json() : null;
+      const ok = confirmed(item.url, result);
+      if(!ok){ blocked.add(path); continue; }
+      // A newer edit may have replaced this entry while the request was in flight.
+      const current = readQueue(key);
+      localStorage.setItem(key, JSON.stringify(current.filter(x => x.id !== item.id)));
+      n++; edits++;
+    }
+  }catch{ /* Unconfirmed changes stay on this device for the next retry. */ }
+  finally{ flushing = false; offlineMark(); }
+  if(n) toast(`${n} ${n === 1 ? "change" : "changes"} saved.`);
+  return n;
+}
+function offlineMark(){
+  try{
+    const off = !navigator.onLine, n = queued();
+    // Old entries have no owner information. Preserve them without guessing who owns them.
+    const legacy = readQueue(QK).length;
+    document.body.classList.toggle("is-offline", off);
+    let b = document.getElementById("offBar");
+    if(!off && !n && !legacy){ b?.remove(); return; }
+    if(!b){ b = document.createElement("div"); b.id = "offBar"; b.setAttribute("role","status"); document.body.appendChild(b); }
+    const status = n ? `${n} ${n === 1 ? "change is" : "changes are"} on this device, waiting to sync. ` +
+      (off ? "Will retry when online." : "Check your sign-in and connection. Will retry automatically.") :
+      off ? "No signal. You can still take registers and teach from your lessons." : "";
+    b.textContent = [status, legacy ? "Older unsent changes need an administrator to check the account before recovery. Keep this device's site data." : ""].filter(Boolean).join(" ");
+  }catch{}
+}
 if(typeof window !== "undefined"){ addEventListener("online", () => { offlineMark(); flush(); }); addEventListener("offline", offlineMark); setTimeout(() => { offlineMark(); flush(); }, 2500); setInterval(flush, 60000); }
 async function post(url, body){
-  if(WRITES.test(url) && typeof navigator !== "undefined" && !navigator.onLine){ queue(url, body); return {ok: true, queued: true}; }
+  const write = WRITES.test(url), key = write && queueKey();
+  if(write) edits++;
+  if(write && !navigator.onLine) return queue(url, body, key);
+  if(write && queued() && readQueue(key).some(x => target(x.body) === target(body))){
+    const pending = queue(url, body, key);
+    await flush();
+    return queued() ? pending : {ok:true};
+  }
   let r; try{ r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: JSON.stringify(body || {})}); }
-  catch(err){ if(WRITES.test(url)){ queue(url, body); return {ok: true, queued: true}; } throw err; }
-  let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "server"); e.code = j.error || "server"; e.status = r.status; throw e; } return j; }
+  catch(err){ if(write) return queue(url, body, key); throw err; }
+  let j = {}; try{ j = await r.json(); }catch{} if(!r.ok){ const e = new Error(j.detail || j.error || "server"); e.code = j.error || "server"; e.status = r.status; throw e; }
+  if(write && !confirmed(url, j)) throw new Error("Save was not confirmed. Check your sign-in.");
+  return j; }
 export const auth = (a, body) => post("../auth.php?a=" + a, body);
 export const store = (a, body) => post("../store.php?a=" + a, body);
 export const drive = (a, body) => post("../drive.php?a=" + a, body);
@@ -35,16 +106,41 @@ const parse = d => { try{ return JSON.parse((d && d.json) || "null"); }catch{ re
 export async function loadMe(){ const j = await auth("me"); S.me = j.me || null; let c = {}; try{ c = await auth("config"); }catch{}
   S.conf = {...c, ...j}; return S.me; }   /* 2.31: what "me" says about you (Second Marker, department prefs, sign-in methods) goes in with the site's config, so nothing is missing at the start */
 export const canMark = () => !!(S.conf && S.conf.marker && S.conf.marker.can);
+// Keep the last usable snapshot on partial failures and ignore out-of-order loads.
+let loading = 0, edits = 0;
 export async function loadAll(){
-  const [all, tt, dept] = await Promise.all([store("all").catch(() => ({docs: {}})), store("ttget").catch(() => ({})), store("deptget").catch(() => ({docs: []}))]);
-  S.docs = (all && all.docs) || {}; S.dept = (dept && dept.docs) || [];
-  S.tt = parse(tt && tt.data) || null;
-  S.sets = {}; S.books = {};
-  Object.keys(S.docs).forEach(p => { let m = /^data\/users\/[^/]+\/learners\/([^/]+)$/.exec(p); if(m){ const x = parse(S.docs[p]); if(x && x.id) S.sets[x.id] = x; return; }
-    m = /^data\/users\/[^/]+\/registers\/([^/]+)$/.exec(p); if(m){ const x = parse(S.docs[p]); if(x && x.id) S.books[x.id] = x; } });
+  const ticket = ++loading, started = edits, key = queueKey();
+  const [all, tt, dept] = await Promise.all(["all","ttget","deptget"].map(a => store(a).catch(() => null)));
+  if(ticket !== loading || key !== queueKey() || started !== edits) return false;
+  const hasDocs = all?.docs && typeof all.docs === "object" && !Array.isArray(all.docs);
+  const hasTT = tt && Object.hasOwn(tt, "data") && (tt.data === null || parse(tt.data));
+  const hasDept = Array.isArray(dept?.docs);
+  if(hasTT) S.tt = parse(tt.data);
+  if(hasDept) S.dept = dept.docs;
+  if(hasDocs){
+    const docs = {...all.docs};
+    // Cached server data can be older than an offline register or class edit.
+    for(const {url,body} of queued() ? readQueue(key) : []){
+      if(!body?.path) continue;
+      if(url.endsWith("=set")) docs[body.path] = body.data;
+      else if(url.endsWith("=del")) delete docs[body.path];
+    }
+    const sets = {}, books = {};
+    for(const [path,doc] of Object.entries(docs)){
+      const match = /^data\/users\/[^/]+\/(learners|registers)\/[^/]+$/.exec(path);
+      if(!match) continue;
+      const record = parse(doc);
+      if(record?.id) (match[1] === "learners" ? sets : books)[record.id] = record;
+    }
+    for(const [id, entry] of pendingBooks) books[id] = entry.book;
+    S.docs = docs; S.sets = sets; S.books = books;
+  }
   S.shared = []; S.regstatus = [];
   S.dept.forEach(d => { const m = /\/(sharedgroups|regstatus)\/([^/]+)$/.exec(d.path || ""); if(!m) return; const x = parse(d.data); if(!x) return; x.owner = (d.data && d.data.owner) || x.owner || ""; x.ownerName = (d.data && d.data.ownerName) || x.ownerName || ""; (m[1] === "sharedgroups" ? S.shared : S.regstatus).push(x); });
-  S.loaded = true; }
+  S.loaded = S.loaded || !!hasDocs;
+  S.partial = !(hasDocs && hasTT && hasDept);
+  return !S.partial;
+}
 export const meEmail = () => String((S.me && S.me.email) || "").toLowerCase();
 export const isLead = () => !!(S.me && (S.me.isLead || ["hod", "owner", "superadmin"].includes(S.me.role)));
 export const isSuper = () => !!(S.me && S.me.role === "superadmin");
@@ -86,9 +182,42 @@ export const book = id => S.books[id] || (S.books[id] = {id, sessions: {}, updat
 export const BASE = {p: "p", l: "l", a: "a", x: "x", s: "x", q: "a", v: "p", e: "p", r: "p"};
 export const MARK = {p: ["Present", "#0B8A4C"], l: ["Late", "#C25E00"], a: ["Absent", "#C8102E"], x: ["Authorised", "#2F6FDB"]};
 export const MORE = [["x", "Authorised absence"], ["s", "Sick"], ["r", "Remote learning"], ["q", "Online, not seen on camera"], ["v", "Visit or placement"], ["e", "Left early"]];
-const saveT = {};
-export function saveBook(b){ b.updatedAt = Date.now(); clearTimeout(saveT[b.id]); return new Promise(ok => { saveT[b.id] = setTimeout(async () => {
-  try{ const j = await store("set", {path: "data/users/" + ME + "/registers/" + b.id, data: {json: JSON.stringify(b), title: "register", updatedAt: b.updatedAt}}); toast(j && j.queued ? "Saved on this device. It goes up when you're back online." : "Saved"); pushStatus().catch(() => {}); }catch(e){ toast("Couldn't save the register. Check your connection.", true); } ok(); }, 500); }); }
+// Coalesce quick taps and resolve every caller. Serialise writes to the same register.
+const pendingBooks = new Map();
+export function saveBook(b){
+  edits++;
+  b.updatedAt = Date.now();
+  const entry = pendingBooks.get(b.id) || {waiting:[], running:false, key:queueKey()};
+  entry.book = b;
+  pendingBooks.set(b.id, entry);
+  clearTimeout(entry.timer);
+  const result = new Promise(resolve => entry.waiting.push(resolve));
+  entry.timer = setTimeout(() => commitBook(entry), 500);
+  return result;
+}
+async function commitBook(entry){
+  if(entry.running || !entry.waiting.length) return;
+  entry.running = true;
+  const b = entry.book, batch = entry.waiting.splice(0);
+  let saved = false;
+  try{
+    if(entry.key !== queueKey()) throw new Error("Account changed");
+    const j = await store("set", {path:"data/users/" + ME + "/registers/" + b.id,
+      data:{json:JSON.stringify(b), title:"register", updatedAt:b.updatedAt}});
+    saved = true;
+    if(!entry.waiting.length){
+      toast(j?.queued ? "Saved on this device. Waiting to sync." : "Saved");
+      pushStatus().catch(() => {});
+    }
+  }catch{ toast("Couldn't save the register. Check your connection and device storage.", true); }
+  finally{
+    edits++;
+    entry.running = false;
+    batch.forEach(resolve => resolve(saved));
+    if(entry.waiting.length) commitBook(entry);
+    else if(saved) pendingBooks.delete(b.id);
+  }
+}
 const hash = s => { let h = 5381; for(const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /* tell the department which registers you've taken, the same way the classic app does, so managers and cover see it */
 export async function pushStatus(){ const T = live(); if(!T) return; const cut = addDays(today(), -45), taken = {}, cs = classes();

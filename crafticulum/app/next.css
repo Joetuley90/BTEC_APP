@@ -888,3 +888,28 @@ body.sp-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}body.
 /* 2.63: build or rebuild a whole level, under the year */
 .ypl-acts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 16px 14px;border-top:1px solid var(--row)}
 .ypl-acts .spin{vertical-align:-3px;margin-right:4px}
+
+/* 3.0 preview: Today and local quick find */
+.day-start{display:grid;grid-template-columns:1.45fr 1fr;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.day-intro,.day-next{min-width:0;padding:clamp(18px,2.4vw,32px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow-wrap:anywhere}
+.day-date,.day-label{font:600 13px/1.5 var(--head);color:var(--muted)}
+.day-intro h1{font:700 clamp(26px,3vw,38px)/1.16 var(--head);margin:10px 0 22px;letter-spacing:-.04em}
+.day-links{display:flex;gap:8px;flex-wrap:wrap}
+.day-next{background:radial-gradient(ellipse at 115% 130%,#B13F24 0%,transparent 58%),#222638;color:#fff}
+.day-next h2{font:600 22px/1.25 var(--head);color:#fff;margin:8px 0 3px}
+.day-next p{color:#ECEEF4;font-size:15px;margin:0}
+.day-next .btn{background:white;color:#202333;border:0;margin-top:16px}
+.day-label{display:flex;align-items:center;gap:8px;color:#fff}
+.day-label i{width:9px;height:9px;background:#FFC94D;border-radius:50%}
+#quickOpen{width:100%;cursor:pointer;font:inherit;color:var(--muted);text-align:left;justify-content:flex-start}
+#quickOpen kbd{margin-left:auto;color:inherit;font:600 11px var(--font);border:1px solid var(--line);padding:2px 5px;border-radius:5px}
+#finder{box-sizing:border-box;position:fixed;top:10vh;bottom:auto;margin:0 auto;max-height:78dvh;overflow:auto;width:min(560px,92vw);padding:20px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 90px #12152238}
+#finder::backdrop{background:#12152280}
+#finder form,#findResults a{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#finder form{font:600 19px var(--head);margin-bottom:14px}
+#quickFind{font-size:16px;width:100%}
+#findResults{margin-top:10px}
+#findResults a{min-height:44px;overflow-wrap:anywhere;text-decoration:none;color:var(--ink);padding:9px 12px;border-radius:8px}
+#findResults small{color:var(--muted);text-align:right}
+#findResults a:hover,#findResults a:focus-visible{background:var(--row);outline:2px solid var(--coral)}
+@media(max-width:850px){.day-start{grid-template-columns:1fr}.day-links .btn{padding:9px 11px}.day-next h2{font-size:19px}.day-intro h1{margin:6px 0 16px}.day-links .btn,.day-next .btn{min-height:42px}}

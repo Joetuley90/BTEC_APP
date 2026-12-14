@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.00 Teacher workspace
+- Today shows the next class, room and a direct register link. Quick find searches pages, groups, learners and lessons using Ctrl+K or /.
+- Specialist screens load on demand. The register remains in the initial module graph.
+- Keep pending edits per teacher and department and confirm saves before clearing the queue. Older unassigned offline changes stay on their original device for supervised recovery.
+- Match class lists by student ID. Flag ambiguous rows and respect spreadsheet delimiters and Unicode names.
+- Keep loaded records on failed refreshes, settle rapid register edits together and stop stale lesson export work.
+- Existing PHP endpoints, data formats, classic tools and templates are retained. No new production files or configuration changes.
+
 ## 2.65 Only your institution's departments
 - A super admin working inside an institution no longer sees departments from other institutions in its Departments list.
 - The other institutions' departments are still under Admin, Institutions and site.
