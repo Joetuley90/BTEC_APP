@@ -3666,3 +3666,14 @@ No new files. No PHP changes.
 - A super admin working inside an institution no longer sees departments from other institutions in its Departments list.
 - The other institutions' departments are still under Admin, Institutions and site.
 No new files. No PHP changes.
+
+3.01 - SECOND MARKER: DATES, THE LEARNER'S SIGNATURE, AND FINDING A UNIT'S WORK IN DRIVE
+- Deadline and Date submitted boxes under the learner's name. The deadline fills from the assignment's hand-in date. Both go on the assessment record.
+- Learner's signature: their full name goes in the declaration on the record, with the date submitted beside it. Left empty, the learner's name is used. The consent box is left for the learner.
+- On a resubmission the dates and signature go in the resubmission part of the record.
+- Find a unit's work in every folder: in the Student work pane. It looks in each learner's folder, matches the folder to the unit and assignment you are marking, and picks the newest Word, PDF or Google Doc.
+- You see who was found and who has nothing to mark, untick any, then add them to the class set. Resubmission folders are only picked when This is a resubmission is ticked.
+- Each file is fetched when its turn comes, and the date it was last changed fills Date submitted. Nothing in Drive is changed by the search.
+- The class set now shows above the Drive list when Drive is connected.
+- The Drive full access message now says where to go: Admin, Connections.
+New file: app/js/markdrive.js. No PHP changes.

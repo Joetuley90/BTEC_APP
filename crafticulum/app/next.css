@@ -913,3 +913,10 @@ body.sp-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}body.
 #findResults small{color:var(--muted);text-align:right}
 #findResults a:hover,#findResults a:focus-visible{background:var(--row);outline:2px solid var(--coral)}
 @media(max-width:850px){.day-start{grid-template-columns:1fr}.day-links .btn{padding:9px 11px}.day-next h2{font-size:19px}.day-intro h1{margin:6px 0 16px}.day-links .btn,.day-next .btn{min-height:42px}}
+
+/* 3.01: finding a unit's work in Drive */
+.md-bar{height:8px;border-radius:99px;background:var(--row);overflow:hidden;margin-top:10px}.md-bar i{display:block;height:100%;background:var(--coral);transition:width .2s}
+.md-list{border:1px solid var(--line);border-radius:12px;max-height:46vh;overflow:auto;background:#fff}
+.md-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--row);cursor:pointer}.md-row:last-child{border-bottom:0}
+.md-row input{margin-top:3px;width:18px;height:18px;flex:none}.md-row span{min-width:0}.md-row b{display:block;font-family:var(--head)}.md-row small{display:block;color:var(--muted);overflow-wrap:anywhere}.md-row .md-note{color:#B4410E;font-weight:700}
+.md-none{margin-top:12px}.md-none summary{cursor:pointer;font-weight:700}.md-none ul{margin:8px 0 0;padding-left:18px;font-size:14px}
