@@ -1,45 +1,56 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg} from "./core.js?v=265";
-import * as today from "./today.js?v=265";
-import * as planning from "./planning.js?v=265";
-import {frame as fullFrame} from "./full.js?v=265";
-import * as touch from "./touch.js?v=265";
-import * as registers from "./registers.js?v=265";
-import * as timetable from "./timetable.js?v=265";
-import * as learners from "./learners.js?v=265";
-import * as marking from "./marking.js?v=265";
-import * as week from "./week.js?v=265";
-import * as build from "./build.js?v=265";
-import * as lesson from "./lesson.js?v=265";
-import * as board from "./board.js?v=265";
-import * as library from "./library.js?v=265";
-import * as tools from "./tools.js?v=265";
-import * as markbook from "./markbook.js?v=265";
-import * as results from "./results.js?v=265";
-import * as flags from "./flags.js?v=265";
-import * as reports from "./reports.js?v=265";
-import * as settings from "./settings.js?v=265";
-import * as team from "./team.js?v=265";
-import * as admin from "./admin.js?v=265";
-import * as billing from "./billing.js?v=265";
-import * as connections from "./connections.js?v=265";
-import * as vt from "./vt.js?v=265";
-import * as subjectsui from "./subjectsui.js?v=265";
-import * as ttedit from "./ttedit.js?v=265";
-import * as crafti from "./crafti.js?v=265";
-import * as handin from "./handin.js?v=265";
-import * as approve from "./approve.js?v=265";
-import * as roadmap from "./roadmap.js?v=265";
-import * as people from "./people.js?v=265";
-import * as engine from "./engine.js?v=265";
-import * as manage from "./manage.js?v=265";
-import * as meetings from "./meetings.js?v=265";
-import * as importer from "./importer.js?v=265";
-import * as seating from "./seating.js?v=265";
-import * as help from "./help.js?v=265";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=300";
+import * as today from "./today.js?v=300";
+import {frame as fullFrame} from "./full.js?v=300";
+import * as touch from "./touch.js?v=300";
+import * as registers from "./registers.js?v=300";
+import * as flags from "./flags.js?v=300";
+import * as settings from "./settings.js?v=300";
+import * as approve from "./approve.js?v=300";
+import * as engine from "./engine.js?v=300";
+import * as help from "./help.js?v=300";
 
-export const VERSION = "2.65";
-const SCREENS = {seating, import: importer, meetings, planning, today, registers, timetable, learners, marking, week, build, lesson, board, library, tools, markbook, results, flags, reports, settings, team, admin, billing, connections, vt, subjects: subjectsui, ttedit, crafti, handin, approve, roadmap, people, manage};
+export const VERSION = "3.00";
+// The shell and register stay available on a first visit. Other screens load on demand.
+const SCREENS = {
+  today, registers, settings, flags, approve,
+  seating: () => import("./seating.js?v=300"),
+  import: () => import("./importer.js?v=300"),
+  meetings: () => import("./meetings.js?v=300"),
+  planning: () => import("./planning.js?v=300"),
+  timetable: () => import("./timetable.js?v=300"),
+  learners: () => import("./learners.js?v=300"),
+  marking: () => import("./marking.js?v=300"),
+  week: () => import("./week.js?v=300"),
+  build: () => import("./build.js?v=300"),
+  lesson: () => import("./lesson.js?v=300"),
+  board: () => import("./board.js?v=300"),
+  library: () => import("./library.js?v=300"),
+  tools: () => import("./tools.js?v=300"),
+  markbook: () => import("./markbook.js?v=300"),
+  results: () => import("./results.js?v=300"),
+  reports: () => import("./reports.js?v=300"),
+  team: () => import("./team.js?v=300"),
+  admin: () => import("./admin.js?v=300"),
+  billing: () => import("./billing.js?v=300"),
+  connections: () => import("./connections.js?v=300"),
+  vt: () => import("./vt.js?v=300"),
+  subjects: () => import("./subjectsui.js?v=300"),
+  ttedit: () => import("./ttedit.js?v=300"),
+  crafti: () => import("./crafti.js?v=300"),
+  handin: () => import("./handin.js?v=300"),
+  roadmap: () => import("./roadmap.js?v=300"),
+  people: () => import("./people.js?v=300"),
+  manage: () => import("./manage.js?v=300")
+};
+async function openScreen(name){
+  const entry = SCREENS[name];
+  if(typeof entry !== "function") return entry;
+  const mod = await entry();
+  SCREENS[name] = mod;
+  return mod;
+}
+
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
 const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
 const GROUPS = [
@@ -67,11 +78,11 @@ const navOpen = () => { try{ return JSON.parse(localStorage.getItem("cc_nav_open
 document.addEventListener("toggle", e => { const d = e.target; if(!d.classList || !d.classList.contains("ngrp")) return; const o = navOpen(); o[d.dataset.ng] = d.open; try{ localStorage.setItem("cc_nav_open", JSON.stringify(o)); }catch{} }, true);
 const badge = id => id === "today" ? (S.need || 0) : id === "flags" ? (S.flagN || 0) : id === "approve" ? approve.count() : 0;
 function side(){
-  const m = S.me || {}, cur = route().screen, mk = canMark(), ok = n => (n[0] !== "marking" || mk) && (n[0] !== "admin" || isSuper()) && (!LEADS.has(n[0]) || isLead()) && roomOk(n[0]);
+  const m = S.me || {}, cur = route().screen, ok = available;
   const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}>${id === "crafti" ? `<span class="ic ic-cr">${craftiSvg(26)}</span>` : `<span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>`}${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   ${deptPick()}${saBar()}
-  <label class="find">${icon("search", 15)}<span class="vh">Find a learner or group</span><input id="find" type="search" placeholder="Search learners" aria-label="Find a learner or group" autocomplete="off"></label>
+  <button class="find" id="quickOpen" type="button" data-finder>${icon("search", 15)} Quick find <kbd>Ctrl K</kbd></button>
   <nav class="nav" aria-label="Main">${TOP.filter(ok).map(item).join("")}
     ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
       return `<details class="ngrp" data-ng="${k}" ${open ? "open" : ""}><summary><span>${t}</span>${!open && n ? `<span class="n">${n}</span>` : ""}<i class="chev" aria-hidden="true"></i></summary>${its.map(item).join("")}</details>`; }).join("")}
@@ -83,8 +94,15 @@ function side(){
 }
 const roleName = m => ({superadmin: "Super admin", owner: "Manager", hod: "Head of department"}[m.role] || (m.isLead ? "Subject leader" : "Teacher"));
 
-export function route(){ const h = decodeURIComponent(location.hash.slice(1)), [path, q] = h.split("?"), parts = path.split("/"), p = new URLSearchParams(q || "");
-  return {screen: SCREENS[parts[0]] ? parts[0] : "today", id: parts[1] || "", q: p}; }
+export function parseRoute(hash){
+  const raw = hash.replace(/^#/, ""), split = raw.indexOf("?");
+  const [name, value = ""] = (split === -1 ? raw : raw.slice(0,split)).split("/");
+  let id = value;
+  try{ id = decodeURIComponent(value); }catch{ /* Preserve malformed pasted IDs. */ }
+  return {screen:Object.hasOwn(SCREENS,name) ? name : "today", id,
+    q:new URLSearchParams(split === -1 ? "" : raw.slice(split+1))};
+}
+export const route = () => parseRoute(location.hash);
 export const go = (screen, id, q) => { const s = "#" + screen + (id ? "/" + encodeURIComponent(id) : "") + (q ? "?" + new URLSearchParams(q) : ""); if(location.hash === s) draw(); else location.hash = s; };
 
 let drawing = 0, last = "";
@@ -93,31 +111,99 @@ const FULL = {};
 const fullBar = r => { const f = FULL[r.screen]; if(!f || (r.screen === "lesson" && !r.id) || r.q.get("edit")) return ""; const on = r.q.get("full") === "1", q = new URLSearchParams(r.q); if(on) q.delete("full"); else q.set("full", "1");
   const href = "#" + r.screen + (r.id ? "/" + encodeURIComponent(r.id) : "") + (q.toString() ? "?" + q : "");
   return `<div class="fullbar ${on ? "on" : ""}"><span>${on ? `<b>${esc(f[1])}</b> · everything the page had before` : `<b>${esc(f[1])}:</b> ${esc(f[2])}`}</span><a class="btn sm ${on ? "" : "dark"}" href="${href}">${on ? "Back to the new page" : "Open it"}</a></div>`; };
-export async function draw(keep){ const r = route(), mod = SCREENS[r.screen], n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen; if(!["lesson", "board"].includes(r.screen)) engine.stop();
+export async function draw(keep){ const r = route(), n = ++drawing; try{ S.flagN = flags.flags().filter(f => f.stage === "new").length; }catch{} if(last && last !== r.screen && SCREENS[last].leave) SCREENS[last].leave(); last = r.screen; if(!["lesson", "board"].includes(r.screen)) engine.stop();
   $("#side").innerHTML = side(); { const me = S.me || {}, nm = (ITEMS.find(x => x[0] === r.screen) || ITEMS.find(x => x[0] === PARENT[r.screen]) || [])[1] || "", inits = String(me.name || me.email || "?").replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
   $("#top").innerHTML = `<button class="top-menu" id="menuBtn" aria-label="Open the menu" aria-expanded="false">${icon("menu", 20)}</button><a class="top-brand" href="#today" aria-label="Crafticulum, go to Today"><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg></a><span class="top-t"><small>craft<i>iculum</i></small><b>${esc(nm || "Crafticulum")}</b></span><a class="top-me" href="#settings" aria-label="Your settings" title="${esc(me.name || me.email || "")}">${esc(inits)}</a>`; }
   $("#side").classList.remove("on");
   let fab = $("#crFab"); const showFab = roomOk("crafti") && !["crafti", "board", "today"].includes(r.screen);
   if(showFab && !fab){ document.body.insertAdjacentHTML("beforeend", `<a href="#crafti" class="cr-fab" id="crFab" aria-label="Chat with Crafti" title="Chat with Crafti">${craftiSvg(58, true)}</a>`); } else if(!showFab && fab) fab.remove();
-  try{ if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
-    else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) mod.after(r); }
+  try{
+    if(typeof SCREENS[r.screen] === "function") $("#main").innerHTML = '<div class="empty" role="status">Opening page…</div>';
+    const mod = await openScreen(r.screen);
+    if(n !== drawing) return;
+    if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
+    else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) await mod.after(r); if(n !== drawing) return; }
     const pf = $("#pfoot"); if(pf){ pf.hidden = r.screen === "board"; if(!pf.innerHTML) pf.innerHTML = `<span>© ${new Date().getFullYear()} Crafticulum. All rights reserved.</span><span class="pf-r"><a class="pf-nll" href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Powered by</span><img src="../assets/nll-logo.svg?v=2" width="126" height="20" alt="Next Level Labs"></a><span class="pf-v">Version ${VERSION}</span></span>`; }
     try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
-  catch(e){ console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
-  document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true) scrollTo(0, 0); }
+  catch(e){ if(n !== drawing) return; console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
+  document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true){ scrollTo(0, 0); if(!document.querySelector("dialog[open], .tsheet") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName)) $("#main").focus({preventScroll:true}); } }
 
 document.addEventListener("click", e => {
   const t = e.target.closest("#menuBtn"); if(t){ const s = $("#side"), on = !s.classList.contains("on"); s.classList.toggle("on", on); t.setAttribute("aria-expanded", on); return; }
 
   if(!e.target.closest("#side") && !e.target.closest("#menuBtn") && !e.target.closest("#tabMenu")) $("#side")?.classList.remove("on");
 });
-/* find a learner or group from anywhere */
-document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "find"){ const q = e.target.value.trim(); if(q) go("learners", "", {q}); } if(e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.nodeName)){ e.preventDefault(); $("#find")?.focus(); } });
+// Keep searches on this device. Only show destinations available in this workspace.
+const available = ([id]) => (id !== "marking" || canMark()) && (id !== "admin" || isSuper())
+  && (!LEADS.has(id) || isLead()) && roomOk(id);
+
+export function findItems(query, pages, groups, library){
+  const normal = v => String(v ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  const terms = normal(query).split(/\s+/).filter(Boolean);
+  const found = [];
+  function add(title, detail, href, extra = ""){
+    const name = normal(title), text = name + " " + normal(detail + " " + extra);
+    if(terms.every(w => text.includes(w))) found.push({title, detail, href, rank: name.startsWith(terms[0]) ? 0 : 1});
+  }
+  for(const [id, name] of pages) add(name, "Page", "#" + id);
+  if(terms.length){
+    for(const c of groups){
+      const url = "#learners/" + encodeURIComponent(c.id);
+      add(c.name, "Group", url);
+      for(const l of c.learners) add(l.name, c.name, url + "?l=" + encodeURIComponent(l.id), l.ref);
+    }
+    for(const l of library) add(l.title, l.unit || "Lesson", "#lesson/" + encodeURIComponent(l.id), l.course);
+  }
+  return found.sort((a,b) => a.rank - b.rank).slice(0, 12);
+}
+
+function finder(){
+  if(!S.me || $("#finder")) return;
+  const panel = document.createElement("dialog");
+  panel.id = "finder";
+  panel.setAttribute("aria-label", "Find in Crafticulum");
+  panel.innerHTML = `<form method="dialog"><label for="quickFind">Find in Crafticulum</label>
+    <button class="btn sm" aria-label="Close search">Esc</button></form>
+    <input type="search" id="quickFind" class="in" autocomplete="off" placeholder="Search pages, lessons, groups or learners" aria-label="Search pages, lessons, groups or learners" autofocus>
+    <div class="vh" role="status" id="findCount"></div><div id="findResults"></div>`;
+  document.body.append(panel);
+  const input = $("#quickFind"), box = $("#findResults");
+  const pages = NAV.filter(available);
+  const groups = roomOk("learners") ? classes() : [], library = roomOk("library") ? lessons() : [];
+  function paint(){
+    const list = findItems(input.value, pages, groups, library);
+    $("#findCount").textContent = list.length + " results";
+    box.innerHTML = list.map(x => `<a href="${esc(x.href)}"><b>${esc(x.title)}</b><small>${esc(x.detail)}</small></a>`).join("")
+      || '<p class="muted">No matches. Try a shorter name or student ID.</p>';
+  }
+  input.oninput = paint;
+  panel.addEventListener("keydown", e => {
+    const links = [...box.querySelectorAll("a")];
+    if(e.key === "Enter" && e.target === input){ e.preventDefault(); links[0]?.click(); }
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      e.preventDefault();
+      const index = links.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1);
+      (links[index] || input).focus();
+    }
+  });
+  panel.onclick = e => { if(e.target.closest("a")) panel.close(); };
+  panel.onclose = () => panel.remove();
+  panel.showModal();
+  paint();
+}
+document.addEventListener("click", e => { if(e.target.closest("[data-finder]")) finder(); });
+document.addEventListener("keydown", e => {
+  if(e.defaultPrevented || e.isComposing || document.querySelector("dialog[open], .tsheet, .vd")) return;
+  const typing = e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(e.target.nodeName);
+  if(((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)){
+    e.preventDefault(); finder();
+  }
+});
 window.addEventListener("hashchange", draw); touch.init(); help.init(VERSION, s => go(s));
 
 /* refresh in the background so registers taken elsewhere show up */
 let busy = false;
-export async function refresh(){ if(busy) return; busy = true; try{ await loadAll(); const r = route(); if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).nodeName || "") && SCREENS[r.screen].autoRefresh) draw(true); }catch{} busy = false; }
+export async function refresh(){ if(busy) return; busy = true; try{ const complete = await loadAll(); if(!complete) return; const r = route(); if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).nodeName || "") && SCREENS[r.screen].autoRefresh) draw(true); }catch{} busy = false; }
 setInterval(() => { if(document.visibilityState === "visible") refresh(); }, 60000);
 
 settings.applyLook();
@@ -127,7 +213,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   try{ await loadMe(); }catch(e){ if(e.status === 401 || e.code === "sign_in"){ location.replace("../app.html#signin"); return; } }
   if(!S.me){ location.replace("../app.html#signin"); return; }
   try{ localStorage.removeItem("cc_app"); }catch{}
-  try{ await loadAll(); }catch(e){ toast("Couldn't load everything. Some screens may be empty.", true); }
+  try{ if(!await loadAll()) toast("Some records are unavailable. Check your connection.", true); }catch(e){ toast("Couldn't load everything. Some screens may be empty.", true); }
   draw();
   /* 2.62: the server's hourly and daily jobs (notifications, tidying, the daily backup and its copy off the server). The old Settings panel used to set these off from the background; nothing loads that now, so the app asks itself, at most once an hour on each device */
   setTimeout(() => { try{ if(!S.me || S.me.demo || !navigator.onLine) return; const k = "cc_jobs_at", last = +localStorage.getItem(k) || 0; if(Date.now() - last < 36e5) return; localStorage.setItem(k, String(Date.now())); auth("tick").catch(() => {}); fetch("../backup.php?a=auto", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", body: "{}"}).catch(() => {}); }catch{} }, 15000);
