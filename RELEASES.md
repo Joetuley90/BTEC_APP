@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.03 Working inside an institution shows across the top
+- The Working inside note has moved out of the menu to a dark bar with a yellow edge across the top of every page.
+- Exit institution is a yellow button on the right of the bar. It steps you out and lands you on Institutions.
+- The bar stays put as you scroll. On a phone it sits above the header and shortens to Inside and Exit.
+- It is hidden on the board while teaching and when printing.
+No new files. No PHP changes.
+
 ## 3.02 Business: revenue, subscriptions and usage for the super admin
 - Business tab in Admin, Institutions and site, straight after Overview. For super admins only.
 - Headline figures: monthly recurring revenue, a year at this rate, paying institutions, average each pays, who left this month, lifetime value, what is at risk and what is left after Crafticulum AI.

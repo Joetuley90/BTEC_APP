@@ -3690,3 +3690,10 @@ New file: app/js/markdrive.js. No PHP changes.
 - Crafticulum AI requests and cost, voice allowance used and thumbs up.
 - Every institution with plan, status, what it pays and how much it is used. Filter, order and download as CSV.
 New file: app/js/sitebiz.js. No PHP changes: it reads money.php?a=overview, which was already there.
+
+3.03 - WORKING INSIDE AN INSTITUTION SHOWS ACROSS THE TOP
+- The Working inside note has moved out of the menu to a dark bar with a yellow edge across the top of every page.
+- Exit institution is a yellow button on the right of the bar. It steps you out and lands you on Institutions.
+- The bar stays put as you scroll. On a phone it sits above the header and shortens to Inside and Exit.
+- It is hidden on the board while teaching and when printing.
+No new files. No PHP changes.

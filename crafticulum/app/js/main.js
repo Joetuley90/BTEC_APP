@@ -1,47 +1,47 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=302";
-import * as today from "./today.js?v=302";
-import {frame as fullFrame} from "./full.js?v=302";
-import * as touch from "./touch.js?v=302";
-import * as registers from "./registers.js?v=302";
-import * as flags from "./flags.js?v=302";
-import * as settings from "./settings.js?v=302";
-import * as approve from "./approve.js?v=302";
-import * as engine from "./engine.js?v=302";
-import * as help from "./help.js?v=302";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=303";
+import * as today from "./today.js?v=303";
+import {frame as fullFrame} from "./full.js?v=303";
+import * as touch from "./touch.js?v=303";
+import * as registers from "./registers.js?v=303";
+import * as flags from "./flags.js?v=303";
+import * as settings from "./settings.js?v=303";
+import * as approve from "./approve.js?v=303";
+import * as engine from "./engine.js?v=303";
+import * as help from "./help.js?v=303";
 
-export const VERSION = "3.02";
+export const VERSION = "3.03";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  seating: () => import("./seating.js?v=302"),
-  import: () => import("./importer.js?v=302"),
-  meetings: () => import("./meetings.js?v=302"),
-  planning: () => import("./planning.js?v=302"),
-  timetable: () => import("./timetable.js?v=302"),
-  learners: () => import("./learners.js?v=302"),
-  marking: () => import("./marking.js?v=302"),
-  week: () => import("./week.js?v=302"),
-  build: () => import("./build.js?v=302"),
-  lesson: () => import("./lesson.js?v=302"),
-  board: () => import("./board.js?v=302"),
-  library: () => import("./library.js?v=302"),
-  tools: () => import("./tools.js?v=302"),
-  markbook: () => import("./markbook.js?v=302"),
-  results: () => import("./results.js?v=302"),
-  reports: () => import("./reports.js?v=302"),
-  team: () => import("./team.js?v=302"),
-  admin: () => import("./admin.js?v=302"),
-  billing: () => import("./billing.js?v=302"),
-  connections: () => import("./connections.js?v=302"),
-  vt: () => import("./vt.js?v=302"),
-  subjects: () => import("./subjectsui.js?v=302"),
-  ttedit: () => import("./ttedit.js?v=302"),
-  crafti: () => import("./crafti.js?v=302"),
-  handin: () => import("./handin.js?v=302"),
-  roadmap: () => import("./roadmap.js?v=302"),
-  people: () => import("./people.js?v=302"),
-  manage: () => import("./manage.js?v=302")
+  seating: () => import("./seating.js?v=303"),
+  import: () => import("./importer.js?v=303"),
+  meetings: () => import("./meetings.js?v=303"),
+  planning: () => import("./planning.js?v=303"),
+  timetable: () => import("./timetable.js?v=303"),
+  learners: () => import("./learners.js?v=303"),
+  marking: () => import("./marking.js?v=303"),
+  week: () => import("./week.js?v=303"),
+  build: () => import("./build.js?v=303"),
+  lesson: () => import("./lesson.js?v=303"),
+  board: () => import("./board.js?v=303"),
+  library: () => import("./library.js?v=303"),
+  tools: () => import("./tools.js?v=303"),
+  markbook: () => import("./markbook.js?v=303"),
+  results: () => import("./results.js?v=303"),
+  reports: () => import("./reports.js?v=303"),
+  team: () => import("./team.js?v=303"),
+  admin: () => import("./admin.js?v=303"),
+  billing: () => import("./billing.js?v=303"),
+  connections: () => import("./connections.js?v=303"),
+  vt: () => import("./vt.js?v=303"),
+  subjects: () => import("./subjectsui.js?v=303"),
+  ttedit: () => import("./ttedit.js?v=303"),
+  crafti: () => import("./crafti.js?v=303"),
+  handin: () => import("./handin.js?v=303"),
+  roadmap: () => import("./roadmap.js?v=303"),
+  people: () => import("./people.js?v=303"),
+  manage: () => import("./manage.js?v=303")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -69,7 +69,10 @@ const PARENT = {seating: "learners", import: "library", lesson: "library", meeti
 function deptPick(){ const D = S.depts || []; if(D.length < 2) return ""; const cur = D.find(d => d.mine) || D[0];
   return `<div class="dpick"><label for="deptSel">Department</label><select id="deptSel" class="in" aria-label="The department you're working in">${D.map(d => `<option value="${esc(d.id)}" ${d.id === cur.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select></div>`; }
 /* 2.62: the super admin working inside an institution sees where they are, with one button to step right back out */
-function saBar(){ const m = S.me || {}; if(m.role !== "superadmin" || m.inside === false || !m.collegeName) return ""; return `<div class="sabar"><span>Working inside <b>${esc(m.collegeName)}</b></span><button type="button" class="btn sm" data-sa-leave>Exit institution</button></div>`; }
+/* 3.03: it is a bar across the top of every page now, not a note in the menu, so it can't be missed */
+function saBar(){ const m = S.me || {}, on = m.role === "superadmin" && m.inside !== false && !!m.collegeName, body = document.querySelector(".body"); let el = $("#saTop"); document.body.classList.toggle("sa-in", on); if(!on){ if(el) el.remove(); return ""; }
+  if(!el && body){ el = document.createElement("div"); el.id = "saTop"; el.className = "satop"; el.setAttribute("role", "status"); body.prepend(el); }
+  const html = `<span class="satop-i" aria-hidden="true">${icon("admin", 16)}</span><span class="satop-t"><span class="satop-l">Super admin, working inside </span><span class="satop-s">Inside </span><b>${esc(m.collegeName)}</b></span><button type="button" class="btn sm" data-sa-leave aria-label="Exit institution">${icon("x", 14)} Exit<span class="satop-l">&nbsp;institution</span></button>`; if(el && el.dataset.h !== m.collegeName){ el.innerHTML = html; el.dataset.h = m.collegeName; } return ""; }
 document.addEventListener("click", async e => { const b = e.target.closest("[data-sa-leave]"); if(!b) return; b.disabled = true; toast("Stepping out…"); try{ await auth("leave"); location.hash = "#admin/site?t=inst"; location.reload(); }catch{ b.disabled = false; toast("Couldn't step back out. Try again.", true); } });
 document.addEventListener("change", async e => { if(e.target.id !== "deptSel") return; const v = e.target.value, D = S.depts || [], cur = D.find(d => d.mine); if(cur && cur.id === v) return;
   const d = D.find(x => x.id === v); toast(`Switching to ${d ? d.name : "that department"}…`); e.target.disabled = true;
