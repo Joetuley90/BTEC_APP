@@ -28,4 +28,6 @@ tmp=$(mktemp -d); cp -r "$R"/. "$tmp/"; cp "$tmp/config.example.php" "$tmp/confi
 php -S 127.0.0.1:8123 -t "$tmp" >/tmp/php.log 2>&1 </dev/null & PHPPID=$!; trap 'kill $PHPPID 2>/dev/null || true' EXIT; sleep 1.5
 for u in "" "app.html" "terms.html" "accessibility.html" "$src"; do c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8123/$u"); [ "$c" = 200 ] || fail "/$u answered $c"; done
 h=$(curl -s "http://127.0.0.1:8123/auth.php?a=health"); echo "$h" | php -r 'exit(is_array(json_decode(stream_get_contents(STDIN),true))?0:1);' || fail "the health check didn't answer: $h"
+echo "9. Offline saves and class list imports"
+node --test .github/regression.test.mjs
 echo "All checks passed."
