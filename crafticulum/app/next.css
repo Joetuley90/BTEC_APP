@@ -947,3 +947,8 @@ body.teaching .satop{display:none}
 .mk-orig{margin:2px 0 6px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFD}.mk-orig .mk-brief{margin-top:4px}.mk-orig .mk-brief:first-child{margin-top:0}
 .crit .chg{margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:#FFF6E0;border:1px solid #F3DFA8;font-size:13px;line-height:1.35}.crit .chg b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#8A6400}
 .prev-src{font-weight:600;font-size:11px;color:var(--muted)}
+
+/* 3.06: choosing one file from Drive */
+.md-h{font-family:var(--head);font-weight:700;font-size:14px;margin:12px 2px 6px}.md-h:first-child{margin-top:0}
+.md-find{display:flex;gap:8px;align-items:center}.md-find .in{flex:1;min-width:0}
+.md-pick{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff}.md-pick .file{width:100%;text-align:left}.md-pick .file small{display:block;color:var(--muted);font-weight:500;font-size:12px;overflow-wrap:anywhere}

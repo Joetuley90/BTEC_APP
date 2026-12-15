@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (3.05, 15 Dec 2026: second Marker: a resubmission can bring the original marked work). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v3.05.zip` and `crafticulum-release.zip`: the same files as one zip (4,923,106 bytes).
+- `crafticulum/`: every file of the current release (3.06, 15 Dec 2026: second Marker: find the original marked work and the brief in Drive). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v3.06.zip` and `crafticulum-release.zip`: the same files as one zip (4,926,079 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

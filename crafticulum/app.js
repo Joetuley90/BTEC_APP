@@ -12212,7 +12212,8 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
-  [305, "Second Marker: a resubmission can bring the original marked work", "On a resubmission, add the original marked work. Crafticulum AI reads your comments, says what the learner changed, and checks the criteria again."],
+  [306, "Second Marker: find the original marked work and the brief in Drive", "Next to upload there is now Find in Drive, for the original marked work on a resubmission and for the assignment brief. It offers the likely file first."],
+[305, "Second Marker: a resubmission can bring the original marked work", "On a resubmission, add the original marked work. Crafticulum AI reads your comments, says what the learner changed, and checks the criteria again."],
 [304, "Admin is whole site only: parts and Second Marker for an institution are in Institution settings", "Who can use each part of Crafticulum in an institution, and Second Marker, are set in Institution settings. Admin keeps only the whole-site switch for each part."],
 [303, "Working inside an institution shows across the top", "When a super admin is working inside an institution, a dark bar across the top of every page says which one, with Exit institution on the right."],
 [302, "Business: revenue, subscriptions and usage for the super admin", "Admin, Institutions and site has a Business tab: monthly recurring revenue, subscriptions by plan, who is at risk, sign-ups, people and what Crafticulum AI cost."],

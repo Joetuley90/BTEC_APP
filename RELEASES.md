@@ -3,6 +3,15 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.06 Second Marker: find the original marked work and the brief in Drive
+- Find in Drive sits beside Add the original marked work and Add the assignment brief, when Google Drive is connected. Upload is still there.
+- For the original it looks in the learner folder and offers this assignment marked copy and assessment record first. One tap adds it.
+- Underneath is a plain list of the folder with a search box and an Up button, for anything else.
+- For the brief it opens at the top of the Student work folder.
+- Word, PDF and Google Docs can be chosen. Nothing in Drive is changed.
+- Work opened from an assignment folder in Drive now takes the learner name from the learner own folder, not the assignment folder.
+No new files. No PHP changes.
+
 ## 3.05 Second Marker: a resubmission can bring the original marked work
 - Tick This is a resubmission and an Add the original marked work box appears. Add the marked copy or the assessment record from first time, as Word or PDF, up to four files.
 - First-time decisions written in the record (Y, N, Yes, Not yet, Achieved) are read straight from it and filled in. Each one says where it came from, and you can change it.

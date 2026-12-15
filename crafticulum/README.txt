@@ -3714,3 +3714,12 @@ No new files. No PHP changes.
 - The learner name is hidden from Crafticulum AI in the original as well as the resubmission.
 - In a class set each learner keeps their own original.
 No new files. No PHP changes.
+
+3.06 - SECOND MARKER: FIND THE ORIGINAL MARKED WORK AND THE BRIEF IN DRIVE
+- Find in Drive sits beside Add the original marked work and Add the assignment brief, when Google Drive is connected. Upload is still there.
+- For the original it looks in the learner folder and offers this assignment marked copy and assessment record first. One tap adds it.
+- Underneath is a plain list of the folder with a search box and an Up button, for anything else.
+- For the brief it opens at the top of the Student work folder.
+- Word, PDF and Google Docs can be chosen. Nothing in Drive is changed.
+- Work opened from an assignment folder in Drive now takes the learner name from the learner own folder, not the assignment folder.
+No new files. No PHP changes.

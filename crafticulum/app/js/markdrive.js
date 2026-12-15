@@ -3,8 +3,8 @@
    ("U1 A1 - Games & Genres", "Unit 1 Assignment 2 - Teams and Tournaments"). This looks through them, matches the
    folders to the unit and assignment being marked, and hands the files to Second Marker as a class set.
    It only reads: nothing in Drive is changed. Names stay on this device and are hidden before anything goes to Crafticulum AI. */
-import {esc, icon, toast, drive} from "./core.js?v=305";
-import {sheet, closeSheet} from "./ui.js?v=305";
+import {esc, icon, toast, drive} from "./core.js?v=306";
+import {sheet, closeSheet} from "./ui.js?v=306";
 
 const num = (s, rx) => { const m = String(s || "").replace(/_/g, " ").match(rx); return m ? String(+m[1]) : ""; };
 export const unitNo = s => num(s, /\b(?:unit|u)[\s._-]*0*(\d{1,3})\b/i);
@@ -44,7 +44,7 @@ export function open(o){ const want = {u: unitNo(o.unitTitle), a: o.asg ? asgNo(
   sh.addEventListener("change", e => { const i = e.target.dataset.md; if(i == null) return; rows[+i].on = e.target.checked; paint(); });
   sh.addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.mdall != null){ const got = rows.filter(r => r.file), all = got.every(r => r.on); got.forEach(r => { r.on = !all; }); return paint(); }
-    if(b.dataset.mdadd != null){ const items = rows.filter(r => r.file && r.on).map(r => ({id: r.file.id, name: r.file.name, type: r.file.type || "", learner: r.learner, sid: r.sid, parent: r.folder, at: r.file.at || ""})); stop = true; closeSheet(); o.add(items); } });
+    if(b.dataset.mdadd != null){ const items = rows.filter(r => r.file && r.on).map(r => ({id: r.file.id, name: r.file.name, type: r.file.type || "", learner: r.learner, sid: r.sid, parent: r.folder, up: r.id, at: r.file.at || ""})); stop = true; closeSheet(); o.add(items); } });
   (async () => { try{ const root = (await listAll("")).filter(f => f.folder && !/^crafticulum marked work$/i.test(f.name)); total = root.length;
       if(!total){ fail = "The Student work folder has no learners' folders in it. Choose the folder that holds a folder for each learner, in Connections."; return paint(); } paint();
       rows = root.map(f => ({learner: learnerOf(f.name) || f.name, sid: idOf(f.name), id: f.id, folder: "", file: null, on: false, why: "", note: ""}));
@@ -56,3 +56,35 @@ export function open(o){ const want = {u: unitNo(o.unitTitle), a: o.asg ? asgNo(
         catch(e){ r.why = "Drive didn't answer for this folder"; } done++; paint(); });
       rows.sort((a, b) => a.learner.localeCompare(b.learner)); done = total; paint(); }
     catch(e){ fail = e.message || "Drive didn't answer. Try again."; paint(); } })(); }
+
+/* 3.06: pick one file from Drive, kept simple. If the learner's folder is known it first offers the files that look like what is wanted
+   (for the original: the marked copy and the assessment record), then a plain folder list with a search box.
+   o: {title, sub, hint, start (folder id to open), learner (the learner's folder id), want ({u, a, title} to rank by), likely (RegExp), onPick(file)} */
+const docFile = f => !f.folder && (/\.(docx|pdf)$/i.test(f.name) || /wordprocessingml|pdf|google-apps\.document/.test(f.type || ""));
+const when = at => { const t = Date.parse(at || ""); return t ? new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : ""; };
+export function pick(o){ let cur = o.start || o.learner || "", dir = null, q = "", sug = null, busy = false, stop = false, timer = 0, seq = 0;
+  const sh = sheet({title: o.title, sub: o.sub || "", wide: true, body: "", onClose: () => { stop = true; clearTimeout(timer); }});
+  const fileRow = (f, where) => `<button class="file md-file" data-pk="${esc(f.id)}"><span class="fi" style="background:${/pdf/i.test(f.type || "") || /\.pdf$/i.test(f.name) ? "#C8102E" : "#2F6FDB"}">${/pdf/i.test(f.type || "") || /\.pdf$/i.test(f.name) ? "PDF" : "W"}</span><span>${esc(f.name)}<small>${esc([where, when(f.at)].filter(Boolean).join(" · "))}</small></span></button>`;
+  const listHtml = () => !dir ? `<p class="small muted"><span class="spin"></span> Opening…</p>` : dir.failed ? `<p class="small" style="color:var(--red)">Drive didn't answer. <button class="btn sm" data-pkretry>Try again</button></p>`
+    : (dir.files.filter(f => f.folder || docFile(f)).map(f => f.folder ? `<button class="file" data-pkdir="${esc(f.id)}"><span class="fi" style="background:#2F6FDB">${icon("folder", 13, "#fff")}</span><span>${esc(f.name)}</span></button>` : fileRow(f, "")).join("") || `<p class="small muted">${q ? "Nothing in this folder has that in its name." : "No Word or PDF files in this folder."}</p>`);
+  const paint = () => { if(stop) return; const keep = document.activeElement && document.activeElement.id === "pkQ";
+    sh.set(`${busy ? `<p class="small muted"><span class="spin"></span> Fetching the file…</p>` : ""}
+      ${sug && sug.length ? `<div class="md-h">Likely the one you want</div><div class="files md-pick">${sug.map(s => fileRow(s.f, s.where)).join("")}</div>` : sug === null && o.learner ? `<p class="small muted"><span class="spin"></span> Looking in the learner's folder…</p>` : ""}
+      <div class="md-h">${sug && sug.length ? "Or find another" : esc(o.hint || "Choose a file")}</div>
+      <div class="md-find"><input class="in" id="pkQ" type="search" placeholder="Search this folder by name" value="${esc(q)}" autocomplete="off" aria-label="Search this folder by name">${dir && !dir.root ? `<button class="btn sm" data-pkdir="${esc(dir.up || "")}">Up</button>` : ""}</div>
+      <div class="crumbs" style="margin:8px 2px 6px">${esc(dir ? dir.name || "Student work" : "")}</div><div class="files md-pick" id="pkList">${listHtml()}</div>
+      <div class="si-acts" style="margin-top:14px"><button class="btn" data-sheet-x>Cancel</button></div>`);
+    if(keep){ const i = sh.querySelector("#pkQ"); if(i){ i.focus(); i.setSelectionRange(q.length, q.length); } } };
+  const load = async () => { const n = ++seq; dir = null; paint(); try{ const j = await drive("list", {...(cur ? {id: cur} : {}), ...(q ? {q} : {})}); if(n !== seq) return; dir = j; }catch{ if(n !== seq) return; dir = {failed: true, files: [], name: ""}; } const l = sh.querySelector("#pkList"); if(l && document.activeElement && document.activeElement.id === "pkQ"){ l.innerHTML = listHtml(); const c = sh.querySelector(".crumbs"); if(c) c.textContent = dir.name || "Student work"; } else paint(); };
+  const all = () => [...(sug || []).map(s => s.f), ...((dir && dir.files) || [])];
+  sh.addEventListener("input", e => { if(e.target.id !== "pkQ") return; q = e.target.value.trim(); clearTimeout(timer); timer = setTimeout(load, 300); });
+  sh.addEventListener("click", async e => { const b = e.target.closest("button"); if(!b || busy) return;
+    if(b.dataset.pkretry != null) return load(); if(b.dataset.pkdir != null){ cur = b.dataset.pkdir; q = ""; return load(); }
+    if(b.dataset.pk){ const f = all().find(x => x.id === b.dataset.pk); if(!f) return; busy = true; paint(); try{ const gdoc = /google-apps\.document/.test(f.type || ""), r = await fetch("../drive.php?a=file&id=" + encodeURIComponent(f.id) + (gdoc ? "&as=docx" : ""), {credentials: "same-origin"}); if(!r.ok) throw new Error((await r.text()) || "Google couldn't send that file.");
+        const buf = await r.arrayBuffer(); stop = true; closeSheet(); o.onPick({name: gdoc && !/\.docx$/i.test(f.name) ? f.name + ".docx" : f.name, buf, type: f.type || ""}); }
+      catch(er){ busy = false; toast(er.message || "That file didn't open.", true); paint(); } } });
+  load();
+  if(o.learner) (async () => { try{ const top = await listAll(o.learner), found = top.filter(docFile).map(f => ({f, where: "", s: 0}));
+      await pool(top.filter(f => f.folder).slice(0, 15), 4, async sub => { if(stop) return; const sc = o.want ? score(sub.name, {...o.want, resub: isResub(sub.name)}) : 0; (await listAll(sub.id).catch(() => [])).filter(docFile).forEach(f => found.push({f, where: sub.name, s: sc})); });
+      sug = found.filter(x => !o.likely || o.likely.test(x.f.name)).filter(x => x.s >= 0).sort((a, b) => b.s - a.s || String(b.f.at || "").localeCompare(String(a.f.at || ""))).slice(0, 6); }catch{ sug = []; } paint(); })();
+  else sug = []; }
