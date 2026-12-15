@@ -3704,3 +3704,13 @@ No new files. No PHP changes.
 - The Second Marker section is gone from Admin. Its settings are the Second Marker tab in Institution settings.
 - Admin has one line and a button to Institution settings for everything that belongs to one institution.
 No new files. No PHP changes.
+
+3.05 - SECOND MARKER: A RESUBMISSION CAN BRING THE ORIGINAL MARKED WORK
+- Tick This is a resubmission and an Add the original marked work box appears. Add the marked copy or the assessment record from first time, as Word or PDF, up to four files.
+- First-time decisions written in the record (Y, N, Yes, Not yet, Achieved) are read straight from it and filled in. Each one says where it came from, and you can change it.
+- Crafticulum AI gets the original with your comments as well as the resubmission. It reads any first-time decision the file did not show, and for each criterion not met before it says what changed in response to your comments.
+- What changed shows on each criterion, above the comment. A change on its own is not enough: the criterion is only given if the change deals with your comment and the criterion is now met.
+- Criteria met first time are not checked again and stay met, so the grade follows from what is met now.
+- The learner name is hidden from Crafticulum AI in the original as well as the resubmission.
+- In a class set each learner keeps their own original.
+No new files. No PHP changes.

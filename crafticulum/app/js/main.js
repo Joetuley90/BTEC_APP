@@ -1,47 +1,47 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=304";
-import * as today from "./today.js?v=304";
-import {frame as fullFrame} from "./full.js?v=304";
-import * as touch from "./touch.js?v=304";
-import * as registers from "./registers.js?v=304";
-import * as flags from "./flags.js?v=304";
-import * as settings from "./settings.js?v=304";
-import * as approve from "./approve.js?v=304";
-import * as engine from "./engine.js?v=304";
-import * as help from "./help.js?v=304";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=305";
+import * as today from "./today.js?v=305";
+import {frame as fullFrame} from "./full.js?v=305";
+import * as touch from "./touch.js?v=305";
+import * as registers from "./registers.js?v=305";
+import * as flags from "./flags.js?v=305";
+import * as settings from "./settings.js?v=305";
+import * as approve from "./approve.js?v=305";
+import * as engine from "./engine.js?v=305";
+import * as help from "./help.js?v=305";
 
-export const VERSION = "3.04";
+export const VERSION = "3.05";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  seating: () => import("./seating.js?v=304"),
-  import: () => import("./importer.js?v=304"),
-  meetings: () => import("./meetings.js?v=304"),
-  planning: () => import("./planning.js?v=304"),
-  timetable: () => import("./timetable.js?v=304"),
-  learners: () => import("./learners.js?v=304"),
-  marking: () => import("./marking.js?v=304"),
-  week: () => import("./week.js?v=304"),
-  build: () => import("./build.js?v=304"),
-  lesson: () => import("./lesson.js?v=304"),
-  board: () => import("./board.js?v=304"),
-  library: () => import("./library.js?v=304"),
-  tools: () => import("./tools.js?v=304"),
-  markbook: () => import("./markbook.js?v=304"),
-  results: () => import("./results.js?v=304"),
-  reports: () => import("./reports.js?v=304"),
-  team: () => import("./team.js?v=304"),
-  admin: () => import("./admin.js?v=304"),
-  billing: () => import("./billing.js?v=304"),
-  connections: () => import("./connections.js?v=304"),
-  vt: () => import("./vt.js?v=304"),
-  subjects: () => import("./subjectsui.js?v=304"),
-  ttedit: () => import("./ttedit.js?v=304"),
-  crafti: () => import("./crafti.js?v=304"),
-  handin: () => import("./handin.js?v=304"),
-  roadmap: () => import("./roadmap.js?v=304"),
-  people: () => import("./people.js?v=304"),
-  manage: () => import("./manage.js?v=304")
+  seating: () => import("./seating.js?v=305"),
+  import: () => import("./importer.js?v=305"),
+  meetings: () => import("./meetings.js?v=305"),
+  planning: () => import("./planning.js?v=305"),
+  timetable: () => import("./timetable.js?v=305"),
+  learners: () => import("./learners.js?v=305"),
+  marking: () => import("./marking.js?v=305"),
+  week: () => import("./week.js?v=305"),
+  build: () => import("./build.js?v=305"),
+  lesson: () => import("./lesson.js?v=305"),
+  board: () => import("./board.js?v=305"),
+  library: () => import("./library.js?v=305"),
+  tools: () => import("./tools.js?v=305"),
+  markbook: () => import("./markbook.js?v=305"),
+  results: () => import("./results.js?v=305"),
+  reports: () => import("./reports.js?v=305"),
+  team: () => import("./team.js?v=305"),
+  admin: () => import("./admin.js?v=305"),
+  billing: () => import("./billing.js?v=305"),
+  connections: () => import("./connections.js?v=305"),
+  vt: () => import("./vt.js?v=305"),
+  subjects: () => import("./subjectsui.js?v=305"),
+  ttedit: () => import("./ttedit.js?v=305"),
+  crafti: () => import("./crafti.js?v=305"),
+  handin: () => import("./handin.js?v=305"),
+  roadmap: () => import("./roadmap.js?v=305"),
+  people: () => import("./people.js?v=305"),
+  manage: () => import("./manage.js?v=305")
 };
 async function openScreen(name){
   const entry = SCREENS[name];

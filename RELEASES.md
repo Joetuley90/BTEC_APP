@@ -3,6 +3,16 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.05 Second Marker: a resubmission can bring the original marked work
+- Tick This is a resubmission and an Add the original marked work box appears. Add the marked copy or the assessment record from first time, as Word or PDF, up to four files.
+- First-time decisions written in the record (Y, N, Yes, Not yet, Achieved) are read straight from it and filled in. Each one says where it came from, and you can change it.
+- Crafticulum AI gets the original with your comments as well as the resubmission. It reads any first-time decision the file did not show, and for each criterion not met before it says what changed in response to your comments.
+- What changed shows on each criterion, above the comment. A change on its own is not enough: the criterion is only given if the change deals with your comment and the criterion is now met.
+- Criteria met first time are not checked again and stay met, so the grade follows from what is met now.
+- The learner name is hidden from Crafticulum AI in the original as well as the resubmission.
+- In a class set each learner keeps their own original.
+No new files. No PHP changes.
+
 ## 3.04 Admin is whole site only: parts and Second Marker for an institution are in Institution settings
 - Admin, Parts of Crafticulum, now has one switch for each part: on or off for the whole site.
 - Heads of department and Teachers switches for each part are in Institution settings, Profile and departments, only.

@@ -942,3 +942,8 @@ body.sp-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}body.
 body.teaching .satop{display:none}
 @media (max-width:991px){.satop{padding:0 12px;height:46px;font-size:13px;z-index:36}.satop-i,.satop-l{display:none}.satop-s{display:inline}body.sa-in .top{top:46px}}
 @media print{.satop{display:none}}
+
+/* 3.05: a resubmission with the original marked work */
+.mk-orig{margin:2px 0 6px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFD}.mk-orig .mk-brief{margin-top:4px}.mk-orig .mk-brief:first-child{margin-top:0}
+.crit .chg{margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:#FFF6E0;border:1px solid #F3DFA8;font-size:13px;line-height:1.35}.crit .chg b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#8A6400}
+.prev-src{font-weight:600;font-size:11px;color:var(--muted)}
