@@ -1,9 +1,9 @@
 /* Settings, natively: the institution's own documents (its lesson plan form and PowerPoint template), which institution in the directory this one is
    and who has asked to join, anonymous learners, house rules for Crafticulum AI, assignment dates, the institution's data, and give a month, get a month.
    Each talks to the same server actions the classic settings did (store.php, auth.php, register.php, money.php). */
-import {S, $, esc, auth, store, reg, toast, isLead} from "./core.js?v=306";
-import {download} from "./ui.js?v=306";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=306";
+import {S, $, esc, auth, store, reg, toast, isLead} from "./core.js?v=307";
+import {download} from "./ui.js?v=307";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=307";
 
 const TPL_FIELDS = [["TITLE", "Lesson title"], ["DATE", "Today's date"], ["TEACHER", "Your name"], ["GROUP", "The group you're using"], ["COURSE", "Subject"], ["LEVEL", "Level"], ["UNIT", "Unit"], ["AIM", "Learning aim"], ["CRITERIA", "Criteria codes"], ["LENGTH", "Lesson length"],
   ["OBJ_ALL", "Objective for all"], ["OBJ_MOST", "Objective for most"], ["OBJ_SOME", "Objective for some"], ["OBJECTIVES", "All three objectives"], ["STARTER", "Starter and its instructions"], ["STARTER_NOTES", "Starter teacher notes"],

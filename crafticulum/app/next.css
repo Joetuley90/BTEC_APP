@@ -952,3 +952,26 @@ body.teaching .satop{display:none}
 .md-h{font-family:var(--head);font-weight:700;font-size:14px;margin:12px 2px 6px}.md-h:first-child{margin-top:0}
 .md-find{display:flex;gap:8px;align-items:center}.md-find .in{flex:1;min-width:0}
 .md-pick{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff}.md-pick .file{width:100%;text-align:left}.md-pick .file small{display:block;color:var(--muted);font-weight:500;font-size:12px;overflow-wrap:anywhere}
+
+/* 3.07: Second Marker. Setup boxes on the left, a floating QuickMarks bar under the work, email the learner */
+@media (min-width:1440px){.mark3{grid-template-columns:300px minmax(0,1fr) 340px}}
+@media (min-width:1181px) and (max-width:1439px){.mark3{grid-template-columns:270px minmax(0,1fr) 310px}.paper-wrap{grid-template-columns:minmax(0,1fr) 170px}.paper{margin:10px;padding:20px 18px}.qm-btn .hide-sm{display:none}}
+@media (min-width:992px) and (max-width:1180px){.mark3{grid-template-columns:290px minmax(0,1fr)}}
+.files-pane .files{max-height:38vh}.files-pane .mk-setup~.pane-h{border-top:1px solid var(--line)}.mk-setup .field{margin-bottom:8px}.mk-setup label,.mk-setup label *{text-decoration:none!important}
+.qm-float{position:sticky;bottom:14px;z-index:30;margin:10px auto 12px;width:max-content;max-width:calc(100% - 16px);display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:6px;box-shadow:0 10px 28px rgba(31,35,48,.3)}
+.qm-main{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);border:0;border-radius:99px;padding:8px 14px;font:inherit;font-family:var(--head);font-weight:700;font-size:14px;cursor:pointer;min-height:38px;white-space:nowrap}
+.qm-caret{font-size:11px;transition:transform .15s}.qm-float.open .qm-caret{transform:rotate(180deg)}
+.qm-pin{font-size:12px;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;position:sticky;top:-6px;background:#fff;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qm-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:99px;padding:8px 12px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;min-height:38px;white-space:nowrap}.qm-btn:hover{background:rgba(255,255,255,.18)}.qm-btn:disabled{opacity:.6;cursor:default}
+.qm-menu{display:none;position:absolute;left:0;bottom:calc(100% + 8px);width:min(360px,calc(100vw - 28px));max-height:min(58vh,470px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(31,35,48,.22);padding:6px}.qm-float.open .qm-menu{display:block}
+.qm-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:8px 10px;font:inherit;cursor:pointer;color:inherit;min-height:42px}.qm-item:hover,.qm-item:focus-visible{background:var(--row)}
+.qm-item span{flex:1;min-width:0}.qm-item b{display:block;font-size:14px}.qm-item small{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qm-item kbd{font:inherit;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}.qm-item.foot{border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px;position:sticky;bottom:-6px;background:#fff}
+.qm-dot{width:10px;height:10px;border-radius:50%;background:var(--yellow);flex:none}.qm-dot.good{background:var(--green)}.qm-dot.bad{background:var(--red)}
+.qm-codes{display:flex;flex-direction:column;gap:8px}.qm-codes .btn{text-align:left;justify-content:flex-start;white-space:normal}
+.mnote{padding-right:24px}.mn-x{position:absolute;top:1px;right:1px;border:0;background:none;font-size:17px;line-height:1;padding:5px 7px;color:var(--muted);cursor:pointer;border-radius:6px}.mn-x:hover{background:var(--row);color:var(--ink)}
+.qm-list{border:1px solid var(--line);border-radius:12px;max-height:38vh;overflow:auto}.qm-row{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}.qm-row:last-child{border-bottom:0}.qm-row>div{flex:1;min-width:0}.qm-row b{display:block;font-size:14px}.qm-row span{font-size:13px;color:var(--muted)}
+.ml-att{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:4px}
+@media (max-width:991px){.qm-float{bottom:84px;max-width:calc(100% - 12px)}.qm-main,.qm-btn{padding:8px 11px}}
+@media print{.qm-float{display:none}}
+.mk-setup .field,.mk-setup>div>*{min-width:0}.mk-setup input[type=date]{min-width:0;width:100%;padding-left:8px;padding-right:4px;font-size:13px}

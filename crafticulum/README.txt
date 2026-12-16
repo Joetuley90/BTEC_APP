@@ -3723,3 +3723,14 @@ No new files. No PHP changes.
 - Word, PDF and Google Docs can be chosen. Nothing in Drive is changed.
 - Work opened from an assignment folder in Drive now takes the learner name from the learner own folder, not the assignment folder.
 No new files. No PHP changes.
+
+3.07 - SECOND MARKER: QUICKMARKS, EMAIL THE LEARNER, AND THE SETUP BOXES ON THE LEFT
+- QuickMarks: a floating bar at the bottom of the work. QuickMarks opens a drop-down of ready-made comments. Select some words, choose one, and it is pinned there. With nothing selected it is added as a general comment. Keys 1 to 9 work on a computer.
+- Crafticulum AI on the bar reads the work and adds QuickMarks from your own set where they fit. You can remove any of them, and asking again replaces the ones it added. The learner name is hidden first.
+- The starter set is the one the classic Second Marker had (Well done, Like what?, Source?, Missing CAP and the rest), and a set changed there carries over. Toward and Part achieved ask which criterion.
+- The plus button writes your own comment, and can keep it as a new QuickMark. Edit QuickMarks adds and removes them. They are saved to your account.
+- Comments can be removed: the cross on a margin note, or tap the highlight on a phone. Your QuickMarks stay when Crafticulum AI checks again, and they go on the marked PDF.
+- Email the learner is back under the downloads. The message is written from the grade, criteria and feedback and is yours to change. Create email makes a draft with the marked PDF and assessment record attached, or open it in your email app, or copy the text. Crafticulum does not send it.
+- The unit, group, assignment, brief, resubmission, learner, dates and signature boxes are now at the top of the left pane, under What you are marking. The right pane starts at the criteria.
+- The resubmission tick no longer strikes its label through.
+No new files. No PHP changes.
