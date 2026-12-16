@@ -1,10 +1,10 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=307";
-import {go} from "./main.js?v=307";
-import * as film from "./film.js?v=307";
-import * as inbox from "./inbox.js?v=307";
-import * as manage from "./manage.js?v=307";
-import * as sitex from "./site.js?v=307";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=308";
+import {go} from "./main.js?v=308";
+import * as film from "./film.js?v=308";
+import * as inbox from "./inbox.js?v=308";
+import * as manage from "./manage.js?v=308";
+import * as sitex from "./site.js?v=308";
 
 let D = null, busy = false, err = "";
 const embedded = () => location.hash.startsWith("#manage/general");
@@ -75,7 +75,7 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <div class="srow"><div><b>How careful</b><small>Which Crafticulum AI model checks the work</small></div><select class="in" data-mksel="model" style="max-width:220px">${MODELS.map(([v, t]) => `<option value="${v}" ${(mk.model || "") === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
     <div class="srow"><div><b>Learners' email domain</b><small>For emailing feedback</small></div><input class="in" data-mktxt="emailDomain" value="${esc(mk.emailDomain || "")}" placeholder="college.ac.uk" style="max-width:220px"></div>
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
-async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "marker") : back(); }
+async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "general") : back(); }
 let filmWired = null;
 export function after(r){ const main = $("#main"); if(r && r.id === "site" && isSuper() && !embedded()){ manage.leave(); main.onchange = main.onclick = main.onsubmit = null; return sitex.wire(main); } if(!embedded()) manage.leave(); if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); } inbox.wire(main);
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);

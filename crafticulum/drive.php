@@ -194,4 +194,22 @@ if ($action === 'list') {
     $files = []; foreach ((array) ($r['data']['files'] ?? []) as $f) { $mt = (string) ($f['mimeType'] ?? ''); $files[] = ['id' => (string) $f['id'], 'name' => (string) ($f['name'] ?? ''), 'folder' => $mt === DR_FOLDER, 'type' => $mt, 'size' => (int) ($f['size'] ?? 0), 'at' => (string) ($f['modifiedTime'] ?? ''), 'link' => (string) ($f['webViewLink'] ?? '')]; }
     out(200, ['id' => $id, 'name' => $name, 'root' => $id === $root, 'up' => $id === $root ? '' : $up, 'files' => $files, 'next' => (string) ($r['data']['nextPageToken'] ?? '')]);
 }
+/* 3.08: find files by name in a folder and every folder inside it. Google can't ask for "anywhere under this folder", so it asks for the name
+   across what the connection can see and keeps the ones whose parents lead back to the folder. Folder details are looked up once each. */
+if ($action === 'search') {
+    $under = drId($body['id'] ?? '') ?: $root;
+    if ($under !== $root) { $m = drMeta($tok, $under); if (!$m['ok'] || ($m['data']['mimeType'] ?? '') !== DR_FOLDER || !drInside($tok, $under, $root, $m['data'])) out(403, ['error' => 'outside', 'detail' => 'That folder isn\'t inside your chosen folder.']); }
+    $search = trim(mb_substr((string) ($body['q'] ?? ''), 0, 80)); if (mb_strlen($search) < 2) out(200, ['files' => [], 'more' => false]);
+    $q = ['q' => "name contains '" . drQ($search) . "' and trashed = false", 'fields' => 'files(id,name,mimeType,size,modifiedTime,webViewLink,parents)', 'orderBy' => 'modifiedTime desc', 'pageSize' => '100', 'supportsAllDrives' => 'true', 'includeItemsFromAllDrives' => 'true'];
+    $r = drHttp('GET', drUrl('API') . '/files?' . http_build_query($q), null, $tok); if (!$r['ok']) out(502, ['error' => 'google', 'detail' => $r['error']]);
+    $raw = (array) ($r['data']['files'] ?? []); $dirs = []; $looked = 0; $files = [];
+    foreach ($raw as $f) { if (count($files) >= 40) break; $id = (string) ($f['id'] ?? ''); if ($id === '' || $id === $under) continue;
+        $trail = []; $cur = (string) (((array) ($f['parents'] ?? []))[0] ?? ''); $ok = false;
+        for ($i = 0; $i < 12 && $cur !== ''; $i++) { if ($cur === $under) { $ok = true; break; }
+            if (!array_key_exists($cur, $dirs)) { if ($looked >= 150) break; $looked++; $m = drMeta($tok, $cur); $dirs[$cur] = $m['ok'] ? ['name' => (string) ($m['data']['name'] ?? ''), 'up' => (string) (((array) ($m['data']['parents'] ?? []))[0] ?? '')] : null; }
+            if (!$dirs[$cur]) break; array_unshift($trail, ['id' => $cur, 'name' => $dirs[$cur]['name']]); $cur = $dirs[$cur]['up']; }
+        if (!$ok) continue; $mt = (string) ($f['mimeType'] ?? '');
+        $files[] = ['id' => $id, 'name' => (string) ($f['name'] ?? ''), 'folder' => $mt === DR_FOLDER, 'type' => $mt, 'size' => (int) ($f['size'] ?? 0), 'at' => (string) ($f['modifiedTime'] ?? ''), 'link' => (string) ($f['webViewLink'] ?? ''), 'where' => implode(' / ', array_map(function ($t) { return $t['name']; }, $trail)), 'trail' => $trail]; }
+    out(200, ['files' => $files, 'more' => count($raw) >= 100]);
+}
 out(404, ['error' => 'unknown']);

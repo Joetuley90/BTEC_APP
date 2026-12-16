@@ -3734,3 +3734,15 @@ No new files. No PHP changes.
 - The unit, group, assignment, brief, resubmission, learner, dates and signature boxes are now at the top of the left pane, under What you are marking. The right pane starts at the criteria.
 - The resubmission tick no longer strikes its label through.
 No new files. No PHP changes.
+
+3.08 - SECOND MARKER: SEARCH EVERY DRIVE FOLDER, QUICKMARKS IN THE CHECK, SHARED SETS, AND WHAT CHANGED ON THE RECORD
+- Search all student work: a search box at the top of the Student work pane looks in every folder under the one that is open and says which folder each result is in. Find in Drive searches the same way.
+- Opening a file found from the top names the learner from their own folder.
+- Check with Crafticulum AI now places QuickMarks from your set in the same request. It skips words that already carry a comment. The button on the bar still works on its own.
+- Share a QuickMarks set: Edit QuickMarks has a Your department part. Share my set with my department puts yours there, colleagues press Add to mine, and Stop sharing takes it down.
+- On a resubmission the assessment record says what changed since the first submission, under each criterion's comment.
+- The consent signature on the assessment record carries the learner's name, the same as the declaration.
+- Email the learner on a phone: the first tap gets the marked PDF and record ready and copies the address, the second opens your share menu to pick your email app.
+- Planning: Rebuild every lesson in the level now removes the lesson each new one replaces, so the Library does not fill with old copies. The button says so before it starts, and Old lessons: removed switches to keeping them. A lesson another week still uses is left alone.
+- Institution settings: Second Marker's settings are on Profile and departments, under the parts switches. The separate tab has gone and old links land there.
+Changed PHP: drive.php (new search action, read only, stays inside the chosen Student work folder) and store.php (quickmarks added to the shared department documents). No new files.

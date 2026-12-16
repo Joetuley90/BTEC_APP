@@ -1,7 +1,7 @@
 /* Saved prompts for Crafti: keep the questions you ask often, and share the good ones with your department.
    Yours live in your own settings. Shared ones are department documents: everyone reads them, the person who shared (or a leader) removes them. */
-import {S, esc, icon, myBits, saveBits, store, toast, newId, meEmail, isLead} from "./core.js?v=307";
-import {sheet, closeSheet} from "./ui.js?v=307";
+import {S, esc, icon, myBits, saveBits, store, toast, newId, meEmail, isLead} from "./core.js?v=308";
+import {sheet, closeSheet} from "./ui.js?v=308";
 
 const MAX = 20, LEN = 600;
 export const mineList = () => (myBits().prompts || []).filter(p => p && p.id && p.t);

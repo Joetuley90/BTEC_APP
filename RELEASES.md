@@ -3,6 +3,18 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.08 Second Marker: search every Drive folder, QuickMarks in the check, shared sets, and what changed on the record
+- Search all student work: a search box at the top of the Student work pane looks in every folder under the one that is open and says which folder each result is in. Find in Drive searches the same way.
+- Opening a file found from the top names the learner from their own folder.
+- Check with Crafticulum AI now places QuickMarks from your set in the same request. It skips words that already carry a comment. The button on the bar still works on its own.
+- Share a QuickMarks set: Edit QuickMarks has a Your department part. Share my set with my department puts yours there, colleagues press Add to mine, and Stop sharing takes it down.
+- On a resubmission the assessment record says what changed since the first submission, under each criterion's comment.
+- The consent signature on the assessment record carries the learner's name, the same as the declaration.
+- Email the learner on a phone: the first tap gets the marked PDF and record ready and copies the address, the second opens your share menu to pick your email app.
+- Planning: Rebuild every lesson in the level now removes the lesson each new one replaces, so the Library does not fill with old copies. The button says so before it starts, and Old lessons: removed switches to keeping them. A lesson another week still uses is left alone.
+- Institution settings: Second Marker's settings are on Profile and departments, under the parts switches. The separate tab has gone and old links land there.
+Changed PHP: drive.php (new search action, read only, stays inside the chosen Student work folder) and store.php (quickmarks added to the shared department documents). No new files.
+
 ## 3.07 Second Marker: QuickMarks, Email the learner, and the setup boxes on the left
 - QuickMarks: a floating bar at the bottom of the work. QuickMarks opens a drop-down of ready-made comments. Select some words, choose one, and it is pinned there. With nothing selected it is added as a general comment. Keys 1 to 9 work on a computer.
 - Crafticulum AI on the bar reads the work and adds QuickMarks from your own set where they fit. You can remove any of them, and asking again replaces the ones it added. The learner name is hidden first.
