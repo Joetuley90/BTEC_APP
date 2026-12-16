@@ -1,10 +1,10 @@
 /* Admin, Institutions and site: for super admins. Every institution, every account, the site's health and invoices,
    as pages of the new app. It talks to the same server actions the old panel did (auth.php, status.php, money.php). */
-import {S, $, esc, icon, auth, toast} from "./core.js?v=308";
-import {sheet, closeSheet} from "./ui.js?v=308";
-import * as inbox from "./inbox.js?v=308";
-import * as dirx from "./sitedir.js?v=308";
-import * as biz from "./sitebiz.js?v=308";
+import {S, $, esc, icon, auth, toast} from "./core.js?v=309";
+import {sheet, closeSheet} from "./ui.js?v=309";
+import * as inbox from "./inbox.js?v=309";
+import * as dirx from "./sitedir.js?v=309";
+import * as biz from "./sitebiz.js?v=309";
 
 const TABS = [["ov", "Overview"], ["biz", "Business"], ["inst", "Institutions"], ["people", "Accounts"], ["msgs", "Messages"], ["health", "Health"], ["money", "Invoices"], ["dir", "Directory"]];
 const PLAN = {free: "Free", pro: "Teacher", dept: "Department", inst: "Institution"};

@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.09 Second Marker: originals found for a whole class, and email drafts for everyone
+- Find a unit's work in every folder: with This is a resubmission ticked, it also looks for each learner's original marked work, the assessment record first, then the marked copy. The list says whether one was found.
+- Opening a learner from that class set adds their original to the box, so Check with Crafticulum AI reads the first-time comments for every learner without you fetching anything.
+- Email drafts for all: once learners in a class set are decided, one button makes a draft for each, with that learner's marked PDF and assessment record attached and their address filled in where the class list has it. They come down in one zip. Crafticulum does not send them.
+- Planning: after rebuilding a level it says how many old lessons went to the Bin, and heads of department get an Open the Bin link. Lessons wait there for 30 days and Restore puts one back.
+No new files. No PHP changes.
+
 ## 3.08 Second Marker: search every Drive folder, QuickMarks in the check, shared sets, and what changed on the record
 - Search all student work: a search box at the top of the Student work pane looks in every folder under the one that is open and says which folder each result is in. Find in Drive searches the same way.
 - Opening a file found from the top names the learner from their own folder.

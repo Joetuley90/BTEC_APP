@@ -1,13 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=308";
-import {subjects, assignmentsFor} from "./subjects.js?v=308";
-import {recordDocx} from "./docx.js?v=308";
-import * as track from "./track.js?v=308";
-import * as H from "./help.js?v=308";
-import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=308";
-import {sheet, closeSheet} from "./ui.js?v=308";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=309";
+import {subjects, assignmentsFor} from "./subjects.js?v=309";
+import {recordDocx} from "./docx.js?v=309";
+import * as track from "./track.js?v=309";
+import * as H from "./help.js?v=309";
+import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=309";
+import {sheet, closeSheet} from "./ui.js?v=309";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, prevFrom: {}, orig: [], iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -42,7 +42,7 @@ function setList(){ if(!M.batch.length) return ""; const st = {waiting: ["Waitin
   const done = M.batch.filter(b => b.state === "ready").length;
   return `<div class="pane-h"><h2>Class set</h2><span class="small muted" style="margin-left:auto">${done} of ${M.batch.length} decided</span></div><div class="pane-b" style="padding:8px"><div class="files">${M.batch.map((b, i) => `<button class="file cset" data-bi="${i}" aria-current="${i === M.bi}"><span class="fi" style="background:${st[b.state][1]}">${i + 1}</span><span>${esc(b.snap && b.snap.learner || b.name)}<small style="display:block;color:${st[b.state][1]};font-weight:700">${st[b.state][0]}</small></span></button>`).join("")}</div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${M.bRun ? `<button class="btn sm" data-bstop>Stop after this one</button>` : M.batch.some(b => b.state === "waiting" || b.state === "error") ? `<button class="btn sm pri" data-brun ${curUnit() && M.on.size ? "" : "disabled"}>Check ${M.batch.filter(b => b.state === "waiting" || b.state === "error").length} with Crafticulum AI</button>` : ""}
-      ${done ? `<button class="btn sm" data-bzip>Download all records</button><button class="btn sm" data-bcsv>Download grades (CSV)</button>` : ""}<button class="btn sm ghost" data-bclear>Clear the class set</button></div>
+      ${done ? `<button class="btn sm" data-bmail>Email drafts for all ${done}</button><button class="btn sm" data-bzip>Download all records</button><button class="btn sm" data-bcsv>Download grades (CSV)</button>` : ""}<button class="btn sm ghost" data-bclear>Clear the class set</button></div>
     ${!curUnit() ? `<p class="small muted" style="margin:6px 4px 0">Choose the unit first.</p>` : ""}</div>`; }
 /* 3.08: search results from every folder under the one that is open */
 let dqT = 0;
@@ -148,10 +148,10 @@ async function listDir(id){ M.dirId = id || ""; M.dq = ""; M.found = null; clear
 
 /* 3.05: a resubmission can bring the original marked work. Decisions written as a cell of their own beside a criterion (Y, N, Yes, Not yet, Achieved) are read here; anything else is left for Crafticulum AI to read during the check */
 async function textOf(name, buf){ await engine(); const b64 = b64Of(buf); return String(/\.pdf$/i.test(name) ? (await fn("pdfTextOf")(b64)).text : await fn("docxToText")(b64) || ""); }
-async function origFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
-    toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); }catch(er){ toast(er.message || "The original couldn't be read.", true); } paintRight(); }
+async function origFrom(f, quiet){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
+    if(!quiet) toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); return true; }catch(er){ if(!quiet) toast(er.message || "The original couldn't be read.", true); return false; } finally { if(!quiet) paintRight(); } }
 async function briefFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: text.slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } paintRight(); }
-async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=308"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
+async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=309"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
   if(kind === "orig") m.pick({title: "Find the original marked work", sub: M.learner ? "For " + M.learner : "", hint: up ? "This learner's folder" : "Open the learner's folder, then the assignment", learner: up, want, likely: /marked|assessment record|record|feedback/i, onPick: origFrom});
   else m.pick({title: "Find the assignment brief", sub: a ? a.a + ": " + a.t : "", hint: "Choose the brief", start: "", onPick: briefFrom}); }
 function readPrev(text){ const codes = critList().map(c => c.key), found = {}, lines = String(text || "").split(/[\n\t|]+/).map(l => l.trim()).filter(Boolean), short = k => k.replace(/^U\w+\s+/, ""), is = (l, k) => { const a = l.toUpperCase(); return a === k.toUpperCase() || a === short(k).toUpperCase() || a.startsWith(short(k).toUpperCase() + " ") || a.startsWith(short(k).toUpperCase() + ":"); };
@@ -229,14 +229,17 @@ const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").repl
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 /* 3.01: a class set found in Drive. Each file is fetched when its turn comes, not all at once, and keeps its Drive id so the marked copy can go back beside it */
-async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=308"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
-async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
-  toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
+async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=309"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
+async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", orig: it.orig || [], state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
+  const wo = items.filter(it => it.orig && it.orig.length).length; toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.${M.resub && n ? ` Original marked work found for ${wo}.` : ""}` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {}); if(!M.file){ const g = {learner: M.learner, sid: M.sid, submitted: M.submitted};
     try{ if(!b.buf && b.driveId){ M.busy = "open"; M.file = {name: b.name, driveId: b.driveId}; M.blocks = []; paintAll(); const gdoc = /google-apps\.document/.test(b.type || ""), r = await fetch("../drive.php?a=file&id=" + encodeURIComponent(b.driveId) + (gdoc ? "&as=docx" : ""), {credentials: "same-origin"}); if(!r.ok) throw new Error((await r.text()) || "Google couldn't send that file."); b.buf = await r.arrayBuffer(); if(gdoc && !/\.docx$/i.test(b.name)) b.name += ".docx"; }
       await openFile(b.name, b.buf.slice(0), b.driveId ? {driveId: b.driveId, type: b.type, parent: b.parent, up: b.up || ""} : undefined); if(b.driveId) b.buf = null; }
     catch(e){ M.busy = ""; M.file = null; M.blocks = []; M.err = e.message || "That file didn't open."; b.state = "error"; toast(M.err, true); return paintAll(); }
-    if(g.learner) M.learner = g.learner; if(g.sid) M.sid = g.sid; if(g.submitted) M.submitted = g.submitted; b.snap = snap(); } paintAll(); }
+    if(g.learner) M.learner = g.learner; if(g.sid) M.sid = g.sid; if(g.submitted) M.submitted = g.submitted;
+    /* 3.09: a resubmission found in Drive brings the original marked work with it */
+    if(M.resub && b.orig && b.orig.length && !(M.orig || []).length){ for(const o of b.orig){ try{ const gd = /google-apps\.document/.test(o.type || ""), r = await fetch("../drive.php?a=file&id=" + encodeURIComponent(o.id) + (gd ? "&as=docx" : ""), {credentials: "same-origin"}); if(!r.ok) continue; await origFrom({name: gd && !/\.docx$/i.test(o.name) ? o.name + ".docx" : o.name, buf: await r.arrayBuffer()}, true); }catch{} } }
+    b.snap = snap(); } paintAll(); }
 async function runSet(){ if(M.bRun) return; M.bRun = true; paintAll();
   for(let i = 0; i < M.batch.length && M.bRun; i++){ const b = M.batch[i]; if(b.state !== "waiting" && b.state !== "error") continue;
     b.state = "checking"; await openSet(i); await check(); b.state = M.err ? "error" : "needs"; b.snap = snap(); paintAll(); }
@@ -360,6 +363,17 @@ async function mailEml(e, files){ const mixed = "mixed_" + Math.random().toStrin
   const out = ["MIME-Version: 1.0", "X-Unsent: 1", "To: " + e.to, "Subject: " + mimeWord(e.subject), `Content-Type: multipart/mixed; boundary="${mixed}"`, "", "--" + mixed, `Content-Type: multipart/alternative; boundary="${alt}"`, "", "--" + alt, 'Content-Type: text/plain; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(u8b64(e.body)), "--" + alt, 'Content-Type: text/html; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(u8b64(mailHtml(e.body))), "--" + alt + "--", ""];
   for(const f of files){ const n = mimeWord(f.name); out.push("--" + mixed, `Content-Type: ${f.type}; name="${n}"`, "Content-Transfer-Encoding: base64", `Content-Disposition: attachment; filename="${n}"`, "", b64wrap(await blobB64(f.blob))); }
   out.push("--" + mixed + "--", ""); return new Blob([out.join("\r\n")], {type: "message/rfc822"}); }
+/* 3.09: one press makes an email draft for every learner in the class set who has been decided. Each draft has that learner's marked PDF and record
+   attached and their address filled in where the class list has it. Nothing is sent: the drafts come down in one zip, to open and send. */
+async function mailAll(btn){ if(M.bRun || M.busy) return; keepCur(); const cur = M.bi, todo = M.batch.filter(b => b.state === "ready" && b.snap); if(!todo.length) return;
+  const was = btn ? btn.innerHTML : ""; let n = 0, noTo = 0, failed = 0; await engine(); const z = new window.JSZip(), used = new Set();
+  for(const b of todo){ if(btn && btn.isConnected) btn.innerHTML = `<span class="spin"></span> Draft ${n + failed + 1} of ${todo.length}…`; if(btn) btn.disabled = true; restore(b.snap);
+    try{ const d = mailDraft({pdf: true, rec: true}), to = learnerMail(); if(!to) noTo++; let nm = base() + " - feedback email"; for(let k = 2; used.has(nm.toLowerCase()); k++) nm = base() + " - feedback email " + k; used.add(nm.toLowerCase());
+      z.file(nm + ".eml", await mailEml({to, subject: d.subject, body: d.body}, await mailFiles({pdf: true, rec: true}))); n++; }catch(e){ console.error(e); failed++; } }
+  restore(M.batch[cur] && M.batch[cur].snap); paintAll(); const nb = $("[data-bmail]"); if(nb){ nb.disabled = false; }
+  if(!n) return toast("The email drafts couldn't be made.", true);
+  download(await z.generateAsync({type: "blob"}), "feedback emails - " + (unitTitle() || "class set").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80) + ".zip");
+  toast(`${n} email draft${n === 1 ? "" : "s"} downloaded in one zip. Open each one to send it.${noTo ? ` ${noTo} ${noTo === 1 ? "has" : "have"} no address: add it in the To box.` : ""}${failed ? ` ${failed} couldn't be made.` : ""}`, !!failed); }
 function mailSheet(){ if(!M.file || !curUnit()) return; const att = {pdf: true, rec: true}, d = mailDraft(att), to = M.mailTo && M.mailTo.name === M.learner ? M.mailTo.to : learnerMail(); let edited = false, busy = false;
   const sh = sheet({title: "Email the learner", sub: M.learner ? "Feedback for " + M.learner : "", wide: true, body: `<label class="field">To<input class="in" type="email" id="mlTo" value="${esc(to)}" placeholder="Learner's email address" autocomplete="off"></label><label class="field">Subject<input class="in" id="mlSub" value="${esc(d.subject)}"></label><label class="field">Message<textarea class="in" rows="12" id="mlBody">${esc(d.body)}</textarea></label>
     <div class="ml-att"><b>Attach</b><label class="chk"><input type="checkbox" id="mlPdf" checked> The marked work (PDF)</label><label class="chk"><input type="checkbox" id="mlRec" checked> The assessment record</label></div>
@@ -397,7 +411,7 @@ export async function after(r){ if(!canMark()) return; const main = $("#main"); 
     if(x.dataset.cmbx){ M.extra = M.extra.filter(id => id !== x.dataset.cmbx); M.on = new Set(critList().map(c => c.key)); M.res = {}; M.final = {}; M.anns = []; return paintAll(); }
     if(x.dataset.bi != null && x.classList.contains("cset")) return openSet(+x.dataset.bi);
     if(x.dataset.brun != null) return runSet(); if(x.dataset.bstop != null){ M.bRun = false; return toast("Stopping after this one."); }
-    if(x.dataset.bzip != null) return zipAll().catch(er => toast(er.message || "The zip couldn't be made.", true)); if(x.dataset.bcsv != null) return csvAll();
+    if(x.dataset.bmail != null) return mailAll(x); if(x.dataset.bzip != null) return zipAll().catch(er => toast(er.message || "The zip couldn't be made.", true)); if(x.dataset.bcsv != null) return csvAll();
     if(x.dataset.bclear != null){ if(M.bRun) return; M.batch = []; M.bi = -1; restore({}); return paintAll(); }
     if(x.dataset.briefx != null){ M.brief = null; return paintRight(); } if(x.dataset.origx != null){ M.orig.splice(+x.dataset.origx, 1); return paintRight(); } if(x.dataset.origdrive != null) return pickDrive("orig"); if(x.dataset.briefdrive != null) return pickDrive("brief");
     if(x.dataset.prev){ if(M.prevFrom) delete M.prevFrom[x.dataset.prev]; M.prev[x.dataset.prev] = x.dataset.v; if(x.dataset.v === "Y") M.final[x.dataset.prev] = "Y"; return paintRight(); }

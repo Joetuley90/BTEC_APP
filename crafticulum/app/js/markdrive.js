@@ -3,8 +3,8 @@
    ("U1 A1 - Games & Genres", "Unit 1 Assignment 2 - Teams and Tournaments"). This looks through them, matches the
    folders to the unit and assignment being marked, and hands the files to Second Marker as a class set.
    It only reads: nothing in Drive is changed. Names stay on this device and are hidden before anything goes to Crafticulum AI. */
-import {esc, icon, toast, drive} from "./core.js?v=308";
-import {sheet, closeSheet} from "./ui.js?v=308";
+import {esc, icon, toast, drive} from "./core.js?v=309";
+import {sheet, closeSheet} from "./ui.js?v=309";
 
 const num = (s, rx) => { const m = String(s || "").replace(/_/g, " ").match(rx); return m ? String(+m[1]) : ""; };
 export const unitNo = s => num(s, /\b(?:unit|u)[\s._-]*0*(\d{1,3})\b/i);
@@ -25,6 +25,9 @@ export function score(name, want){ const fu = unitNo(name), fa = asgNo(name);
   if(isResub(name) !== !!want.resub) sc -= 3; return Math.max(0, sc); }
 const workFile = f => !f.folder && (/\.(docx|pdf)$/i.test(f.name) || /wordprocessingml|pdf|google-apps\.document/.test(f.type || "")) && !/\bmarked\b|assessment record|feedback/i.test(f.name);
 
+/* 3.09: the marked copy or assessment record from first time. Looked for in the assignment's folders, the record first, then the newest. */
+const origFile = f => !f.folder && (/\.(docx|pdf)$/i.test(f.name) || /wordprocessingml|pdf|google-apps\.document/.test(f.type || "")) && /\bmarked\b|assessment record|feedback/i.test(f.name);
+const origRank = f => /assessment record/i.test(f.name) ? 0 : /\bmarked\b/i.test(f.name) ? 1 : 2;
 async function listAll(id){ let out = [], page = "", n = 0; do{ const j = await drive("list", {...(id ? {id} : {}), ...(page ? {page} : {})}); out = out.concat(j.files || []); page = j.next || ""; }while(page && ++n < 10); return out; }
 async function pool(items, size, fn){ let i = 0; await Promise.all(Array.from({length: Math.min(size, items.length)}, async () => { while(i < items.length){ const k = i++; await fn(items[k], k); } })); }
 
@@ -44,15 +47,17 @@ export function open(o){ const want = {u: unitNo(o.unitTitle), a: o.asg ? asgNo(
   sh.addEventListener("change", e => { const i = e.target.dataset.md; if(i == null) return; rows[+i].on = e.target.checked; paint(); });
   sh.addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.mdall != null){ const got = rows.filter(r => r.file), all = got.every(r => r.on); got.forEach(r => { r.on = !all; }); return paint(); }
-    if(b.dataset.mdadd != null){ const items = rows.filter(r => r.file && r.on).map(r => ({id: r.file.id, name: r.file.name, type: r.file.type || "", learner: r.learner, sid: r.sid, parent: r.folder, up: r.id, at: r.file.at || ""})); stop = true; closeSheet(); o.add(items); } });
+    if(b.dataset.mdadd != null){ const items = rows.filter(r => r.file && r.on).map(r => ({id: r.file.id, name: r.file.name, type: r.file.type || "", learner: r.learner, sid: r.sid, parent: r.folder, up: r.id, at: r.file.at || "", orig: r.orig || []})); stop = true; closeSheet(); o.add(items); } });
   (async () => { try{ const root = (await listAll("")).filter(f => f.folder && !/^crafticulum marked work$/i.test(f.name)); total = root.length;
       if(!total){ fail = "The Student work folder has no learners' folders in it. Choose the folder that holds a folder for each learner, in Connections."; return paint(); } paint();
-      rows = root.map(f => ({learner: learnerOf(f.name) || f.name, sid: idOf(f.name), id: f.id, folder: "", file: null, on: false, why: "", note: ""}));
+      rows = root.map(f => ({learner: learnerOf(f.name) || f.name, sid: idOf(f.name), id: f.id, folder: "", file: null, on: false, why: "", note: "", orig: []}));
       await pool(rows, 4, async r => { if(stop) return; try{ const subs = (await listAll(r.id)).filter(f => f.folder), c = subs.map(f => ({f, s: score(f.name, want)})).filter(x => x.s >= 0).sort((a, b) => b.s - a.s);
           if(!c.length){ r.why = subs.length ? "No folder for this assignment" : "No folders yet"; }
           else { const best = c[0], files = (await listAll(best.f.id)).filter(workFile).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-            r.folder = best.f.name; if(!files.length) r.why = "Nothing in " + best.f.name; else { r.file = files[0]; const odd = isResub(best.f.name) !== want.resub; r.on = !odd;
-              r.note = [odd ? (want.resub ? "Not a resubmission folder" : "Only a resubmission folder was found") : "", files.length > 1 ? `Newest of ${files.length} files` : "", c.length > 1 && c[1].s === best.s ? `${c.filter(x => x.s === best.s).length} folders fit, this is the first` : ""].filter(Boolean).join(". "); } } }
+            const all = await listAll(best.f.id).catch(() => []); r.folder = best.f.name; if(!files.length) r.why = "Nothing in " + best.f.name; else { r.file = files[0];
+              if(want.resub){ let og = all.filter(origFile); for(const x of c.filter(z => z.f.id !== best.f.id && !isResub(z.f.name)).slice(0, 2)) og = og.concat((await listAll(x.f.id).catch(() => [])).filter(origFile));
+                r.orig = og.sort((a, b) => origRank(a) - origRank(b) || String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 2).map(f => ({id: f.id, name: f.name, type: f.type || ""})); } const odd = isResub(best.f.name) !== want.resub; r.on = !odd;
+              r.note = [odd ? (want.resub ? "Not a resubmission folder" : "Only a resubmission folder was found") : "", files.length > 1 ? `Newest of ${files.length} files` : "", want.resub ? (r.orig && r.orig.length ? "Original marked work found: " + r.orig.map(f => f.name).join(", ") : "No original marked work found") : "", c.length > 1 && c[1].s === best.s ? `${c.filter(x => x.s === best.s).length} folders fit, this is the first` : ""].filter(Boolean).join(". "); } } }
         catch(e){ r.why = "Drive didn't answer for this folder"; } done++; paint(); });
       rows.sort((a, b) => a.learner.localeCompare(b.learner)); done = total; paint(); }
     catch(e){ fail = e.message || "Drive didn't answer. Try again."; paint(); } })(); }

@@ -3746,3 +3746,10 @@ No new files. No PHP changes.
 - Planning: Rebuild every lesson in the level now removes the lesson each new one replaces, so the Library does not fill with old copies. The button says so before it starts, and Old lessons: removed switches to keeping them. A lesson another week still uses is left alone.
 - Institution settings: Second Marker's settings are on Profile and departments, under the parts switches. The separate tab has gone and old links land there.
 Changed PHP: drive.php (new search action, read only, stays inside the chosen Student work folder) and store.php (quickmarks added to the shared department documents). No new files.
+
+3.09 - SECOND MARKER: ORIGINALS FOUND FOR A WHOLE CLASS, AND EMAIL DRAFTS FOR EVERYONE
+- Find a unit's work in every folder: with This is a resubmission ticked, it also looks for each learner's original marked work, the assessment record first, then the marked copy. The list says whether one was found.
+- Opening a learner from that class set adds their original to the box, so Check with Crafticulum AI reads the first-time comments for every learner without you fetching anything.
+- Email drafts for all: once learners in a class set are decided, one button makes a draft for each, with that learner's marked PDF and assessment record attached and their address filled in where the class list has it. They come down in one zip. Crafticulum does not send them.
+- Planning: after rebuilding a level it says how many old lessons went to the Bin, and heads of department get an Open the Bin link. Lessons wait there for 30 days and Restore puts one back.
+No new files. No PHP changes.
