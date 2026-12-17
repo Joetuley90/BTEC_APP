@@ -1,47 +1,47 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=311";
-import * as today from "./today.js?v=311";
-import {frame as fullFrame} from "./full.js?v=311";
-import * as touch from "./touch.js?v=311";
-import * as registers from "./registers.js?v=311";
-import * as flags from "./flags.js?v=311";
-import * as settings from "./settings.js?v=311";
-import * as approve from "./approve.js?v=311";
-import * as engine from "./engine.js?v=311";
-import * as help from "./help.js?v=311";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=312";
+import * as today from "./today.js?v=312";
+import {frame as fullFrame} from "./full.js?v=312";
+import * as touch from "./touch.js?v=312";
+import * as registers from "./registers.js?v=312";
+import * as flags from "./flags.js?v=312";
+import * as settings from "./settings.js?v=312";
+import * as approve from "./approve.js?v=312";
+import * as engine from "./engine.js?v=312";
+import * as help from "./help.js?v=312";
 
-export const VERSION = "3.11";
+export const VERSION = "3.12";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  seating: () => import("./seating.js?v=311"),
-  import: () => import("./importer.js?v=311"),
-  meetings: () => import("./meetings.js?v=311"),
-  planning: () => import("./planning.js?v=311"),
-  timetable: () => import("./timetable.js?v=311"),
-  learners: () => import("./learners.js?v=311"),
-  marking: () => import("./marking.js?v=311"),
-  week: () => import("./week.js?v=311"),
-  build: () => import("./build.js?v=311"),
-  lesson: () => import("./lesson.js?v=311"),
-  board: () => import("./board.js?v=311"),
-  library: () => import("./library.js?v=311"),
-  tools: () => import("./tools.js?v=311"),
-  markbook: () => import("./markbook.js?v=311"),
-  results: () => import("./results.js?v=311"),
-  reports: () => import("./reports.js?v=311"),
-  team: () => import("./team.js?v=311"),
-  admin: () => import("./admin.js?v=311"),
-  billing: () => import("./billing.js?v=311"),
-  connections: () => import("./connections.js?v=311"),
-  vt: () => import("./vt.js?v=311"),
-  subjects: () => import("./subjectsui.js?v=311"),
-  ttedit: () => import("./ttedit.js?v=311"),
-  crafti: () => import("./crafti.js?v=311"),
-  handin: () => import("./handin.js?v=311"),
-  roadmap: () => import("./roadmap.js?v=311"),
-  people: () => import("./people.js?v=311"),
-  manage: () => import("./manage.js?v=311")
+  seating: () => import("./seating.js?v=312"),
+  import: () => import("./importer.js?v=312"),
+  meetings: () => import("./meetings.js?v=312"),
+  planning: () => import("./planning.js?v=312"),
+  timetable: () => import("./timetable.js?v=312"),
+  learners: () => import("./learners.js?v=312"),
+  marking: () => import("./marking.js?v=312"),
+  week: () => import("./week.js?v=312"),
+  build: () => import("./build.js?v=312"),
+  lesson: () => import("./lesson.js?v=312"),
+  board: () => import("./board.js?v=312"),
+  library: () => import("./library.js?v=312"),
+  tools: () => import("./tools.js?v=312"),
+  markbook: () => import("./markbook.js?v=312"),
+  results: () => import("./results.js?v=312"),
+  reports: () => import("./reports.js?v=312"),
+  team: () => import("./team.js?v=312"),
+  admin: () => import("./admin.js?v=312"),
+  billing: () => import("./billing.js?v=312"),
+  connections: () => import("./connections.js?v=312"),
+  vt: () => import("./vt.js?v=312"),
+  subjects: () => import("./subjectsui.js?v=312"),
+  ttedit: () => import("./ttedit.js?v=312"),
+  crafti: () => import("./crafti.js?v=312"),
+  handin: () => import("./handin.js?v=312"),
+  roadmap: () => import("./roadmap.js?v=312"),
+  people: () => import("./people.js?v=312"),
+  manage: () => import("./manage.js?v=312")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -80,19 +80,26 @@ document.addEventListener("change", async e => { if(e.target.id !== "deptSel") r
 const navOpen = () => { try{ return JSON.parse(localStorage.getItem("cc_nav_open") || "{}") || {}; }catch{ return {}; } };
 document.addEventListener("toggle", e => { const d = e.target; if(!d.classList || !d.classList.contains("ngrp")) return; const o = navOpen(); o[d.dataset.ng] = d.open; try{ localStorage.setItem("cc_nav_open", JSON.stringify(o)); }catch{} }, true);
 const badge = id => id === "today" ? (S.need || 0) : id === "flags" ? (S.flagN || 0) : id === "approve" ? approve.count() : 0;
+/* 3.12: the side menu folds down to icons. Remembered on this device */
+export const navMini = () => { try{ return localStorage.getItem("cc_navmini") === "1"; }catch{ return false; } };
+function setNavMini(on){ try{ localStorage.setItem("cc_navmini", on ? "1" : "0"); }catch{} document.body.classList.toggle("nav-mini", on); const s = document.getElementById("side"); if(s) s.innerHTML = side(); }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#sideTog"); if(!b) return; e.preventDefault(); setNavMini(!navMini()); });
+document.addEventListener("keydown", e => { if(e.key === "[" && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || "")) && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey){ setNavMini(!navMini()); } });
+if(typeof document !== "undefined" && navMini()) document.body.classList.add("nav-mini");
 function side(){
   const m = S.me || {}, cur = route().screen, ok = available;
-  const item = ([id, name, col, ic]) => `<a href="#${id}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}>${id === "crafti" ? `<span class="ic ic-cr">${craftiSvg(26)}</span>` : `<span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>`}${name}${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
+  const item = ([id, name, col, ic]) => `<a href="#${id}" title="${esc(name)}" ${id === (PARENT[cur] || cur) ? 'aria-current="page"' : ""}>${id === "crafti" ? `<span class="ic ic-cr">${craftiSvg(26)}</span>` : `<span class="ic" style="background:${col}">${icon(ic, 16, "#fff")}</span>`}<span class="nl">${name}</span>${id === "today" && S.need ? `<span class="n" title="Things that need you">${S.need}</span>` : ""}${id === "flags" && S.flagN ? `<span class="n" title="New flags">${S.flagN}</span>` : ""}${id === "approve" && approve.count() ? `<span class="n" title="Waiting for sign-off">${approve.count()}</span>` : ""}</a>`;
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   ${deptPick()}${saBar()}
   <button class="find" id="quickOpen" type="button" data-finder>${icon("search", 15)} Quick find <kbd>Ctrl K</kbd></button>
   <nav class="nav" aria-label="Main">${TOP.filter(ok).map(item).join("")}
-    ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
+    ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navMini() || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
       return `<details class="ngrp" data-ng="${k}" ${open ? "open" : ""}><summary><span>${t}</span>${!open && n ? `<span class="n">${n}</span>` : ""}<i class="chev" aria-hidden="true"></i></summary>${its.map(item).join("")}</details>`; }).join("")}
     <div class="nfoot">${FOOT.filter(ok).map(item).join("")}</div>
     </nav>
+  <button class="side-tog" id="sideTog" type="button" aria-pressed="${navMini()}" title="${navMini() ? "Open the menu" : "Fold the menu away"} ( [ )">${navMini() ? "»" : "«"}<span class="nl">${navMini() ? "Open the menu" : "Fold the menu"}</span></button>
   <div class="side-foot"><a class="me" href="#people/me" title="My profile" aria-label="My profile: ${esc(m.name || m.email || "")}"><span class="av" style="background:${AV[0]}">${esc(ini(m.name || m.email))}</span><span><b>${esc(m.name || m.email || "")}</b>${esc(roleName(m))}</span></a>
-    <a class="btn sm ghost" href="../auth.php?a=logout&go=1">Sign out</a> <div class="side-help"><button class="btn sm ghost" data-help="report">Report a problem</button><button class="btn sm ghost" data-help="keys">Shortcuts</button></div>
+    <a class="btn sm ghost so" href="../auth.php?a=logout&go=1" title="Sign out">Sign out</a> <div class="side-help"><button class="btn sm ghost" data-help="report">Report a problem</button><button class="btn sm ghost" data-help="keys">Shortcuts</button></div>
 </div>`;
 }
 const roleName = m => ({superadmin: "Super admin", owner: "Manager", hod: "Head of department"}[m.role] || (m.isLead ? "Subject leader" : "Teacher"));

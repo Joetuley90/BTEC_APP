@@ -992,3 +992,35 @@ body.teaching .satop{display:none}
 .mk-asg.none{background:#FBEBDB;color:#8A4300;border-color:#F3D3B3}
 .mk-resub{display:inline-flex;align-items:center;background:#7E3FBF;color:#fff;border-radius:999px;padding:5px 12px;font:800 13px Lexend,sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .mk-first{display:inline-flex;align-items:center;background:#E3F4EA;color:#0B6B3C;border:1px solid #BFE3CD;border-radius:999px;padding:5px 12px;font:700 13px Lexend,sans-serif}
+
+/* 3.12 the side menu folds to icons (desktop) */
+.side-tog{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--muted);font:700 13px Nunito,sans-serif;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%;text-align:left}
+.side-tog:hover{background:#F0F1F5;color:var(--ink)}
+@media (max-width:991px){.side-tog{display:none}}
+@media (min-width:992px){
+  .side{transition:flex-basis .22s ease,width .22s ease}
+  body.nav-mini .side{flex:0 0 68px;width:68px;padding:14px 8px;align-items:center}
+  body.nav-mini .side .nl,body.nav-mini .side .brand > span,body.nav-mini .side .dpick,body.nav-mini .side .satop,body.nav-mini .side .ngrp > summary,body.nav-mini .side .side-help,body.nav-mini .side .side-foot .me > span:not(.av),body.nav-mini .side .so,body.nav-mini .side .find kbd{display:none!important}
+  body.nav-mini .side .find{width:44px;height:40px;padding:0;justify-content:center;font-size:0;gap:0}
+  body.nav-mini .side .find svg{width:18px;height:18px}
+  body.nav-mini .side .nav,body.nav-mini .side .ngrp,body.nav-mini .side .nfoot{width:100%}
+  body.nav-mini .side .nav a,body.nav-mini .side .nfoot a{justify-content:center;padding:7px 0;position:relative}
+  body.nav-mini .side .nav a .n{position:absolute;top:2px;right:4px;transform:scale(.85)}
+  body.nav-mini .side .ngrp{border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+  body.nav-mini .side .side-tog{justify-content:center;font-size:18px;padding:8px 0}
+  body.nav-mini .side .side-foot{align-items:center}
+  body.nav-mini .side .brand{justify-content:center}
+}
+/* 3.12 Second Marker focus mode: nothing on screen but the marking */
+.mk-focusbtn{white-space:nowrap}
+body.mk-focus .side,body.mk-focus .top,body.mk-focus .pfoot,body.mk-focus .cr-fab,body.mk-focus .tabbar,body.mk-focus #main > .cover,body.mk-focus #main > .ph,body.mk-focus #main > .mk-tabs,body.mk-focus .fullbar{display:none!important}
+body.mk-focus main{padding:12px 14px!important;max-width:none!important}
+body.mk-focus .mk-fbar{display:flex}
+.mk-fbar{display:none;align-items:center;gap:10px;justify-content:space-between;background:#1F2330;color:#fff;border-radius:12px;padding:8px 10px 8px 16px;margin:0 0 12px;font:700 14px Lexend,Nunito,sans-serif}
+.mk-fbar .btn{background:rgba(255,255,255,.12);color:#fff;border-color:transparent}.mk-fbar .btn:hover{background:rgba(255,255,255,.22)}
+.mk-fbar small{font:600 12px Nunito,sans-serif;opacity:.7;margin-left:8px}
+@media (min-width:992px){
+  body.mk-focus .mark3{height:calc(100vh - 78px);align-items:stretch}
+  body.mk-focus .mark3 > .pane{max-height:calc(100vh - 78px);overflow:auto}
+  body.mk-focus .mark3{grid-template-columns:280px minmax(0,1fr) 380px}
+}

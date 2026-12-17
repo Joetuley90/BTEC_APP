@@ -3761,3 +3761,8 @@ No new files. No PHP changes.
 3.11 - SECOND MARKER: WHO, WHAT AND WHETHER IT'S A RESUB
 - Second Marker: the learner's name sits in a bold dark box at the top of the work (orange until it's filled in). Under it is a chip with the assignment it's marked against, plus Resubmission in purple or First submission in green. No assignment picked shows in orange. They update as soon as you change the assignment or tick resubmission.
 No new files. No PHP changes.
+
+3.12 - FOLD THE MENU AWAY, AND FOCUS MODE IN SECOND MARKER
+- The side menu folds down to icons on computers (the arrows at the bottom of the menu, or the [ key). Each icon shows its name on hover, badges still show, and it's remembered on the device.
+- Second Marker Focus mode: full screen with only the three marking panes, plus a slim bar to leave. F goes in, Esc or F comes out, and leaving full screen leaves it too.
+No new files. No PHP changes.

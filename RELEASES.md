@@ -3,6 +3,11 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.12 Fold the menu away, and focus mode in Second Marker
+- The side menu folds down to icons on computers (the arrows at the bottom of the menu, or the [ key). Each icon shows its name on hover, badges still show, and it's remembered on the device.
+- Second Marker Focus mode: full screen with only the three marking panes, plus a slim bar to leave. F goes in, Esc or F comes out, and leaving full screen leaves it too.
+Files: app/js/main.js, app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.11 Second Marker: who, what and whether it's a resub, at a glance
 - Second Marker: the learner's name sits in a bold dark box at the top of the work (orange until it's filled in). Under it is a chip with the assignment it's marked against, plus Resubmission in purple or First submission in green. No assignment picked shows in orange. They update as soon as you change the assignment or tick resubmission.
 Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.

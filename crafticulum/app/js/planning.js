@@ -2,12 +2,12 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
-import {isLead, S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=311";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=311";
-import {buildRow} from "./build.js?v=311";
-import {runQuiet, shareBridge} from "./full.js?v=311";
-import * as extras from "./extras.js?v=311";
-import {go} from "./main.js?v=311";
+import {isLead, S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=312";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=312";
+import {buildRow} from "./build.js?v=312";
+import {runQuiet, shareBridge} from "./full.js?v=312";
+import * as extras from "./extras.js?v=312";
+import {go} from "./main.js?v=312";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -193,7 +193,7 @@ function levelActs(L){ let tot = 0, built = 0; L.u.forEach(x => { const q = seqF
   return `<div class="ypl-acts">${n ? `<span class="small"><span class="spin"></span> Building ${esc(L.l)}: ${UI.done} done, ${n} to go</span><button class="btn sm" data-stop>Stop after this one</button>` : `${miss ? `<button class="btn sm pri" data-lvbuild ${UI.busy ? "disabled" : ""}>Build the ${miss === tot ? "" : "other "}${miss} lesson${miss === 1 ? "" : "s"} in ${esc(L.l)}</button>` : ""}${built ? `<button class="btn sm ${UI.arm === "lvre" ? "danger" : ""}" data-lvrebuild ${UI.busy ? "disabled" : ""}>${UI.arm === "lvre" ? `Rebuild all ${tot}? That asks Crafticulum AI ${tot} times${UI.keepOld ? "" : " and removes the old ones"}` : `Rebuild every lesson in ${esc(L.l)}`}</button><button class="btn sm" data-keepold aria-pressed="${!!UI.keepOld}" ${UI.busy ? "disabled" : ""}>${UI.keepOld ? "Old lessons: kept in the Library" : "Old lessons: removed"}</button>` : ""}`}<span class="small muted">${n ? "You can carry on working. Stay on Crafticulum until it finishes." : built ? (UI.keepOld ? "Rebuilding writes each lesson fresh from its sequence. The lessons you have now stay in your Library." : "Rebuilding writes each lesson fresh from its sequence and removes the one it replaces, so the Library doesn't fill up with old copies. Removed lessons wait in the Bin for 30 days.") : "Builds every lesson in every unit, one after another."}${!n && built && isLead() ? ` <a href="#library?t=bin">${UI.binned ? `Open the Bin (${UI.binned} just removed)` : "Open the Bin"}</a>` : !n && built && UI.binned ? " A head of department can put one back." : ""}</span></div>`; }
 /* 3.08: rebuilding a level removes the lesson each new one replaces (the server keeps it in the department's bin), unless Keep the old lessons is on.
    Left alone: a lesson another sequence row still points at, and everything once the server says no (a delete password, or no permission). */
-async function dropOld(id){ if(UI.noDrop) return; if(Object.values(seqs()).some(q => (q.rows || []).some(r => r.lessonId === id))) return; const {store} = await import("./core.js?v=311");
+async function dropOld(id){ if(UI.noDrop) return; if(Object.values(seqs()).some(q => (q.rows || []).some(r => r.lessonId === id))) return; const {store} = await import("./core.js?v=312");
   try{ await store("del", {path: "lessons/" + id}); delete S.docs["lessons/" + id]; UI.dropped = (UI.dropped || 0) + 1; }
   catch(e){ UI.noDrop = true; toast(e && e.code === "delpass" ? "Your department has a delete password, so the old lessons are staying in the Library." : "The old lessons couldn't be removed, so they're staying in the Library.", true); } }
 async function levelBuild(o, again){ UI.noDrop = false; UI.dropped = 0; const jobs = []; for(const x of o.L.u){ const q = seqFor(o.L, x); if(!q.rows.length) continue; await ensure(q); const b = again ? {} : builtMap(q), len = q.length || (myBits().defaults || {}).length || "1.5 hours"; const had = again && !UI.keepOld ? builtMap(q) : {}; q.rows.forEach((r, i) => { if(!b[i]) jobs.push({key: q.key, i, len, old: had[i] || ""}); }); }
@@ -250,7 +250,7 @@ function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(u
       ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
       <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
     ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
-    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=311").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=312").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
   sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
     if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
@@ -274,8 +274,8 @@ export function after(){ const main = $("#main"), o = cur(); remember(o); if(exW
       if(k === "copy"){ const pw = s.perWeek || 1, sw = startOf(s, o.g, o.L, o.u), tw = weeks(sw - 1 + Math.ceil(s.rows.length / pw));
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
-      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=311"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=311"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=312"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=312"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.lvbuild != null) return levelBuild(o, false); if(x.dataset.keepold != null){ UI.keepOld = !UI.keepOld; UI.arm = ""; return redraw(); } if(x.dataset.lvrebuild != null){ if(!arm("lvre")) return; return levelBuild(o, true); } if(x.dataset.fixdates != null) return fixDates(o); if(x.dataset.undodates != null) return undoDates(o); if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }
