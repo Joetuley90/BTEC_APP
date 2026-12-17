@@ -3807,3 +3807,11 @@ No PHP changes.
 - Saving shows a small tick in the corner instead of a message for every tap.
 - Phones: Crafti's floating button is gone (Ask Crafti is under the + button), so it no longer covers the rows.
 No PHP changes.
+
+3.19 - LEARNERS, THE TIMETABLE AND FLAGS, REBUILT
+- Rebuild, stage 2 (part 2): learners, the timetable and flags.
+- Learners: cards with an attendance ring, the last five registers and criteria achieved (or the table, your choice, remembered). Find as you type, All / Flagged / On track, a slider for "attendance below", and sort by name, lowest attendance or most absences. Take register is the main button; the class list, markbook and timetable tools are under More.
+- Learner panel: arrows (and the left and right keys) step through the learners in the order shown, quick buttons for the register, flags and seating, and a strip of their last registers.
+- Timetable: each of your slots shows the lesson planned for it, or "No lesson yet". The lesson that's on now is highlighted. Lead tools are under Manage. A lesson's panel has Teach it, Open the lesson or Build the lesson, and Seating. On a phone the week is one day at a time with day chips: tap one or swipe sideways.
+- Flags: each card has a button for the next stage and an arrow back. Drag a card to another column on a computer, or swipe it right or left on a phone. Notes are typed on the card. Moving one to Sorted gets a small celebration. On a phone the columns swipe sideways.
+No new files. No PHP changes.

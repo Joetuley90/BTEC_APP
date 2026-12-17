@@ -3,6 +3,14 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.19 Learners, the timetable and flags, rebuilt
+- Rebuild, stage 2 (part 2): learners, the timetable and flags.
+- Learners: cards with an attendance ring, the last five registers and criteria achieved (or the table, your choice, remembered). Find as you type, All / Flagged / On track, a slider for "attendance below", and sort by name, lowest attendance or most absences. Take register is the main button; the class list, markbook and timetable tools are under More.
+- Learner panel: arrows (and the left and right keys) step through the learners in the order shown, quick buttons for the register, flags and seating, and a strip of their last registers.
+- Timetable: each of your slots shows the lesson planned for it, or "No lesson yet". The lesson that's on now is highlighted. Lead tools are under Manage. A lesson's panel has Teach it, Open the lesson or Build the lesson, and Seating. On a phone the week is one day at a time with day chips: tap one or swipe sideways.
+- Flags: each card has a button for the next stage and an arrow back. Drag a card to another column on a computer, or swipe it right or left on a phone. Notes are typed on the card. Moving one to Sorted gets a small celebration. On a phone the columns swipe sideways.
+Files: app/js/learners.js, timetable.js, flags.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.18 Registers, rebuilt for speed
 - Rebuild, stage 2 (part 1): registers (new file app/js/regflow.js).
 - Three ways to take it, remembered on the device: List, One by one, and Seats.
