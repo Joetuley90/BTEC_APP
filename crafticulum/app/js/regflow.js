@@ -3,8 +3,8 @@
    - three ways to take it: the list, one by one (big buttons, or swipe right for present, left for absent, up for late), or on the seating plan
    - a slider for minutes late, right on the row
    - a finish card when everyone's marked: attendance, who's away, and what's next */
-import {$, esc, icon, ini, AV, BASE, MARK, live, on, today, mine, classFor, groupOf, mins, stateOf} from "./core.js?v=320";
-import {planned, party} from "./flow.js?v=320";
+import {$, esc, icon, ini, AV, BASE, MARK, live, on, today, mine, classFor, groupOf, mins, stateOf} from "./core.js?v=321";
+import {planned, party} from "./flow.js?v=321";
 
 const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = ms => { try{ if(!calm() && navigator.vibrate) navigator.vibrate(ms || 8); }catch{} };
@@ -30,7 +30,7 @@ export function callHtml(c, ses, st, at){ const L = c.learners, l = L.find(x => 
 
 /* on the seating plan */
 let SE = null;
-export function seatsHtml(c, ses, again){ if(!SE){ import("./seating.js?v=320").then(m => { SE = m; again(); }).catch(() => {}); return `<div class="card"><div class="empty"><span class="spin"></span> Getting the seating plan…</div></div>`; }
+export function seatsHtml(c, ses, again){ if(!SE){ import("./seating.js?v=321").then(m => { SE = m; again(); }).catch(() => {}); return `<div class="card"><div class="empty"><span class="spin"></span> Getting the seating plan…</div></div>`; }
   const P = SE.planFor(c.id), nm = l => { const w = l.name.trim().split(/\s+/); return w[0] + (w[1] ? " " + w[1][0] : ""); };
   if(!P) return `<div class="card"><div class="empty"><b>No seating plan for ${esc(c.name)} yet</b>Seat the group once and you can take the register by tapping the room.<p><a class="btn pri" href="#seating/${encodeURIComponent(c.id)}">Make the seating plan</a></p></div></div>`;
   const by = Object.fromEntries(c.learners.map(l => [l.id, l])), seated = new Set(P.plan.filter(Boolean)), out = c.learners.filter(l => !seated.has(l.id));

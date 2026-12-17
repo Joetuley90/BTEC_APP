@@ -1,8 +1,10 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=320";
-import {subjects} from "./subjects.js?v=320";
-import {go} from "./main.js?v=320";
-import * as retro from "./retro.js?v=320";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=321";
+import {subjects} from "./subjects.js?v=321";
+import {go} from "./main.js?v=321";
+import * as retro from "./retro.js?v=321";
+/* the board is only fetched when This week is opened, so Today starts as quickly as before */
+let WF = null; const sameHash = () => { const q = new URLSearchParams(location.hash.split("?")[1] || ""); go("week", "", [...q].length ? Object.fromEntries(q) : null); };
 export const autoRefresh = true;
 
 export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = myBits(), out = [];
@@ -13,15 +15,19 @@ export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = my
 export const ST = {need: ["Needs a lesson", "#C8102E"], draft: ["Draft", "#C25E00"], ready: ["Ready", "#2F6FDB"], taught: ["Taught", "#0B8A4C"]};
 
 export function render(r){ if(location.hash.startsWith("#planning")) return `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("planning", 28, "#fff")}</div></div><div class="ph"><div><h1>Planning</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>Each unit's sequence of learning</span><span class="prop">Green is built, blue is taught</span></div></div><a class="btn" href="#week">This week</a></div>` + planning();
-  const wk = monday(r.q.get("w") || today()), slots = slotsOf(wk), n = k => slots.filter(x => x.st === k).length;
+  if(!WF){ import("./weekflow.js?v=321").then(m => { WF = m; if(location.hash.startsWith("#week")) sameHash(); }).catch(() => {}); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  const wk = monday(r.q.get("w") || today()), slots = slotsOf(wk), view = WF.viewGet(), thisWk = wk === monday(today());
+  /* 3.21: the week is a board of days you drag lessons onto (weekflow.js). The old columns by status are still a tap away */
   const head = `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("week", 28, "#fff")}</div></div>
-  <div class="ph"><div><h1>This week</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>${esc(nice(wk, {day: "numeric", month: "long"}))} to ${esc(nice(addDays(wk, 4), {day: "numeric", month: "long"}))}</span></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#week?w=${addDays(wk, -7)}" aria-label="Last week">${icon("back", 15)}</a><a class="btn" href="#week">This week</a><a class="btn" href="#week?w=${addDays(wk, 7)}" aria-label="Next week">${icon("next", 15)}</a><button class="btn" id="wkPlan">${icon("download", 15)} Weekly plan</button><button class="btn" id="wkIcs">${icon("week", 15)} Add to calendar</button><a class="btn pri" href="#build">${icon("plus", 15)} Build a lesson</a></div></div>`;
-  const kpis = `<div class="kpis"><div class="kpi"><b>${slots.length}</b><span>Lessons this week</span></div><div class="kpi"><b style="color:var(--green)">${n("ready") + n("taught")} of ${slots.length}</b><span>Ready or taught</span></div><div class="kpi"><b style="color:${n("need") ? "var(--red)" : "inherit"}">${n("need")}</b><span>Need a lesson</span></div><div class="kpi"><b style="color:var(--orange)">${n("draft")}</b><span>Drafts</span></div></div>`;
-  const board = !live() ? `<div class="card"><div class="empty"><b>No timetable yet</b>Once your department's timetable is published, your week's lessons show here as cards. Planning still works below.</div></div>`
-    : `<div class="pipe">${["need", "draft", "ready", "taught"].map(k => { const list = slots.filter(x => x.st === k);
+  <div class="ph wk-ph"><div><h1>${thisWk ? "This week" : "Week of " + esc(nice(wk, {day: "numeric", month: "long"}))}</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>${esc(nice(wk, {day: "numeric", month: "long"}))} to ${esc(nice(addDays(wk, 4), {day: "numeric", month: "long"}))}</span></div></div>
+  <a class="btn pri" href="#build">${icon("plus", 15)} Build a lesson</a></div>
+  <div class="wkbar"><div class="wknav"><a class="btn" href="#week?w=${addDays(wk, -7)}" aria-label="The week before">${icon("back", 15)}</a><a class="btn${thisWk ? " on" : ""}" href="#week">This week</a><a class="btn" href="#week?w=${addDays(wk, 7)}" aria-label="The week after">${icon("next", 15)}</a></div>
+    <div class="seg" role="group" aria-label="How to see the week"><button type="button" data-wkview="days" aria-pressed="${view === "days"}">Days</button><button type="button" data-wkview="status" aria-pressed="${view === "status"}">By status</button></div>
+    <details class="ddm"><summary class="btn">More ▾</summary><div class="ddm-p lnmenu"><button class="btn" id="wkPlan">${icon("download", 15)} Weekly plan</button><button class="btn" id="wkIcs">${icon("week", 15)} Add to my calendar</button><a class="btn" href="#planning">${icon("planning", 15)} Unit planning</a></div></details></div>`;
+  const pipe = () => `<div class="pipe">${["need", "draft", "ready", "taught"].map(k => { const list = slots.filter(x => x.st === k);
       return `<section class="pcol" aria-label="${ST[k][0]}"><div class="pcol-h" style="border-top-color:${ST[k][1]}">${ST[k][0]}<span>${list.length}</span></div>${list.map(x => card(x)).join("") || `<p class="small muted" style="margin:4px">None</p>`}</section>`; }).join("")}</div>`;
-  return head + kpis + board + retro.card() + `<p class="small muted" style="margin:16px 0 0">Each unit's sequence of learning is in <a href="#planning">Planning</a>.</p>`;
+  const board = !live() ? `<div class="card"><div class="empty"><b>No timetable yet</b>Once your department's timetable is published, your week's lessons show here as cards. Planning still works.</div></div>` : view === "status" ? pipe() : WF.boardHtml(wk, slots, ST);
+  return head + board + retro.card();
 }
 function card(x){ const href = x.L ? `#lesson/${encodeURIComponent(x.L.id)}` : `#build?slot=${encodeURIComponent(x.key)}&g=${encodeURIComponent(x.g)}&d=${x.d}`;
   return `<a class="pcard" href="${href}"><b>${esc(x.L ? x.L.title : x.g)}</b><span><i style="background:${colourOf(x.g)}"></i>${esc(x.L ? x.g + " · " : "")}${esc(DAYS[dow(x.d)].slice(0, 3))} ${esc(x.s.start)}</span>${x.st === "need" ? `<em>+ Build with Crafticulum AI</em>` : ""}</a>`; }
@@ -45,7 +51,9 @@ function autoSeq(L, u){ const rows = [], P = u.c.filter(c => !/[MD]\d/.test(c[0]
 
 let wired = null;
 export function after(){ const main = $("#main"); if(wired !== main || !main.dataset.wiredr){ wired = main; main.dataset.wiredr = "1"; retro.wire(main); }
+  if(WF && location.hash.startsWith("#week")){ const q = new URLSearchParams(location.hash.split("?")[1] || ""), wk = monday(q.get("w") || today()); WF.wire(main, {wk, ST, get: () => slotsOf(wk)}); }
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.wkview && WF){ WF.viewSet(b.dataset.wkview); return sameHash(); }
     if(b.dataset.seq){ const s = seqs()[b.dataset.seq], i = +b.dataset.i, l = built(s.key)[i]; return l ? go("lesson", l.id) : go("build", "", {seq: s.key, i}); }
     if(b.id === "newSeq"){ const us = []; subjects().forEach((L, li) => L.u.forEach((u, ui) => us.push({L, u, id: li + ":" + ui})));
       const have = seqs(), box = document.createElement("div"); box.className = "card"; box.style.cssText = "padding:16px;margin-top:12px";
@@ -74,3 +82,4 @@ export function icsFor(wk){ const sl = slotsOf(wk), f = (d, t) => d.replace(/-/g
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Crafticulum//Week//EN", "CALSCALE:GREGORIAN", ...sl.map(x => ["BEGIN:VEVENT", "UID:" + x.s.id + x.d + "@crafticulum", "DTSTAMP:" + stamp, "DTSTART:" + f(x.d, x.s.start), "DTEND:" + f(x.d, x.s.end), "SUMMARY:" + q(x.g + (x.L ? ": " + x.L.title : "")), x.s.room ? "LOCATION:" + q(x.s.room) : "", x.L ? "DESCRIPTION:" + q(aimOf(x.L)) : "", "END:VEVENT"].filter(Boolean).join("\r\n")), "END:VCALENDAR"].join("\r\n"); }
 export function downloadIcs(wk){ if(!slotsOf(wk).length) return toast("Nothing on your timetable that week.", true); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([icsFor(wk)], {type: "text/calendar"})); a.download = `my-week-${wk}.ics`; document.body.appendChild(a); a.click(); a.remove(); toast("Open the file to add your week to your calendar."); }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("#wkPlan,#wkIcs,#ttIcs"); if(!t) return; const q = new URLSearchParams((location.hash.split("?")[1] || "")), wk = monday(q.get("w") || today()); if(t.id === "wkPlan") planMenu(wk); else downloadIcs(wk); });
+export function leave(){ if(WF) WF.leave(); }

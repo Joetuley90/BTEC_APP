@@ -3828,3 +3828,15 @@ No new files. No PHP changes.
 - Subjects page: the institution's subjects that a department hasn't added yet are listed with two buttons, Start with topics (starter topics you can edit) or From a specification. A subject taught as topics reads as topics and what's covered, and a topic can be added with nothing listed under it.
 - Only the institution's manager (or the super admin working inside it) can change the set-up. Everyone in it can read it. Nothing about any person is stored in it or sent to the AI.
 New files: app/js/setup.js, app/js/setupdata.js, app/js/words.js. PHP changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php, ai.php (upload all four).
+
+3.21 - THIS WEEK AS A BOARD, AND BUILD A LESSON IN THREE STEPS
+- Rebuild, stage 3 (part 1): This week and Build a lesson.
+- This week: a board of Monday to Friday, each lesson slot a card with its time, room, group and lesson. Today's column is highlighted and the lesson on now is marked. A ring and a line at the top say how many lessons are ready; the counts beside it (need a lesson, drafts, ready, taught) are buttons that fade everything else.
+- Drag and drop: your saved lessons sit in a tray on the right with a search box. Drag one onto a slot to plan it. Drag a planned lesson to another slot to move it (or swap the two). Drag it back to the tray to take it off. Getting the last one ready gets a small celebration.
+- Without dragging: every card has Build (straight into Build a lesson for that slot) and Pick (a list of your lessons, the ones that fit the group first, with a search). A planned card has Teach, Swap and a cross to take it off.
+- On a phone: one day at a time with day chips that show how many still need a lesson. Tap a day or swipe sideways.
+- The old view is still there: Days or By status, remembered. Weekly plan, Add to my calendar and Unit planning are under More.
+- Build a lesson: three numbered steps. 1 Who's it for: the next lessons with nothing planned, as buttons (the lesson then goes straight onto your week and takes its length from the timetable), or just a group. 2 What's it about: from the criteria or describe it, as before. 3 How should it run: a slider for the length (30 minutes to 3 hours, in 15s), the kind of lesson as four tiles, and three sliders for teacher-led or hands-on, more support or more stretch, on their own or in groups.
+- The panel on the right shows your lesson as you go: a bar of roughly how the time is split, the unit and the criteria. While it's being written it lists what's being made.
+- The sliders are remembered, and each one you move off the middle is told to Crafticulum AI in plain words. Regenerate keeps them. Left in the middle, lessons are built exactly as before.
+New file: app/js/weekflow.js. No PHP changes.
