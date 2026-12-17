@@ -3,6 +3,19 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.18 Registers, rebuilt for speed
+- Rebuild, stage 2 (part 1): registers (new file app/js/regflow.js).
+- Three ways to take it, remembered on the device: List, One by one, and Seats.
+- One by one: one learner at a time with big Absent, Late and Present buttons. Swipe right for present, left for absent, up for late. P, L and A on a keyboard, arrows to move. Dots show how far through you are.
+- Seats: the group's seating plan. Tap a seat for present, again for late, again for absent, again to clear. Anyone not on the plan is listed underneath.
+- Late: a slider for the minutes (1 to 60) with quick picks of 5, 10, 15 and 30, right on the row.
+- A bar that stays at the top: how many are marked, counts you tap to filter (To do, Present, Late, Absent, Authorised), Undo (also Ctrl Z, up to 40 steps) and Everyone present.
+- Finish card when everyone's marked: attendance ring, who's away with links, Teach the lesson, the next register, Seating, and a little celebration.
+- Less in the way: today's lessons, group, date and time sit behind one button; mark all, copy last and the lesson note sit behind More.
+- Saving shows a small tick in the corner instead of a message for every tap.
+- Phones: Crafti's floating button is gone (Ask Crafti is under the + button), so it no longer covers the rows.
+Files: app/js/regflow.js (new), app/js/registers.js, flow.js, core.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.17 A new frame, built around your day
 - Rebuild, stage 1: the frame and Today (new file app/js/flow.js).
 - The menu is grouped by a teacher's day: Today, then Teach (This week, Build a lesson, Planning, Library, Tools, Crafti), Classes (Registers, Timetable, Learners, Flags), Mark (Second Marker, Markbook, Results, Hand-in links, Reports), then Department and Institution.

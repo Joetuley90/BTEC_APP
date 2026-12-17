@@ -3,8 +3,8 @@
    - A strip of the pages in the place you're in (phones and tablets), and a tab bar that remembers where you were.
    - The + button: the things you do most, one tap away, with the lesson that's on right now at the top. N on a keyboard.
    - Today: what's on now with a live countdown, a day you can swipe through, and "Needs you" rows you swipe to do or put off. */
-import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=317";
-import {slotsOf} from "./week.js?v=317";
+import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=318";
+import {slotsOf} from "./week.js?v=318";
 
 const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = ms => { try{ if(!calm() && navigator.vibrate) navigator.vibrate(ms || 8); }catch{} };
@@ -30,7 +30,7 @@ export function tabs(screen){ const k = screen === "today" ? "today" : hubOf(scr
   return a("today", "today", "Today", "today") + a("teach", hubHome("teach"), "Teach", "lessons") + `<button type="button" class="plus" data-quick aria-label="Quick actions"><i>+</i></button>` + a("class", hubHome("class"), "Classes", "learners") + a("mark", hubHome("mark"), "Mark", "marking"); }
 
 /* ---------- which lesson is planned for a slot ---------- */
-const planned = d => { const m = {}; try{ slotsOf(monday(d)).forEach(x => { if(x.d === d) m[x.s.id] = x; }); }catch{} return m; };
+export const planned = d => { const m = {}; try{ slotsOf(monday(d)).forEach(x => { if(x.d === d) m[x.s.id] = x; }); }catch{} return m; };
 const myDay = (T, d) => T ? on(T, d).filter(s => mine(s) || (isLead() && s.away && !s.cov)) : [];
 const regHref = (T, s, d) => { const c = classFor(T, s); return `#registers/${encodeURIComponent(c ? c.id : "")}?d=${d}&t=${s.start}&g=${encodeURIComponent(groupOf(T, s))}`; };
 const span = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? " " + (n % 60) + " min" : ""}`;

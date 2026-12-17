@@ -3794,3 +3794,16 @@ No new files. No PHP changes.
 - Needs you: swipe a row right to do it, left to put it off until tomorrow (a Later button on computers). A little celebration when it's all clear or every register is taken.
 - Page headers are slimmer so the content starts sooner, most of all on phones.
 No PHP changes.
+
+3.18 - REGISTERS, REBUILT FOR SPEED
+- Rebuild, stage 2 (part 1): registers (new file app/js/regflow.js).
+- Three ways to take it, remembered on the device: List, One by one, and Seats.
+- One by one: one learner at a time with big Absent, Late and Present buttons. Swipe right for present, left for absent, up for late. P, L and A on a keyboard, arrows to move. Dots show how far through you are.
+- Seats: the group's seating plan. Tap a seat for present, again for late, again for absent, again to clear. Anyone not on the plan is listed underneath.
+- Late: a slider for the minutes (1 to 60) with quick picks of 5, 10, 15 and 30, right on the row.
+- A bar that stays at the top: how many are marked, counts you tap to filter (To do, Present, Late, Absent, Authorised), Undo (also Ctrl Z, up to 40 steps) and Everyone present.
+- Finish card when everyone's marked: attendance ring, who's away with links, Teach the lesson, the next register, Seating, and a little celebration.
+- Less in the way: today's lessons, group, date and time sit behind one button; mark all, copy last and the lesson note sit behind More.
+- Saving shows a small tick in the corner instead of a message for every tap.
+- Phones: Crafti's floating button is gone (Ask Crafti is under the + button), so it no longer covers the rows.
+No PHP changes.

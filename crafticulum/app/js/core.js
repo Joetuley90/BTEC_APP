@@ -184,6 +184,8 @@ export const MARK = {p: ["Present", "#0B8A4C"], l: ["Late", "#C25E00"], a: ["Abs
 export const MORE = [["x", "Authorised absence"], ["s", "Sick"], ["r", "Remote learning"], ["q", "Online, not seen on camera"], ["v", "Visit or placement"], ["e", "Left early"]];
 // Coalesce quick taps and resolve every caller. Serialise writes to the same register.
 const pendingBooks = new Map();
+/* a small "Saved" tick in the corner that fades, so marking a register doesn't stack up messages */
+function saveTick(){ try{ let el = document.getElementById("saveTick"); if(!el){ el = document.createElement("div"); el.id = "saveTick"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = "✓ Saved"; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }catch{} }
 export function saveBook(b){
   edits++;
   b.updatedAt = Date.now();
@@ -206,7 +208,7 @@ async function commitBook(entry){
       data:{json:JSON.stringify(b), title:"register", updatedAt:b.updatedAt}});
     saved = true;
     if(!entry.waiting.length){
-      toast(j?.queued ? "Saved on this device. Waiting to sync." : "Saved");
+      if(j?.queued) toast("Saved on this device. Waiting to sync."); else saveTick();   /* 3.18: a quiet tick, not a toast for every tap */
       pushStatus().catch(() => {});
     }
   }catch{ toast("Couldn't save the register. Check your connection and device storage.", true); }

@@ -1,8 +1,8 @@
 /* Admin, Institutions and site, Business: the numbers for the super admin (3.02).
    Monthly recurring revenue, what moved it, who pays what, sign-ups, who is active, what Crafticulum AI cost and what is coming up.
    All of it is worked out on the server (money.php?a=overview). It counts institutions and staff accounts only: no learner is named or counted here. */
-import {esc, icon} from "./core.js?v=317";
-import {csv, download} from "./ui.js?v=317";
+import {esc, icon} from "./core.js?v=318";
+import {csv, download} from "./ui.js?v=318";
 
 let B = null, loading = false, failed = false, repaint = () => {}, sort = "mrr", show = "all";
 const PLAN = {free: "Free", pro: "Teacher", dept: "Department", inst: "Institution"};

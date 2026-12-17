@@ -1,11 +1,11 @@
 /* Subjects, the two big moves. Move or rename: a subject and level goes under another subject (or gets a new name) everywhere it's used:
    lessons, plans, class marks, quiz results (store.php subjectrename). Split by subject: a super admin gives some subjects a department
    of their own (auth.php deptsplit). Both show what will happen first, keep a copy of everything they touch, and can be undone. */
-import {S, $, esc, store, auth, toast, isLead, isSuper, loadAll} from "./core.js?v=317";
-import {subjects} from "./subjects.js?v=317";
-import {UNITS as BUILTIN} from "./units.js?v=317";
-import {sheet, closeSheet} from "./ui.js?v=317";
-import {go} from "./main.js?v=317";
+import {S, $, esc, store, auth, toast, isLead, isSuper, loadAll} from "./core.js?v=318";
+import {subjects} from "./subjects.js?v=318";
+import {UNITS as BUILTIN} from "./units.js?v=318";
+import {sheet, closeSheet} from "./ui.js?v=318";
+import {go} from "./main.js?v=318";
 
 const ERR = {exists: "There's already a subject with that name and level. Change one of them.", same: "That's the name it has now.", name: "Give it a subject and a level.", noperm: "Only the department's leaders can do this.", not_found: "That subject has changed. Reload the page and try again.", subjects: "Tick at least one subject to move.", all: "Leave at least one subject behind.", units: "There are no subjects to split.", none: "There's nothing to undo."};
 const say = e => ERR[e && e.code] || "Couldn't do that just now. Nothing was changed. Try again.";

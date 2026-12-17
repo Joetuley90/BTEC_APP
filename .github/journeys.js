@@ -23,7 +23,7 @@
     await until(()=>find('[data-l="l1"][data-m="p"]'),"Register did not open");
     find('[data-l="l1"][data-m="p"]').click();
     await until(()=>find('[data-l="l1"][data-m="p"][aria-pressed="true"]'),"Register mark was not applied");
-    await until(()=>find("#toasts")?.textContent.includes("Saved"),"Save was not confirmed");
+    await until(()=>find("#saveTick")?.textContent.includes("Saved"),"Save was not confirmed");
     location.hash="#planning";
     await new Promise(resolve=>setTimeout(resolve,1));
     location.hash="#today";
