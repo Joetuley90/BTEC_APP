@@ -3774,3 +3774,7 @@ No new files. No PHP changes.
 3.14 - UPDATES SHOW THE NEWEST RELEASE STRAIGHT AWAY
 - Updates: Check for updates and Update now read the exact newest commit (from GitHub's API) rather than GitHub's file server copy of main, which can be a few minutes behind. If the API doesn't answer, it falls back to main as before.
 update-lib.php changed. No new files.
+
+3.15 - EVERY CRITERION GETS ITS OWN ROW ON THE ASSESSMENT RECORD
+- Second Marker: the official Pearson assessment record adds a row for every criterion marked, copying the form's own row, instead of stopping at three and putting the rest in General comments. Works on the first submission and resubmission tables.
+No new files. No PHP changes.

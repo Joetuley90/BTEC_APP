@@ -1,13 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=314";
-import {subjects, assignmentsFor} from "./subjects.js?v=314";
-import {recordDocx} from "./docx.js?v=314";
-import * as track from "./track.js?v=314";
-import * as H from "./help.js?v=314";
-import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=314";
-import {sheet, closeSheet} from "./ui.js?v=314";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=315";
+import {subjects, assignmentsFor} from "./subjects.js?v=315";
+import {recordDocx} from "./docx.js?v=315";
+import * as track from "./track.js?v=315";
+import * as H from "./help.js?v=315";
+import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=315";
+import {sheet, closeSheet} from "./ui.js?v=315";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, prevFrom: {}, orig: [], iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -151,7 +151,7 @@ async function textOf(name, buf){ await engine(); const b64 = b64Of(buf); return
 async function origFrom(f, quiet){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
     if(!quiet) toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); return true; }catch(er){ if(!quiet) toast(er.message || "The original couldn't be read.", true); return false; } finally { if(!quiet) paintRight(); } }
 async function briefFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: text.slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } paintRight(); }
-async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=314"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
+async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=315"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
   if(kind === "orig") m.pick({title: "Find the original marked work", sub: M.learner ? "For " + M.learner : "", hint: up ? "This learner's folder" : "Open the learner's folder, then the assignment", learner: up, want, likely: /marked|assessment record|record|feedback/i, onPick: origFrom});
   else m.pick({title: "Find the assignment brief", sub: a ? a.a + ": " + a.t : "", hint: "Choose the brief", start: "", onPick: briefFrom}); }
 function readPrev(text){ const codes = critList().map(c => c.key), found = {}, lines = String(text || "").split(/[\n\t|]+/).map(l => l.trim()).filter(Boolean), short = k => k.replace(/^U\w+\s+/, ""), is = (l, k) => { const a = l.toUpperCase(); return a === k.toUpperCase() || a === short(k).toUpperCase() || a.startsWith(short(k).toUpperCase() + " ") || a.startsWith(short(k).toUpperCase() + ":"); };
@@ -197,9 +197,17 @@ async function officialRecord(){ await engine(); let tb = null; try{ tb = fn("te
   try{ const P = fn("PARA_IDS"), RS = fn("RESUB_IDS"), fp = fn("fillParagraph"), i = info(), nd = t => String(t || "").replace(/\s*[—–]\s*/g, ", ");
     const h = {programme_title: i.programme_title, unit_title: i.unit_title, assignment_title: i.assignment_title, assessor_name: i.assessor_name, student_name: i.student_name, student_reg: i.student_reg, deadline: i.deadline, date_submitted: i.date_submitted, extension: ""}, SIG = {first: ["5BF27BEC", "1F306502"], again: ["5B15F29F", "33A44B98"]};
     const rows = i.rows.filter(r => r.achieved).map(r => ({code: r.code, achieved: r.achieved, comment: nd(withChange(r))}));
-    const fill = (xml, ids, rws, general, hh = h) => { ["programme_title", "assignment_title", "unit_title", "deadline", "extension"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], hh[k] || ""); }); ["student_name", "student_reg", "assessor_name", "date_submitted"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], hh[k] || "", 16); });
-      for(let k = 0; k < 3; k++){ const r = rws[k]; xml = fp(xml, ids.criteria_achieved[k], r ? r.achieved : "", null, true, true); if(!r) continue; xml = fp(xml, ids.criteria_code[k], r.code); xml = fp(xml, ids.criteria_comment[k], r.comment, 24); }
-      const extra = rws.slice(3).map(r => `${r.code} (${r.achieved || "-"})${r.comment ? ": " + r.comment : ""}`).join("\n"); return fp(xml, ids.general_comments, [general, extra].filter(Boolean).join("\n\n"), 24); };
+    /* 3.15: the form has three criteria rows. Copy the last row for every extra criterion, so P4, P6, M2 and the rest get rows of their own */
+    const grow = (xml, ids, n) => { if(n <= 3) return [xml, ids]; const id3 = ids.criteria_code[2], at = xml.indexOf(`w14:paraId="${id3}"`); if(at < 0) return [xml, ids];
+      const a1 = Math.max(xml.lastIndexOf("<w:tr ", at), xml.lastIndexOf("<w:tr>", at)), a2 = xml.indexOf("</w:tr>", at) + 7; if(a1 < 0 || a2 < 7) return [xml, ids];
+      const row = xml.slice(a1, a2), used = new Set((xml.match(/w14:(?:paraId|textId)="([0-9A-F]{8})"/g) || []).map(m => m.slice(-9, -1))), nid = () => { let v; do{ v = Math.floor(Math.random() * 0x7FFFFFFE + 1).toString(16).toUpperCase().padStart(8, "0"); }while(used.has(v)); used.add(v); return v; };
+      const out = {...ids, criteria_code: ids.criteria_code.slice(), criteria_achieved: ids.criteria_achieved.slice(), criteria_comment: ids.criteria_comment.slice()}; let add = "";
+      for(let k = 3; k < n; k++){ const map = {}; const cl = row.replace(/w14:(paraId|textId)="([0-9A-F]{8})"/g, (m, t, v) => { const w = nid(); if(t === "paraId") map[v] = w; return `w14:${t}="${w}"`; });
+        out.criteria_code.push(map[ids.criteria_code[2]]); out.criteria_achieved.push(map[ids.criteria_achieved[2]]); out.criteria_comment.push(map[ids.criteria_comment[2]]); add += cl; }
+      return [xml.slice(0, a2) + add + xml.slice(a2), out]; };
+    const fill = (xml, ids0, rws, general, hh = h) => { let ids; [xml, ids] = grow(xml, ids0, rws.length); ["programme_title", "assignment_title", "unit_title", "deadline", "extension"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], hh[k] || ""); }); ["student_name", "student_reg", "assessor_name", "date_submitted"].forEach(k => { if(ids[k]) xml = fp(xml, ids[k], hh[k] || "", 16); });
+      for(let k = 0; k < Math.max(3, ids.criteria_code.length); k++){ const r = rws[k]; if(!ids.criteria_code[k]) break; xml = fp(xml, ids.criteria_achieved[k], r ? r.achieved : "", null, true, true); if(!r) continue; xml = fp(xml, ids.criteria_code[k], r.code); xml = fp(xml, ids.criteria_comment[k], r.comment, 24); }
+      const extra = rws.slice(ids.criteria_code.length).map(r => `${r.code} (${r.achieved || "-"})${r.comment ? ": " + r.comment : ""}`).join("\n"); return fp(xml, ids.general_comments, [general, extra].filter(Boolean).join("\n\n"), 24); };
     const zip = await window.JSZip.loadAsync(tb.slice(0)); let xml = await zip.file("word/document.xml").async("string");
     if(M.resub && xml.includes(RS.general_comments)){ xml = fill(xml, P, rows.map(r => ({code: r.code, achieved: M.prev[r.code] === "Y" ? "Y" : "N", comment: ""})), "", {...h, deadline: "", date_submitted: ""}); xml = fill(xml, RS, rows, nd(i.feedback)); xml = fp(xml, RS.resub_or_retake, "Resubmission"); xml = fp(xml, SIG.first[0], i.signature, 16); xml = fp(xml, SIG.again[0], i.signature, 16); xml = fp(xml, SIG.again[1], i.date_submitted, 16); }
     else { xml = fill(xml, P, rows, nd(i.feedback)); xml = fp(xml, SIG.first[0], i.signature, 16); xml = fp(xml, SIG.first[1], i.date_submitted, 16); } /* 3.08: the consent signature carries the learner's name too */ try{ xml = fp(xml, "4F76C136", i.signature, 16); }catch(er){ console.error(er); } if(M.staffOn && staffText()){ try{ xml = fn("appendStaffBox")(xml, staffText()); }catch(er){ console.error(er); } } zip.file("word/document.xml", xml); return await zip.generateAsync({type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}); }
@@ -231,7 +239,7 @@ const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").repl
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 /* 3.01: a class set found in Drive. Each file is fetched when its turn comes, not all at once, and keeps its Drive id so the marked copy can go back beside it */
-async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=314"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
+async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=315"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
 async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", orig: it.orig || [], state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
   const wo = items.filter(it => it.orig && it.orig.length).length; toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.${M.resub && n ? ` Original marked work found for ${wo}.` : ""}` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {}); if(!M.file){ const g = {learner: M.learner, sid: M.sid, submitted: M.submitted};

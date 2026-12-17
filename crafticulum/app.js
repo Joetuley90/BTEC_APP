@@ -12212,6 +12212,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [315, "Every criterion gets its own row on the assessment record", "The official assessment record used to stop at three criteria and squeeze the rest into General comments. Now it adds a row for every criterion you mark (P4, P6, M2 and the rest), on first submissions and resubmissions."],
   [314, "Updates show the newest release straight away", "Check for updates now asks GitHub exactly which release is newest. Before, it could show the one before for a few minutes after a new one came out."],
   [313, "A bigger Focus mode button", "Second Marker's Focus mode button is now larger and dark, and turns orange when you point at it, so it's easy to find."],
   [312, "Fold the menu away, and focus mode in Second Marker", "On a computer, the side menu folds down to icons: press the arrows at the bottom of it, or the [ key. It stays how you left it. Second Marker has Focus mode, which goes full screen with just the work, the criteria and your files. Press F to go in, and Esc or F to come out."],

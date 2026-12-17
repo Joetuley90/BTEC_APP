@@ -3,6 +3,10 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.15 Every criterion gets its own row on the assessment record
+- Second Marker: the official Pearson assessment record adds a row for every criterion marked, copying the form's own row, instead of stopping at three and putting the rest in General comments. Works on the first submission and resubmission tables.
+Files: app/js/marking.js, app.js, app.html, sw.js, version.json, README.txt, app/js imports.
+
 ## 3.14 Updates show the newest release straight away
 - Updates: Check for updates and Update now read the exact newest commit (from GitHub's API) rather than GitHub's file server copy of main, which can be a few minutes behind. If the API doesn't answer, it falls back to main as before.
 Files: update-lib.php, app.js, app.html, sw.js, version.json, README.txt, app/js imports.

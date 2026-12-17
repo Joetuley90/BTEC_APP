@@ -1,7 +1,7 @@
 /* Settings, Data and backups: a backup file of your own work (and restoring from one), the server's daily backups with a copy kept off the server,
    and how long students' names and answers are kept. The same records and the same server files as the classic app (store.php, backup.php, auth.php). */
-import {$, esc, toast, auth, store, S, loadAll, lessons, seqs, saveSeq, rawDoc, saveRaw, today} from "./core.js?v=314";
-import {download, copy} from "./ui.js?v=314";
+import {$, esc, toast, auth, store, S, loadAll, lessons, seqs, saveSeq, rawDoc, saveRaw, today} from "./core.js?v=315";
+import {download, copy} from "./ui.js?v=315";
 
 const KEEP = [[0, "Never"], [30, "30 days"], [60, "60 days"], [90, "90 days"], [180, "6 months"], [365, "1 year"]];
 let B = null, site = null, loading = false, busy = false, offBusy = false, arm = false, armT = 0, msg = "", bad = false, working = false, repaint = () => {};
@@ -110,7 +110,7 @@ export function wire(main, paint){ repaint = () => { if($("[data-msd]")) paint()
   main.addEventListener("click", async e => { const b = e.target.closest("[data-msd]"); if(!b) return; const k = b.dataset.msd, v = id => (($("#" + id) || {}).value || "").trim();
     if(k === "backup") return backup();
     if(k === "restore"){ const i = $("#msdFile"); if(i) i.click(); return; }
-    if(k === "unit") return import("./unitfile.js?v=314").then(m => m.importOpen()).catch(() => toast("Couldn't open that. Reload the page and try again.", true));
+    if(k === "unit") return import("./unitfile.js?v=315").then(m => m.importOpen()).catch(() => toast("Couldn't open that. Reload the page and try again.", true));
     if(k === "retry"){ B = null; site = null; return repaint(); }
     if(k === "now"){ if(busy) return; busy = true; repaint();
       try{ const j = await call("now"); B.list = j.list || B.list; B.err = ""; toast("Backup made."); }
