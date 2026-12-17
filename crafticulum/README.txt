@@ -3853,3 +3853,17 @@ New file: app/js/weekflow.js. No PHP changes.
 - Before the lesson shows how many jobs are done, and ticking the last one gets a small celebration. On a phone, Teach this and Edit stay at the bottom of the screen.
 - Fixed: a lesson's page added its comment, download and share listeners again on every visit and never took them off, so a comment could be saved more than once after moving between lessons. Each visit now clears the last one's.
 New files: app/js/boardx.js, app/js/lessonrail.js. No PHP changes.
+
+3.23 - A FASTER MARKBOOK, AND RESULTS YOU CAN QUESTION
+- Rebuild, stage 4 (part 1): the markbook and results. Second Marker is next.
+- Markbook, painting: a row of marks above the grid (Tap to change, Achieved, Working towards, Not yet, Resubmission, Clear). Pick one and every cell you tap gets it. With a mouse or pen, hold and drag across cells to paint a run of them. A finger only marks on a tap, so scrolling never changes anything.
+- Markbook, keys: the arrow keys move between cells. A, W, N and R set the mark and move down. Backspace clears. Ctrl Z undoes.
+- Markbook, fill and undo: the small arrow on a column heading marks everyone shown for that criterion. Undo takes back the last tap, drag or fill, up to 40 steps.
+- Markbook, finding people: a search box, buttons for Everyone, Still to finish, each grade and Not started (each with its count), and an order (A to Z, least done first, most done first). Each column has a thin bar for how much of the group has it, and each row shows how many are done.
+- Markbook, One by one: one learner at a time with each criterion written out and four big buttons. Arrows or a swipe move to the next learner. All Pass criteria achieved does a learner's Pass criteria in one tap. It's the default on a phone, and your choice is remembered.
+- Saving shows the small tick in the corner, not a message for every change. The learner column stays put when the grid scrolls sideways.
+- A subject taught as topics shows Secure, Working towards, Not yet and Revisit, and counts how much is secure. It doesn't give a Pass, Merit or Distinction.
+- Results: Who needs a push. Two sliders, one for how much is achieved and one for attendance. Anyone below either line is listed with both figures, worst first, and a tap opens their profile.
+- Results: tap a criterion's bar to read it in full and see who's still to get it. Tap a grade's bar to see who's on it. A slider sets how many weeks of attendance are shown, from 4 to 16.
+- Fixed: the N shortcut for Quick actions no longer fires when a page has used the key itself.
+No new files. No PHP changes.

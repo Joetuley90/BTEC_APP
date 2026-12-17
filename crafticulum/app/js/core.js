@@ -185,7 +185,7 @@ export const MORE = [["x", "Authorised absence"], ["s", "Sick"], ["r", "Remote l
 // Coalesce quick taps and resolve every caller. Serialise writes to the same register.
 const pendingBooks = new Map();
 /* a small "Saved" tick in the corner that fades, so marking a register doesn't stack up messages */
-function saveTick(){ try{ let el = document.getElementById("saveTick"); if(!el){ el = document.createElement("div"); el.id = "saveTick"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = "✓ Saved"; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }catch{} }
+export function saveTick(){ try{ let el = document.getElementById("saveTick"); if(!el){ el = document.createElement("div"); el.id = "saveTick"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = "✓ Saved"; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }catch{} }
 export function saveBook(b){
   edits++;
   b.updatedAt = Date.now();

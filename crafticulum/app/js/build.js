@@ -1,9 +1,9 @@
 /* Build a lesson with Crafticulum AI. The lesson is the same shape the classic app makes, so it opens, teaches and downloads there too. */
-import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine, today, addDays, monday, mins, nowMins, dow, DAYS, colourOf} from "./core.js?v=322";
-import {subjects, assignmentsFor} from "./subjects.js?v=322";
-import {go} from "./main.js?v=322";
-import {EX_KINDS, exSteer, place} from "./extras.js?v=322";
-import {slotsOf} from "./week.js?v=322";
+import {S, $, esc, icon, ai, json, saveLesson, myBits, saveBits, seqs, toast, live, on, groupOf, nice, needsBlock, classes, groupSubj, loadEp, epLine, today, addDays, monday, mins, nowMins, dow, DAYS, colourOf} from "./core.js?v=323";
+import {subjects, assignmentsFor} from "./subjects.js?v=323";
+import {go} from "./main.js?v=323";
+import {EX_KINDS, exSteer, place} from "./extras.js?v=323";
+import {slotsOf} from "./week.js?v=323";
 
 const LENGTHS = ["1 hour", "1.5 hours", "2 hours", "2.5 hours", "3 hours"], KINDS = ["Teaching new content", "Practical", "Assignment workshop", "Revision / catch-up"];
 /* 3.21: the length is a slider, and three more sliders say how the lesson should feel. Each one that's moved off the middle adds a line to what the AI is told */

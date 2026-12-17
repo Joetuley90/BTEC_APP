@@ -1,8 +1,8 @@
 /* This week (lessons as cards in columns, HubSpot style) and Planning (each unit's sequence of learning as coloured cells). */
-import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=322";
-import {subjects} from "./subjects.js?v=322";
-import {go} from "./main.js?v=322";
-import * as retro from "./retro.js?v=322";
+import {S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, mine, colourOf, lessons, lessonById, myBits, seqs, saveSeq, toast, takenFor, classFor} from "./core.js?v=323";
+import {subjects} from "./subjects.js?v=323";
+import {go} from "./main.js?v=323";
+import * as retro from "./retro.js?v=323";
 /* the board is only fetched when This week is opened, so Today starts as quickly as before */
 let WF = null; const sameHash = () => { const q = new URLSearchParams(location.hash.split("?")[1] || ""); go("week", "", [...q].length ? Object.fromEntries(q) : null); };
 export const autoRefresh = true;
@@ -15,7 +15,7 @@ export function slotsOf(wk){ const T = live(); if(!T) return []; const bits = my
 export const ST = {need: ["Needs a lesson", "#C8102E"], draft: ["Draft", "#C25E00"], ready: ["Ready", "#2F6FDB"], taught: ["Taught", "#0B8A4C"]};
 
 export function render(r){ if(location.hash.startsWith("#planning")) return `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("planning", 28, "#fff")}</div></div><div class="ph"><div><h1>Planning</h1><div class="props"><span class="prop"><i style="background:#0F7C86"></i>Each unit's sequence of learning</span><span class="prop">Green is built, blue is taught</span></div></div><a class="btn" href="#week">This week</a></div>` + planning();
-  if(!WF){ import("./weekflow.js?v=322").then(m => { WF = m; if(location.hash.startsWith("#week")) sameHash(); }).catch(() => {}); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  if(!WF){ import("./weekflow.js?v=323").then(m => { WF = m; if(location.hash.startsWith("#week")) sameHash(); }).catch(() => {}); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
   const wk = monday(r.q.get("w") || today()), slots = slotsOf(wk), view = WF.viewGet(), thisWk = wk === monday(today());
   /* 3.21: the week is a board of days you drag lessons onto (weekflow.js). The old columns by status are still a tap away */
   const head = `<div class="cover teal"><div class="pgicon" style="background:#0F7C86">${icon("week", 28, "#fff")}</div></div>
