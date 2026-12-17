@@ -10,9 +10,9 @@
     throw Error(description);
   }
   try{
-    await until(()=>find(".day-start"),"Today did not render");
+    await until(()=>find(".nowc"),"Today did not render");
     check(document.documentElement.scrollWidth <= innerWidth+1, "Page is wider than the viewport");
-    find(".day-start [data-finder]").click();
+    find(".nowc [data-finder]").click();
     const input=find("#quickFind");
     input.value="0043";
     input.dispatchEvent(new Event("input"));
@@ -27,9 +27,9 @@
     location.hash="#planning";
     await new Promise(resolve=>setTimeout(resolve,1));
     location.hash="#today";
-    await until(()=>find(".day-start"),"Today was not restored");
+    await until(()=>find(".nowc"),"Today was not restored");
     await new Promise(resolve=>setTimeout(resolve,150));
-    check(!!find(".day-start"),"A slow route replaced Today");
+    check(!!find(".nowc"),"A slow route replaced Today");
     document.body.setAttribute("data-result","passed");
   }catch(e){
     document.body.setAttribute("data-result","failed");

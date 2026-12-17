@@ -1,7 +1,7 @@
 /* Help: keyboard shortcuts on "?", Report a problem (sends the page, the version and a note), and the light thumbs up or down
    after a build or a marked piece. One set of listeners on the document, so every page gets them. */
-import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=316";
-import {sheet, closeSheet} from "./ui.js?v=316";
+import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=317";
+import {sheet, closeSheet} from "./ui.js?v=317";
 
 let VERSION = "", goTo = null;
 const typing = () => { const a = document.activeElement; return !!a && (/INPUT|TEXTAREA|SELECT/.test(a.nodeName) || a.isContentEditable); };
@@ -10,7 +10,7 @@ const kbd = k => `<kbd>${esc(k)}</kbd>`;
 
 export function keysOpen(){ const row = (keys, what) => `<div class="xrow"><span>${esc(what)}</span><span>${keys}</span></div>`, hid = !!myBits().qsHide;
   const sh = sheet({title: "Keyboard shortcuts", sub: "Press ? on any page to see these", wide: true, body: `
-    <h3 class="aw-h" style="margin-top:0">Anywhere</h3>${row(kbd("?"), "Show this list")}${row(kbd("/"), "Find a page, lesson, learner or group")}${row(kbd("Esc"), "Close a panel or a sheet")}
+    <h3 class="aw-h" style="margin-top:0">Anywhere</h3>${row(kbd("?"), "Show this list")}${row(kbd("/"), "Find a page, lesson, learner or group")}${row(kbd("N"), "Quick actions: register, build, mark and more")}${row(kbd("["), "Fold the menu away, or open it")}${row(kbd("Esc"), "Close a panel or a sheet")}
     <h3 class="aw-h">Go to a page: press G, then a letter</h3>${Object.entries(GO).map(([k, v]) => row(kbd("G") + " " + kbd(k.toUpperCase()), v[1])).join("")}
     <h3 class="aw-h">On a register</h3>${row(kbd("P") + " " + kbd("L") + " " + kbd("A"), "Mark the next learner present, late or absent")}
     <h3 class="aw-h">On the board</h3>${row(kbd("←") + " " + kbd("→"), "Last slide, next slide")}

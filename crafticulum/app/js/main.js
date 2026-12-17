@@ -1,47 +1,48 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=316";
-import * as today from "./today.js?v=316";
-import {frame as fullFrame} from "./full.js?v=316";
-import * as touch from "./touch.js?v=316";
-import * as registers from "./registers.js?v=316";
-import * as flags from "./flags.js?v=316";
-import * as settings from "./settings.js?v=316";
-import * as approve from "./approve.js?v=316";
-import * as engine from "./engine.js?v=316";
-import * as help from "./help.js?v=316";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=317";
+import * as FLOW from "./flow.js?v=317";
+import * as today from "./today.js?v=317";
+import {frame as fullFrame} from "./full.js?v=317";
+import * as touch from "./touch.js?v=317";
+import * as registers from "./registers.js?v=317";
+import * as flags from "./flags.js?v=317";
+import * as settings from "./settings.js?v=317";
+import * as approve from "./approve.js?v=317";
+import * as engine from "./engine.js?v=317";
+import * as help from "./help.js?v=317";
 
-export const VERSION = "3.16";
+export const VERSION = "3.17";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  seating: () => import("./seating.js?v=316"),
-  import: () => import("./importer.js?v=316"),
-  meetings: () => import("./meetings.js?v=316"),
-  planning: () => import("./planning.js?v=316"),
-  timetable: () => import("./timetable.js?v=316"),
-  learners: () => import("./learners.js?v=316"),
-  marking: () => import("./marking.js?v=316"),
-  week: () => import("./week.js?v=316"),
-  build: () => import("./build.js?v=316"),
-  lesson: () => import("./lesson.js?v=316"),
-  board: () => import("./board.js?v=316"),
-  library: () => import("./library.js?v=316"),
-  tools: () => import("./tools.js?v=316"),
-  markbook: () => import("./markbook.js?v=316"),
-  results: () => import("./results.js?v=316"),
-  reports: () => import("./reports.js?v=316"),
-  team: () => import("./team.js?v=316"),
-  admin: () => import("./admin.js?v=316"),
-  billing: () => import("./billing.js?v=316"),
-  connections: () => import("./connections.js?v=316"),
-  vt: () => import("./vt.js?v=316"),
-  subjects: () => import("./subjectsui.js?v=316"),
-  ttedit: () => import("./ttedit.js?v=316"),
-  crafti: () => import("./crafti.js?v=316"),
-  handin: () => import("./handin.js?v=316"),
-  roadmap: () => import("./roadmap.js?v=316"),
-  people: () => import("./people.js?v=316"),
-  manage: () => import("./manage.js?v=316")
+  seating: () => import("./seating.js?v=317"),
+  import: () => import("./importer.js?v=317"),
+  meetings: () => import("./meetings.js?v=317"),
+  planning: () => import("./planning.js?v=317"),
+  timetable: () => import("./timetable.js?v=317"),
+  learners: () => import("./learners.js?v=317"),
+  marking: () => import("./marking.js?v=317"),
+  week: () => import("./week.js?v=317"),
+  build: () => import("./build.js?v=317"),
+  lesson: () => import("./lesson.js?v=317"),
+  board: () => import("./board.js?v=317"),
+  library: () => import("./library.js?v=317"),
+  tools: () => import("./tools.js?v=317"),
+  markbook: () => import("./markbook.js?v=317"),
+  results: () => import("./results.js?v=317"),
+  reports: () => import("./reports.js?v=317"),
+  team: () => import("./team.js?v=317"),
+  admin: () => import("./admin.js?v=317"),
+  billing: () => import("./billing.js?v=317"),
+  connections: () => import("./connections.js?v=317"),
+  vt: () => import("./vt.js?v=317"),
+  subjects: () => import("./subjectsui.js?v=317"),
+  ttedit: () => import("./ttedit.js?v=317"),
+  crafti: () => import("./crafti.js?v=317"),
+  handin: () => import("./handin.js?v=317"),
+  roadmap: () => import("./roadmap.js?v=317"),
+  people: () => import("./people.js?v=317"),
+  manage: () => import("./manage.js?v=317")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -52,10 +53,12 @@ async function openScreen(name){
 }
 
 /* the menu: a few things at the top, then sections that fold away (remembered on this device), then Roadmap and Settings at the foot */
-const TOP = [["today", "Today", "#D4461E", "today"], ["week", "This week", "#0F7C86", "week"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["registers", "Registers", "#0B8A4C", "register"]];
+const TOP = [["today", "Today", "#D4461E", "today"]];
+/* 3.17: the menu follows a teacher's day: Teach, Classes, Mark. Then the department and the institution */
 const GROUPS = [
-  ["teach", "Teaching", [["build", "Build a lesson", "#2FA39A", "lessons"], ["planning", "Planning", "#0F7C86", "planning"], ["crafti", "Crafti", "#D4461E", "chat"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["handin", "Hand-in links", "#B8860B", "inbox"]]],
-  ["track", "Tracking", [["learners", "Learners", "#7E3FBF", "learners"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["marking", "Second Marker", "#C25E00", "marking"], ["flags", "Flags", "#C8102E", "flag"], ["reports", "Reports", "#0F7C86", "report"]]],
+  ["teach", "Teach", [["week", "This week", "#0F7C86", "week"], ["build", "Build a lesson", "#2FA39A", "lessons"], ["planning", "Planning", "#0F7C86", "planning"], ["library", "Library", "#B8860B", "library"], ["tools", "Tools", "#676E7E", "tools"], ["crafti", "Crafti", "#D4461E", "chat"]]],
+  ["class", "Classes", [["registers", "Registers", "#0B8A4C", "register"], ["timetable", "Timetable", "#2F6FDB", "timetable"], ["learners", "Learners", "#7E3FBF", "learners"], ["flags", "Flags", "#C8102E", "flag"]]],
+  ["mark", "Mark", [["marking", "Second Marker", "#C25E00", "marking"], ["markbook", "Markbook", "#B83280", "markbook"], ["results", "Results", "#2F6FDB", "results"], ["handin", "Hand-in links", "#B8860B", "inbox"], ["reports", "Reports", "#0F7C86", "report"]]],
   ["dept", "Department", [["approve", "Sign-off", "#0B8A4C", "check"], ["subjects", "Subjects", "#2F6FDB", "subjects"], ["people", "Colleagues", "#7E3FBF", "team"], ["meetings", "Meetings", "#2F6FDB", "week"], ["team", "Team", "#7E3FBF", "team"]]],
   ["inst", "Institution", [["manage", "Institution settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"]]]];
 const FOOT = [["roadmap", "Roadmap", "#7E3FBF", "road"], ["admin", "Admin", "#1F2330", "admin"], ["settings", "Settings", "#4A5060", "settings"]];
@@ -92,6 +95,7 @@ function side(){
   return `<a class="brand" href="#today"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#D4461E"/><g transform="translate(19 19) scale(.62)"><path d="M22 8 H64 V36 H36 V64 H92 V78 Q92 92 78 92 H22 Q8 92 8 78 V22 Q8 8 22 8 Z" fill="#fff"/><path d="M64 8 L92 36 H64 Z" fill="#FFC94D"/></g></svg><span><b class="wm">craft<span>iculum</span></b><small>${esc([m.collegeName, m.deptName].filter(Boolean).join(" · ") || "Your department")}</small></span></a>
   ${deptPick()}${saBar()}
   <button class="find" id="quickOpen" type="button" data-finder>${icon("search", 15)} Quick find <kbd>Ctrl K</kbd></button>
+  <button class="newbtn" type="button" data-quick title="Quick actions (N)"><i>+</i><span class="nl">Quick actions</span><kbd class="nl">N</kbd></button>
   <nav class="nav" aria-label="Main">${TOP.filter(ok).map(item).join("")}
     ${GROUPS.map(([k, t, list]) => { const its = list.filter(ok); if(!its.length) return ""; const here = its.some(x => x[0] === (PARENT[cur] || cur)), open = here || navMini() || navOpen()[k] !== false, n = its.reduce((a, x) => a + badge(x[0]), 0);
       return `<details class="ngrp" data-ng="${k}" ${open ? "open" : ""}><summary><span>${t}</span>${!open && n ? `<span class="n">${n}</span>` : ""}<i class="chev" aria-hidden="true"></i></summary>${its.map(item).join("")}</details>`; }).join("")}
@@ -133,6 +137,7 @@ export async function draw(keep){ const r = route(), n = ++drawing; try{ S.flagN
     if(n !== drawing) return;
     if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
     else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) await mod.after(r); if(n !== drawing) return; }
+    { const hb = $("#hubs"); if(hb){ const h = FLOW.strip(r.screen, NAV, available); hb.innerHTML = h; hb.hidden = !h; hb.querySelector(".on")?.scrollIntoView({block: "nearest", inline: "center"}); } }
     const pf = $("#pfoot"); if(pf){ pf.hidden = r.screen === "board"; if(!pf.innerHTML) pf.innerHTML = `<span>© ${new Date().getFullYear()} Crafticulum. All rights reserved.</span><span class="pf-r"><a class="pf-nll" href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Powered by</span><img src="../assets/nll-logo.svg?v=2" width="126" height="20" alt="Next Level Labs"></a><span class="pf-v">Version ${VERSION}</span></span>`; }
     try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
   catch(e){ if(n !== drawing) return; console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }

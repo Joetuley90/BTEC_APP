@@ -3784,3 +3784,13 @@ No new files. No PHP changes.
 - Focus mode: the top bar shows the learner's name in large text, the assignment and Resubmission or First submission, and updates as they change.
 - The Combine with another unit box matches the size of the other boxes.
 No new files. No PHP changes.
+
+3.17 - A NEW FRAME, BUILT AROUND YOUR DAY
+- Rebuild, stage 1: the frame and Today (new file app/js/flow.js).
+- The menu is grouped by a teacher's day: Today, then Teach (This week, Build a lesson, Planning, Library, Tools, Crafti), Classes (Registers, Timetable, Learners, Flags), Mark (Second Marker, Markbook, Results, Hand-in links, Reports), then Department and Institution.
+- Phones and tablets: the tab bar is Today, Teach, +, Classes, Mark. Each place remembers the page you were last on, and a strip along the top shows the pages in that place.
+- Quick actions (+ on the tab bar, a button in the menu, or N): the lesson that's on now with Take register and Teach it, then big tiles for register, build, mark, this week, seating, flag, hand-in, Crafti and Find. Swipe it down to close on a phone.
+- Today: a Now and Next card with a live countdown and progress bar, with Take the register, Teach it or Build the lesson, and Seating. Rings for registers taken and lessons ready. Your day is a timeline with the lesson planned for each slot. Tap a day or swipe left and right to move through the week.
+- Needs you: swipe a row right to do it, left to put it off until tomorrow (a Later button on computers). A little celebration when it's all clear or every register is taken.
+- Page headers are slimmer so the content starts sooner, most of all on phones.
+No PHP changes.
