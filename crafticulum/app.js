@@ -12212,6 +12212,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [310, "Second Marker: the learner's name on the work", "The learner's name now sits at the top of the work you're marking, above the file name, with their initials. Type it there or in the setup boxes and both stay in step. It shows in orange until it's filled in, so a record never goes out without a name."],
   [309, "Second Marker: originals found for a whole class, and email drafts for everyone", "Second Marker finds each learner's original marked work when you bulk mark resubmissions, and makes an email draft for every learner in a class set in one press."],
 [308, "Second Marker: search every Drive folder, QuickMarks in the check, shared sets, and what changed on the record", "Second Marker searches every Drive folder at once, places QuickMarks during the check, shares a QuickMarks set with your department, and writes what changed on the assessment record. Rebuilding a level now removes the lessons it replaces."],
 [307, "Second Marker: QuickMarks, Email the learner, and the setup boxes on the left", "Second Marker has a floating QuickMarks bar, Crafticulum AI can add QuickMarks to the work, Email the learner is back, and the unit, assignment and learner boxes have moved to the left."],

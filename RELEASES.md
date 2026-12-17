@@ -3,6 +3,10 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.10 Second Marker: the learner's name on the work
+- Second Marker: the learner's name now shows at the top of the work being marked, above the file name, with their initials. It can be typed there or in the setup boxes, and the two stay in step. Until it's filled in it shows in orange as Add the learner's name.
+Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.09 Second Marker: originals found for a whole class, and email drafts for everyone
 - Find a unit's work in every folder: with This is a resubmission ticked, it also looks for each learner's original marked work, the assessment record first, then the marked copy. The list says whether one was found.
 - Opening a learner from that class set adds their original to the box, so Check with Crafticulum AI reads the first-time comments for every learner without you fetching anything.

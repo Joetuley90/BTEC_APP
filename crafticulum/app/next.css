@@ -977,3 +977,11 @@ body.teaching .satop{display:none}
 .mk-setup .field,.mk-setup>div>*{min-width:0}.mk-setup input[type=date]{min-width:0;width:100%;padding-left:8px;padding-right:4px;font-size:13px}
 .fwhere{display:block;font-size:11.5px;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
 #drQ{display:block;width:100%;box-sizing:border-box}
+
+/* 3.10 Second Marker: the learner's name on the work */
+.mk-ph{gap:12px;align-items:center}.mk-who{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mk-lname{display:flex;align-items:center;gap:8px;min-width:0}.mk-lname .av{width:28px;height:28px;border-radius:50%;background:#FCE6DC;color:#B23A18;display:grid;place-items:center;font:700 12px Lexend,sans-serif;flex:none}
+.mk-lname input{border:1px solid transparent;border-radius:8px;padding:3px 8px;margin-left:-8px;font:700 17px Lexend,Nunito,sans-serif;color:var(--ink);background:transparent;min-width:0;width:100%;max-width:420px}
+.mk-lname input:hover{border-color:var(--line)}.mk-lname input:focus{border-color:#D4461E;outline:none;box-shadow:0 0 0 3px #FCE6DC;background:#fff}
+.mk-lname.empty .av{background:#FBEBDB;color:#8A4300}.mk-lname.empty input::placeholder{color:#C25E00;font-weight:600}
+.mk-fname{font:600 13px Nunito,sans-serif!important;color:var(--muted);margin:0 0 0 36px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

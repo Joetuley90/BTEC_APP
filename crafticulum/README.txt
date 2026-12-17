@@ -3753,3 +3753,7 @@ Changed PHP: drive.php (new search action, read only, stays inside the chosen St
 - Email drafts for all: once learners in a class set are decided, one button makes a draft for each, with that learner's marked PDF and assessment record attached and their address filled in where the class list has it. They come down in one zip. Crafticulum does not send them.
 - Planning: after rebuilding a level it says how many old lessons went to the Bin, and heads of department get an Open the Bin link. Lessons wait there for 30 days and Restore puts one back.
 No new files. No PHP changes.
+
+3.10 - SECOND MARKER: THE LEARNER'S NAME ON THE WORK
+- Second Marker: the learner's name now shows at the top of the work being marked, above the file name, with their initials. It can be typed there or in the setup boxes, and the two stay in step. Until it's filled in it shows in orange as Add the learner's name.
+No new files. No PHP changes.
