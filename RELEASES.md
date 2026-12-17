@@ -3,6 +3,19 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.22 The board gets a dock, and lessons are easier to find your way around
+- Rebuild, stage 3 (part 2): the lesson page and the board. That finishes the Teach stage.
+- Board dock: the dots are now a rail of numbered, named slides (Starter, Task 1, Quiz 2 and so on). The one you're on is highlighted and kept in view. A thin bar under the title fills as you move through the lesson.
+- Board tools: each tool has a button on the dock that switches it on or off straight away. The old Widgets sheet isn't needed. Your choice is still remembered.
+- Draw on a slide: press Draw (or D), pick a colour, and draw with a finger, a pen or the mouse. Undo and Clear. A drawing stays with its slide while the board is open, and is never saved or sent anywhere. Swiping to change slide is off while you draw.
+- Blank the screen: the Blank button, or B or the full stop key. Tap anywhere, or press B or Escape, to bring it back.
+- Board keys: D draw, B blank, F full screen, T start or pause the timer, Home and End for the first and last slide. The arrows, Page Up, Page Down and space still move slides.
+- On a phone the dock stays at the bottom of the screen: arrows either side of the slide rail, tools underneath.
+- Lesson page: How the time is spent, a bar made from the lesson's plan. Tap a part to open it. A rail of the lesson's sections sits under it and follows you as you scroll; tap one to jump. Open all and Close all. The slides strip is numbered.
+- Before the lesson shows how many jobs are done, and ticking the last one gets a small celebration. On a phone, Teach this and Edit stay at the bottom of the screen.
+- Fixed: a lesson's page added its comment, download and share listeners again on every visit and never took them off, so a comment could be saved more than once after moving between lessons. Each visit now clears the last one's.
+Files: app/js/boardx.js, lessonrail.js (new), board.js, lesson.js, touch.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.21 This week as a board, and Build a lesson in three steps
 - Rebuild, stage 3 (part 1): This week and Build a lesson.
 - This week: a board of Monday to Friday, each lesson slot a card with its time, room, group and lesson. Today's column is highlighted and the lesson on now is marked. A ring and a line at the top say how many lessons are ready; the counts beside it (need a lesson, drafts, ready, taught) are buttons that fade everything else.

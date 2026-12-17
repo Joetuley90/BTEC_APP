@@ -1,12 +1,13 @@
 /* The teaching board: the lesson's slides big on the screen, with widgets beside them (timer, Pick a name, noise meter, tally, clock, a QR for the
    lesson and the seating plan). Which widgets show is remembered for each teacher. #board/plain is a plain board for your own tasks, with no lesson.
    Learners' names only ever show in the room. The anonymous phone quiz takes initials only, and its answers are deleted the moment it ends. */
-import {$, $$, esc, icon, lessonById, classes, book, BASE, today, myBits, saveBits, saveLesson, toast, newId} from "./core.js?v=321";
-import {slidesOf} from "./lesson.js?v=321";
-import * as eng from "./engine.js?v=321";
-import {qrInto, sheet, closeSheet} from "./ui.js?v=321";
-import {planFor, absentToday, isSeat} from "./seating.js?v=321";
-import * as retro from "./retro.js?v=321";
+import {$, $$, esc, icon, lessonById, classes, book, BASE, today, myBits, saveBits, saveLesson, toast, newId} from "./core.js?v=322";
+import {slidesOf} from "./lesson.js?v=322";
+import * as eng from "./engine.js?v=322";
+import {qrInto, sheet, closeSheet} from "./ui.js?v=322";
+import {planFor, absentToday, isSeat} from "./seating.js?v=322";
+import * as retro from "./retro.js?v=322";
+import * as BX from "./boardx.js?v=322";
 /* a lesson by its id. "retro" is the weekly retrieval quiz, shown as a lesson with only a quiz. */
 const getL = id => { if(id === "retro") return retro.asLesson(); const it = lessonById(id); return it ? it.get() : null; };
 
@@ -70,11 +71,11 @@ export function render(r){ const c = conf(), plain = r.id === "plain", isR = r.i
     : `<span><b>${esc(L.title)}</b> · slide ${at + 1} of ${sl.length}</span>`;
   const btns = (plain ? `<button class="btn sm" data-b="newboard">${icon("plus", 14)} New board</button>${c.plain.length > 1 ? `<button class="btn sm ${armDel ? "danger" : ""}" data-b="delboard">${armDel ? "Press again to delete" : "Delete"}</button>` : ""}`
     : isR ? "" : (LV.on && LV.lid === r.id ? `<span class="pill green" title="${esc(LV.url || "")}">● Live</span><button class="btn sm" data-b="liveoff">Stop live</button>` : `<button class="btn sm" data-b="live" ${LV.busy ? "disabled" : ""}>${LV.busy ? '<span class="spin"></span> Going live…' : "Go live"}</button>`) + (LV.msg && !LV.busy ? `<span class="small" style="color:#FFB4A8;align-self:center">${esc(LV.msg)}</span>` : ""))
-    + `<button class="btn sm" data-b="tray" aria-haspopup="dialog">${icon("plus", 14)} Widgets</button><button class="btn sm" data-b="full">${icon("expand", 14)} Full screen</button><a class="btn sm" href="${plain ? "#today" : isR ? "#week" : "#lesson/" + encodeURIComponent(r.id)}" data-b="stop">${plain ? "Close" : isR ? "Finish" : "Stop teaching"}</a>`;
-  return `<div class="board ${c.w.length ? "" : "no-wg"}"><div class="board-top">${top}<span class="bd-btns">${btns}</span></div>
-  <div class="board-main"><section class="slide ${plain ? "plain" : "k-" + s.k}" style="--c:${s.bg}" aria-live="polite">${plain ? plainHtml(P) : slideHtml(s, L, r.id)}</section>
+    + `<a class="btn sm" href="${plain ? "#today" : isR ? "#week" : "#lesson/" + encodeURIComponent(r.id)}" data-b="stop">${plain ? "Close" : isR ? "Finish" : "Stop teaching"}</a>`;
+  return `<div class="board ${c.w.length ? "" : "no-wg"}${BX.X.draw ? " drawing" : ""}"><div class="board-top">${top}<span class="bd-btns">${btns}</span></div>${plain ? "" : BX.progress(at, sl.length)}
+  <div class="board-main"><section class="slide ${plain ? "plain" : "k-" + s.k}" style="--c:${s.bg}" aria-live="polite">${plain ? plainHtml(P) : slideHtml(s, L, r.id)}${BX.inkHtml()}</section>
   ${c.w.length ? `<aside class="widgets" aria-label="Widgets">${c.w.map(k => widget(k, s, cs, plain ? "" : r.id)).join("")}</aside>` : ""}</div>
-  ${plain ? "" : `<div class="board-bar"><button class="btn" data-b="prev" ${at ? "" : "disabled"} aria-label="Previous slide">${icon("back", 16)}</button>${sl.map((x, i) => `<button class="dot ${i === at ? "on" : ""}" data-go="${i}" style="--c:${x.bg}" aria-label="Slide ${i + 1}"></button>`).join("")}<button class="btn" data-b="next" ${at < sl.length - 1 ? "" : "disabled"} aria-label="Next slide">${icon("next", 16)}</button></div>`}</div>`;
+  ${BX.dock({plain, at, sl: plain ? [] : sl, on: c.w})}${BX.blankHtml()}</div>`;
 }
 const fmt = n => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
 const clock = () => new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
@@ -119,7 +120,8 @@ async function listen(){ if(noise.on){ noise.on = false; cancelAnimationFrame(no
 const alertish = m => { const e = $("#nLvl"); if(e) e.parentElement.insertAdjacentHTML("afterend", `<small class="hint" style="color:#FFC94D">${esc(m)}</small>`); };
 let route = null, clockH = 0;
 const paintQr = () => $$("#main [data-qr]").forEach(b => qrInto(b, b.dataset.qr, +b.dataset.size || 168));
-const redraw = () => { if(route && location.hash.startsWith("#board")){ const a = document.activeElement, keepId = a && a.id && ["pbTitle", "pbLines"].includes(a.id) ? a.id : "", pos = keepId ? a.selectionStart : 0; $("#main").classList.remove("pg-in"); $("#main").innerHTML = render(route); paintQr(); if(keepId){ const n = $("#" + keepId); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch{} } } } };
+const inkKey = () => lid + ":" + (lid === "plain" ? conf().cur : at);
+const redraw = () => { if(route && location.hash.startsWith("#board")){ const a = document.activeElement, keepId = a && a.id && ["pbTitle", "pbLines"].includes(a.id) ? a.id : "", pos = keepId ? a.selectionStart : 0; $("#main").classList.remove("pg-in"); $("#main").innerHTML = render(route); paintQr(); BX.mount(inkKey()); if(keepId){ const n = $("#" + keepId); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch{} } } } };
 /* the widget tray: switch each one on or off. The choice is saved with your settings. */
 function tray(){ const c = conf(), el = sheet({title: "Widgets", sub: "Choose what sits beside the board. It's remembered for you.", body: ""});
   const paint = () => el.set(`<div class="wtray">${WIDGETS.map(([k, n, d]) => `<label class="srow"><div><b>${n}</b><small>${d}</small></div><span class="switch" style="border:0;padding:0"><input type="checkbox" data-w="${k}" ${c.w.includes(k) ? "checked" : ""}><i></i></span></label>`).join("")}</div><p class="small muted" style="margin:12px 0 0">Learners' names only ever show in the room.</p>`);
@@ -127,12 +129,13 @@ function tray(){ const c = conf(), el = sheet({title: "Widgets", sub: "Choose wh
 function seatsSheet(){ const p = planFor(pick.cls); if(!p) return; const away = absentToday(p.cls.id), nm = id => { const l = p.cls.learners.find(x => x.id === id), a = String((l && l.name) || "").trim().split(/\s+/); return a[0] + (a[1] ? " " + a[1][0] + "." : ""); };
   sheet({title: p.cls.name, sub: p.room.name, wide: true, body: `<div class="sp-room"><div class="sp-front">Front of the room</div><div class="sp-grid" style="grid-template-columns:repeat(${p.room.cols},minmax(0,1fr));--cols:${p.room.cols}">${p.room.cells.map((c, i) => !isSeat(c) ? (c === "t" ? `<span class="sp-teach">Teacher</span>` : `<span class="sp-gap"></span>`) : `<span class="sp-seat ${c}${p.plan[i] ? "" : " empty"}${p.plan[i] && away.has(p.plan[i]) ? " away" : ""}"><span>${esc(p.plan[i] ? nm(p.plan[i]) : "")}</span></span>`).join("")}</div></div><p style="margin:12px 0 0"><a class="btn" href="#seating/${encodeURIComponent(p.cls.id)}?show=1">Fill the screen with it</a></p>`}); }
 
-export function after(r){ const wantLive = r.q.get("live") === "1", plain = r.id === "plain"; route = {...r, q: new URLSearchParams()}; const main = $("#main"); tick(); paintQr();
+export function after(r){ const wantLive = r.q.get("live") === "1", plain = r.id === "plain"; route = {...r, q: new URLSearchParams()}; const main = $("#main"); tick(); paintQr(); BX.mount(inkKey());
   clearInterval(clockH); clockH = setInterval(() => { const e = $("#wClock"); if(e) e.textContent = clock(); }, 15000);
   if(wantLive && !plain && !(LV.on && LV.lid === r.id) && !LV.busy){ history.replaceState(null, "", "#board/" + encodeURIComponent(r.id)); liveStart(r.id); }
   /* know the lesson's student link as soon as the board opens, for the Students slide and the QR widget */
   if(!plain && lessonById(r.id)) setTimeout(() => { if(location.hash.startsWith("#board/" + encodeURIComponent(r.id)) || location.hash.startsWith("#board/" + r.id)) eng.prepare(r.id).then(() => { if(pageUrl(r.id)) redraw(); }).catch(() => {}); }, 900);
   main.onclick = e => { const b = e.target.closest("button, a[data-b]"); if(!b) return; const c = conf(), L = plain ? null : getL(r.id), sl = L ? slidesOf(L) : [], n = sl.length, s = sl[at] || {};
+    if(b.dataset.wg){ const set = new Set(c.w); set.has(b.dataset.wg) ? set.delete(b.dataset.wg) : set.add(b.dataset.wg); c.w = WIDGETS.map(x => x[0]).filter(x => set.has(x)); keep(); return redraw(); }
     if(b.dataset.go != null){ at = +b.dataset.go; reveal = false; T.run = false; T.total = 0; return redraw(); }
     if(b.dataset.t){ T.total = T.left = +b.dataset.t; T.run = false; tick(); return redraw(); }
     if(b.dataset.tv != null){ const t = c.tally[+b.dataset.tv]; if(!t) return; t.v = Math.max(0, t.v + (+b.dataset.d)); const e2 = $("#tv" + b.dataset.tv); if(e2) e2.textContent = t.v; return keep(); }
@@ -144,6 +147,8 @@ export function after(r){ const wantLive = r.q.get("live") === "1", plain = r.id
       case "plus": T.left += 60; T.total = Math.max(T.total, T.left); { const e2 = $("#tLeft"); if(e2) e2.textContent = fmt(T.left); } return;
       case "reset": T.run = false; clearInterval(T.h); T.left = T.total = s.timer || T.total || 300; return redraw();
       case "tray": return tray(); case "seats": return seatsSheet();
+      case "draw": BX.X.draw = !BX.X.draw; redraw(); if(BX.X.draw){ const sd = main.querySelector(".board .slide"); if(sd && sd.getBoundingClientRect().top < 0) sd.scrollIntoView({block: "start"}); } return; case "blank": BX.X.blank = !BX.X.blank; return redraw();
+      case "inkcol": BX.X.col = b.dataset.col; return redraw(); case "inkundo": return BX.undo(); case "inkclear": return BX.clear();
       case "tladd": if(c.tally.length < 4) c.tally.push({n: "Tally " + (c.tally.length + 1), v: 0}); keep(); return redraw(); case "tlrm": if(c.tally.length > 1) c.tally.pop(); keep(); return redraw(); case "tlzero": c.tally.forEach(t => { t.v = 0; }); keep(); return redraw();
       case "unhand": { const t = tallyOf(r.id, L), last = t.log.pop(); if(last && t.c[last[0]][last[1]] > 0) t.c[last[0]][last[1]]--; return redraw(); }
       case "pqstart": return phoneStart(r.id); case "pqend": return phoneEnd(false);
@@ -153,6 +158,11 @@ export function after(r){ const wantLive = r.q.get("live") === "1", plain = r.id
       case "full": return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); case "stop": T.run = false; clearInterval(T.h); if(noise.on) listen(); document.body.classList.remove("teaching"); return; } };
   main.onchange = e => { const x = e.target, c = conf(); if(x.id === "pickCls"){ pick.cls = x.value; pick.used = []; pick.name = ""; return redraw(); } if(x.id === "pbPick"){ c.cur = x.value; keep(); return redraw(); } if(x.dataset.tn != null){ const t = c.tally[+x.dataset.tn]; if(t){ t.n = x.value.trim().slice(0, 24) || "Tally"; keep(); } } };
   main.oninput = e => { const x = e.target; if(x.id !== "pbTitle" && x.id !== "pbLines") return; const p = plainCur(); if(x.id === "pbTitle") p.title = x.value.slice(0, 80); else p.lines = x.value.slice(0, 4000); keep(); };
-  document.onkeydown = e => { if(!location.hash.startsWith("#board") || /INPUT|SELECT|TEXTAREA/.test(e.target.nodeName) || e.target.closest(".tsheet")) return; if(e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); main.querySelector('[data-b="next"]')?.click(); } if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); main.querySelector('[data-b="prev"]')?.click(); } };
+  document.onkeydown = e => { if(!location.hash.startsWith("#board") || /INPUT|SELECT|TEXTAREA/.test(e.target.nodeName) || e.target.closest(".tsheet")) return; if(e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); main.querySelector('[data-b="next"]')?.click(); } if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); main.querySelector('[data-b="prev"]')?.click(); }
+    if(e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), hit = q => { const x = main.querySelector(q); if(x){ e.preventDefault(); x.click(); } };
+    if(k === "escape"){ if(BX.X.blank) return hit(".bd-blank"); if(BX.X.draw) return hit('.dk-tools [data-b="draw"]'); return; }
+    if(k === "b" || k === ".") return hit(BX.X.blank ? ".bd-blank" : '.dk-tools [data-b="blank"]'); if(k === "d") return hit('.dk-tools [data-b="draw"]'); if(k === "f") return hit('[data-b="full"]');
+    if(k === "t") return hit(main.querySelector('[data-b="go"]') ? '[data-b="go"]' : '[data-wg="timer"]');
+    if(k === "home") return hit('.dk-s[data-go="0"]'); if(k === "end"){ const a = main.querySelectorAll(".dk-s"); if(a.length){ e.preventDefault(); a[a.length - 1].click(); } } };
 }
-export function leave(){ liveStop(); phoneEnd(true); closeSheet(); clearInterval(clockH); flush(); document.body.classList.remove("teaching"); T.run = false; clearInterval(T.h); if(noise.on) listen(); }
+export function leave(){ BX.leave(); liveStop(); phoneEnd(true); closeSheet(); clearInterval(clockH); flush(); document.body.classList.remove("teaching"); T.run = false; clearInterval(T.h); if(noise.on) listen(); }

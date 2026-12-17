@@ -3840,3 +3840,16 @@ New files: app/js/setup.js, app/js/setupdata.js, app/js/words.js. PHP changed: a
 - The panel on the right shows your lesson as you go: a bar of roughly how the time is split, the unit and the criteria. While it's being written it lists what's being made.
 - The sliders are remembered, and each one you move off the middle is told to Crafticulum AI in plain words. Regenerate keeps them. Left in the middle, lessons are built exactly as before.
 New file: app/js/weekflow.js. No PHP changes.
+
+3.22 - THE BOARD GETS A DOCK, AND LESSONS ARE EASIER TO FIND YOUR WAY AROUND
+- Rebuild, stage 3 (part 2): the lesson page and the board. That finishes the Teach stage.
+- Board dock: the dots are now a rail of numbered, named slides (Starter, Task 1, Quiz 2 and so on). The one you're on is highlighted and kept in view. A thin bar under the title fills as you move through the lesson.
+- Board tools: each tool has a button on the dock that switches it on or off straight away. The old Widgets sheet isn't needed. Your choice is still remembered.
+- Draw on a slide: press Draw (or D), pick a colour, and draw with a finger, a pen or the mouse. Undo and Clear. A drawing stays with its slide while the board is open, and is never saved or sent anywhere. Swiping to change slide is off while you draw.
+- Blank the screen: the Blank button, or B or the full stop key. Tap anywhere, or press B or Escape, to bring it back.
+- Board keys: D draw, B blank, F full screen, T start or pause the timer, Home and End for the first and last slide. The arrows, Page Up, Page Down and space still move slides.
+- On a phone the dock stays at the bottom of the screen: arrows either side of the slide rail, tools underneath.
+- Lesson page: How the time is spent, a bar made from the lesson's plan. Tap a part to open it. A rail of the lesson's sections sits under it and follows you as you scroll; tap one to jump. Open all and Close all. The slides strip is numbered.
+- Before the lesson shows how many jobs are done, and ticking the last one gets a small celebration. On a phone, Teach this and Edit stay at the bottom of the screen.
+- Fixed: a lesson's page added its comment, download and share listeners again on every visit and never took them off, so a comment could be saved more than once after moving between lessons. Each visit now clears the last one's.
+New files: app/js/boardx.js, app/js/lessonrail.js. No PHP changes.

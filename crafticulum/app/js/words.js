@@ -1,7 +1,7 @@
 /* 3.20 The institution's own words. Once it's set up, the app says "pupils" or "students" where it would say "learners", and "lecturer" or
    "tutor" where it would say "teacher". The menus also use its words for a lesson and a class.
    It only touches Crafticulum's own wording: never what someone typed, a learner's work, a lesson's content or what Crafti wrote. */
-import {S, $, esc, icon} from "./core.js?v=321";
+import {S, $, esc, icon} from "./core.js?v=322";
 export const plural = w => { w = String(w || ""); if(!w) return ""; if(w === "child") return "children"; if(/(s|x|ch|sh)$/.test(w)) return w + "es"; if(/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies"; return w + "s"; };
 
 const SKIP = "textarea,input,select,option,script,style,pre,code,[contenteditable],[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.strip-slides,.callout,.lcard b,#party";

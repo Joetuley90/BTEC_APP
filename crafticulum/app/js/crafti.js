@@ -1,9 +1,9 @@
 /* Crafti: the assistant you can chat to about teaching. It knows your department's subjects, never sees learners' names,
    and keeps the conversation on this device. */
-import {S, $, esc, icon, ai, classes, toast, loadEp, epLine, craftiSvg} from "./core.js?v=321";
-import {subjects} from "./subjects.js?v=321";
-import {md, clean} from "./tools.js?v=321";
-import * as P from "./prompts.js?v=321";
+import {S, $, esc, icon, ai, classes, toast, loadEp, epLine, craftiSvg} from "./core.js?v=322";
+import {subjects} from "./subjects.js?v=322";
+import {md, clean} from "./tools.js?v=322";
+import * as P from "./prompts.js?v=322";
 
 const KEY = "cc_next_crafti";
 let chat = (() => { try{ return JSON.parse(localStorage.getItem(KEY) || "[]") || []; }catch{ return []; } })(), busy = false;
