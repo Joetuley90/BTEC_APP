@@ -3,6 +3,10 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.13 A bigger Focus mode button
+- Second Marker: the Focus mode button is larger and dark, and turns orange on hover.
+Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.12 Fold the menu away, and focus mode in Second Marker
 - The side menu folds down to icons on computers (the arrows at the bottom of the menu, or the [ key). Each icon shows its name on hover, badges still show, and it's remembered on the device.
 - Second Marker Focus mode: full screen with only the three marking panes, plus a slim bar to leave. F goes in, Esc or F comes out, and leaving full screen leaves it too.

@@ -1012,7 +1012,8 @@ body.teaching .satop{display:none}
   body.nav-mini .side .brand{justify-content:center}
 }
 /* 3.12 Second Marker focus mode: nothing on screen but the marking */
-.mk-focusbtn{white-space:nowrap}
+.mk-focusbtn{white-space:nowrap;background:#1F2330!important;color:#fff!important;border-color:#1F2330!important;font:700 16px Lexend,Nunito,sans-serif!important;padding:12px 22px!important;border-radius:12px!important;min-height:48px;box-shadow:0 8px 20px -10px rgba(31,35,48,.6);display:inline-flex;align-items:center;gap:8px}
+.mk-focusbtn:hover{background:#D4461E!important;border-color:#D4461E!important;transform:translateY(-1px)}.mk-focusbtn .fi{font-size:20px;line-height:1}
 body.mk-focus .side,body.mk-focus .top,body.mk-focus .pfoot,body.mk-focus .cr-fab,body.mk-focus .tabbar,body.mk-focus #main > .cover,body.mk-focus #main > .ph,body.mk-focus #main > .mk-tabs,body.mk-focus .fullbar{display:none!important}
 body.mk-focus main{padding:12px 14px!important;max-width:none!important}
 body.mk-focus .mk-fbar{display:flex}

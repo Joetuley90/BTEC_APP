@@ -1,13 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=312";
-import {subjects, assignmentsFor} from "./subjects.js?v=312";
-import {recordDocx} from "./docx.js?v=312";
-import * as track from "./track.js?v=312";
-import * as H from "./help.js?v=312";
-import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=312";
-import {sheet, closeSheet} from "./ui.js?v=312";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=313";
+import {subjects, assignmentsFor} from "./subjects.js?v=313";
+import {recordDocx} from "./docx.js?v=313";
+import * as track from "./track.js?v=313";
+import * as H from "./help.js?v=313";
+import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=313";
+import {sheet, closeSheet} from "./ui.js?v=313";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, prevFrom: {}, orig: [], iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -37,7 +37,7 @@ export function render(r){
   return head() + track.tabs("mark") + `<div class="mk-fbar" role="region" aria-label="Focus mode"><span>Focus mode<small>Esc or F to leave</small></span><button class="btn sm" id="mkFocusX" type="button">Leave focus mode</button></div><div class="mark3"><section class="pane files-pane" aria-label="Work to mark">${left()}</section><section class="pane" aria-label="The learner's work">${middle()}</section><section class="pane crits" aria-label="Criteria and decisions">${right()}</section></div>`;
 }
 function head(){ const u = curUnit(); return `<div class="cover orange"><div class="pgicon" style="background:#C25E00">${icon("marking", 28, "#fff")}</div></div>
-  <div class="ph"><div><h1>Marking</h1><div class="props"><span class="prop"><i style="background:#C25E00"></i>Second Marker</span>${u ? `<span class="prop">${esc(u.L.s + " " + u.L.l)}</span><span class="prop">${esc(unitTitle())}</span>` : ""}<span class="prop">Names are hidden from Crafticulum AI</span></div></div><button class="btn mk-focusbtn" id="mkFocus" type="button" title="Full screen, just the marking (F)">⛶ Focus mode</button></div>`; }
+  <div class="ph"><div><h1>Marking</h1><div class="props"><span class="prop"><i style="background:#C25E00"></i>Second Marker</span>${u ? `<span class="prop">${esc(u.L.s + " " + u.L.l)}</span><span class="prop">${esc(unitTitle())}</span>` : ""}<span class="prop">Names are hidden from Crafticulum AI</span></div></div><button class="btn mk-focusbtn" id="mkFocus" type="button" title="Full screen, just the marking (F)"><span class="fi" aria-hidden="true">⛶</span> Focus mode</button></div>`; }
 function setList(){ if(!M.batch.length) return ""; const st = {waiting: ["Waiting", "#9AA0AE"], checking: ["Checking", "#2F6FDB"], needs: ["Needs you", "#C25E00"], ready: ["Decided", "#0B8A4C"], error: ["Didn't check", "#C8102E"]};
   const done = M.batch.filter(b => b.state === "ready").length;
   return `<div class="pane-h"><h2>Class set</h2><span class="small muted" style="margin-left:auto">${done} of ${M.batch.length} decided</span></div><div class="pane-b" style="padding:8px"><div class="files">${M.batch.map((b, i) => `<button class="file cset" data-bi="${i}" aria-current="${i === M.bi}"><span class="fi" style="background:${st[b.state][1]}">${i + 1}</span><span>${esc(b.snap && b.snap.learner || b.name)}<small style="display:block;color:${st[b.state][1]};font-weight:700">${st[b.state][0]}</small></span></button>`).join("")}</div>
@@ -151,7 +151,7 @@ async function textOf(name, buf){ await engine(); const b64 = b64Of(buf); return
 async function origFrom(f, quiet){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
     if(!quiet) toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); return true; }catch(er){ if(!quiet) toast(er.message || "The original couldn't be read.", true); return false; } finally { if(!quiet) paintRight(); } }
 async function briefFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: text.slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } paintRight(); }
-async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=312"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
+async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=313"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
   if(kind === "orig") m.pick({title: "Find the original marked work", sub: M.learner ? "For " + M.learner : "", hint: up ? "This learner's folder" : "Open the learner's folder, then the assignment", learner: up, want, likely: /marked|assessment record|record|feedback/i, onPick: origFrom});
   else m.pick({title: "Find the assignment brief", sub: a ? a.a + ": " + a.t : "", hint: "Choose the brief", start: "", onPick: briefFrom}); }
 function readPrev(text){ const codes = critList().map(c => c.key), found = {}, lines = String(text || "").split(/[\n\t|]+/).map(l => l.trim()).filter(Boolean), short = k => k.replace(/^U\w+\s+/, ""), is = (l, k) => { const a = l.toUpperCase(); return a === k.toUpperCase() || a === short(k).toUpperCase() || a.startsWith(short(k).toUpperCase() + " ") || a.startsWith(short(k).toUpperCase() + ":"); };
@@ -231,7 +231,7 @@ const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").repl
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 /* 3.01: a class set found in Drive. Each file is fetched when its turn comes, not all at once, and keeps its Drive id so the marked copy can go back beside it */
-async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=312"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
+async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=313"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
 async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", orig: it.orig || [], state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
   const wo = items.filter(it => it.orig && it.orig.length).length; toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.${M.resub && n ? ` Original marked work found for ${wo}.` : ""}` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {}); if(!M.file){ const g = {learner: M.learner, sid: M.sid, submitted: M.submitted};

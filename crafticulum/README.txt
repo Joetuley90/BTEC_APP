@@ -3766,3 +3766,7 @@ No new files. No PHP changes.
 - The side menu folds down to icons on computers (the arrows at the bottom of the menu, or the [ key). Each icon shows its name on hover, badges still show, and it's remembered on the device.
 - Second Marker Focus mode: full screen with only the three marking panes, plus a slim bar to leave. F goes in, Esc or F comes out, and leaving full screen leaves it too.
 No new files. No PHP changes.
+
+3.13 - A BIGGER FOCUS MODE BUTTON
+- Second Marker: the Focus mode button is larger and dark, and turns orange on hover.
+No new files. No PHP changes.
