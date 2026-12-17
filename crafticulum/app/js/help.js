@@ -1,7 +1,7 @@
 /* Help: keyboard shortcuts on "?", Report a problem (sends the page, the version and a note), and the light thumbs up or down
    after a build or a marked piece. One set of listeners on the document, so every page gets them. */
-import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=323";
-import {sheet, closeSheet} from "./ui.js?v=323";
+import {S, $, esc, icon, auth, toast, myBits, saveBits} from "./core.js?v=324";
+import {sheet, closeSheet} from "./ui.js?v=324";
 
 let VERSION = "", goTo = null;
 const typing = () => { const a = document.activeElement; return !!a && (/INPUT|TEXTAREA|SELECT/.test(a.nodeName) || a.isContentEditable); };
@@ -13,7 +13,9 @@ export function keysOpen(){ const row = (keys, what) => `<div class="xrow"><span
     <h3 class="aw-h" style="margin-top:0">Anywhere</h3>${row(kbd("?"), "Show this list")}${row(kbd("/"), "Find a page, lesson, learner or group")}${row(kbd("N"), "Quick actions: register, build, mark and more")}${row(kbd("["), "Fold the menu away, or open it")}${row(kbd("Esc"), "Close a panel or a sheet")}
     <h3 class="aw-h">Go to a page: press G, then a letter</h3>${Object.entries(GO).map(([k, v]) => row(kbd("G") + " " + kbd(k.toUpperCase()), v[1])).join("")}
     <h3 class="aw-h">On a register</h3>${row(kbd("P") + " " + kbd("L") + " " + kbd("A"), "Mark the next learner present, late or absent")}
-    <h3 class="aw-h">On the board</h3>${row(kbd("←") + " " + kbd("→"), "Last slide, next slide")}
+    <h3 class="aw-h">On the board</h3>${row(kbd("←") + " " + kbd("→"), "Last slide, next slide")}${row(kbd("D"), "Draw on the slide")}${row(kbd("B"), "Blank the screen, and bring it back")}${row(kbd("T"), "Start or pause the timer")}${row(kbd("F"), "Full screen")}
+    <h3 class="aw-h">In the markbook</h3>${row(kbd("↑") + " " + kbd("↓") + " " + kbd("←") + " " + kbd("→"), "Move between cells")}${row(kbd("A") + " " + kbd("W") + " " + kbd("N") + " " + kbd("R"), "Achieved, working towards, not yet, resubmission")}${row(kbd("Ctrl") + " " + kbd("Z"), "Undo")}
+    <h3 class="aw-h">In Second Marker</h3>${row(kbd("J") + " " + kbd("K"), "Next criterion, last criterion")}${row(kbd("Y") + " " + kbd("N"), "Decide the criterion you're on")}${row(kbd("F"), "Focus mode")}
     <h3 class="aw-h">Editing a lesson</h3>${row(kbd("Ctrl") + " " + kbd("Z"), "Undo")}${row(kbd("Ctrl") + " " + kbd("Y"), "Redo")}
     <div class="cl-row" style="margin-top:18px"><button class="btn" data-help="report">Report a problem</button>${hid ? `<button class="btn" data-help="qs">Show the getting started steps</button>` : ""}</div>`}); return sh; }
 

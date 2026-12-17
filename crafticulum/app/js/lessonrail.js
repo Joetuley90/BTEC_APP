@@ -1,7 +1,7 @@
 /* 3.22 Finding your way around a lesson: a bar of how its time is spent, a rail of its sections that stays with you as you scroll,
    Open all and Close all, a count on the jobs to do before the lesson, and on a phone a Teach button that's always in reach. */
-import {$, esc, icon} from "./core.js?v=323";
-import {party} from "./flow.js?v=323";
+import {$, esc, icon} from "./core.js?v=324";
+import {party} from "./flow.js?v=324";
 
 const COL = ["#FFC94D", "#2F6FDB", "#0B8A4C", "#7E3FBF", "#0F7C86", "#D4461E", "#C25E00"];
 const minsOf = p => { if(+p.mins > 0) return +p.mins; const m = /(\d+)\s*(?:-|–|to)\s*(\d+)/.exec(String(p.time || "")); return m && +m[2] > +m[1] ? +m[2] - +m[1] : 0; };

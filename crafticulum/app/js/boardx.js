@@ -1,6 +1,6 @@
 /* 3.22 The board's dock: move through the slides on a labelled rail, switch each tool on or off with one tap, draw on a slide with a
    finger, pen or mouse, and blank the screen. Drawings stay with their slide until you leave the board; nothing is saved or sent. */
-import {$, esc, icon} from "./core.js?v=323";
+import {$, esc, icon} from "./core.js?v=324";
 
 export const X = {draw: false, col: "#FF5A36", blank: false};
 const INK = new Map();   // "lesson:slide" -> strokes, each {c, w, p: [[x, y]…]} with x and y as fractions of the slide

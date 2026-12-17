@@ -1,13 +1,14 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=323";
-import {subjects, assignmentsFor} from "./subjects.js?v=323";
-import {recordDocx} from "./docx.js?v=323";
-import * as track from "./track.js?v=323";
-import * as H from "./help.js?v=323";
-import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=323";
-import {sheet, closeSheet} from "./ui.js?v=323";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=324";
+import {subjects, assignmentsFor} from "./subjects.js?v=324";
+import {recordDocx} from "./docx.js?v=324";
+import * as track from "./track.js?v=324";
+import * as H from "./help.js?v=324";
+import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=324";
+import {sheet, closeSheet} from "./ui.js?v=324";
+import * as MF from "./markflow.js?v=324";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, prevFrom: {}, orig: [], iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -34,8 +35,13 @@ const unitTitle = () => unitsOn().map(u => u.u.t).join(" and ");
 export function render(r){
   const tab = r && r.q.get("tab"); if(canMark() && (tab === "tracker" || tab === "iv")) return head() + track.tabs(tab) + track.render(tab);
   if(!canMark()) return head() + `<div class="card"><div class="empty"><b>Marking isn't switched on for you</b>Your head of department switches Second Marker on for the department in Settings.</div></div>`;
-  return head() + track.tabs("mark") + `<div class="mk-fbar" role="region" aria-label="Focus mode"><div class="fb-l"><span class="fb-name ${M.learner ? "" : "empty"}" id="fbName">${esc(M.learner || "No learner name yet")}</span><span class="mk-tags">${mkTags()}</span></div><div class="fb-r"><small>Esc or F to leave</small><button class="btn sm" id="mkFocusX" type="button">Leave focus mode</button></div></div><div class="mark3"><section class="pane files-pane" aria-label="Work to mark">${left()}</section><section class="pane" aria-label="The learner's work">${middle()}</section><section class="pane crits" aria-label="Criteria and decisions">${right()}</section></div>`;
+  return head() + track.tabs("mark") + `<div class="mk-fbar" role="region" aria-label="Focus mode"><div class="fb-l"><span class="fb-name ${M.learner ? "" : "empty"}" id="fbName">${esc(M.learner || "No learner name yet")}</span><span class="mk-tags">${mkTags()}</span></div><div class="fb-r"><small>Esc or F to leave</small><button class="btn sm" id="mkFocusX" type="button">Leave focus mode</button></div></div>${MF.bar(flowState)}<div class="mark3"><section class="pane files-pane" aria-label="Work to mark">${left()}</section><section class="pane" aria-label="The learner's work">${middle()}</section><section class="pane crits" aria-label="Criteria and decisions">${right()}</section></div>`;
 }
+/* 3.24: what the step bar above the panes needs to know (markflow.js). It only reads; the panes still do the work */
+function flowState(){ const u = curUnit(), on = u ? critList().filter(c => M.on.has(c.key)) : [], any = Object.keys(M.final).some(k => M.final[k]); let nextInSet = -1;
+  if(M.batch.length){ nextInSet = M.batch.findIndex((b, i) => i > M.bi && b.state !== "ready"); if(nextInSet < 0) nextInSet = M.batch.findIndex((b, i) => i !== M.bi && b.state !== "ready"); }
+  return {unit: !!u, unitName: u ? u.u.t : "", file: !!M.file, fileName: M.file ? M.file.name : "", checked: Object.keys(M.res).length > 0, busy: M.busy, on: on.length, decided: on.filter(c => M.final[c.key]).length, crit: on.map(c => ({k: c.key, f: M.final[c.key] || "", ai: !!M.res[c.key]})), grade: u && any ? gradeNow() : "",
+    finished: !!(M.file && (M.saved || M.got === M.file.name)), canSave: !!(M.dr && M.dr.connected), nextInSet, set: M.batch.map(b => b.name), bi: M.bi}; }
 function head(){ const u = curUnit(); return `<div class="cover orange"><div class="pgicon" style="background:#C25E00">${icon("marking", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Marking</h1><div class="props"><span class="prop"><i style="background:#C25E00"></i>Second Marker</span>${u ? `<span class="prop">${esc(u.L.s + " " + u.L.l)}</span><span class="prop">${esc(unitTitle())}</span>` : ""}<span class="prop">Names are hidden from Crafticulum AI</span></div></div><button class="btn mk-focusbtn" id="mkFocus" type="button" title="Full screen, just the marking (F)"><span class="fi" aria-hidden="true">⛶</span> Focus mode</button></div>`; }
 function setList(){ if(!M.batch.length) return ""; const st = {waiting: ["Waiting", "#9AA0AE"], checking: ["Checking", "#2F6FDB"], needs: ["Needs you", "#C25E00"], ready: ["Decided", "#0B8A4C"], error: ["Didn't check", "#C8102E"]};
@@ -151,7 +157,7 @@ async function textOf(name, buf){ await engine(); const b64 = b64Of(buf); return
 async function origFrom(f, quiet){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
     if(!quiet) toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); return true; }catch(er){ if(!quiet) toast(er.message || "The original couldn't be read.", true); return false; } finally { if(!quiet) paintRight(); } }
 async function briefFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: text.slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } paintRight(); }
-async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=323"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
+async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=324"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
   if(kind === "orig") m.pick({title: "Find the original marked work", sub: M.learner ? "For " + M.learner : "", hint: up ? "This learner's folder" : "Open the learner's folder, then the assignment", learner: up, want, likely: /marked|assessment record|record|feedback/i, onPick: origFrom});
   else m.pick({title: "Find the assignment brief", sub: a ? a.a + ": " + a.t : "", hint: "Choose the brief", start: "", onPick: briefFrom}); }
 function readPrev(text){ const codes = critList().map(c => c.key), found = {}, lines = String(text || "").split(/[\n\t|]+/).map(l => l.trim()).filter(Boolean), short = k => k.replace(/^U\w+\s+/, ""), is = (l, k) => { const a = l.toUpperCase(); return a === k.toUpperCase() || a === short(k).toUpperCase() || a.startsWith(short(k).toUpperCase() + " ") || a.startsWith(short(k).toUpperCase() + ":"); };
@@ -239,7 +245,7 @@ const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").repl
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 /* 3.01: a class set found in Drive. Each file is fetched when its turn comes, not all at once, and keeps its Drive id so the marked copy can go back beside it */
-async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=323"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
+async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=324"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
 async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", orig: it.orig || [], state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
   const wo = items.filter(it => it.orig && it.orig.length).length; toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.${M.resub && n ? ` Original marked work found for ${wo}.` : ""}` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {}); if(!M.file){ const g = {learner: M.learner, sid: M.sid, submitted: M.submitted};
@@ -405,13 +411,13 @@ function mailSheet(){ if(!M.file || !curUnit()) return; const att = {pdf: true, 
     catch(er){ toast(er.message || "The email couldn't be made.", true); } busy = false; b.innerHTML = was; }); }
 
 function paintAll(){ if(!$(".mark3")) return; $(".files-pane").innerHTML = left(); $(".mark3 > .pane:nth-child(2)").innerHTML = middle(); paintRight(); requestAnimationFrame(margin); }
-function paintRight(){ setTimeout(mkTagsRefresh, 0); const p = $(".mark3 .crits"); if(p) p.innerHTML = right(); /* the setup boxes live in the left pane: leave them alone while someone is typing in one */ const s = $("#mkSetup"), ae = document.activeElement; if(s && !(ae && s.contains(ae) && ae.tagName === "INPUT" && !/^(checkbox|file)$/.test(ae.type))) s.innerHTML = SETUP; }
+function paintRight(){ setTimeout(mkTagsRefresh, 0); const p = $(".mark3 .crits"); if(p) p.innerHTML = right(); /* the setup boxes live in the left pane: leave them alone while someone is typing in one */ const s = $("#mkSetup"), ae = document.activeElement; if(s && !(ae && s.contains(ae) && ae.tagName === "INPUT" && !/^(checkbox|file)$/.test(ae.type))) s.innerHTML = SETUP; MF.refresh(); }
 function select(i){ M.sel = i; $$("#paper mark, #margin .mnote").forEach(x => x.classList.toggle("on", +x.dataset.a === i)); const mk = $(`#paper mark[data-a="${i}"]`); if(mk) mk.scrollIntoView({block: "center", behavior: "smooth"}); }
 
 export async function after(r){ if(!canMark()) return; const main = $("#main"); const tab = r && r.q.get("tab"); if(tab === "tracker" || tab === "iv") return track.after(); track.reset();
   if(!M.dr && isSuper()) drive("status").then(s => { M.dr = s; if(s.connected && s.folder) listDir(""); else paintAll(); }).catch(() => { M.dr = {connected: false}; });
   else if(M.dr && M.dr.connected && M.dr.folder && !M.dir) listDir("");
-  requestAnimationFrame(margin); engine().catch(() => {});
+  requestAnimationFrame(margin); engine().catch(() => {}); MF.wire(main, () => { if(M.file) M.got = M.file.name; });
   main.onclick = e => { const x = e.target.closest("button, mark, .mnote"); const qb = $("#mkQm"); if(qb && qb.classList.contains("open") && !e.target.closest("[data-qmopen], #mkQmMenu")){ qb.classList.remove("open"); const ob = qb.querySelector("[data-qmopen]"); if(ob) ob.setAttribute("aria-expanded", "false"); } if(!x) return;
     if(x.dataset.annx != null){ M.anns.splice(+x.dataset.annx, 1); M.sel = -1; return paintWork(); } if(x.dataset.qm != null){ return useQuick(quicks()[+x.dataset.qm]); } if(x.dataset.qmopen != null){ const bar = $("#mkQm"), on = bar.classList.toggle("open"); x.setAttribute("aria-expanded", on); return; } if(x.dataset.qmai != null) return aiQuicks(); if(x.dataset.qmown != null) return ownComment(); if(x.dataset.qmedit != null) return editQuicks(); if(x.id === "mailL") return mailSheet();
     if(x.matches("mark, .mnote")){ select(+x.dataset.a); if(x.matches("mark") && matchMedia("(max-width:991px)").matches) showAnn(+x.dataset.a); return; }
@@ -430,7 +436,7 @@ export async function after(r){ if(!canMark()) return; const main = $("#main"); 
     if(x.dataset.ivq){ M.iv.q[x.dataset.ivq] = x.dataset.v; return paintRight(); }
     if(x.dataset.iva){ M.iv.agree[x.dataset.iva] = x.dataset.v === "1"; return paintRight(); }
     if(x.dataset.ivsave != null) return ivSave();
-    if(x.dataset.yn){ M.final[x.dataset.yn] = M.final[x.dataset.yn] === x.dataset.v ? "" : x.dataset.v; return paintRight(); }
+    if(x.dataset.yn){ if(M.final[x.dataset.yn] === x.dataset.v && MF.confirm(x.dataset.yn)) return paintRight(); M.final[x.dataset.yn] = M.final[x.dataset.yn] === x.dataset.v ? "" : x.dataset.v; MF.touch(x.dataset.yn); return paintRight(); }
     if(x.id === "nextL") return nextLearner(); if(x.dataset.snote === "copy"){ navigator.clipboard.writeText(staffText()).then(() => toast("Note copied"), () => toast("Copying is blocked here. Select the note and copy it.", true)); return; } if(x.dataset.snote === "auto"){ M.staff = ""; return paintRight(); } if(x.id === "check") return check();
     if(x.id === "saveDrive") return saveDrive();
     if(x.id === "dlPdf") return markedPdf().then(b => download(b, base() + " - marked.pdf")).catch(err => toast(err.message || "The marked PDF couldn't be made.", true));
@@ -463,3 +469,4 @@ document.addEventListener("keydown", e => { if(!location.hash.startsWith("#marki
   else if((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey && !/tab=/.test(location.hash)) setFocus(!document.body.classList.contains("mk-focus")); });
 document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement && document.body.classList.contains("mk-focus")) setFocus(false); });
 addEventListener("hashchange", () => { if(!location.hash.startsWith("#marking") || /tab=/.test(location.hash)) setFocus(false); });
+export function leave(){ MF.leave(); }

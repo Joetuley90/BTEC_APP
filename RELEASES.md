@@ -3,6 +3,19 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.24 Second Marker walks you through it
+- Rebuild, stage 4 (part 2): Second Marker. Nothing about what's checked, decided, saved or exported has changed. This release adds a layer on top.
+- The step bar: Set up, Open the work, Check, Decide, Finish. The step you're on is highlighted and finished steps are ticked. Tap a step to jump to that part of the page. It shows in Focus mode too.
+- One button for what's next, at the right of the bar: Choose the unit, Open some work, Check with Crafticulum AI, Review 10 more, Save it or Download the record, then Next learner or Next in the class set. It presses the same buttons the panes already have.
+- Suggestions and decisions: when Crafticulum AI checks, it fills in a Y or N for every criterion, as it always has. Those now show with an orange edge until you've looked at each one, and a green edge after. Tap the Y or N it suggested to agree, tap the other one to change it. A ring counts how many are yours. "I agree with the rest" settles the ones left in one go.
+- Changed on purpose: tapping the Y or N that the AI had already picked used to clear the decision. The first tap now agrees with it. A second tap clears it, as before.
+- Only what's left hides the criteria you've settled, so a long unit gets shorter as you go.
+- Keys: J and K (or the up and down arrows once you've started) move through the criteria. Y and N decide the one you're on and move to the next one still to do. Escape lets go. N no longer opens Quick actions while a criterion is highlighted.
+- On a phone: three tabs, Set up, The work and Decide, in place of one long page. It moves to The work when a file opens and to Decide when the check finishes. Swipe sideways between them (not from inside the work, where a sideways drag selects words). The Y and N buttons are bigger, and the page heading is slimmer.
+- Saving to Drive or downloading the record ticks Finish and gets a small celebration.
+- The ? list of shortcuts now has the board, the markbook and Second Marker.
+Files: app/js/markflow.js (new), marking.js, flow.js, touch.js, help.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.23 A faster markbook, and results you can question
 - Rebuild, stage 4 (part 1): the markbook and results. Second Marker is next.
 - Markbook, painting: a row of marks above the grid (Tap to change, Achieved, Working towards, Not yet, Resubmission, Clear). Pick one and every cell you tap gets it. With a mouse or pen, hold and drag across cells to paint a run of them. A finger only marks on a tap, so scrolling never changes anything.

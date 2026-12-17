@@ -3,8 +3,8 @@
    - A strip of the pages in the place you're in (phones and tablets), and a tab bar that remembers where you were.
    - The + button: the things you do most, one tap away, with the lesson that's on right now at the top. N on a keyboard.
    - Today: what's on now with a live countdown, a day you can swipe through, and "Needs you" rows you swipe to do or put off. */
-import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=323";
-import {slotsOf} from "./week.js?v=323";
+import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=324";
+import {slotsOf} from "./week.js?v=324";
 
 const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = ms => { try{ if(!calm() && navigator.vibrate) navigator.vibrate(ms || 8); }catch{} };
@@ -55,7 +55,7 @@ export function openQuick(){ if($("#qa")) return closeQuick(); const T = live(),
 if(typeof document !== "undefined"){
   document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-quick]")){ e.preventDefault(); buzz(); openQuick(); } });
   document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#qa")) return closeQuick(); if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "") || e.target.isContentEditable) return;
-    if((e.key === "n" || e.key === "N") && !location.hash.startsWith("#board") && !document.querySelector(".tsheet, .vd, dialog[open]")){ e.preventDefault(); openQuick(); } });
+    if((e.key === "n" || e.key === "N") && !location.hash.startsWith("#board") && !document.querySelector(".crit.cur") && !document.querySelector(".tsheet, .vd, dialog[open]")){ e.preventDefault(); openQuick(); } });
   addEventListener("hashchange", closeQuick); }
 
 /* ---------- a little party ---------- */

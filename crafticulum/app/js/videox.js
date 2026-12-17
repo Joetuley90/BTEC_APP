@@ -1,6 +1,6 @@
 /* Video lesson: Crafti talks a class through the lesson, slide by slide. The player is the same one the student pages use (video.js).
    Crafticulum AI can write a proper narration, which is kept with the lesson so students hear it too. */
-import {S, esc, ai, json, toast, lessonById, saveLesson} from "./core.js?v=323";
+import {S, esc, ai, json, toast, lessonById, saveLesson} from "./core.js?v=324";
 
 const LIMIT = 140; let loading = null, busy = false;
 const player = () => window.ccVideo ? Promise.resolve() : (loading = loading || new Promise((ok, no) => { const s = document.createElement("script"); s.src = "../video.js?v=3"; s.onload = ok; s.onerror = () => { loading = null; no(new Error("load")); }; document.head.appendChild(s); }));
