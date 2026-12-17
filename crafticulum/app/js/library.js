@@ -1,8 +1,8 @@
 /* The library, Twinkl style: a big search, a tile for each kind of resource, and cards with a preview of each one. */
-import {S, $, esc, icon, lessons, resources, nice, isLead, store, toast, loadAll, saveLesson} from "./core.js?v=315";
-import {sheet, closeSheet} from "./ui.js?v=315";
-import {TK_TOOLS} from "./tools-data.js?v=315";
-import {go} from "./main.js?v=315";
+import {S, $, esc, icon, lessons, resources, nice, isLead, store, toast, loadAll, saveLesson} from "./core.js?v=316";
+import {sheet, closeSheet} from "./ui.js?v=316";
+import {TK_TOOLS} from "./tools-data.js?v=316";
+import {go} from "./main.js?v=316";
 
 const TYPES = [["lesson", "Lessons", "#DCF2EF", "#2FA39A"], ["worksheet", "Worksheets", "#DCE7FB", "#2F6FDB"], ["quiz", "Quizzes", "#EEE3FA", "#7E3FBF"], ["flash", "Flashcards", "#FCE6DC", "#D4461E"], ["revision", "Revision", "#FBE9D6", "#C25E00"], ["other", "Everything else", "#FFF3C8", "#B8860B"]];
 const typeOf = x => x.kind === "lesson" ? "lesson" : ["worksheet", "quiz", "flash", "revision"].includes(x.tool) ? x.tool : "other";

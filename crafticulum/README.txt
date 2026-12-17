@@ -3778,3 +3778,9 @@ update-lib.php changed. No new files.
 3.15 - EVERY CRITERION GETS ITS OWN ROW ON THE ASSESSMENT RECORD
 - Second Marker: the official Pearson assessment record adds a row for every criterion marked, copying the form's own row, instead of stopping at three and putting the rest in General comments. Works on the first submission and resubmission tables.
 No new files. No PHP changes.
+
+3.16 - SECOND MARKER: LEFT SIDE FIXED, WHO YOU'RE MARKING IN FOCUS MODE
+- Second Marker: fixed the left pane's assignment and brief area, which 3.11's new chip style had squashed because the two used the same class name. The chip is now mk-asgchip.
+- Focus mode: the top bar shows the learner's name in large text, the assignment and Resubmission or First submission, and updates as they change.
+- The Combine with another unit box matches the size of the other boxes.
+No new files. No PHP changes.

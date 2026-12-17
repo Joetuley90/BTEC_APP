@@ -3,6 +3,12 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.16 Second Marker: the left side fixed, and who you're marking in Focus mode
+- Second Marker: fixed the left pane's assignment and brief area, which 3.11's new chip style had squashed because the two used the same class name. The chip is now mk-asgchip.
+- Focus mode: the top bar shows the learner's name in large text, the assignment and Resubmission or First submission, and updates as they change.
+- The Combine with another unit box matches the size of the other boxes.
+Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt, app/js imports.
+
 ## 3.15 Every criterion gets its own row on the assessment record
 - Second Marker: the official Pearson assessment record adds a row for every criterion marked, copying the form's own row, instead of stopping at three and putting the rest in General comments. Works on the first submission and resubmission tables.
 Files: app/js/marking.js, app.js, app.html, sw.js, version.json, README.txt, app/js imports.

@@ -12212,6 +12212,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [316, "Second Marker: the left side fixed, and who you're marking in Focus mode", "The assignment and brief boxes on the left are back to normal. In Focus mode, the bar at the top shows the learner's name in large text, the assignment, and whether it's a resubmission."],
   [315, "Every criterion gets its own row on the assessment record", "The official assessment record used to stop at three criteria and squeeze the rest into General comments. Now it adds a row for every criterion you mark (P4, P6, M2 and the rest), on first submissions and resubmissions."],
   [314, "Updates show the newest release straight away", "Check for updates now asks GitHub exactly which release is newest. Before, it could show the one before for a few minutes after a new one came out."],
   [313, "A bigger Focus mode button", "Second Marker's Focus mode button is now larger and dark, and turns orange when you point at it, so it's easy to find."],

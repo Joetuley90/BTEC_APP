@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (3.15, 17 Dec 2026: every criterion gets its own row on the assessment record). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v3.15.zip` and `crafticulum-release.zip`: the same files as one zip (4,957,683 bytes).
+- `crafticulum/`: every file of the current release (3.16, 17 Dec 2026: Second Marker left side fixed, and who you're marking in Focus mode). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v3.16.zip` and `crafticulum-release.zip`: the same files as one zip (4,958,207 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 
