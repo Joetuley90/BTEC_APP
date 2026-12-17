@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (3.13, 17 Dec 2026: a bigger Focus mode button). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v3.13.zip` and `crafticulum-release.zip`: the same files as one zip (4,956,156 bytes).
+- `crafticulum/`: every file of the current release (3.14, 17 Dec 2026: updates show the newest release straight away). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v3.14.zip` and `crafticulum-release.zip`: the same files as one zip (4,956,702 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

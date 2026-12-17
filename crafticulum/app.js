@@ -12212,6 +12212,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
    a nudge on screen when most of the month's builds are used; add several people at once from a list or a spreadsheet. ===== */
 /* ---------- what's new, shown once after the site has been updated ---------- */
 const WHATS_NEW = [
+  [314, "Updates show the newest release straight away", "Check for updates now asks GitHub exactly which release is newest. Before, it could show the one before for a few minutes after a new one came out."],
   [313, "A bigger Focus mode button", "Second Marker's Focus mode button is now larger and dark, and turns orange when you point at it, so it's easy to find."],
   [312, "Fold the menu away, and focus mode in Second Marker", "On a computer, the side menu folds down to icons: press the arrows at the bottom of it, or the [ key. It stays how you left it. Second Marker has Focus mode, which goes full screen with just the work, the criteria and your files. Press F to go in, and Esc or F to come out."],
   [311, "Second Marker: who, what and whether it's a resub, at a glance", "The learner's name sits in a bold dark box at the top of the work. Under it you can see which assignment it's marked against and whether it's a resubmission (purple) or a first submission (green). If no assignment is picked yet, that shows in orange."],

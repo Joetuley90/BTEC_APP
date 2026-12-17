@@ -3,6 +3,10 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.14 Updates show the newest release straight away
+- Updates: Check for updates and Update now read the exact newest commit (from GitHub's API) rather than GitHub's file server copy of main, which can be a few minutes behind. If the API doesn't answer, it falls back to main as before.
+Files: update-lib.php, app.js, app.html, sw.js, version.json, README.txt, app/js imports.
+
 ## 3.13 A bigger Focus mode button
 - Second Marker: the Focus mode button is larger and dark, and turns orange on hover.
 Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.

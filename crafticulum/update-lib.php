@@ -27,7 +27,12 @@ function ccUpGet(string $url, string $toFile = ''): array { $test = defined('UPD
     if ($r === false || $code !== 200) return ['ok' => false, 'why' => $code ? 'GitHub answered ' . $code . '.' : mb_substr($err, 0, 160)];
     return ['ok' => true, 'body' => $fh ? '' : (string) $r]; }
 /* what the newest release is, without changing anything */
-function ccUpCheck(string $ref = 'main'): array { $r = ccUpGet(ccUpBase($ref) . '/crafticulum/version.json' . ($ref === 'main' && !defined('UPDATE_BASE') ? '?t=' . time() : '')); if (!$r['ok']) return ['error' => 'fetch', 'detail' => $r['why']];
+/* 3.14: GitHub's file server keeps a copy of "main" for a few minutes, so a release pushed just now could still show the one before.
+   Ask GitHub which commit main is on right now and read that exact commit instead, which is never out of date. Falls back to main if GitHub's API doesn't answer. */
+function ccUpSha(): string { if (defined('UPDATE_BASE') || !function_exists('curl_init')) return '';
+    $ch = curl_init('https://api.github.com/repos/' . ccUpRepo() . '/commits/main'); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => 'Crafticulum updater', CURLOPT_HTTPHEADER => ['Accept: application/vnd.github.sha']]);
+    $b = trim((string) curl_exec($ch)); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); return ($code === 200 && preg_match('/^[0-9a-f]{40}$/', $b)) ? $b : ''; }
+function ccUpCheck(string $ref = 'main'): array { if ($ref === 'main' && ($sha = ccUpSha()) !== '') $ref = $sha; $r = ccUpGet(ccUpBase($ref) . '/crafticulum/version.json' . ($ref === 'main' && !defined('UPDATE_BASE') ? '?t=' . time() : '')); if (!$r['ok']) return ['error' => 'fetch', 'detail' => $r['why']];
     $j = json_decode($r['body'], true); if (!is_array($j) || (int) ($j['v'] ?? 0) < 1) return ['error' => 'fetch', 'detail' => 'The release has no version number.'];
     $latest = ['v' => (int) $j['v'], 'date' => mb_substr((string) ($j['date'] ?? ''), 0, 20), 'note' => mb_substr((string) ($j['note'] ?? ''), 0, 300)]; $s = ccUpState(); $s['checked'] = time(); $s['latest'] = $latest; ccUpSave($s); return ['latest' => $latest, 'newer' => $latest['v'] > ccUpLocal()['v']]; }
 function ccUpRm(string $d): void { if (!is_dir($d)) return; foreach ((array) scandir($d) as $f) { if ($f === '.' || $f === '..') continue; $p = $d . '/' . $f; is_dir($p) && !is_link($p) ? ccUpRm($p) : @unlink($p); } @rmdir($d); }
@@ -41,7 +46,7 @@ function ccUpRun(string $ref, string $by, bool $back = false): array {
     @set_time_limit(300); $dir = ccUpDir(); if (!is_dir($dir) && !@mkdir($dir, 0700, true)) return ['error' => 'perm', 'detail' => 'The data folder can\'t be written to.'];
     $lock = @fopen($dir . '/lock', 'c'); if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return ['error' => 'busy'];
     $done = function (array $r) use ($lock, $dir, $by, $ref): array { ccUpRm($dir . '/stage'); @unlink($dir . '/release.zip'); flock($lock, LOCK_UN); fclose($lock); $s = ccUpState(); array_unshift($s['runs'], ['at' => time(), 'by' => $by, 'ref' => $ref === 'main' ? '' : substr($ref, 0, 10)] + ($back ? ['back' => true] : []) + (isset($r['error']) ? ['error' => $r['error'], 'detail' => (string) ($r['detail'] ?? '')] : ['v' => $r['v'], 'from' => $r['from'], 'files' => $r['files']])); if (!isset($r['error'])) { if ($back) $s['hold'] = max((int) ($s['hold'] ?? 0), (int) $r['from']); else unset($s['hold']); } ccUpSave($s); return $r; };
-    $was = ccUpLocal(); $zf = $dir . '/release.zip'; $r = ccUpGet(ccUpBase($ref, $back) . '/crafticulum-release.zip', $zf); if (!$r['ok']) return $done(['error' => 'fetch', 'detail' => $r['why']]);
+    $was = ccUpLocal(); $zf = $dir . '/release.zip'; $get = $ref; if ($get === 'main' && !$back && ($sha = ccUpSha()) !== '') $get = $sha; $r = ccUpGet(ccUpBase($get, $back) . '/crafticulum-release.zip', $zf); if (!$r['ok']) return $done(['error' => 'fetch', 'detail' => $r['why']]);
     $z = new ZipArchive(); if ($z->open($zf) !== true) return $done(['error' => 'zip', 'detail' => 'What came back isn\'t a zip file.']);
     $ver = json_decode((string) $z->getFromName('version.json'), true); $v = is_array($ver) ? (int) ($ver['v'] ?? 0) : 0;
     if ($v < 1 || $z->locateName('app.html') === false || $z->locateName('auth-lib.php') === false || $z->numFiles > 3000) { $z->close(); return $done(['error' => 'zip', 'detail' => 'That zip isn\'t a Crafticulum release.']); }

@@ -3770,3 +3770,7 @@ No new files. No PHP changes.
 3.13 - A BIGGER FOCUS MODE BUTTON
 - Second Marker: the Focus mode button is larger and dark, and turns orange on hover.
 No new files. No PHP changes.
+
+3.14 - UPDATES SHOW THE NEWEST RELEASE STRAIGHT AWAY
+- Updates: Check for updates and Update now read the exact newest commit (from GitHub's API) rather than GitHub's file server copy of main, which can be a few minutes behind. If the API doesn't answer, it falls back to main as before.
+update-lib.php changed. No new files.
