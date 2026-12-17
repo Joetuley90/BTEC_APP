@@ -1,11 +1,12 @@
 /* Today: what's on, which registers need taking, and anything that needs you. */
-import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $, monday, seqs} from "./core.js?v=319";
-import {slotsOf} from "./week.js?v=319";
-import * as MT from "./meetings.js?v=319";
-import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=319";
-import {go} from "./main.js?v=319";
-import {changedHtml} from "./ttx.js?v=319";
-import * as FL from "./flow.js?v=319";
+import {S, esc, icon, live, on, today, addDays, nice, groupOf, staffName, mine, stateOf, STATE, classFor, classes, stats, colourOf, isLead, meEmail, mins, nowMins, dow, DAYS, craftiSvg, lessons, book, myBits, saveBits, toast, $, monday, seqs} from "./core.js?v=320";
+import {slotsOf} from "./week.js?v=320";
+import * as MT from "./meetings.js?v=320";
+import {mkBooks, mkDates, mkDays, glMine} from "./vtcore.js?v=320";
+import {go} from "./main.js?v=320";
+import {changedHtml} from "./ttx.js?v=320";
+import {nudge as suNudge, nudgeWire} from "./words.js?v=320";
+import * as FL from "./flow.js?v=320";
 export const autoRefresh = true;
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -34,7 +35,7 @@ export function render(){ const T = live(), t = today(), m = S.me || {}, first =
   const hrefOf = x => x.kind === "miss" ? `#registers/${encodeURIComponent((classFor(T, x.s) || {}).id || "")}?d=${x.d}&t=${x.s.start}&g=${encodeURIComponent(groupOf(T, x.s))}` : x.kind === "cover" ? `#timetable?w=${x.d}` : x.kind === "sign" ? `#approve/${encodeURIComponent(x.id)}` : x.kind === "act" ? `#meetings/${encodeURIComponent(x.id)}` : `#learners/${encodeURIComponent(x.c.id)}?l=${encodeURIComponent(x.l.id)}`;
   S.need = FL.needShown(need).length;
   /* 3.17: what's on now, a day you can swipe through, and rows you swipe to do or put off (flow.js) */
-  const extra = more(T, t); return FL.todayTop(hello()) + changedHtml() + extra.top + `<div class="grid2"><div class="stack">${FL.dayHtml()}${extra.left}</div>
+  const extra = more(T, t); return FL.todayTop(hello()) + suNudge() + changedHtml() + extra.top + `<div class="grid2"><div class="stack">${FL.dayHtml()}${extra.left}</div>
     <div class="stack">${FL.needHtml(need, hrefOf)}${extra.side}</div></div>`;
 }
 /* the rest of the Start page from before, in this page's look */
@@ -64,7 +65,7 @@ function more(T, t){ const bits = myBits(), todo = bits.todo || [];
   const recentHtml = recent.length ? `<div class="card"><div class="card-h"><h2>Carry on where you left off</h2><a class="btn sm" href="#library">Library</a></div>${recent.map(l => `<a class="need" style="text-decoration:none;color:inherit" href="#lesson/${encodeURIComponent(l.id)}"><span class="dot" style="background:${l.status === "draft" ? "var(--orange)" : "var(--green)"}"></span><div><b>${esc(l.title)}</b><span>${esc([l.level, String(l.unit).replace(/^Unit (\d+):.*/, "Unit $1")].filter(Boolean).join(" · "))}${l.status === "draft" ? " · Draft" : ""}</span></div>${icon("next", 16)}</a>`).join("")}</div>` : "";
   const bring = `<div class="card bring"><div><b>Already got lessons? Bring them in.</b><span>Word, PowerPoint or PDF. Crafticulum AI checks them against the criteria, fills the gaps and adds them to your library.</span></div><button class="btn dark" data-bring>Bring lessons in</button></div>`;
   return {top, left: teach + compose + recentHtml + bring, side: lateHtml + meetHtml + todoHtml}; }
-export function after(){ const main = $("#main"); FL.todayAfter(main);
+export function after(){ const main = $("#main"); FL.todayAfter(main); nudgeWire(main);
   const save = async m => { try{ await saveBits(m); }catch{ toast("Couldn't save that.", true); } go("today"); };
   main.onsubmit = e => { if(e.target.id === "todoAdd"){ e.preventDefault(); const v = $("#todoT").value.trim(); if(!v) return; const m = myBits(); (m.todo = m.todo || []).push({t: v.slice(0, 160), done: false, at: Date.now()}); return save(m); }
     if(e.target.id === "tdCompose"){ e.preventDefault(); const v = $("#tdAim").value.trim(); go("build", "", v ? {aim: v} : null); } };
@@ -80,7 +81,7 @@ export function after(){ const main = $("#main"); FL.todayAfter(main);
 /* bringing lessons in: the importer from before, in a window over the page */
 function bringIn(){ if($("#bringWin")) return; document.body.insertAdjacentHTML("beforeend", `<div class="bwin" id="bringWin" role="dialog" aria-modal="true" aria-label="Bring your lessons in"><div class="bwin-in"><div class="bwin-h"><b>Bring your lessons in</b><button class="btn sm ghost" id="bringX" aria-label="Close">×</button></div><iframe src="../app.html?tool=view&v=home&do=import" title="Bring your lessons in"></iframe></div></div>`);
   const shut = () => { const w = $("#bringWin"); if(w) w.remove(); window.removeEventListener("message", on); };
-  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=319").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
+  const on = e => { if(e.origin !== location.origin || !e.data || !e.data.ccPlan) return; const d = e.data; if(d.ccPlan === "go" || d.ccPlan === "lesson"){ shut(); import("./core.js?v=320").then(c => c.loadAll()).catch(() => {}).finally(() => { if(d.ccPlan === "lesson") go("lesson", d.id); else go("library"); }); } if(d.ccPlan === "closed") shut(); };
   window.addEventListener("message", on); $("#bringX").onclick = shut; }
 
 export function leave(){ FL.todayLeave(); }

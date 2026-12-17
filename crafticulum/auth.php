@@ -743,6 +743,14 @@ if (in_array($action, ['instlink', 'joinfind', 'joinask', 'joinlist', 'joindecid
     $depts = []; foreach ($a['depts'] as $d => $x) if (ccCollegeOf($a, (string) $d) === $myCol) $depts[] = ['id' => (string) $d, 'name' => (string) ($x['name'] ?? $d)];
     out(200, ['joins' => array_values(array_map(fn($j) => ['id' => $j['id'], 'email' => $j['email'], 'name' => $j['name'], 'inst' => $j['inst'], 'note' => (string) ($j['note'] ?? ''), 'at' => (int) $j['at'], 'state' => (string) ($j['state'] ?? 'open')], array_filter((array) ($a['joins'] ?? []), fn($j) => $j['college'] === $myCol))), 'depts' => $depts, 'insts' => array_values((array) ($a['colleges'][$myCol]['inst'] ?? [])), 'carried' => (int) ($carried ?? 0)]);
 }
+/* 3.20 the institution's set-up. Anyone in it can read it; its manager, or the super admin working inside it, changes it */
+if ($action === 'setupget' || $action === 'setupset') {
+    $cid = (string) $me['college']; if ($cid === '' || !isset($a['colleges'][$cid])) out(404, ['error' => 'not_found']); $can = $me['role'] === 'superadmin' || $me['role'] === 'owner';
+    if ($action === 'setupset') { if (!$can) out(403, ['error' => 'noperm']);
+        $s = ccSetupClean((array) ($body['setup'] ?? [])); $was = ccSetup($a, $cid); $s['done'] = !empty($body['finish']) ? time() : (int) $was['done']; $a['colleges'][$cid]['setup'] = $s;
+        if (!empty($body['finish'])) ccLog($me['dept'], $me, $was['done'] ? 'changed the institution\'s set-up' : 'finished the institution\'s set-up'); if (!ccSaveAccounts($a)) out(500, ['error' => 'save']); }
+    out(200, ['setup' => ccSetup($a, $cid), 'collegeName' => ccCollege($a, $cid)['name'], 'canEdit' => $can, 'me' => ccPublic(ccMe() ?: $me)]);
+}
 /* an institution's own settings: its house rules for the AI, and whether its learners are kept anonymous. For its manager, or the super admin working inside it */
 if ($action === 'houseget' || $action === 'houseset') {
     $sup = $me['role'] === 'superadmin'; $own = $me['role'] === 'owner'; if (!$sup && !$own) out(403, ['error' => 'noperm']);

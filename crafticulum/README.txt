@@ -3815,3 +3815,16 @@ No PHP changes.
 - Timetable: each of your slots shows the lesson planned for it, or "No lesson yet". The lesson that's on now is highlighted. Lead tools are under Manage. A lesson's panel has Teach it, Open the lesson or Build the lesson, and Seating. On a phone the week is one day at a time with day chips: tap one or swipe sideways.
 - Flags: each card has a button for the next stage and an arrow back. Drag a card to another column on a computer, or swipe it right or left on a phone. Notes are typed on the card. Moving one to Sorted gets a small celebration. On a phone the columns swipe sideways.
 No new files. No PHP changes.
+
+3.20 - SET UP YOUR INSTITUTION
+- Rebuild: how a school, college or any other institution sets itself up.
+- Set up your institution (top of Institution settings, offered on Today to a manager until it's done, and in Quick find). Six steps you tap, swipe or key through: the kind of place and country; who you teach; frameworks; subjects; your words; check and finish. Fifteen kinds of place, from a nursery to a university, each starting with sensible answers you can change.
+- Who you teach: a line of the stages of life (early years, primary, secondary, post-16, adults). Tap the ones your learners are at, then tick the year groups or key stages you have. The names follow the country (key stages in England, progression steps in Wales, levels in Scotland).
+- Frameworks: the curriculum and qualifications for those stages, each with how it's graded underneath (GCSE 9 to 1 in England, A level A* to E, BTEC Pass, Merit, Distinction, and so on). Add your own.
+- Subjects: suggested for each stage, the usual ones ticked. Add your own. You can also tick departments or phases to be made when you finish.
+- Your words: what you call the people you teach, a group of them, a taught session and the person teaching, with a line showing how it will read.
+- What it changes: Crafticulum AI is told what kind of place it's writing for, its stages, its frameworks and its words, in front of every request. Across the app "learners" and "teacher" become the institution's words (never inside someone's work, a lesson's content or anything typed), and the menus use its words for a lesson and a class.
+- What you teach (Settings): starts from the institution's set-up. Staff tap the institution's subjects and tick its stages, not type them.
+- Subjects page: the institution's subjects that a department hasn't added yet are listed with two buttons, Start with topics (starter topics you can edit) or From a specification. A subject taught as topics reads as topics and what's covered, and a topic can be added with nothing listed under it.
+- Only the institution's manager (or the super admin working inside it) can change the set-up. Everyone in it can read it. Nothing about any person is stored in it or sent to the AI.
+New files: app/js/setup.js, app/js/setupdata.js, app/js/words.js. PHP changed: auth.php, auth-lib.php, cc-auth-ffac1dd6cf.php, ai.php (upload all four).

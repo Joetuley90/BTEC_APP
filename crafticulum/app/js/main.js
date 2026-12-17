@@ -1,48 +1,50 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=319";
-import * as FLOW from "./flow.js?v=319";
-import * as today from "./today.js?v=319";
-import {frame as fullFrame} from "./full.js?v=319";
-import * as touch from "./touch.js?v=319";
-import * as registers from "./registers.js?v=319";
-import * as flags from "./flags.js?v=319";
-import * as settings from "./settings.js?v=319";
-import * as approve from "./approve.js?v=319";
-import * as engine from "./engine.js?v=319";
-import * as help from "./help.js?v=319";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=320";
+import {applyWords} from "./words.js?v=320";
+import * as FLOW from "./flow.js?v=320";
+import * as today from "./today.js?v=320";
+import {frame as fullFrame} from "./full.js?v=320";
+import * as touch from "./touch.js?v=320";
+import * as registers from "./registers.js?v=320";
+import * as flags from "./flags.js?v=320";
+import * as settings from "./settings.js?v=320";
+import * as approve from "./approve.js?v=320";
+import * as engine from "./engine.js?v=320";
+import * as help from "./help.js?v=320";
 
-export const VERSION = "3.19";
+export const VERSION = "3.20";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  seating: () => import("./seating.js?v=319"),
-  import: () => import("./importer.js?v=319"),
-  meetings: () => import("./meetings.js?v=319"),
-  planning: () => import("./planning.js?v=319"),
-  timetable: () => import("./timetable.js?v=319"),
-  learners: () => import("./learners.js?v=319"),
-  marking: () => import("./marking.js?v=319"),
-  week: () => import("./week.js?v=319"),
-  build: () => import("./build.js?v=319"),
-  lesson: () => import("./lesson.js?v=319"),
-  board: () => import("./board.js?v=319"),
-  library: () => import("./library.js?v=319"),
-  tools: () => import("./tools.js?v=319"),
-  markbook: () => import("./markbook.js?v=319"),
-  results: () => import("./results.js?v=319"),
-  reports: () => import("./reports.js?v=319"),
-  team: () => import("./team.js?v=319"),
-  admin: () => import("./admin.js?v=319"),
-  billing: () => import("./billing.js?v=319"),
-  connections: () => import("./connections.js?v=319"),
-  vt: () => import("./vt.js?v=319"),
-  subjects: () => import("./subjectsui.js?v=319"),
-  ttedit: () => import("./ttedit.js?v=319"),
-  crafti: () => import("./crafti.js?v=319"),
-  handin: () => import("./handin.js?v=319"),
-  roadmap: () => import("./roadmap.js?v=319"),
-  people: () => import("./people.js?v=319"),
-  manage: () => import("./manage.js?v=319")
+  setup: () => import("./setup.js?v=320"),
+  seating: () => import("./seating.js?v=320"),
+  import: () => import("./importer.js?v=320"),
+  meetings: () => import("./meetings.js?v=320"),
+  planning: () => import("./planning.js?v=320"),
+  timetable: () => import("./timetable.js?v=320"),
+  learners: () => import("./learners.js?v=320"),
+  marking: () => import("./marking.js?v=320"),
+  week: () => import("./week.js?v=320"),
+  build: () => import("./build.js?v=320"),
+  lesson: () => import("./lesson.js?v=320"),
+  board: () => import("./board.js?v=320"),
+  library: () => import("./library.js?v=320"),
+  tools: () => import("./tools.js?v=320"),
+  markbook: () => import("./markbook.js?v=320"),
+  results: () => import("./results.js?v=320"),
+  reports: () => import("./reports.js?v=320"),
+  team: () => import("./team.js?v=320"),
+  admin: () => import("./admin.js?v=320"),
+  billing: () => import("./billing.js?v=320"),
+  connections: () => import("./connections.js?v=320"),
+  vt: () => import("./vt.js?v=320"),
+  subjects: () => import("./subjectsui.js?v=320"),
+  ttedit: () => import("./ttedit.js?v=320"),
+  crafti: () => import("./crafti.js?v=320"),
+  handin: () => import("./handin.js?v=320"),
+  roadmap: () => import("./roadmap.js?v=320"),
+  people: () => import("./people.js?v=320"),
+  manage: () => import("./manage.js?v=320")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -63,11 +65,11 @@ const GROUPS = [
   ["inst", "Institution", [["manage", "Institution settings", "#4A5060", "settings"], ["billing", "Billing", "#0B8A4C", "billing"], ["connections", "Connections", "#0F7C86", "plug"]]]];
 const FOOT = [["roadmap", "Roadmap", "#7E3FBF", "road"], ["admin", "Admin", "#1F2330", "admin"], ["settings", "Settings", "#4A5060", "settings"]];
 const NAV = [...TOP, ...GROUPS.flatMap(g => g[2]), ...FOOT];
-const LEADS = new Set(["team", "admin", "billing", "connections", "approve", "manage"]);
+const LEADS = new Set(["team", "admin", "billing", "connections", "approve", "manage", "setup"]);
 const ROOM = {timetable: "timetable", tools: "tools", library: "library", learners: "learners", markbook: "learners", results: "learners", flags: "learners", crafti: "assistant", handin: "handin"};
 const roomOk = id => { const r = (S.me && S.me.rooms) || {}; return !ROOM[id] || r[ROOM[id]] !== false; };
 const ITEMS = NAV;
-const PARENT = {seating: "learners", import: "library", lesson: "library", meetings: "people", board: "library", vt: "markbook", ttedit: "timetable"};
+const PARENT = {setup: "manage", seating: "learners", import: "library", lesson: "library", meetings: "people", board: "library", vt: "markbook", ttedit: "timetable"};
 /* the department you're working in: for anyone in more than one, and for managers and super admins inside an institution */
 function deptPick(){ const D = S.depts || []; if(D.length < 2) return ""; const cur = D.find(d => d.mine) || D[0];
   return `<div class="dpick"><label for="deptSel">Department</label><select id="deptSel" class="in" aria-label="The department you're working in">${D.map(d => `<option value="${esc(d.id)}" ${d.id === cur.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select></div>`; }
@@ -183,7 +185,7 @@ function finder(){
     <div class="vh" role="status" id="findCount"></div><div id="findResults"></div>`;
   document.body.append(panel);
   const input = $("#quickFind"), box = $("#findResults");
-  const pages = NAV.filter(available);
+  const pages = [...NAV, ["setup", "Set up your institution", "#0F7C86", "subjects"]].filter(available);
   const groups = roomOk("learners") ? classes() : [], library = roomOk("library") ? lessons() : [];
   function paint(){
     const list = findItems(input.value, pages, groups, library);
@@ -228,6 +230,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
   try{ await loadMe(); }catch(e){ if(e.status === 401 || e.code === "sign_in"){ location.replace("../app.html#signin"); return; } }
   if(!S.me){ location.replace("../app.html#signin"); return; }
   try{ localStorage.removeItem("cc_app"); }catch{}
+  applyWords();   /* 3.20: the institution's own words for learners and teachers */
   try{ if(!await loadAll()) toast("Some records are unavailable. Check your connection.", true); }catch(e){ toast("Couldn't load everything. Some screens may be empty.", true); }
   draw();
   /* 2.62: the server's hourly and daily jobs (notifications, tidying, the daily backup and its copy off the server). The old Settings panel used to set these off from the background; nothing loads that now, so the app asks itself, at most once an hour on each device */

@@ -1,5 +1,5 @@
 /* Admin, for super admins: the reports people send with Report a problem, and the thumbs up or down after builds and marking. */
-import {$, esc, icon, auth, toast, isSuper} from "./core.js?v=319";
+import {$, esc, icon, auth, toast, isSuper} from "./core.js?v=320";
 
 let box = null, fb = null, loading = false, err = "", showDone = false, replyTo = "";
 const when = t => { const d = new Date((t > 2e10 ? t : t * 1000)); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", {day: "numeric", month: "short"}) + ", " + d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}); };

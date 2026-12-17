@@ -1,12 +1,13 @@
 /* Institution settings. Every tab is a page of the app now (2.62). Documents, Joining and rules, Integrations, Usage and Data
    were the last parts shown from the old Settings through a background panel; they are msetjoin.js, msetuse.js and msetdata.js. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=319";
-import {go} from "./main.js?v=319";
-import * as adminMod from "./admin.js?v=319";
-import {markerHtml, markerEvent} from "./admin.js?v=319";
-import * as mjoin from "./msetjoin.js?v=319";
-import * as muse from "./msetuse.js?v=319";
-import * as mdata from "./msetdata.js?v=319";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=320";
+import {go} from "./main.js?v=320";
+import * as adminMod from "./admin.js?v=320";
+import {markerHtml, markerEvent} from "./admin.js?v=320";
+import * as mjoin from "./msetjoin.js?v=320";
+import {strip as suStrip} from "./words.js?v=320";
+import * as muse from "./msetuse.js?v=320";
+import * as mdata from "./msetdata.js?v=320";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],
@@ -38,7 +39,7 @@ export function render(r){ if(r.id === "marker"){ setTimeout(() => go("manage", 
   return `<div class="cover" style="background:#E7E8EE"><div class="pgicon" style="background:#4A5060">${icon("settings", 28, "#fff")}</div></div>
   <div class="ph"><div><h1>Institution settings</h1><div class="props"><span class="prop"><i style="background:#4A5060"></i>${esc(t[1])}</span><span class="prop">${esc(t[2])}</span></div></div></div>
   <div class="mtabs" role="tablist">${ts.map(x => `<a href="#manage/${x[0]}" role="tab" aria-selected="${x === t}" class="${x === t ? "on" : ""}">${esc(x[1])}</a>`).join("")}</div>
-  ${t[0] === "general" ? adminMod.render(r, true) + `<div id="mkSet"><div class="sec"><span style="background:#C25E00"></span><h2>Second Marker</h2><p>How Second Marker checks work in your department</p></div>${instMarker()}${mkStatus()}${markerHtml()}</div>` : `<div id="msBox">${boxHtml(t[0])}</div>`}`; }
+  ${t[0] === "general" ? suStrip() + adminMod.render(r, true) + `<div id="mkSet"><div class="sec"><span style="background:#C25E00"></span><h2>Second Marker</h2><p>How Second Marker checks work in your department</p></div>${instMarker()}${mkStatus()}${markerHtml()}</div>` : `<div id="msBox">${boxHtml(t[0])}</div>`}`; }
 export function after(r){ if(r.id === "marker" || r.id === "people" || (r.id === "site" && isSuper())) return; const ts = tabsFor(), t = ts.find(x => x[0] === r.id) || ts[0]; if(!t) return;
   if(t[0] === "general"){ adminMod.after(r); /* 3.08: Second Marker's settings share this tab. Anything inside #mkSet is theirs, the rest is the profile page's */
     const main = $("#main"), oc = main.onclick, och = main.onchange, os = main.onsubmit, mine = e => e.target && e.target.closest && e.target.closest("#mkSet");

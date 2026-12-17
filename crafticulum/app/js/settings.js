@@ -1,8 +1,8 @@
 /* Settings, just for you: your details, how the app looks on this device, teaching defaults, notifications, and signing in. */
-import {EDU, EP_ROLES, EP_SETTING} from "./edu.js?v=319";
-import {subjects} from "./subjects.js?v=319";
-import {S, $, esc, icon, ini, auth, toast, myBits, saveBits, classes, NEED_TAGS, needsAll, saveNeedsAll, rawDoc, saveRaw, isLead, groupMap, setGroupSubj, reg, loadEp} from "./core.js?v=319";
-import {go} from "./main.js?v=319";
+import {EDU, EP_ROLES, EP_SETTING} from "./edu.js?v=320";
+import {subjects} from "./subjects.js?v=320";
+import {S, $, esc, icon, ini, auth, toast, myBits, saveBits, classes, NEED_TAGS, needsAll, saveNeedsAll, rawDoc, saveRaw, isLead, groupMap, setGroupSubj, reg, loadEp} from "./core.js?v=320";
+import {go} from "./main.js?v=320";
 
 const TABS = [["you", "You"], ["profile", "What you teach"], ["look", "How it looks"], ["teaching", "Teaching"], ["tell", "Notifications"], ["security", "Signing in"]];
 const PUSH = [["builds", "A lesson or resource has finished being made"], ["review", "Lessons waiting for you to approve"], ["people", "Someone asks to join your department"], ["dates", "Hand-in dates coming up"], ["plan", "Planning reminders"], ["registers", "A register from the last school day wasn't taken (each morning)"], ["meetings", "Someone gives you an action at a team meeting"]];
@@ -16,14 +16,18 @@ const sw = (id, on, label) => `<label class="switch"><span class="vh">${esc(labe
 const row = (t, d, right) => `<div class="srow"><div><b>${t}</b>${d ? `<small>${d}</small>` : ""}</div><div>${right}</div></div>`;
 
 let ep = null, epHits = null, epT = 0;
+const instSet = () => { const i = S.me && S.me.setup; return i && i.done ? i : null; }, uniqL = a => [...new Set(a)];
 const epBlank = () => ({country: "", setting: "", insts: [], def: 0, solo: false, role: "", stages: [], levels: [], subjects: [], orgs: [], quals: [], done: 0});
-function epForm(){ if(!ep){ loadEp(true).then(p => { ep = {...epBlank(), ...(p || {})}; }).finally(() => { if(location.hash.startsWith("#settings/profile")) go("settings", "profile"); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
-  const p = ep, st = ((EDU.stages[p.country] || {})[p.setting]) || [];
-  return `<p class="small muted" style="margin:0 0 14px">This sets the defaults everywhere, and Crafticulum AI uses it so lessons and resources fit where and what you teach.</p><form id="epForm" class="pform">
+function epForm(){ if(!ep){ loadEp(true).then(p => { ep = {...epBlank(), ...(p || {})}; const i = instSet(); if(i && !ep.done){ ep.country = ep.country || i.country; ep.setting = ep.setting || (i.phases || [])[0] || ""; } }).finally(() => { if(location.hash.startsWith("#settings/profile")) go("settings", "profile"); }); return `<div class="empty"><span class="spin"></span> Loading…</div>`; }
+  /* 3.20: an institution that's set up gives its staff their stages and subjects to pick from */
+  const p = ep, inst = instSet(), own = inst && (!p.country || p.country === inst.country) && (inst.stages || []).length, st = own ? uniqL([...inst.stages, ...p.stages]) : ((EDU.stages[p.country] || {})[p.setting]) || [], isubs = (inst && inst.subjects) || [];
+  return `<p class="small muted" style="margin:0 0 14px">This sets the defaults everywhere, and Crafticulum AI uses it so lessons and resources fit where and what you teach.</p>
+    ${inst ? `<div class="su-from"><b>Started from ${esc((S.me && S.me.collegeName) || "your institution")}'s set-up.</b> Just pick the subjects and year groups that are yours.</div>` : ""}<form id="epForm" class="pform">
     <label class="field">Where you teach<select class="in" name="country"><option value="">Choose</option>${[...EDU.countries, ["other", "International or other"]].map(([k, n]) => `<option value="${k}" ${p.country === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     <label class="field">Setting<select class="in" name="setting"><option value="">Choose</option>${Object.entries(EP_SETTING).map(([k, n]) => `<option value="${k}" ${p.setting === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     <label class="field">Your role<select class="in" name="role"><option value="">Choose</option>${EP_ROLES.map(r => `<option ${p.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></label>
     <label class="field">Subjects you teach <span class="muted small">(commas between)</span><input class="in" name="subjects" value="${esc(p.subjects.join(", "))}" placeholder="For example, Esports, IT"></label>
+    ${isubs.length ? `<div class="field" style="grid-column:1/-1">Tap the ones you teach<div class="su-chips" style="margin-top:6px" data-raw>${isubs.map(x => { const on = p.subjects.some(y => y.toLowerCase() === x.toLowerCase()); return `<button type="button" class="su-chip${on ? " on" : ""}" aria-pressed="${on}" data-epsub="${esc(x)}"><span>${esc(x)}</span></button>`; }).join("")}</div></div>` : ""}
     ${st.length ? `<div class="field" style="grid-column:1/-1">Stages<div class="ntags" style="margin:6px 0 0">${st.map(x => `<label class="chk"><input type="checkbox" name="stages" value="${esc(x)}" ${p.stages.includes(x) ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div></div>` : `<label class="field">Stages or year groups <span class="muted small">(commas between)</span><input class="in" name="stagesTxt" value="${esc(p.stages.join(", "))}"></label>`}
     <label class="field">Levels <span class="muted small">(commas between)</span><input class="in" name="levels" value="${esc(p.levels.join(", "))}" placeholder="For example, Level 2, Level 3"></label>
     <div class="field" style="grid-column:1/-1">Your institution${p.insts.length ? p.insts.map((i, n) => `<div class="kvrow"><span><b>${esc(i.name)}</b> <span class="muted small">${esc([i.town, i.postcode].filter(Boolean).join(" "))}</span></span><button type="button" class="btn sm ghost" data-instdel="${n}">Remove</button></div>`).join("") : ""}
@@ -86,6 +90,8 @@ export function after(r){ const main = $("#main"); if(r.id === "security") qr();
     try{ await auth("profile", f); S.me.name = (f.first + " " + f.last).trim(); if(S.conf.me) S.conf.me.profile = f; toast("Saved"); go("settings", "you"); }catch(x){ toast(x.code === "admin" ? "The admin password account has no details to save." : "Couldn't save your details.", true); } };
   main.onclick = async e => { if(clkSec(e) !== false) return;
     if(e.target.closest("#instApp")){ if(window.ccInstall){ window.ccInstall.prompt(); try{ const c = await window.ccInstall.userChoice; if(c.outcome === "accepted") toast("Installed"); }catch{} window.ccInstall = null; return go("settings", "look"); } toast(/iPhone|iPad/.test(navigator.userAgent) ? "In Safari, press Share, then Add to Home Screen." : "Use your browser's menu: Install Crafticulum, or Add to Home Screen."); return; }
+    const es = e.target.closest("[data-epsub]"); if(es){ const f = $("#epForm"), inp = f && f.elements.subjects; if(!inp) return; const v = es.dataset.epsub; let L = inp.value.split(",").map(x => x.trim()).filter(Boolean); const on = L.some(x => x.toLowerCase() === v.toLowerCase());
+      L = on ? L.filter(x => x.toLowerCase() !== v.toLowerCase()) : [...L, v]; inp.value = L.join(", "); es.classList.toggle("on", !on); es.setAttribute("aria-pressed", String(!on)); return; }
     const ip = e.target.closest("[data-instpick]"), idl = e.target.closest("[data-instdel]");
     if(ip || idl){ const f = $("#epForm"); if(f) epRead(f); if(ip){ const h = epHits[+ip.dataset.instpick]; if(h && ep.insts.length < 6 && !ep.insts.some(i => i.name === h.name && i.postcode === h.postcode)) ep.insts = [...ep.insts, {ref: h.ref, name: h.name, town: h.town, postcode: h.postcode, type: h.type, nation: h.nation, source: h.source}]; epHits = null; } else ep.insts = ep.insts.filter((_, i) => i !== +idl.dataset.instdel); return go("settings", "profile"); }
     const hd = e.target.closest("[data-holdel]"); if(hd){ const cal = {...(rawDoc("calendar") || {})}; cal.hols = (cal.hols || []).filter((_, i) => i !== +hd.dataset.holdel); try{ await saveRaw("calendar", cal); }catch{} return go("settings", "teaching"); } const b = e.target.closest("button[data-set]"); if(!b) return; const k = b.dataset.set, v = b.dataset.v;

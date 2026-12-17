@@ -428,7 +428,7 @@ function ccAlso(array $a, array $u): array { $o = []; $home = (string) ($u['home
 function ccPublic(array $u): array {
     return ['email' => $u['email'], 'name' => (string) ($u['name'] ?? ''), 'picture' => ccPhotoUrl((string) $u['email'], (string) ($u['picture'] ?? '')), 'role' => $u['role'], 'dept' => $u['dept'],
             'deptName' => $u['deptName'], 'canGen' => $u['canGen'], 'canEdit' => $u['canEdit'], 'canTeam' => $u['canTeam'], 'canSubjects' => $u['canSubjects'], 'canDates' => $u['canDates'], 'isLead' => $u['isLead'], 'demo' => !empty($u['demo']),
-            'college' => (string) ($u['college'] ?? ''), 'collegeName' => (string) ($u['collegeName'] ?? ''), 'saTags' => array_map(fn($e) => sprintf('%08x', crc32((string) $e)), ccSupers()), 'admin' => !empty($u['admin']), 'rooms' => ccRooms(ccAccounts(), $u), 'anon' => ccAnon(ccAccounts(), (string) ($u['college'] ?? '')), 'house' => empty($u['demo']) && ccHouseOn(ccAccounts(), (string) ($u['college'] ?? '')), 'inside' => !array_key_exists('inside', $u) || !empty($u['inside']), 'home' => (string) ($u['home'] ?? $u['dept']), 'multi' => !in_array($u['role'], ['superadmin', 'owner'], true) && !empty($u['also']) && count(ccAlso(ccAccounts(), $u)) > 0];
+            'college' => (string) ($u['college'] ?? ''), 'setup' => ccSetup(ccAccounts(), (string) ($u['college'] ?? '')), 'collegeName' => (string) ($u['collegeName'] ?? ''), 'saTags' => array_map(fn($e) => sprintf('%08x', crc32((string) $e)), ccSupers()), 'admin' => !empty($u['admin']), 'rooms' => ccRooms(ccAccounts(), $u), 'anon' => ccAnon(ccAccounts(), (string) ($u['college'] ?? '')), 'house' => empty($u['demo']) && ccHouseOn(ccAccounts(), (string) ($u['college'] ?? '')), 'inside' => !array_key_exists('inside', $u) || !empty($u['inside']), 'home' => (string) ($u['home'] ?? $u['dept']), 'multi' => !in_array($u['role'], ['superadmin', 'owner'], true) && !empty($u['also']) && count(ccAlso(ccAccounts(), $u)) > 0];
 }
 
 /* ---------- rooms: the parts of the app that can be switched on and off.
@@ -449,6 +449,24 @@ function ccRooms(array $a, array $me): array {
     $own = (array) (($a['users'][(string) ($me['email'] ?? '')] ?? [])['rooms'] ?? []);   // set for this one person on the Team page: it wins over what their role gets
     foreach ($open as $k => $on) $o[$k] = $on && (array_key_exists($k, $own) ? !empty($own[$k]) : !(isset($roles[$k]) && is_array($roles[$k]) && array_key_exists($r, $roles[$k]) && empty($roles[$k][$r]))); return $o; }
 function ccRoom(array $a, array $me, string $room): bool { return !empty(ccRooms($a, $me)[$room]); }
+/* ---------- 3.20 the institution's set-up: what kind of place it is, its country, the stages it teaches, its frameworks and subjects, and the words it uses ---------- */
+const CC_SETUP_PH = ['early', 'primary', 'secondary', 'sixth', 'fe', 'appr', 'adult', 'he', 'send', 'prof'];
+function ccSetupClean(array $s): array { $line = fn($v, $n) => mb_substr(trim((string) preg_replace('/[\x00-\x1f<>]+/u', ' ', (string) $v)), 0, $n);
+    $list = function ($v, $max, $n) use ($line) { $o = []; foreach ((array) $v as $x) { if (!is_scalar($x)) continue; $x = $line($x, $n); if ($x !== '' && !in_array($x, $o, true)) $o[] = $x; if (count($o) >= $max) break; } return $o; };
+    $w = (array) ($s['words'] ?? []); $ph = array_values(array_intersect(CC_SETUP_PH, array_filter((array) ($s['phases'] ?? []), 'is_string')));
+    return ['kind' => $line($s['kind'] ?? '', 40), 'kindName' => $line($s['kindName'] ?? '', 60), 'country' => in_array(($s['country'] ?? ''), ['eng', 'wal', 'sco', 'ni', 'other'], true) ? (string) $s['country'] : '',
+        'phases' => $ph, 'stages' => $list($s['stages'] ?? [], 40, 60), 'frameworks' => $list($s['frameworks'] ?? [], 40, 60), 'subjects' => $list($s['subjects'] ?? [], 150, 60),
+        'words' => ['learner' => $line($w['learner'] ?? '', 20), 'learners' => $line($w['learners'] ?? '', 20), 'group' => $line($w['group'] ?? '', 20), 'lesson' => $line($w['lesson'] ?? '', 20), 'teacher' => $line($w['teacher'] ?? '', 20)],
+        'done' => (int) ($s['done'] ?? 0)]; }
+function ccSetup(array $a, string $cid): array { return ccSetupClean((array) (($a['colleges'][$cid] ?? [])['setup'] ?? [])); }
+/* what the AI is told about the place it's writing for. Nothing about any person */
+function ccSetupText(array $a, array $me): string { $cid = (string) ($me['college'] ?? ''); if (!empty($me['demo']) || $cid === '') return ''; $s = ccSetup($a, $cid); if (!$s['done']) return '';
+    $where = ['eng' => 'England', 'wal' => 'Wales', 'sco' => 'Scotland', 'ni' => 'Northern Ireland'][$s['country']] ?? ''; $w = $s['words'];
+    $t = "ABOUT THIS INSTITUTION\n" . ($s['kindName'] !== '' ? 'It is ' . $s['kindName'] . ($where !== '' ? ' in ' . $where : '') . ".\n" : ($where !== '' ? "It is in $where.\n" : ''));
+    if ($s['stages']) $t .= 'It teaches: ' . implode(', ', array_slice($s['stages'], 0, 14)) . ".\n";
+    if ($s['frameworks']) $t .= 'It works to: ' . str_replace(' (no qualification)', '', implode(', ', array_slice($s['frameworks'], 0, 14))) . ".\n";
+    if ($w['learners'] !== '') $t .= 'It calls the people it teaches "' . $w['learners'] . '"' . ($w['group'] !== '' ? ', a group of them a "' . $w['group'] . '"' : '') . ($w['lesson'] !== '' ? ', a taught session a "' . $w['lesson'] . '"' : '') . ($w['teacher'] !== '' ? ', and the person teaching a "' . $w['teacher'] . '"' : '') . ". Use those words, and pitch everything at the age and stage of the people being taught unless the request says otherwise.\n";
+    return $t . "\n"; }
 /* ---------- house rules: an institution's manager writes them once, and Crafti, every tool and every lesson follows them ---------- */
 const CC_HOUSE = ['about' => 600, 'tone' => 600, 'rules' => 1500, 'sign' => 300];
 function ccHouse(array $a, string $cid): array { $h = (array) (($a['colleges'][$cid] ?? [])['house'] ?? []); $o = [];
