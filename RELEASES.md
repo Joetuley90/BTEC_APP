@@ -3,6 +3,10 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.11 Second Marker: who, what and whether it's a resub, at a glance
+- Second Marker: the learner's name sits in a bold dark box at the top of the work (orange until it's filled in). Under it is a chip with the assignment it's marked against, plus Resubmission in purple or First submission in green. No assignment picked shows in orange. They update as soon as you change the assignment or tick resubmission.
+Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.
+
 ## 3.10 Second Marker: the learner's name on the work
 - Second Marker: the learner's name now shows at the top of the work being marked, above the file name, with their initials. It can be typed there or in the setup boxes, and the two stay in step. Until it's filled in it shows in orange as Add the learner's name.
 Files: app/js/marking.js, app/next.css, app.js, app.html, sw.js, version.json, README.txt.

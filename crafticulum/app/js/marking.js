@@ -1,13 +1,13 @@
 /* Marking: Second Marker in three panes. Work on the left, the learner's work in the middle with comments in the margin,
    the criteria and decisions on the right. The checking engine (reading Word and PDF files, the marking rules, the marked PDF)
    is the same one the classic Second Marker uses, loaded from marker/sm.js. Learners' names are hidden before anything goes to Crafticulum AI. */
-import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=310";
-import {subjects, assignmentsFor} from "./subjects.js?v=310";
-import {recordDocx} from "./docx.js?v=310";
-import * as track from "./track.js?v=310";
-import * as H from "./help.js?v=310";
-import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=310";
-import {sheet, closeSheet} from "./ui.js?v=310";
+import {S, $, $$, esc, icon, toast, drive, canMark, isSuper, isLead, today} from "./core.js?v=311";
+import {subjects, assignmentsFor} from "./subjects.js?v=311";
+import {recordDocx} from "./docx.js?v=311";
+import * as track from "./track.js?v=311";
+import * as H from "./help.js?v=311";
+import {classes, book, myBits, saveBits, store, newId, meEmail} from "./core.js?v=311";
+import {sheet, closeSheet} from "./ui.js?v=311";
 
 const M = {file: null, blocks: [], unit: null, extra: [], group: "", asg: "", brief: null, resub: false, prev: {}, prevFrom: {}, orig: [], iv: null, batch: [], bi: -1, bRun: false, on: new Set(), res: {}, final: {}, notes: {}, anns: [], overall: "", staff: "", staffOn: false, next: "", learner: "", sid: "", busy: "", sel: -1, dr: null, dir: null, saved: null, err: ""};
 let E = null, eLoad = null;
@@ -59,7 +59,7 @@ function left(){ right(); const setup = `<div class="pane-h"><h2>What you're mar
   else if(M.dr && M.dr.ready !== false && isSuper()) drv = `<div class="pane-h"><h2>Student work</h2></div><div class="pane-b small muted">${M.dr.connected ? "Google Drive is connected. Choose the Student work folder in" : "Connect Google Drive in"} <a href="#connections">Connections</a> and it shows here.</div>`;
   return setup + drv + `<div class="pane-b" style="border-top:1px solid var(--line)"><label class="drop">${icon("plus", 16)}<br><b>Upload work</b><br>A Word or PDF file, or a whole class set<input type="file" id="upFile" multiple accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="vh"></label></div>`; }
 function middle(){ if(!M.file) return `<div class="pane-h"><h2>The work</h2></div><div class="empty"><b>Pick some work to mark</b>Choose a file on the left or upload one. It opens here, and Crafticulum AI's comments sit in the margin.</div>`;
-  const p = M.blocks; return `<div class="pane-h mk-ph"><div class="mk-who"><label class="mk-lname ${M.learner ? "" : "empty"}" title="The learner's name. It goes on the record, the marked PDF and the email."><span class="av" aria-hidden="true">${esc((M.learner || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><span class="vh">Learner's name</span><input id="lNameH" value="${esc(M.learner)}" placeholder="Add the learner's name" autocomplete="off" maxlength="80"></label><h2 class="mk-fname" title="${esc(M.file.name)}">${esc(M.file.name)}</h2></div><span class="small muted" style="white-space:nowrap">${M.anns.length ? M.anns.length + " comments" : ""}</span></div> <div class="paper-wrap" id="paperWrap"><div class="paper" id="paper">${M.busy === "open" ? `<p class="muted"><span class="spin"></span> Opening the work…</p>` : p.length ? paint(p) : `<p class="muted">No text could be read from this file. It may be a scan or an image. Crafticulum AI needs text to check.</p>`}</div><div class="margin" id="margin"></div></div>${qmBar()}`; }
+  const p = M.blocks; return `<div class="pane-h mk-ph"><div class="mk-who"><label class="mk-lname ${M.learner ? "" : "empty"}" title="The learner's name. It goes on the record, the marked PDF and the email."><span class="av" aria-hidden="true">${esc((M.learner || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span><span class="vh">Learner's name</span><input id="lNameH" value="${esc(M.learner)}" placeholder="Add the learner's name" autocomplete="off" maxlength="80"></label><div class="mk-tags">${mkTags()}</div><h2 class="mk-fname" title="${esc(M.file.name)}">${esc(M.file.name)}</h2></div><span class="small muted" style="white-space:nowrap">${M.anns.length ? M.anns.length + " comments" : ""}</span></div> <div class="paper-wrap" id="paperWrap"><div class="paper" id="paper">${M.busy === "open" ? `<p class="muted"><span class="spin"></span> Opening the work…</p>` : p.length ? paint(p) : `<p class="muted">No text could be read from this file. It may be a scan or an image. Crafticulum AI needs text to check.</p>`}</div><div class="margin" id="margin"></div></div>${qmBar()}`; }
 /* 3.07: the unit, assignment and learner boxes are drawn by right() but shown at the top of the left pane, so the right pane is only the criteria and what follows */
 let SETUP = "";
 function right(){ const us = unitList(), u = curUnit(), subj = [...new Set(us.map(x => x.L.s + " · " + x.L.l))];
@@ -151,7 +151,7 @@ async function textOf(name, buf){ await engine(); const b64 = b64Of(buf); return
 async function origFrom(f, quiet){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from that file."); M.orig = (M.orig || []).filter(o => o.name !== f.name).concat({name: f.name, text: text.slice(0, 60000)}); let read = 0; const got = readPrev(text); M.prevFrom = M.prevFrom || {}; Object.keys(got).forEach(k => { if(!M.prev[k]){ M.prev[k] = got[k]; M.prevFrom[k] = "file"; if(got[k] === "Y") M.final[k] = "Y"; read++; } });
     if(!quiet) toast(read ? `Original added. ${read} first-time decision${read === 1 ? "" : "s"} read from it: check them below.` : "Original added. Crafticulum AI will read your comments when it checks."); return true; }catch(er){ if(!quiet) toast(er.message || "The original couldn't be read.", true); return false; } finally { if(!quiet) paintRight(); } }
 async function briefFrom(f){ try{ const text = await textOf(f.name, f.buf); if(!text.trim()) throw new Error("No text could be read from the brief."); M.brief = {name: f.name, text: text.slice(0, 60000)}; toast("Brief added"); }catch(er){ toast(er.message || "The brief couldn't be read.", true); } paintRight(); }
-async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=310"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
+async function pickDrive(kind){ const u = curUnit(), a = curAsg(), m = await import("./markdrive.js?v=311"), up = (M.file && M.file.up) || "", want = u ? {u: m.unitNo(u.u.t), a: a ? m.asgNo(a.a) : "", title: a ? a.t + " " + a.a : u.u.t} : null;
   if(kind === "orig") m.pick({title: "Find the original marked work", sub: M.learner ? "For " + M.learner : "", hint: up ? "This learner's folder" : "Open the learner's folder, then the assignment", learner: up, want, likely: /marked|assessment record|record|feedback/i, onPick: origFrom});
   else m.pick({title: "Find the assignment brief", sub: a ? a.a + ": " + a.t : "", hint: "Choose the brief", start: "", onPick: briefFrom}); }
 function readPrev(text){ const codes = critList().map(c => c.key), found = {}, lines = String(text || "").split(/[\n\t|]+/).map(l => l.trim()).filter(Boolean), short = k => k.replace(/^U\w+\s+/, ""), is = (l, k) => { const a = l.toUpperCase(); return a === k.toUpperCase() || a === short(k).toUpperCase() || a.startsWith(short(k).toUpperCase() + " ") || a.startsWith(short(k).toUpperCase() + ":"); };
@@ -218,6 +218,8 @@ async function saveDrive(){ const u = curUnit(); if(!u || !M.file) return; if(cr
 
 /* 3.01: the deadline (from the assignment's hand-in date unless typed), the date the work came in, and the learner's name as their signature on the declaration */
 const dueNow = () => M.deadline || (curAsg() && curAsg().due) || "", ukDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "", signNow = () => String(M.sign || "").trim() || String(M.learner || "").trim();
+const mkTags = () => `${(() => { const g = curAsg(); return g ? `<span class="mk-asg" title="The assignment this is marked against">📋 ${esc(g.a)}${g.t ? `: ${esc(g.t)}` : ""}</span>` : `<span class="mk-asg none">No assignment picked</span>`; })()}${M.resub ? `<span class="mk-resub">↻ Resubmission</span>` : `<span class="mk-first">First submission</span>`}`;
+const mkTagsRefresh = () => { const t = document.querySelector(".mk-tags"); if(t) t.innerHTML = mkTags(); };
 const curAsg = () => { const u = curUnit(); if(!u || M.asg === "") return null; return assignmentsFor(u.L, u.u)[+M.asg] || null; };
 /* class sets: each learner's work and decisions are kept while you move between them */
 const KEEP = ["file", "blocks", "res", "final", "notes", "anns", "overall", "learner", "sid", "saved", "err", "prev", "iv", "staff", "submitted", "sign", "orig", "prevFrom"];
@@ -229,7 +231,7 @@ const nameFrom = n => { const base = String(n).replace(/\.[a-z0-9]+$/i, "").repl
 async function addSet(files){ for(const f of files){ if(!/\.(pdf|docx)$/i.test(f.name)) continue; const g = nameFrom(f.name); M.batch.push({name: f.name, buf: await f.arrayBuffer(), state: "waiting", snap: {learner: g.name, sid: g.id}}); }
   if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 /* 3.01: a class set found in Drive. Each file is fetched when its turn comes, not all at once, and keeps its Drive id so the marked copy can go back beside it */
-async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=310"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
+async function findInDrive(){ const u = curUnit(); if(!u) return toast("Choose the unit first, so the folders can be matched to it.", true); if(M.bRun) return toast("Wait for the class set to finish checking.", true); const m = await import("./markdrive.js?v=311"); m.open({unitTitle: u.u.t, asg: curAsg(), resub: M.resub, add: addDrive}); }
 async function addDrive(items){ const have = new Set(M.batch.map(b => b.driveId).filter(Boolean)); let n = 0; for(const it of items){ if(have.has(it.id)) continue; n++; M.batch.push({name: it.name, buf: null, driveId: it.id, type: it.type, parent: it.parent, up: it.up || "", orig: it.orig || [], state: "waiting", snap: {learner: it.learner, sid: it.sid, submitted: /^\d{4}-\d{2}-\d{2}/.test(it.at || "") ? it.at.slice(0, 10) : ""}}); }
   const wo = items.filter(it => it.orig && it.orig.length).length; toast(n ? `${n} learner${n === 1 ? "" : "s"} added to the class set.${M.resub && n ? ` Original marked work found for ${wo}.` : ""}` : "Those are already in the class set."); if(M.bi < 0 && M.batch.length) await openSet(0); else paintAll(); }
 async function openSet(i){ keepCur(); M.bi = i; const b = M.batch[i]; restore(b.snap || {}); if(!M.file){ const g = {learner: M.learner, sid: M.sid, submitted: M.submitted};
@@ -395,7 +397,7 @@ function mailSheet(){ if(!M.file || !curUnit()) return; const att = {pdf: true, 
     catch(er){ toast(er.message || "The email couldn't be made.", true); } busy = false; b.innerHTML = was; }); }
 
 function paintAll(){ if(!$(".mark3")) return; $(".files-pane").innerHTML = left(); $(".mark3 > .pane:nth-child(2)").innerHTML = middle(); paintRight(); requestAnimationFrame(margin); }
-function paintRight(){ const p = $(".mark3 .crits"); if(p) p.innerHTML = right(); /* the setup boxes live in the left pane: leave them alone while someone is typing in one */ const s = $("#mkSetup"), ae = document.activeElement; if(s && !(ae && s.contains(ae) && ae.tagName === "INPUT" && !/^(checkbox|file)$/.test(ae.type))) s.innerHTML = SETUP; }
+function paintRight(){ setTimeout(mkTagsRefresh, 0); const p = $(".mark3 .crits"); if(p) p.innerHTML = right(); /* the setup boxes live in the left pane: leave them alone while someone is typing in one */ const s = $("#mkSetup"), ae = document.activeElement; if(s && !(ae && s.contains(ae) && ae.tagName === "INPUT" && !/^(checkbox|file)$/.test(ae.type))) s.innerHTML = SETUP; }
 function select(i){ M.sel = i; $$("#paper mark, #margin .mnote").forEach(x => x.classList.toggle("on", +x.dataset.a === i)); const mk = $(`#paper mark[data-a="${i}"]`); if(mk) mk.scrollIntoView({block: "center", behavior: "smooth"}); }
 
 export async function after(r){ if(!canMark()) return; const main = $("#main"); const tab = r && r.q.get("tab"); if(tab === "tracker" || tab === "iv") return track.after(); track.reset();

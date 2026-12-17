@@ -1,10 +1,10 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=310";
-import {go} from "./main.js?v=310";
-import * as film from "./film.js?v=310";
-import * as inbox from "./inbox.js?v=310";
-import * as manage from "./manage.js?v=310";
-import * as sitex from "./site.js?v=310";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=311";
+import {go} from "./main.js?v=311";
+import * as film from "./film.js?v=311";
+import * as inbox from "./inbox.js?v=311";
+import * as manage from "./manage.js?v=311";
+import * as sitex from "./site.js?v=311";
 
 let D = null, busy = false, err = "";
 const embedded = () => location.hash.startsWith("#manage/general");

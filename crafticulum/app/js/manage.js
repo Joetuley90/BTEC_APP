@@ -1,12 +1,12 @@
 /* Institution settings. Every tab is a page of the app now (2.62). Documents, Joining and rules, Integrations, Usage and Data
    were the last parts shown from the old Settings through a background panel; they are msetjoin.js, msetuse.js and msetdata.js. */
-import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=310";
-import {go} from "./main.js?v=310";
-import * as adminMod from "./admin.js?v=310";
-import {markerHtml, markerEvent} from "./admin.js?v=310";
-import * as mjoin from "./msetjoin.js?v=310";
-import * as muse from "./msetuse.js?v=310";
-import * as mdata from "./msetdata.js?v=310";
+import {S, $, esc, icon, isLead, isSuper, auth, toast, canMark, loadMe} from "./core.js?v=311";
+import {go} from "./main.js?v=311";
+import * as adminMod from "./admin.js?v=311";
+import {markerHtml, markerEvent} from "./admin.js?v=311";
+import * as mjoin from "./msetjoin.js?v=311";
+import * as muse from "./msetuse.js?v=311";
+import * as mdata from "./msetdata.js?v=311";
 
 const TABS = [
   ["general", "Profile and departments", "Your institution's name, logo and colour, its departments, and who can use each part of Crafticulum.", null, "lead"],

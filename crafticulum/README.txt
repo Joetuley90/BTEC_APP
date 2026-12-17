@@ -3757,3 +3757,7 @@ No new files. No PHP changes.
 3.10 - SECOND MARKER: THE LEARNER'S NAME ON THE WORK
 - Second Marker: the learner's name now shows at the top of the work being marked, above the file name, with their initials. It can be typed there or in the setup boxes, and the two stay in step. Until it's filled in it shows in orange as Add the learner's name.
 No new files. No PHP changes.
+
+3.11 - SECOND MARKER: WHO, WHAT AND WHETHER IT'S A RESUB
+- Second Marker: the learner's name sits in a bold dark box at the top of the work (orange until it's filled in). Under it is a chip with the assignment it's marked against, plus Resubmission in purple or First submission in green. No assignment picked shows in orange. They update as soon as you change the assignment or tick resubmission.
+No new files. No PHP changes.
