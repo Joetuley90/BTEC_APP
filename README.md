@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (3.24, 17 Dec 2026: Second Marker gets a step bar, a next button, keys and phone tabs). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v3.24.zip` and `crafticulum-release.zip`: the same files as one zip (5,038,771 bytes).
+- `crafticulum/`: every file of the current release (3.25, 17 Dec 2026: site keys with set-up steps, a live-search library, tools you can find and star). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v3.25.zip` and `crafticulum-release.zip`: the same files as one zip (5,047,429 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

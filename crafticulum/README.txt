@@ -3880,3 +3880,15 @@ No new files. No PHP changes.
 - Saving to Drive or downloading the record ticks Finish and gets a small celebration.
 - The ? list of shortcuts now has the board, the markbook and Second Marker.
 New file: app/js/markflow.js. No PHP changes.
+
+3.25 - SITE KEYS EXPLAINED, A QUICKER LIBRARY AND TOOLS YOU CAN FIND
+- Rebuild, stage 5 (part 1): Library and Tools, plus Site keys.
+- Site keys (Admin): each service has a line saying what it's for, and a status that means something. Working when the boxes it actually needs are filled. Needs 1 more when it's part done. Not set up, with the word optional, when it's one you can leave alone. Before, a box with a built-in default (the Microsoft tenant, the sign-on button name, the read aloud cap) made a service look part done when it wasn't.
+- Site keys: a line at the top counts what's working and lists anything to finish. Only services that need finishing open by themselves.
+- Site keys: every service has How to set it up, three or four short steps, and the exact address to paste into the other end with a Copy button (Google sign-in and Drive, Microsoft, other single sign-on, the Stripe webhook).
+- Site keys: optional boxes say optional and show the default they use when left empty (model, requests an hour, tenant, port, voice, monthly cap). Boxes a service still needs are outlined. The boxes and saving are unchanged.
+- Library: results change as you type, with no need to press Search, and the search stays in the address so Back works. It looks at the title, unit, course and who made it, and every word has to match.
+- Library: a star on each card pins it to the front. A Pinned button shows only those. Cards or List, remembered. The list fits many more on a screen.
+- Library: a lesson has a Put it on my week button. It lists your next lessons, shows which have nothing planned, and one tap puts the lesson there.
+- Tools: a Find a tool box that filters as you type, buttons for each kind, a star on every tool (starred ones make a Your tools row at the top), and Used lately for the last few you opened.
+New file: app/js/sitekeys.js. No PHP changes.

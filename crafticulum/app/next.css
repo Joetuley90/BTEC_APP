@@ -1478,3 +1478,46 @@ body.mk-focus .mf{margin-bottom:10px}
 .crits.mf-todoonly .crit.mf-seen{display:none}
 @media (min-width:992px){.mf-grade{display:none}}
 @media (max-width:991px){#main:has(> .mark3) > .cover{display:none}#main:has(> .mark3) > .ph .props{display:none}#main:has(> .mark3) > .ph{align-items:center;margin-bottom:10px;flex-wrap:nowrap}#main:has(> .mark3) > .ph h1{font-size:24px}#main:has(> .mark3) .mk-focusbtn{padding:6px 12px!important;font-size:13px!important;min-height:38px}}
+
+/* ---------- 3.25 library: live search, pins, list view, onto your week ---------- */
+.hero.slim{padding:22px 26px;margin-bottom:14px}.hero.slim h1{font-size:26px;margin:0 0 2px}.hero.slim p{margin:0 0 12px}
+.libf-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}.libpinf.on{background:#FFC94D;border-color:#FFC94D;color:#1F2330}
+.rcard{position:relative}
+.libpin{border:0;background:rgba(255,255,255,.92);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;color:#9AA0AE;cursor:pointer;display:grid;place-items:center;transition:transform .12s ease,color .15s ease}
+.rcard .libpin{position:absolute;top:8px;right:8px;z-index:2;box-shadow:0 2px 8px rgba(31,35,48,.14)}.libpin:hover{transform:scale(1.12);color:#B8860B}.libpin.on{color:#E0A100}.libpin:active{transform:scale(.9)}
+.liblist{padding:4px 0}.librow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--row)}.librow:last-child{border-bottom:0}.librow:hover{background:#FAFBFD}
+.librow>i{flex:none;width:6px;height:34px;border-radius:3px}.librow .libpin{background:transparent;flex:none}
+a.librow-t{flex:1 1 220px;min-width:0;color:inherit;text-decoration:none}.librow-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.librow-t small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.librow-t:hover b{text-decoration:underline}
+.librow-w{flex:0 1 190px;text-align:right;min-width:0}.librow-w small{color:var(--muted);white-space:nowrap}.librow-w em{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 8px;background:#FBE9D6;color:var(--orange);margin-right:6px}
+.librow-a{display:flex;gap:6px;flex:none}
+.libslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.libslot{--g:var(--blue);text-align:left;border:1.5px solid var(--line);border-left:5px solid var(--g);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:64px;transition:transform .12s ease,box-shadow .14s ease}
+.libslot:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.libslot b{display:block}.libslot small{color:var(--muted);font-weight:600}.libslot em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.libslot em.free{color:var(--green);font-weight:700}
+@media (max-width:700px){.librow{flex-wrap:wrap}.librow-w{display:none}.librow-a{flex:1 1 100%;padding-left:16px}.librow-a .btn{min-height:40px}.libf-r{margin-left:0;flex:1 1 100%}.hero.slim{padding:16px}}
+
+/* ---------- 3.25 tools: find, kinds, stars ---------- */
+.tkbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.tkfind{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;height:46px;color:var(--muted)}.tkfind:focus-within{border-color:var(--ink)}
+.tkfind input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
+.tkcats{display:flex;gap:6px;flex-wrap:wrap}.tkcat{--c:var(--ink);border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:650;font-size:13.5px;color:var(--chip-ink);cursor:pointer;min-height:36px}.tkcat.on{background:var(--c);border-color:var(--c);color:#fff}
+.atile-w{position:relative;display:flex}.atile-w .atile{flex:1}
+.tkfav{position:absolute;top:8px;right:8px;border:0;background:rgba(255,255,255,.85);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;color:#9AA0AE;cursor:pointer;display:grid;place-items:center;transition:transform .12s ease,color .15s ease;z-index:2}
+.tkfav:hover{transform:scale(1.12);color:#B8860B}.tkfav.on{color:#E0A100}.tkfav:active{transform:scale(.9)}
+@media (max-width:700px){.tkcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}.tkcats::-webkit-scrollbar{display:none}.tkcat{flex:none;min-height:40px}}
+@media (prefers-reduced-motion:reduce){.libpin,.tkfav,.libslot{transition:none}}
+
+/* ---------- 3.25 site keys: what each is for, whether it works, how to set it up ---------- */
+.ksum{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 2px 12px;border-bottom:1px solid var(--row);font-size:13.5px}
+.ksum-n{font:600 15px/1.2 var(--head)}.ksum-n b{font-size:20px}.ksum-w,.ksum-ok,.ksum-o{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 11px;font-weight:650}
+.ksum-w{background:#FBE9D6;color:var(--orange)}.ksum-ok{background:#DDF1E6;color:var(--green)}.ksum-o{background:var(--chip);color:var(--chip-ink);font-weight:500}
+.kgrp summary{gap:10px}.kdot{flex:none;width:10px;height:10px;border-radius:50%;background:#C9CDD8}.k-ok .kdot{background:var(--green)}.k-part .kdot{background:var(--orange)}.k-none .pill.red + i,.k-none .kdot{}
+.kgrp.k-none:has(.pill.red) .kdot{background:var(--red)}
+.kname{flex:1;min-width:0}.kgrp summary .kname b{display:block;font-size:16px;font-weight:600}.kname small{display:block;font-family:var(--font);font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbody{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;padding:2px 2px 18px;align-items:start}.kbody>.pform{padding:0}
+.khow{background:var(--row);border-radius:12px;padding:12px 14px;font-size:13.5px}.khow>b{font-family:var(--head);font-weight:600}.khow ol{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;color:#3A3F4E}
+.kurl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin-top:10px}.kurl span{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted)}
+.kurl code{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
+.field.kneed .in{border-color:var(--orange);background:#FFFBF5}
+.ksave{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+@media (max-width:900px){.kbody{grid-template-columns:minmax(0,1fr)}.kname small{white-space:normal}}
+.librow-w{flex:0 1 240px}.librow-w small{overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:middle}

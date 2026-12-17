@@ -1,11 +1,11 @@
 /* Tools: every Crafticulum AI tool from the classic app (same prompts), the free tools, and seating plans.
    What a tool makes is saved as a resource, the same as the classic app, so it shows in both libraries. */
-import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, isLead} from "./core.js?v=324";
-import {TK_TOOLS} from "./tools-data.js?v=324";
-import {subjects} from "./subjects.js?v=324";
-import {recordDocx} from "./docx.js?v=324";
-import {go} from "./main.js?v=324";
-import {loadRm, toolLive} from "./roadmap.js?v=324";
+import {S, $, $$, esc, icon, ai, json, resources, saveRes, toast, classes, isLead, myBits, saveBits} from "./core.js?v=325";
+import {TK_TOOLS} from "./tools-data.js?v=325";
+import {subjects} from "./subjects.js?v=325";
+import {recordDocx} from "./docx.js?v=325";
+import {go} from "./main.js?v=325";
+import {loadRm, toolLive} from "./roadmap.js?v=325";
 
 const CATS = [["plan", "Planning", "#DCF2EF", "#2FA39A"], ["res", "Resources", "#DCE7FB", "#2F6FDB"], ["comms", "Reports and emails", "#FCE6DC", "#D4461E"], ["send", "Support and SEND", "#EEE3FA", "#7E3FBF"], ["lead", "Leading a department", "#FBE9D6", "#C25E00"]];
 const FREE = [["Classroom screen", "../classroom-screen.html", "📺", "#FFF3C8"], ["Seating plan", "#seating", "🪑", "#DCE7FB"], ["Exam countdown", "../exam-countdown.html", "📅", "#FBE9D6"], ["Quiz maker", "../quiz-maker.html", "✅", "#DDF1E6"], ["Plain board", "#board/plain", "⏱️", "#FCE6DC"], ["All free tools", "../free-tools.html", "🧰", "#EEE3FA"]];
@@ -46,12 +46,25 @@ In "body" use only: paragraphs, "- " bullets, "1. " numbered lists, **bold**, an
 export function render(r){ if(r.id){ const x = resources().find(z => z.id === r.id); if(x && (!doc || doc.id !== x.id)) doc = {...x, saved: true}; else if(!x && doc && doc.id !== r.id) doc = null; return docView(); }
   if(r.q.get("seat")){ location.replace("#seating"); return ""; }
   if(!S.rm){ loadRm().then(() => { if(location.hash.startsWith("#tools")) go("tools", r.id || "", Object.fromEntries(r.q)); }); }
-  const open = r.q.get("tool"); if(open && tool(open) && tool(open).ask){ if(!toolLive(open)) return `<div class="empty"><b>${esc(tool(open).name)} isn't out yet</b>It's on the roadmap. Vote for it to bring it sooner.<p><a class="btn" href="#roadmap">See the roadmap</a></p></div>`; return form(tool(open), r); }
-  const tile = t => { const c = CATS.find(x => x[0] === t.cat); return `<a class="atile" href="${t.go ? (t.go === "seq" ? "#week" : "#build") : "#tools?tool=" + t.id}" style="background:${c[2]}"><span style="background:${c[3]}"></span><b>${esc(t.name)}</b><small>${esc(t.desc || "")}</small><em style="color:${c[3]}">${t.go ? (t.go === "seq" ? "Plan a unit" : "Build a lesson") : "Make one"} →</em></a>`; };
+  const open = r.q.get("tool"); if(open && tool(open) && tool(open).ask){ if(!toolLive(open)) return `<div class="empty"><b>${esc(tool(open).name)} isn't out yet</b>It's on the roadmap. Vote for it to bring it sooner.<p><a class="btn" href="#roadmap">See the roadmap</a></p></div>`; used(open); return form(tool(open), r); }
   return `<div class="cover grey"><div class="pgicon" style="background:#676E7E">${icon("tools", 28, "#fff")}</div></div><div class="ph"><div><h1>Tools</h1><div class="props"><span class="prop"><i style="background:#D4461E"></i>Crafticulum AI</span><span class="prop">Free tools</span><span class="prop">Seating plans</span></div></div><a class="btn" href="#library">Your library</a></div>
-  ${CATS.map(([k, n, , c]) => { const ts = TK_TOOLS.filter(t => t.cat === k && (k !== "lead" || isLead()) && toolLive(t.id)); return ts.length ? `<div class="sec"><span style="background:${c}"></span><h2>${n}</h2></div><div class="agrid">${ts.map(tile).join("")}</div>` : ""; }).join("")}
+  <div class="tkbar"><div class="tkfind"><span aria-hidden="true">${icon("search", 18)}</span><input id="tkQ" type="search" value="${esc(TQ)}" placeholder="Find a tool, for example quiz or report" aria-label="Find a tool" autocomplete="off"></div>
+    <div class="tkcats" role="group" aria-label="Kinds of tool"><button type="button" class="tkcat${TC === "" ? " on" : ""}" data-tkcat="" aria-pressed="${TC === ""}">All</button>${CATS.filter(c => c[0] !== "lead" || isLead()).map(c => `<button type="button" class="tkcat${TC === c[0] ? " on" : ""}" data-tkcat="${c[0]}" aria-pressed="${TC === c[0]}" style="--c:${c[3]}">${c[1]}</button>`).join("")}</div></div>
+  <div id="tkList">${landing()}</div>
   <p class="small muted" style="margin:14px 0 0">More tools are on the way. <a href="#roadmap">See what's coming and vote</a>.</p><div class="sec"><span style="background:#0F7C86"></span><h2>Free tools</h2><p>Free for anyone on the website too</p></div><div class="fgrid">${FREE.map(([n, h, e, bg]) => `<a class="ftile" href="${h}" style="background:${bg}"${h.startsWith("../") ? ' target="_blank" rel="noopener"' : ""}><span aria-hidden="true">${e}</span>${n}</a>`).join("")}</div>`;
 }
+/* 3.25: find a tool as you type, pick a kind, star the ones you use, and the last few you opened are kept at the top */
+let TQ = "", TC = "";
+const favs = () => { const f = (myBits() || {}).toolFav; return Array.isArray(f) ? f : []; };
+const recent = () => { try{ const r = JSON.parse(localStorage.getItem("cc_tools_recent") || "[]"); return Array.isArray(r) ? r : []; }catch{ return []; } };
+const used = id => { try{ localStorage.setItem("cc_tools_recent", JSON.stringify([id, ...recent().filter(x => x !== id)].slice(0, 6))); }catch{} };
+function tile(t){ const c = CATS.find(x => x[0] === t.cat), fav = favs().includes(t.id);
+  return `<div class="atile-w"><a class="atile" href="${t.go ? (t.go === "seq" ? "#week" : "#build") : "#tools?tool=" + t.id}" style="background:${c[2]}"><span style="background:${c[3]}"></span><b>${esc(t.name)}</b><small>${esc(t.desc || "")}</small><em style="color:${c[3]}">${t.go ? (t.go === "seq" ? "Plan a unit" : "Build a lesson") : "Make one"} →</em></a><button type="button" class="tkfav${fav ? " on" : ""}" data-tkfav="${t.id}" aria-pressed="${fav}" aria-label="${fav ? "Unstar" : "Star"} ${esc(t.name)}" title="${fav ? "Starred. Tap to unstar" : "Star it to keep it at the top"}">${fav ? "★" : "☆"}</button></div>`; }
+function landing(){ const ok = t => (t.cat !== "lead" || isLead()) && toolLive(t.id), q = TQ.trim().toLowerCase().split(/\s+/).filter(Boolean), all = TK_TOOLS.filter(ok), hit = t => q.every(w => (t.name + " " + (t.desc || "") + " " + (CATS.find(c => c[0] === t.cat) || [, ""])[1]).toLowerCase().includes(w)) && (!TC || t.cat === TC);
+  const sec = (col, h, sub, ts) => ts.length ? `<div class="sec"><span style="background:${col}"></span><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ""}</div><div class="agrid">${ts.map(tile).join("")}</div>` : "";
+  if(q.length || TC){ const ts = all.filter(hit); return ts.length ? sec("#D4461E", q.length ? "Tools that match" : esc((CATS.find(c => c[0] === TC) || [, ""])[1]), `${ts.length} tool${ts.length === 1 ? "" : "s"}`, ts) : `<div class="card"><div class="empty"><b>No tool matches</b>Try another word, or ask Crafti for it in your own words.<p><a class="btn" href="#crafti">Ask Crafti</a></p></div></div>`; }
+  const fv = favs().map(id => all.find(t => t.id === id)).filter(Boolean), rc = recent().map(id => all.find(t => t.id === id)).filter(t => t && !fv.includes(t)).slice(0, 4);
+  return sec("#FFC94D", "Your tools", "The ones you've starred", fv) + sec("#676E7E", "Used lately", "", rc) + CATS.map(([k, n, , c]) => sec(c, n, "", all.filter(t => t.cat === k))).join(""); }
 function field(f, v){ const val = v[f.k] ?? f.def ?? "", id = "tf_" + f.k;
   if(f.type === "select") return `<label class="field">${esc(f.label)}<select class="in" id="${id}" data-f="${f.k}">${f.opts.map(o => `<option ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
   if(f.type === "area") return `<label class="field">${esc(f.label)}<textarea class="in" id="${id}" data-f="${f.k}" rows="${f.rows || 3}" placeholder="${esc(f.ph || "")}">${esc(val)}</textarea></label>`;
@@ -77,7 +90,10 @@ function blocksOf(){ const out = [{h: doc.title, big: true}]; doc.sections.forEa
 
 
 export function after(r){ const main = $("#main");
+  main.oninput = e => { if(e.target.id !== "tkQ") return; TQ = e.target.value; const l = $("#tkList"); if(l) l.innerHTML = landing(); };
   main.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.tkcat != null){ TC = b.dataset.tkcat; main.querySelectorAll("[data-tkcat]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); const l = $("#tkList"); if(l) l.innerHTML = landing(); return; }
+    if(b.dataset.tkfav){ const m = myBits(), id = b.dataset.tkfav, set = new Set(Array.isArray(m.toolFav) ? m.toolFav : []); set.has(id) ? set.delete(id) : set.add(id); m.toolFav = [...set].slice(0, 20); const saving = saveBits(m), l = $("#tkList"); if(l) l.innerHTML = landing(); $(`[data-tkfav="${id}"]`)?.focus(); saving.catch(() => toast("Couldn't save that star.", true)); return; }
     if(b.id === "tkGo"){ const t = tool(new URLSearchParams(location.hash.split("?")[1] || "").get("tool")), v = V[t.id] || {}; $$("#tkForm [data-f]").forEach(el => { v[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value; }); V[t.id] = v;
       const miss = (t.fields || []).filter(f => f.req && !String(v[f.k] || "").trim()); if(miss.length){ err = "Fill in: " + miss.map(f => f.label).join(", ") + "."; return go("tools", "", {tool: t.id}); }
       busy = true; err = ""; main.innerHTML = render(r);
