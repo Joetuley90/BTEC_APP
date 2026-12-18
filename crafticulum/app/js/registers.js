@@ -1,7 +1,7 @@
 /* Registers: take one in a few taps, see the history for a group. Same records as the classic app. */
-import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=327";
-import {go} from "./main.js?v=327";
-import * as RF from "./regflow.js?v=327";
+import {S, $, $$, esc, icon, ini, AV, live, on, today, nice, groupOf, mine, classFor, classes, book, saveBook, BASE, MARK, MORE, stats, colourOf, meEmail, keyOf, mins, nowMins, toast} from "./core.js?v=328";
+import {go} from "./main.js?v=328";
+import * as RF from "./regflow.js?v=328";
 
 let tab = "take", openRow = "", filt = "", find = "", view = RF.viewGet(), callAt = "";
 /* 3.18 undo: the register as it was before each change, newest last */
@@ -87,7 +87,7 @@ export function after(){
       return redraw(c, d, t, `[data-l="${CSS.escape(x.dataset.l)}"][data-m="${x.dataset.m}"]`); }
     if(x.dataset.more){ openRow = openRow === x.dataset.more ? "" : x.dataset.more; return redraw(c, d, t, `[data-more="${CSS.escape(x.dataset.more)}"]`); }
     if(x.dataset.copy){ snap(c, d, t); const {b, s} = sess(c, d, t), from = (b.sessions[x.dataset.copy] || {}).marks || {}; let n = 0; c.learners.forEach(l => { if(from[l.id] && !s.marks[l.id]){ s.marks[l.id] = from[l.id]; n++; } }); touch(b, s); toast(n ? `Copied ${n} mark${n === 1 ? "" : "s"}. Check anyone who's different today.` : "Nothing to copy, everyone's marked."); return redraw(c, d, t); }
-    if(x.dataset.csv != null){ import("./regcsv.js?v=327").then(m => m.open(c)); return; } if(x.dataset.all){ snap(c, d, t); const b = book(c.id), key = d + "|" + t, s = b.sessions[key] || (b.sessions[key] = {marks: {}, mins: {}, at: Date.now()}); const to = x.dataset.all === "a" ? "a" : "p"; let k = 0; c.learners.forEach(l => { if(!s.marks[l.id]){ s.marks[l.id] = to; k++; } }); s.at = Date.now(); s.by = meEmail(); saveBook(b); if(to === "a" && k) toast(`${k} marked absent. Tap anyone to change it.`); return redraw(c, d, t); } };
+    if(x.dataset.csv != null){ import("./regcsv.js?v=328").then(m => m.open(c)); return; } if(x.dataset.all){ snap(c, d, t); const b = book(c.id), key = d + "|" + t, s = b.sessions[key] || (b.sessions[key] = {marks: {}, mins: {}, at: Date.now()}); const to = x.dataset.all === "a" ? "a" : "p"; let k = 0; c.learners.forEach(l => { if(!s.marks[l.id]){ s.marks[l.id] = to; k++; } }); s.at = Date.now(); s.by = meEmail(); saveBook(b); if(to === "a" && k) toast(`${k} marked absent. Tap anyone to change it.`); return redraw(c, d, t); } };
   main.onchange = e => { const x = e.target, {c, d, t} = cur();
     if(x.id === "rgAll" && x.value){ snap(c, d, t); const {b, s} = sess(c, d, t); if(x.value === "clear"){ if(!confirmClear()) return redraw(c, d, t); s.marks = {}; s.mins = {}; s.why = {}; } else c.learners.forEach(l => { s.marks[l.id] = x.value; }); touch(b, s); return redraw(c, d, t); }
     if(x.dataset.why !== undefined){ const {b, s} = sess(c, d, t); s.why = s.why || {}; if(x.value){ s.why[x.dataset.why] = x.value; if(BASE[s.marks[x.dataset.why]] === "a") s.marks[x.dataset.why] = "x"; } else delete s.why[x.dataset.why]; touch(b, s); return redraw(c, d, t); }

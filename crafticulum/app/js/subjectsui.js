@@ -1,11 +1,12 @@
 /* Subjects: the qualifications your department teaches. The built-in ones plus any you add, by typing the criteria in or by pasting a
    specification for Crafticulum AI to set out. Saved in the same place as the classic app, so lessons, markbooks and marking all use them. */
-import {S, $, esc, icon, store, toast, isLead, ai, json} from "./core.js?v=327";
-import {subjects} from "./subjects.js?v=327";
-import {UNITS as BUILTIN} from "./units.js?v=327";
-import {go} from "./main.js?v=327";
-import * as sm from "./subjmove.js?v=327";
-import {strandsFor, isTopics} from "./setupdata.js?v=327";
+import {S, $, esc, icon, store, toast, isLead, ai, json} from "./core.js?v=328";
+import {subjects} from "./subjects.js?v=328";
+import {UNITS as BUILTIN} from "./units.js?v=328";
+import {go} from "./main.js?v=328";
+import * as sm from "./subjmove.js?v=328";
+import {strandsFor, isTopics} from "./setupdata.js?v=328";
+import * as GR from "./grading.js?v=328";
 
 const cfgPath = () => Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)) || "data/users/teacher/settings/courses";
 const cfg = () => { try{ return JSON.parse((S.docs[cfgPath()] || {}).json || "null") || {list: []}; }catch{ return {list: []}; } };
@@ -23,8 +24,12 @@ function todoHtml(){ const list = todoList(); if(!list.length) return ""; const 
     ${L.length ? `<label class="field" style="max-width:360px">These are for<select class="in" id="sTodoLvl">${L.map(x => `<option ${x === todoLvl ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}
     <details class="su-todo-d" ${list.length <= 6 ? "open" : ""}><summary>Show ${list.length === 1 ? "it" : "all " + list.length}</summary><div class="su-todos">${list.map(n => `<div class="su-todo-r"><b>${esc(n)}</b><span><button class="btn sm" data-todo="topics" data-n="${esc(n)}">Start with topics</button><button class="btn sm ghost" data-todo="spec" data-n="${esc(n)}">From a specification</button></span></div>`).join("")}</div></details></div>`; }
 const starter = n => ({s: n.slice(0, 60), l: (todoLvl || "All stages").slice(0, 80), k: "t", u: strandsFor(n).map(t => ({t, c: []}))});
+/* 3.28: how the subject is graded. Worked out from its name, and a head of department can change it */
+function gradeSel(x, lead){ const sc = GR.schemeOf(x), set = GR.chosen(x), auto = GR.SCHEMES[GR.guess(x)].name;
+  if(!lead) return `<span class="sgr" title="How this subject is graded"><i>Graded</i>${esc(sc.name)}</span>`;
+  return `<label class="sgr" data-raw><i>Graded</i><select class="in" data-grade="${esc(GR.keyOf(x))}" aria-label="How ${esc(x.s)} ${esc(x.l)} is graded"><option value="">${esc(auto)} (worked out from the name)</option>${GR.ORDER.filter(k => GR.SCHEMES[k].name !== auto || set).map(k => `<option value="${k}" ${set === k ? "selected" : ""}>${esc(GR.SCHEMES[k].name)}</option>`).join("")}</select></label>`; }
 export function render(){ const c = cfg(), list = c.list || [], lead = isLead(), plain = !!(S.conf && S.conf.site && S.conf.site.plain);
-  const L = (x, own, i) => `<div class="card card-b subj"><div class="srow" style="padding-top:0"><div><b style="font-size:18px">${esc(x.s)} · ${esc(x.l)}</b><small>${x.u.length} ${wd(x)[0]}${x.u.length === 1 ? "" : "s"} · ${own ? "Added by your department" : "Built in"}</small></div>${own && lead ? `<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-addunit="${i}">${icon("plus", 14)} ${wd(x)[2]}</button><button class="btn sm" data-sm="move" data-i="${i}">Move or rename</button><button class="btn sm ghost" data-delsubj="${i}">Remove</button></span>` : ""}</div>
+  const L = (x, own, i) => `<div class="card card-b subj"><div class="srow" style="padding-top:0"><div><b style="font-size:18px">${esc(x.s)} · ${esc(x.l)}</b><small>${x.u.length} ${wd(x)[0]}${x.u.length === 1 ? "" : "s"} · ${own ? "Added by your department" : "Built in"}</small></div>${own && lead ? `<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-addunit="${i}">${icon("plus", 14)} ${wd(x)[2]}</button><button class="btn sm" data-sm="move" data-i="${i}">Move or rename</button><button class="btn sm ghost" data-delsubj="${i}">Remove</button></span>` : ""}</div>${gradeSel(x, lead)}
     ${x.u.map((u, j) => `<details class="tog"><summary><i style="background:#2F6FDB"></i><b>${esc(u.t)}</b><span>${u.c.length} ${wd(x)[1]}</span></summary>${u.c.length ? `<ul class="crit-list">${u.c.map(cr => `<li>${/^\d+$/.test(cr[0]) ? "" : `<b>${esc(cr[0])}</b> `}${esc(cr[1])}</li>`).join("")}</ul>` : `<p class="small muted" style="margin:8px 0">Nothing listed yet. Lessons can still be built for this ${wd(x)[0]}.</p>`}${own && lead ? `<p><button class="btn sm ghost" data-delunit="${i}:${j}">Remove this ${wd(x)[0]}</button></p>` : ""}</details>`).join("")}${openAdd === "u" + i ? addUnitForm(i, x) : ""}</div>`;
   return `<div class="cover blue"><div class="pgicon" style="background:#2F6FDB">${icon("subjects", 28, "#fff")}</div></div><div class="ph"><div><h1>Subjects</h1><div class="props"><span class="prop"><i style="background:#2F6FDB"></i>${subjects().length} subject${subjects().length === 1 ? "" : "s"}</span><span class="prop">Used by lessons, markbooks and marking</span></div></div>${lead ? `<button class="btn pri" id="sAdd">${icon("plus", 15)} Add a subject</button>` : ""}</div>
   ${openAdd === "new" ? addForm() : ""}${todoHtml()}
@@ -52,7 +57,7 @@ export function after(){ const main = $("#main"); sm.after();
     else if(b.dataset.delunit){ const [i, j] = b.dataset.delunit.split(":").map(Number); if(!confirm(`Remove this ${wd(c.list[i])[0]}?`)) return; c.list[i].u.splice(j, 1); if(!c.list[i].u.length) c.list.splice(i, 1); }
     else return;
     try{ await save(c); toast("Saved"); }catch{ toast("Couldn't save that. Only heads of department can change subjects.", true); } go("subjects"); };
-  main.onchange = async e => { if(e.target.id === "sTodoLvl"){ todoLvl = e.target.value; return; } if(e.target.id !== "sBuiltin") return; const c = cfg(); c.builtin = e.target.checked; try{ await save(c); toast("Saved"); }catch{ toast("Couldn't save that.", true); } go("subjects"); };
+  main.onchange = async e => { if(e.target.id === "sTodoLvl"){ todoLvl = e.target.value; return; } if(e.target.dataset.grade){ const c = cfg(); c.grades = c.grades || {}; if(e.target.value) c.grades[e.target.dataset.grade] = e.target.value; else delete c.grades[e.target.dataset.grade]; try{ await save(c); toast("Saved. Markbooks and results for this subject use it from now."); }catch{ toast("Couldn't save that. Only heads of department can change subjects.", true); } return go("subjects"); } if(e.target.id !== "sBuiltin") return; const c = cfg(); c.builtin = e.target.checked; try{ await save(c); toast("Saved"); }catch{ toast("Couldn't save that.", true); } go("subjects"); };
   main.onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), c = cfg(); c.list = c.list || [];
     if(e.target.classList.contains("addunit") && topics(c.list[+e.target.dataset.i])){ if(!(f.ut || "").trim()) return toast("Give the topic a name.", true); c.list[+e.target.dataset.i].u.push({t: f.ut.trim().slice(0, 160), c: String(f.uc || "").split("\n").map(l => l.trim()).filter(Boolean).slice(0, 60).map((l, n) => [String(n + 1), l.slice(0, 400)])}); openAdd = ""; }
     else if(e.target.classList.contains("addunit")){ const crit = parseCrit(f.uc); if(!f.ut || !crit.length) return toast("Give the unit a title and at least one criterion, like A.P1 Explain…", true); c.list[+e.target.dataset.i].u.push({t: f.ut.slice(0, 160), c: crit}); openAdd = ""; }

@@ -2,7 +2,7 @@
    to paste into the other end. A service counts as working when the boxes it actually needs are filled: boxes with a built-in default
    (a tenant, a voice, a monthly cap) no longer make a service look half done. The form and its box names are the same as before,
    so saving works exactly as it did. */
-import {esc, icon} from "./core.js?v=327";
+import {esc, icon} from "./core.js?v=328";
 
 const here = p => { try{ return new URL("../" + p, location.href).href; }catch{ return p; } };
 const SECRET = ["ANTHROPIC_API_KEY", "GOOGLE_CLIENT_SECRET", "MS_CLIENT_SECRET", "OIDC_CLIENT_SECRET", "SMTP_PASS", "BACKUP_PASS", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TTS_KEY", "BACKUP_TOKEN"];

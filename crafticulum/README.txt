@@ -3919,3 +3919,15 @@ No new files. Changed: app/js/planning.js, crafti.js, touch.js, app/next.css. No
 - Phones: a setting with a row of choices or a list now puts its name above the control, so neither is squeezed. Departments show two to a row. Descriptions in the Parts table are kept to two lines so the switches stay in view.
 - The old sign-in settings list said College single sign-on. It says Institution now.
 New files: app/js/jump.js, app/js/setfind.js. Changed: app/js/main.js, manage.js, admin.js, app/next.css, app.js. No PHP changes.
+
+
+3.28 - EACH SUBJECT GRADED ITS OWN WAY
+- Until now every markbook assumed Pass, Merit and Distinction, or secure for topics. Now each subject uses its own grading: GCSE 9 to 1 (A* to G outside England), A level A* to E, Scottish Highers and National 5 A to D, degree classes, Functional Skills pass or not yet, NVQ and SVQ competent or not yet, key stages at the expected standard, EYFS, Curriculum for Excellence levels and Entry levels. BTEC, T Level and the other Pass, Merit, Distinction subjects work exactly as before.
+- It's worked out from the subject's name and your institution's country. On the Subjects page each subject shows Graded and a list, so a head of department can change it. Everyone else sees how it's graded.
+- Markbook: where the grade is a scale (9 to 1, A* to E and so on) the last column is Working at, a list you pick from for each learner. In One by one it's a row of big buttons. Tap the grade again to take it off. Ticks for topics carry on as before and don't change the grade, because ticking topics can't tell a 6 from a 7. Undo covers grades too.
+- Markbook: filter buttons and At a glance show the subject's own grades, plus No grade yet. A topic with nothing listed to tick shows just the grade, without the marking buttons it can't use.
+- Results: the bars show the subject's own scale, with who has each grade, and the headline counts something that fits (Working at grade 4 or better, At or above the expected standard, Have passed so far).
+- Reports (Progress), the learner's panel and Second Marker's grade use the same grading. A pass or not yet subject in Second Marker says Pass or Not yet, not Merit or Distinction.
+- Quick find: How each subject is graded.
+- Grades picked are kept in the markbook beside the learner's ticks. Nothing about existing marks changes.
+New file: app/js/grading.js. Changed: app/js/markbook.js, results.js, reports.js, learners.js, marking.js, subjectsui.js, setfind.js, app/next.css. No PHP changes.

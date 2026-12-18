@@ -1,8 +1,8 @@
 /* 3.21 This week as a board. Five days across, each lesson slot a card. Drag a saved lesson onto a slot, drag it to another slot to move
    or swap it, or drag it back to the tray to take it off. On a phone it's one day at a time: tap a day or swipe, and "Pick one" opens
    your lessons. Which lesson sits in which slot is saved the same way as before (your own settings, slots). */
-import {S, $, esc, icon, today, addDays, nice, dow, DAYS, colourOf, lessons, myBits, saveBits, toast, nowMins, mins} from "./core.js?v=327";
-import {party} from "./flow.js?v=327";
+import {S, $, esc, icon, today, addDays, nice, dow, DAYS, colourOf, lessons, myBits, saveBits, toast, nowMins, mins} from "./core.js?v=328";
+import {party} from "./flow.js?v=328";
 
 const phone = () => matchMedia("(max-width:900px)").matches;
 export const viewGet = () => { try{ return localStorage.getItem("cc_wk_view") === "status" ? "status" : "days"; }catch{ return "days"; } };

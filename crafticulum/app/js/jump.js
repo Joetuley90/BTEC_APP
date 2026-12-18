@@ -5,7 +5,7 @@
    arrive(key) used when a link carries ?j=key (the settings in Quick find do): goes to the section or setting
                whose name starts with or holds that key, and flashes it so the eye lands on it.
    Sections are read from the page (.sec headings), so a page gets its bar with no list to keep in step. */
-import {$, esc} from "./core.js?v=327";
+import {$, esc} from "./core.js?v=328";
 
 const slug = t => String(t || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const calm = () => document.documentElement.classList.contains("calm") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);

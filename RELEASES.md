@@ -3,6 +3,16 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.28 Each subject graded its own way
+- Until now every markbook assumed Pass, Merit and Distinction, or secure for topics. Now each subject uses its own grading: GCSE 9 to 1 (A* to G outside England), A level A* to E, Scottish Highers and National 5 A to D, degree classes, Functional Skills pass or not yet, NVQ and SVQ competent or not yet, key stages at the expected standard, EYFS, Curriculum for Excellence levels and Entry levels. BTEC, T Level and the other Pass, Merit, Distinction subjects work exactly as before.
+- It's worked out from the subject's name and your institution's country. On the Subjects page each subject shows Graded and a list, so a head of department can change it. Everyone else sees how it's graded.
+- Markbook: where the grade is a scale (9 to 1, A* to E and so on) the last column is Working at, a list you pick from for each learner. In One by one it's a row of big buttons. Tap the grade again to take it off. Ticks for topics carry on as before and don't change the grade, because ticking topics can't tell a 6 from a 7. Undo covers grades too.
+- Markbook: filter buttons and At a glance show the subject's own grades, plus No grade yet. A topic with nothing listed to tick shows just the grade, without the marking buttons it can't use.
+- Results: the bars show the subject's own scale, with who has each grade, and the headline counts something that fits (Working at grade 4 or better, At or above the expected standard, Have passed so far).
+- Reports (Progress), the learner's panel and Second Marker's grade use the same grading. A pass or not yet subject in Second Marker says Pass or Not yet, not Merit or Distinction.
+- Quick find: How each subject is graded.
+- Grades picked are kept in the markbook beside the learner's ticks. Nothing about existing marks changes.
+
 ## 3.27 Find any setting, and settings pages you can move around
 - Rebuild, last stage: Department, Institution, Settings and Admin.
 - Quick find (Ctrl K, or the search in the menu) now finds settings too. Type what you're after, such as brand colour, term dates, dyslexia, backup or site keys, and it takes you to the page and the exact setting, which flashes so you can see it. It only lists what your role can open.

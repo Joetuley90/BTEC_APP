@@ -1,8 +1,9 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=327";
-import {unitOf, LN} from "./subjects.js?v=327";
-import {go} from "./main.js?v=327";
-import * as LT from "./lntools.js?v=327";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=328";
+import * as GR from "./grading.js?v=328";
+import {unitOf, LN} from "./subjects.js?v=328";
+import {go} from "./main.js?v=328";
+import * as LT from "./lntools.js?v=328";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;
@@ -65,7 +66,7 @@ function profile(c, lid){ const x = stats(c).find(s => s.l.id === lid); if(!x) r
   <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><b style="color:${attCol(x.att)}">${x.att == null ? "–" : x.att + "%"}</b><span>Attendance</span></div><div class="kpi"><b>${x.lt}</b><span>Lates</span></div><div class="kpi"><b>${x.a}</b><span>Absences</span></div></div>
   ${x.flag ? `<p><span class="pill red">${esc(x.flag)}</span></p>` : ""}
   <h3 style="font-size:15px;margin:16px 0 8px">Recent registers</h3>${keys.length ? `<div class="card">${keys.map(k => { const m = b.sessions[k].marks[lid], base = BASE[m]; return `<div class="need" style="padding:8px 12px"><span class="dot" style="background:${(MARK[base] || [])[1]}"></span><div><b>${esc((MARK[base] || ["Marked"])[0])}</b><span>${esc(nice(k.slice(0, 10)))}, ${esc(k.slice(11))}</span></div></div>`; }).join("")}</div>` : `<p class="small muted">No registers yet.</p>`}
-  <h3 style="font-size:15px;margin:18px 0 8px">Criteria</h3>${units.length ? units.map(z => `<div class="crit"><b class="small">${esc(z.u.u.t)}</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${z.u.u.c.map(cr => { const v = z.row[cr[0]]; return `<span class="pill" title="${esc(cr[1])}: ${v ? LN[v][0] : "Not marked"}" style="${v ? `background:${LN[v][1]};color:#fff` : ""}">${esc(cr[0])}</span>`; }).join("")}</div></div>`).join("") : `<p class="small muted">No criteria marked yet. Mark them in the classic app's Learners screen for now.</p>`}</div>`;
+  <h3 style="font-size:15px;margin:18px 0 8px">Criteria</h3>${units.length ? units.map(z => { const sf = GR.sofar(z.u, z.row); return `<div class="crit"><b class="small">${esc(z.u.u.t)}</b>${sf.label ? ` <span class="gpill" style="background:${sf.col};font-size:12px" title="${esc(sf.sc.name)}">${sf.sc.kind === "pick" ? esc(sf.sc.head) + " " : ""}${esc(sf.label)}</span>` : ""}<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${z.u.u.c.map(cr => { const v = z.row[cr[0]]; return `<span class="pill" title="${esc(cr[1])}: ${v ? LN[v][0] : "Not marked"}" style="${v ? `background:${LN[v][1]};color:#fff` : ""}">${esc(cr[0])}</span>`; }).join("")}</div></div>`; }).join("") : `<p class="small muted">Nothing marked yet. Mark it in the <a href="#markbook/${encodeURIComponent(c.id)}">markbook</a>.</p>`}</div>`;
   const pb = p.querySelector(".panel-b"); if(pb){ pb.insertAdjacentHTML("beforeend", LT.followHtml(c, lid)); pb.onclick = e => LT.followClick(e, c, lid, () => profile(c, lid)); pb.onchange = e => LT.followChange(e, c, lid); }
   p.classList.add("on"); p.setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on"); if(!p.dataset.open) p.querySelector("[data-close]").focus(); p.dataset.open = "1"; }
 const shut = () => { const pp = $("#panel"); if(pp) delete pp.dataset.open; $("#panel")?.classList.remove("on"); $("#scrim")?.classList.remove("on"); $("#panel")?.setAttribute("aria-hidden", "true"); };
@@ -86,7 +87,7 @@ export function after(r){ const main = $("#main"), cs = classes(), c = cs.find(x
     if(x.id === "ngSave"){ const name = $("#ngName").value.trim(), ls = parse($("#ngList").value); if(!name) return toast("Give the group a name.", true); const id = keyOf(name);
       if(S.sets[id]) return toast("You already have a group with that name.", true);
       x.disabled = true; try{ await saveSet({id, name, learners: ls, marks: {}}); toast("Group saved"); go("learners", id); }catch{ x.disabled = false; toast("Couldn't save the group. Check your connection.", true); } return; }
-    if(x.id === "addL") return (await import("./classlist.js?v=327")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=327")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=327")).slotOpen(c); };
+    if(x.id === "addL") return (await import("./classlist.js?v=328")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=328")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=328")).slotOpen(c); };
   document.onkeydown = e => { if(e.key === "Escape") return shut(); const p = $("#panel"); if(p && p.classList.contains("on") && location.hash.startsWith("#learners") && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "") && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ e.preventDefault(); p.querySelector(`[data-pn="${e.key === "ArrowLeft" ? -1 : 1}"]`)?.click(); } };
 }
 let cur = "";

@@ -20,6 +20,7 @@ const INST = [
   ["Institution name, logo and brand colour", "Institution settings · Profile", "#manage/general?j=the-institution", "school college contact email colour branding"],
   ["Departments", "Institution settings · Profile", "#manage/general?j=departments", "add rename department faculty"],
   ["Who can use each part of Crafticulum", "Institution settings · Profile", "#manage/general?j=parts-of", "switch off turn off tools crafti library markbook registers timetable permissions access roles"],
+  ["How each subject is graded", "Subjects", "#subjects", "grading grades scale 9 to 1 a level gcse pass merit distinction functional skills expected standard working at"],
   ["Second Marker settings", "Institution settings · Profile", "#manage/general?j=second-marker", "marking hide names folder feedback internal verification iv guidance email domain model careful pdf"],
   ["Lesson plan form and PowerPoint template", "Institution settings · Documents", "#manage/docs", "documents template word master slides download"],
   ["Requests to join", "Institution settings · Joining and rules", "#manage/inst?j=asked-to-join", "join link invite approve staff waiting"],

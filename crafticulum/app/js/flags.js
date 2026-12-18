@@ -1,6 +1,6 @@
 /* Flags: learners who need a look, raised from registers and the markbook by the rules you switch on, then moved along as you deal with them. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, myBits, saveBits, toast, today, addDays, newId, nice} from "./core.js?v=327";
-import {go} from "./main.js?v=327";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, myBits, saveBits, toast, today, addDays, newId, nice} from "./core.js?v=328";
+import {go} from "./main.js?v=328";
 export const autoRefresh = true;
 
 export const RULES = [["run3", "Absent 3 sessions in a row", true], ["att80", "Attendance below 80%", true], ["att90", "Attendance below 90%", false], ["late4", "Late 4 times in 2 weeks", true], ["notyet3", "Not yet on 3 or more criteria", true]];
@@ -30,7 +30,7 @@ export function render(){ const list = flags(), bits = myBits(), n = k => list.f
 
 let px = 0, py = 0;
 async function keep(m, msg){ px = document.getElementById("pipe")?.scrollLeft || 0; py = scrollY; try{ await saveBits(m); if(msg) toast(msg); go("flags"); }catch{ toast("Couldn't save that.", true); } }
-const move = (key, stage) => { if(!stage) return; const m = myBits(); m.flags = m.flags || {}; if((m.flags[key] || {stage: "new"}).stage === stage) return; m.flags[key] = {...(m.flags[key] || {}), stage, at: Date.now()}; if(stage === "sorted") import("./flow.js?v=327").then(f => f.party()).catch(() => {}); return keep(m, stage === "sorted" ? "Sorted. Nice one." : "Moved"); };
+const move = (key, stage) => { if(!stage) return; const m = myBits(); m.flags = m.flags || {}; if((m.flags[key] || {stage: "new"}).stage === stage) return; m.flags[key] = {...(m.flags[key] || {}), stage, at: Date.now()}; if(stage === "sorted") import("./flow.js?v=328").then(f => f.party()).catch(() => {}); return keep(m, stage === "sorted" ? "Sorted. Nice one." : "Moved"); };
 export function after(){ const main = $("#main");
   if(px || py){ const x = px, y = py; px = py = 0; setTimeout(() => { const pp = $("#pipe"); if(pp) pp.scrollLeft = x; scrollTo(0, y); }, 0); }
   /* 3.19: drag a card to another column, or swipe it right to move it on and left to move it back */

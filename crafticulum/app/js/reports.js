@@ -1,9 +1,10 @@
 /* Reports, Notion style: pick one, and it's a page ready to print or download as Word. The department overview is numbers only. */
-import {S, $, esc, icon, classes, stats, isLead, store, live, groupOf, gradeFrom, GRADE_COL, toast, nice, today} from "./core.js?v=327";
-import {unitOf} from "./subjects.js?v=327";
-import {unitsOf} from "./markbook.js?v=327";
-import {flags} from "./flags.js?v=327";
-import {recordDocx} from "./docx.js?v=327";
+import {S, $, esc, icon, classes, stats, isLead, store, live, groupOf, gradeFrom, GRADE_COL, toast, nice, today} from "./core.js?v=328";
+import * as GR from "./grading.js?v=328";
+import {unitOf} from "./subjects.js?v=328";
+import {unitsOf} from "./markbook.js?v=328";
+import {flags} from "./flags.js?v=328";
+import {recordDocx} from "./docx.js?v=328";
 
 const TYPES = [["attendance", "Attendance", "For one group, everyone's attendance", "#0B8A4C"], ["progress", "Progress", "Criteria and grades for one group and unit", "#7E3FBF"], ["dept", "Department overview", "For managers. Numbers only, nobody named", "#0F7C86"], ["learner", "Report for home", "Comments from marks and attendance, written by Crafticulum AI", "#D4461E"]];
 let dept = null, deptBusy = false, deptErr = "", lastDoc = null;
@@ -28,9 +29,9 @@ export function render(r){ const t = r.q.get("t") || "attendance", cs = classes(
     table = {head: ["Learner", "Attendance", "Present", "Late", "Absent", "Authorised", "Flag"], rows: st.map(x => [x.l.name, x.att == null ? "–" : x.att + "%", String(x.p), String(x.lt), String(x.a), String(x.x), x.flag || ""]), bars: [1]}; }
   else if(t === "progress"){ const keys = unitsOf(c), uk = r.q.get("u") || keys[0], U = uk && unitOf(uk), s = S.sets[c.id] || {}, rows = (U && s.marks[uk]) || {};
     title = "Progress: " + c.name; sub = (U ? U.u.t : "No unit marked yet") + " · made " + nice(today(), {day: "numeric", month: "long", year: "numeric"});
-    if(U){ const crit = U.u.c, g = {}; c.learners.forEach(l => { const x = gradeFrom(crit, rows[l.id]); if(x) g[x] = (g[x] || 0) + 1; });
-      note = `${["Distinction", "Merit", "Pass", "Not yet"].filter(k => g[k]).map(k => g[k] + " " + k.toLowerCase()).join(", ") || "Nothing marked yet"} so far.`;
-      table = {head: ["Learner", "Achieved", "Not yet", "Grade so far"], rows: c.learners.map(l => { const row = rows[l.id] || {}; return [l.name, crit.filter(x => row[x[0]] === "a").length + " of " + crit.length, crit.filter(x => row[x[0]] === "n").map(x => x[0]).join(", ") || "None", gradeFrom(crit, row) || "Not marked"]; })}; }
+    if(U){ const crit = U.u.c, g = {}, sc = GR.schemeOf(U.L); c.learners.forEach(l => { const x = GR.sofar(U, rows[l.id]).g; if(x) g[x] = (g[x] || 0) + 1; });
+      note = `${sc.grades.filter(k => g[k]).map(k => sc.kind === "pick" ? g[k] + " working at " + k : g[k] + " " + k.toLowerCase()).join(", ") || "Nothing marked yet"}${sc.kind === "pick" ? "" : " so far"}. Graded: ${sc.name}.`;
+      table = {head: ["Learner", "Achieved", "Not yet", sc.head], rows: c.learners.map(l => { const row = rows[l.id] || {}; return [l.name, crit.filter(x => row[x[0]] === "a").length + " of " + crit.length, crit.filter(x => row[x[0]] === "n").map(x => x[0]).join(", ") || "None", GR.sofar(U, row).g || (sc.kind === "pick" ? "Not picked" : "Not marked")]; })}; }
     else note = "Mark criteria in the markbook first."; }
   const groupSel = t !== "dept" && cs.length ? `<select class="in" id="rpG" aria-label="Group">${cs.map(x => `<option value="${esc(x.id)}" ${c && x.id === c.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : "";
   lastDoc = title ? {title, sub, note, table} : null;
