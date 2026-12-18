@@ -1,31 +1,21 @@
 /* 3.20 The institution's own words. Once it's set up, the app says "pupils" or "students" where it would say "learners", and "lecturer" or
-   "tutor" where it would say "teacher". The menus also use its words for a lesson and a class.
+   "tutor" where it would say "teacher". From 3.29 its words for a lesson and a class are used across the app too (wordswap.js).
    It only touches Crafticulum's own wording: never what someone typed, a learner's work, a lesson's content or what Crafti wrote. */
-import {S, $, esc, icon} from "./core.js?v=328";
+import {S, $, esc, icon} from "./core.js?v=329";
 export const plural = w => { w = String(w || ""); if(!w) return ""; if(w === "child") return "children"; if(/(s|x|ch|sh)$/.test(w)) return w + "es"; if(/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies"; return w + "s"; };
 
-const SKIP = "textarea,input,select,option,script,style,pre,code,[contenteditable],[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.strip-slides,.callout,.lcard b,#party";
-const MENUS = "#side,#hubs,.tabbar,#qa";
-let obs = null, all = null, menus = null;
 export const words = () => { const s = S.me && S.me.setup; return s && s.done && s.words ? s.words : {}; };
 /* the word to use in code: W("learners"), W("Learner") */
 export function W(k){ const w = words(), low = k.toLowerCase(), base = {learner: w.learner, learners: w.learners || plural(w.learner), group: w.group, groups: plural(w.group), lesson: w.lesson, lessons: plural(w.lesson), teacher: w.teacher, teachers: plural(w.teacher)}[low] || low;
   return k[0] === k[0].toUpperCase() ? base[0].toUpperCase() + base.slice(1) : base; }
 
-const rule = (from, one, many) => !one || one === from ? null : [new RegExp("\\b(" + from[0].toUpperCase() + "|" + from[0] + ")" + from.slice(1) + "(e?s)?\\b", "g"), one, many || plural(one)];
-function build(){ const w = words(); all = [rule("learner", w.learner, w.learners), rule("teacher", w.teacher)].filter(Boolean);
-  menus = [...all, rule("lesson", w.lesson), w.group && w.group !== "class" ? [/\b(C|c)lass(es)?\b/g, w.group, plural(w.group)] : null].filter(Boolean); }
-const swap = (t, rules) => { let o = t; for(const [re, one, many] of rules) o = o.replace(re, (m, first, s) => { const v = s ? many : one; return first === first.toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v; }); return o; };
-const TEST = /earner|eacher|esson|lass/;
-function fix(n){ const t = n.nodeValue; if(!t || t.length < 5 || !TEST.test(t)) return; const p = n.parentElement; if(!p || p.closest(SKIP)) return; const rules = p.closest(MENUS) ? menus : all; if(!rules.length) return; const o = swap(t, rules); if(o !== t) n.nodeValue = o; }
-function walk(root){ if(!root) return; if(root.nodeType === 3) return fix(root); if(root.nodeType !== 1 || root.closest(SKIP)) return;
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; while(tw.nextNode()) list.push(tw.currentNode); list.forEach(fix);
-  if(all.length) [root, ...root.querySelectorAll("[placeholder],[aria-label]")].forEach(el => { if(!el.getAttribute || el.closest("[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.callout,[contenteditable]")) return;
-    for(const a of ["placeholder", "aria-label"]){ const v = el.getAttribute(a); if(v && TEST.test(v)){ const o = swap(v, all); if(o !== v) el.setAttribute(a, o); } } }); }
+/* the page is changed by wordswap.js, fetched only when the institution has words of its own */
+let eng = null, asked = null;
+const has = () => { const w = words(); return ["learner", "teacher", "lesson", "group"].some(k => w[k]); };
 /* call once the account is loaded, and again when the set-up changes */
-export function applyWords(){ build(); if(obs){ obs.disconnect(); obs = null; } if(!menus.length || typeof MutationObserver === "undefined") return;
-  walk(document.body); obs = new MutationObserver(ms => { for(const m of ms){ if(m.type === "characterData") fix(m.target); else m.addedNodes.forEach(walk); } });
-  obs.observe(document.body, {childList: true, subtree: true, characterData: true}); }
+export function applyWords(){ if(eng) return eng.apply(); if(!has()) return; asked = asked || import("./wordswap.js?v=329").then(m => { eng = m; m.apply(); }).catch(() => { asked = null; }); return asked; }
+/* a line of the app's own wording in the institution's words, for places that aren't on the page (the tab's title) */
+export const say = t => eng ? eng.say(t) : String(t);
 
 /* ---------- the set-up, offered on other pages ---------- */
 /* Today offers the set-up to a manager whose institution hasn't done it */

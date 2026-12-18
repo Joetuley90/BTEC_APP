@@ -2,8 +2,8 @@
    do next: set up, open the work, check, decide, finish. On a phone the three panes become three tabs you can swipe between.
    The J and K keys (or the arrows) walk the criteria, and Y and N decide the one you're on. Nothing here changes what is checked,
    what is decided or what is saved: it presses the same buttons the panes already have. */
-import {$, $$, esc, icon} from "./core.js?v=328";
-import {party} from "./flow.js?v=328";
+import {$, $$, esc, icon} from "./core.js?v=329";
+import {party} from "./flow.js?v=329";
 
 const phone = () => matchMedia("(max-width:991px)").matches;
 let get = null, was = null, cur = -1, pane = "", todoOnly = false, celebrated = "", seen = new Set(), seenFor = "";

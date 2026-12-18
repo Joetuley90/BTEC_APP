@@ -3931,3 +3931,14 @@ New files: app/js/jump.js, app/js/setfind.js. Changed: app/js/main.js, manage.js
 - Quick find: How each subject is graded.
 - Grades picked are kept in the markbook beside the learner's ticks. Nothing about existing marks changes.
 New file: app/js/grading.js. Changed: app/js/markbook.js, results.js, reports.js, learners.js, marking.js, subjectsui.js, setfind.js, app/next.css. No PHP changes.
+
+
+3.29 - YOUR OWN WORDS ON EVERY PAGE
+- Your institution's words for a lesson and a class (from Set up your institution) are now used across the app, not only in the menus. If you call a lesson a session and a class a form, you'll see Build a session, Sessions ready, No session planned yet, Add a form, All forms, and so on: in headings, buttons, labels, tabs, hints, empty pages, messages, the first line of lists, the tab's title and Quick find. Learner and teacher words already worked this way.
+- What you've typed is never changed. A group called Class 7A, a lesson called Lesson 3, unit and criteria wording, sequences, notes and anything inside a lesson stay exactly as written. The app keeps a list of the names it knows and leaves them alone, and only changes its own wording.
+- Phrases where the word means something else are left: year groups, group work, small groups, a class set in Second Marker, the whole class, Google Classroom.
+- If your word for a lesson is class (and you call a class a form, say), the two don't get mixed up.
+- Quick find matches your own words too: type form or session and the right pages and settings come up.
+- Set-up: the Your words step says the words are used on every page.
+- Not changed: downloaded Word and PowerPoint files, and the pages students see.
+New file: app/js/wordswap.js (only loaded for an institution that has set its own words). Changed: app/js/words.js, main.js, setup.js. No PHP changes.

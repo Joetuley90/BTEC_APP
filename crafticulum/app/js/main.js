@@ -1,50 +1,50 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=328";
-import {applyWords} from "./words.js?v=328";
-import * as FLOW from "./flow.js?v=328";
-import * as today from "./today.js?v=328";
-import {frame as fullFrame} from "./full.js?v=328";
-import * as touch from "./touch.js?v=328";
-import * as registers from "./registers.js?v=328";
-import * as flags from "./flags.js?v=328";
-import * as settings from "./settings.js?v=328";
-import * as approve from "./approve.js?v=328";
-import * as engine from "./engine.js?v=328";
-import * as help from "./help.js?v=328";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=329";
+import {applyWords, say} from "./words.js?v=329";
+import * as FLOW from "./flow.js?v=329";
+import * as today from "./today.js?v=329";
+import {frame as fullFrame} from "./full.js?v=329";
+import * as touch from "./touch.js?v=329";
+import * as registers from "./registers.js?v=329";
+import * as flags from "./flags.js?v=329";
+import * as settings from "./settings.js?v=329";
+import * as approve from "./approve.js?v=329";
+import * as engine from "./engine.js?v=329";
+import * as help from "./help.js?v=329";
 
-export const VERSION = "3.28";
+export const VERSION = "3.29";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  setup: () => import("./setup.js?v=328"),
-  seating: () => import("./seating.js?v=328"),
-  import: () => import("./importer.js?v=328"),
-  meetings: () => import("./meetings.js?v=328"),
-  planning: () => import("./planning.js?v=328"),
-  timetable: () => import("./timetable.js?v=328"),
-  learners: () => import("./learners.js?v=328"),
-  marking: () => import("./marking.js?v=328"),
-  week: () => import("./week.js?v=328"),
-  build: () => import("./build.js?v=328"),
-  lesson: () => import("./lesson.js?v=328"),
-  board: () => import("./board.js?v=328"),
-  library: () => import("./library.js?v=328"),
-  tools: () => import("./tools.js?v=328"),
-  markbook: () => import("./markbook.js?v=328"),
-  results: () => import("./results.js?v=328"),
-  reports: () => import("./reports.js?v=328"),
-  team: () => import("./team.js?v=328"),
-  admin: () => import("./admin.js?v=328"),
-  billing: () => import("./billing.js?v=328"),
-  connections: () => import("./connections.js?v=328"),
-  vt: () => import("./vt.js?v=328"),
-  subjects: () => import("./subjectsui.js?v=328"),
-  ttedit: () => import("./ttedit.js?v=328"),
-  crafti: () => import("./crafti.js?v=328"),
-  handin: () => import("./handin.js?v=328"),
-  roadmap: () => import("./roadmap.js?v=328"),
-  people: () => import("./people.js?v=328"),
-  manage: () => import("./manage.js?v=328")
+  setup: () => import("./setup.js?v=329"),
+  seating: () => import("./seating.js?v=329"),
+  import: () => import("./importer.js?v=329"),
+  meetings: () => import("./meetings.js?v=329"),
+  planning: () => import("./planning.js?v=329"),
+  timetable: () => import("./timetable.js?v=329"),
+  learners: () => import("./learners.js?v=329"),
+  marking: () => import("./marking.js?v=329"),
+  week: () => import("./week.js?v=329"),
+  build: () => import("./build.js?v=329"),
+  lesson: () => import("./lesson.js?v=329"),
+  board: () => import("./board.js?v=329"),
+  library: () => import("./library.js?v=329"),
+  tools: () => import("./tools.js?v=329"),
+  markbook: () => import("./markbook.js?v=329"),
+  results: () => import("./results.js?v=329"),
+  reports: () => import("./reports.js?v=329"),
+  team: () => import("./team.js?v=329"),
+  admin: () => import("./admin.js?v=329"),
+  billing: () => import("./billing.js?v=329"),
+  connections: () => import("./connections.js?v=329"),
+  vt: () => import("./vt.js?v=329"),
+  subjects: () => import("./subjectsui.js?v=329"),
+  ttedit: () => import("./ttedit.js?v=329"),
+  crafti: () => import("./crafti.js?v=329"),
+  handin: () => import("./handin.js?v=329"),
+  roadmap: () => import("./roadmap.js?v=329"),
+  people: () => import("./people.js?v=329"),
+  manage: () => import("./manage.js?v=329")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -146,7 +146,7 @@ export async function draw(keep){ const r = route(), n = ++drawing; try{ S.flagN
     const pf = $("#pfoot"); if(pf){ pf.hidden = r.screen === "board"; if(!pf.innerHTML) pf.innerHTML = `<span>© ${new Date().getFullYear()} Crafticulum. All rights reserved.</span><span class="pf-r"><a class="pf-nll" href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Powered by</span><img src="../assets/nll-logo.svg?v=2" width="126" height="20" alt="Next Level Labs"></a><span class="pf-v">Version ${VERSION}</span></span>`; }
     try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
   catch(e){ if(n !== drawing) return; console.error(e); $("#main").innerHTML = `<div class="empty"><b>That screen didn't open</b>${esc(e.message || e)}<p><button class="btn" onclick="location.reload()">Try again</button></p></div>`; }
-  document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; if(keep !== true){ scrollTo(0, 0); if(!document.querySelector("dialog[open], .tsheet") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName)) $("#main").focus({preventScroll:true}); } }
+  document.title = ((ITEMS.find(x => x[0] === (PARENT[r.screen] || r.screen)) || [])[1] || "Crafticulum") + " · Crafticulum"; try{ document.title = say(document.title); }catch{} if(keep !== true){ scrollTo(0, 0); if(!document.querySelector("dialog[open], .tsheet") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.nodeName)) $("#main").focus({preventScroll:true}); } }
 
 document.addEventListener("click", e => {
   const t = e.target.closest("#menuBtn"); if(t){ const s = $("#side"), on = !s.classList.contains("on"); s.classList.toggle("on", on); t.setAttribute("aria-expanded", on); return; }
@@ -158,13 +158,14 @@ const available = ([id]) => (id !== "marking" || canMark()) && (id !== "admin" |
   && (!LEADS.has(id) || isLead()) && roomOk(id);
 
 /* helpers that aren't pages (the release check expects every plain import("./…") here to be a page with a render) */
-const helper = name => import(`./${name}.js?v=328`);
+const helper = name => import(`./${name}.js?v=329`);
 export function findItems(query, pages, groups, library, settings = []){
   const normal = v => String(v ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
   const terms = normal(query).split(/\s+/).filter(Boolean);
   const found = [];
   function add(title, detail, href, extra = ""){
-    const name = normal(title), text = name + " " + normal(detail + " " + extra);
+    let own = ""; try{ own = normal(say(title + " " + detail)); }catch{}   /* 3.29: found by the institution's own words too */
+    const name = normal(title), text = name + " " + normal(detail + " " + extra) + " " + own;
     if(terms.every(w => text.includes(w))) found.push({title, detail, href, rank: name.startsWith(terms[0]) ? 0 : 1});
   }
   for(const [id, name] of pages) add(name, "Page", "#" + id);

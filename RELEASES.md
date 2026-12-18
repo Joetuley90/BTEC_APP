@@ -3,6 +3,15 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.29 Your own words on every page
+- Your institution's words for a lesson and a class (from Set up your institution) are now used across the app, not only in the menus. If you call a lesson a session and a class a form, you'll see Build a session, Sessions ready, No session planned yet, Add a form, All forms, and so on: in headings, buttons, labels, tabs, hints, empty pages, messages, the first line of lists, the tab's title and Quick find. Learner and teacher words already worked this way.
+- What you've typed is never changed. A group called Class 7A, a lesson called Lesson 3, unit and criteria wording, sequences, notes and anything inside a lesson stay exactly as written. The app keeps a list of the names it knows and leaves them alone, and only changes its own wording.
+- Phrases where the word means something else are left: year groups, group work, small groups, a class set in Second Marker, the whole class, Google Classroom.
+- If your word for a lesson is class (and you call a class a form, say), the two don't get mixed up.
+- Quick find matches your own words too: type form or session and the right pages and settings come up.
+- Set-up: the Your words step says the words are used on every page.
+- Not changed: downloaded Word and PowerPoint files, and the pages students see.
+
 ## 3.28 Each subject graded its own way
 - Until now every markbook assumed Pass, Merit and Distinction, or secure for topics. Now each subject uses its own grading: GCSE 9 to 1 (A* to G outside England), A level A* to E, Scottish Highers and National 5 A to D, degree classes, Functional Skills pass or not yet, NVQ and SVQ competent or not yet, key stages at the expected standard, EYFS, Curriculum for Excellence levels and Entry levels. BTEC, T Level and the other Pass, Merit, Distinction subjects work exactly as before.
 - It's worked out from the subject's name and your institution's country. On the Subjects page each subject shows Graded and a list, so a head of department can change it. Everyone else sees how it's graded.

@@ -1,12 +1,12 @@
 /* 3.20 Set up your institution: what kind of place it is, the stages of life it teaches, its frameworks and how they're graded,
    its subjects, and the words it uses. Six short steps, by tap, swipe or keyboard. Saved on the institution, so every teacher in it
    starts from the same place and Crafticulum AI knows who it's writing for. Its manager changes it; everyone else can read it. */
-import {S, $, esc, icon, auth, toast} from "./core.js?v=328";
-import {EDU} from "./edu.js?v=328";
-import {KINDS, LIFE, LIFE_FIRST, PHASE_AGE, PHASE_COL, FW_FIRST, gradeLine, SUBJECTS, DEPTS, WORDS} from "./setupdata.js?v=328";
-import {go} from "./main.js?v=328";
-import {party} from "./flow.js?v=328";
-import {applyWords, plural} from "./words.js?v=328";
+import {S, $, esc, icon, auth, toast} from "./core.js?v=329";
+import {EDU} from "./edu.js?v=329";
+import {KINDS, LIFE, LIFE_FIRST, PHASE_AGE, PHASE_COL, FW_FIRST, gradeLine, SUBJECTS, DEPTS, WORDS} from "./setupdata.js?v=329";
+import {go} from "./main.js?v=329";
+import {party} from "./flow.js?v=329";
+import {applyWords, plural} from "./words.js?v=329";
 
 const STEPS = ["Your institution", "Who you teach", "Frameworks", "Subjects", "Your words", "Check and finish"];
 const blank = () => ({kind: "", kindName: "", country: "", phases: [], stages: [], frameworks: [], subjects: [], words: {learner: "", learners: "", group: "", lesson: "", teacher: ""}, done: 0});
@@ -97,7 +97,7 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 const val = o => Array.isArray(o) ? o[0] : o, lab = o => Array.isArray(o) ? o[1] : o;
 function stepWords(){ const w = st.words, row = (key, label, opts, cur) => `<div class="su-row"><b>${label}</b><div class="su-chips">${opts.map(o => chip(cur === val(o), `data-word="${key}:${esc(val(o))}"`, cap(lab(o)))).join("")}
     <input class="in su-own" data-wordown="${key}" maxlength="20" placeholder="Our own word" aria-label="Our own word for ${esc(label.toLowerCase())}" value="${opts.some(o => val(o) === cur) ? "" : esc(cur)}"></div></div>`;
-  return `${head("What do you call things?", "Crafticulum AI and the menus will use your words, so nothing reads like it was written for somewhere else.")}
+  return `${head("What do you call things?", "Crafticulum uses your words on every page, and so does Crafticulum AI, so nothing reads like it was written for somewhere else. Names you've typed yourself are never changed.")}
   ${row("learner", "The people you teach", WORDS.learner, w.learner)}${row("group", "A group of them", WORDS.group, w.group)}${row("lesson", "A taught session", WORDS.lesson, w.lesson)}${row("teacher", "The person teaching", WORDS.teacher, w.teacher)}
   <div class="su-say" aria-live="polite"><small>How it will read</small><p>${preview()}</p></div>`; }
 const preview = () => { const w = st.words, b = x => `<b>${esc(x)}</b>`; return `Good morning. You have 24 ${b(w.learners || "learners")} in your first ${b(w.group || "group")} today. After the ${b(w.lesson || "lesson")}, each ${b(w.learner || "learner")}'s work goes to their ${b(w.teacher || "teacher")}.`; };
