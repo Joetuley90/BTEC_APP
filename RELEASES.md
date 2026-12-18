@@ -3,6 +3,16 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.27 Find any setting, and settings pages you can move around
+- Rebuild, last stage: Department, Institution, Settings and Admin.
+- Quick find (Ctrl K, or the search in the menu) now finds settings too. Type what you're after, such as brand colour, term dates, dyslexia, backup or site keys, and it takes you to the page and the exact setting, which flashes so you can see it. It only lists what your role can open.
+- Institution settings and Admin: long pages have an On this page row under the tabs, listing the sections. Tap one to go there. The one you're reading is marked. On a computer the row stays at the top while you scroll, with a Top button. On a phone it sits at the top of the page and a round Top button appears once you've scrolled.
+- Institution settings: one-tap brand colours beside the colour box. Press Save as before.
+- Institution settings: the two Second Marker blocks have clear headings (whole institution, then your department), and the empty heading above them has gone.
+- Phones: the tab you're on is scrolled into view in Settings and Institution settings. Before, tabs like Notifications could be off the side of the screen.
+- Phones: a setting with a row of choices or a list now puts its name above the control, so neither is squeezed. Departments show two to a row. Descriptions in the Parts table are kept to two lines so the switches stay in view.
+- The old sign-in settings list said College single sign-on. It says Institution now.
+
 ## 3.26 Planning that tells you what's next, and a better Crafti
 - Rebuild, stage 5 (part 2): Planning and Crafti.
 - Planning: the top of each unit now says what to do next. Teach next shows the next built lesson that hasn't been taught, with Teach and Mark taught. Build next shows the next lesson to build. Jump to this week opens the right week and scrolls to it.

@@ -1,13 +1,16 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=326";
-import {go} from "./main.js?v=326";
-import * as film from "./film.js?v=326";
-import * as inbox from "./inbox.js?v=326";
-import * as manage from "./manage.js?v=326";
-import * as sitex from "./site.js?v=326";
-import * as SK from "./sitekeys.js?v=326";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=327";
+import * as jump from "./jump.js?v=327";
+import {go} from "./main.js?v=327";
+import * as film from "./film.js?v=327";
+import * as inbox from "./inbox.js?v=327";
+import * as manage from "./manage.js?v=327";
+import * as sitex from "./site.js?v=327";
+import * as SK from "./sitekeys.js?v=327";
 
 let D = null, busy = false, err = "";
+/* 3.27: colours to pick with one tap, beside the colour box. All dark enough for white text on top. */
+const SWATCH = [["#D4461E", "Crafticulum orange"], ["#C8102E", "Red"], ["#B4410E", "Rust"], ["#0B8A4C", "Green"], ["#0F7C86", "Teal"], ["#2F6FDB", "Blue"], ["#1D4E89", "Navy"], ["#7E3FBF", "Purple"], ["#A3246F", "Plum"], ["#1F2330", "Ink"]];
 const embedded = () => location.hash.startsWith("#manage/general");
 const back = () => embedded() ? go("manage", "general") : location.hash.startsWith("#admin/site") ? go("admin", "site", (q => q ? Object.fromEntries(new URLSearchParams(q)) : undefined)(decodeURIComponent(location.hash).split("?")[1])) : go("admin");
 async function load(){ busy = true; const admin = !!(S.me && S.me.admin), out = {};
@@ -21,7 +24,7 @@ export function render(r, embed){ if(!embed && !isSuper()) return `<div class="e
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#team">Team</a><a class="btn" href="#billing">Billing</a><a class="btn" href="#connections">Connections</a></div></div>${!embed && isSuper() ? `<div class="mtabs" role="tablist"><a href="#admin" role="tab" aria-selected="${r.id !== "site"}" class="${r.id !== "site" ? "on" : ""}">Settings and updates</a><a href="#admin/site" role="tab" aria-selected="${r.id === "site"}" class="${r.id === "site" ? "on" : ""}">Institutions and site</a></div>` : ""}`;
   if(!embed && r.id === "site") return head + sitex.render(r);
   const prof = admin ? `<div class="sec"><span style="background:#1F2330"></span><h2>The institution</h2></div><form class="card card-b pform" id="aProf"><label class="field">Name<input class="in" name="name" value="${esc(col.name || "")}"></label><label class="field">Contact email<input class="in" name="contact" type="email" value="${esc(col.contact || "")}"></label>
-    <label class="field">Brand colour<input class="in" name="color" type="color" value="${esc(col.color || "#D4461E")}" style="padding:2px;height:38px"></label><div class="field">Logo<div style="display:flex;gap:10px;align-items:center">${col.logo ? `<img src="${esc(col.logo)}" alt="Current logo" style="height:38px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff">` : ""}<input class="in" type="file" id="aLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="padding:6px">${col.logo ? `<button type="button" class="btn sm ghost" id="aLogoOff">Remove</button>` : ""}</div></div>
+    <label class="field">Brand colour<input class="in" name="color" type="color" value="${esc(col.color || "#D4461E")}" style="padding:2px;height:38px"><span class="swatches" data-raw>${SWATCH.map(([c, n]) => `<button type="button" data-swatch="${c}" class="${(col.color || "#D4461E").toLowerCase() === c.toLowerCase() ? "on" : ""}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join("")}</span></label><div class="field">Logo<div style="display:flex;gap:10px;align-items:center">${col.logo ? `<img src="${esc(col.logo)}" alt="Current logo" style="height:38px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff">` : ""}<input class="in" type="file" id="aLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="padding:6px">${col.logo ? `<button type="button" class="btn sm ghost" id="aLogoOff">Remove</button>` : ""}</div></div>
     <div style="grid-column:1/-1"><button class="btn pri">Save</button></div></form>` : "";
   const dep = admin ? `<div class="sec"><span style="background:#2F6FDB"></span><h2>Departments</h2><button class="btn sm" id="dAdd" style="margin-left:auto">${icon("plus", 14)} Add a department</button></div><div class="dgrid">${depts.map(d => `<div class="dcard" style="border-top-color:${colourOf(d.name)}"><b>${esc(d.name)}</b><small>${d.staff} ${d.staff === 1 ? "person" : "people"}</small><div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" data-ren="${esc(d.id)}">Rename</button></div></div>`).join("")}</div>` : "";
   const rm = rooms ? `<div class="sec"><span style="background:#7E3FBF"></span><h2>Parts of Crafticulum</h2><p>Who can use each part${rooms.collegeName ? " at " + esc(rooms.collegeName) : ""}</p></div><div class="card tblwrap"><table class="tbl"><thead><tr><th>Part</th><th style="text-align:center">Heads of department</th><th style="text-align:center">Teachers</th></tr></thead><tbody>${rooms.rooms.map(x => { const rr = (rooms.roles || {})[x.id] || {hod: true, teacher: true};
@@ -76,7 +79,7 @@ export function markerHtml(){ const mk = (S.conf && S.conf.marker) || {}, sw = (
     <form id="aGuide" style="padding-top:12px"><label class="field">Marking guidance<span class="small muted" style="font-weight:500">Your department's own notes for Crafticulum AI, such as how strictly to read a criterion. Up to 3,000 characters.</span><textarea class="in" name="guide" rows="5" maxlength="3000">${esc(mk.guide || "")}</textarea></label><button class="btn pri">Save the guidance</button></form></div>`; }
 async function markerSave(patch){ const m = {...((S.conf && S.conf.marker) || {}), ...patch}; try{ const j = await auth("markerset", m); S.conf.marker = j.marker; toast("Saved"); }catch{ toast("Couldn't save that.", true); } location.hash.startsWith("#manage") ? go("manage", "general") : back(); }
 let filmWired = null;
-export function after(r){ const main = $("#main"); SK.wire(main, toast); if(r && r.id === "site" && isSuper() && !embedded()){ manage.leave(); main.onchange = main.onclick = main.onsubmit = null; return sitex.wire(main); } if(!embedded()) manage.leave(); if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); } inbox.wire(main);
+export function after(r){ const main = $("#main"); SK.wire(main, toast); if(!main._sw){ main._sw = true; main.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-swatch]"); if(!b) return; e.preventDefault(); const f = b.closest("form"), i = f && f.querySelector('input[name="color"]'); if(!i) return; i.value = b.dataset.swatch; for(const x of b.parentElement.children) x.classList.toggle("on", x === b); const sv = f.querySelector("button.pri, .btn.pri"); if(sv){ sv.classList.remove("nudge"); void sv.offsetWidth; sv.classList.add("nudge"); } }); } if(r && r.id === "site" && isSuper() && !embedded()){ manage.leave(); jump.bar(main); main.onchange = main.onclick = main.onsubmit = null; return sitex.wire(main); } if(!embedded()){ manage.leave(); jump.bar(main); } if(filmWired !== main || !main.dataset.wiredf){ filmWired = main; main.dataset.wiredf = "1"; film.wire(main); } inbox.wire(main);
   main.onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     if(e.target.id === "aProf"){ const body = {name: f.get("name"), contact: f.get("contact"), color: f.get("color")}; const file = $("#aLogo") && $("#aLogo").files[0];
       if(file){ if(file.size > 220000) return toast("That logo is too big. Use one under 200 KB.", true); body.logo = await new Promise(ok => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.readAsDataURL(file); }); }
@@ -99,7 +102,7 @@ export function after(r){ const main = $("#main"); SK.wire(main, toast); if(r &&
     if(b.id === "dAdd"){ const n = prompt("What's the new department called?"); if(!n) return; try{ D.team = await auth("deptadd", {name: n}); toast("Department added"); }catch(x){ toast(x.code === "plan_depts" ? "Your plan doesn't allow another department." : "Couldn't add it.", true); } return back(); }
     if(b.dataset.ren){ const d = (D.team.depts || []).find(x => x.id === b.dataset.ren), n = prompt("New name", d ? d.name : ""); if(!n) return; try{ D.team = await auth("deptset", {id: b.dataset.ren, name: n}); toast("Renamed"); }catch{ toast("Couldn't rename it.", true); } return back(); } };
 }
-export function leave(){ manage.leave(); sitex.leave(); D = null; inbox.leave(); }
+export function leave(){ jump.leave(); manage.leave(); sitex.leave(); D = null; inbox.leave(); }
 
 /* the same handlers, for Institution settings */
 export async function markerEvent(e){ const x = e.target;

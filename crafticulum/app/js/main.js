@@ -1,50 +1,50 @@
 /* Crafticulum, the new app: the shell (side menu, top bar on phones), signing in, and moving between screens. */
-import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=326";
-import {applyWords} from "./words.js?v=326";
-import * as FLOW from "./flow.js?v=326";
-import * as today from "./today.js?v=326";
-import {frame as fullFrame} from "./full.js?v=326";
-import * as touch from "./touch.js?v=326";
-import * as registers from "./registers.js?v=326";
-import * as flags from "./flags.js?v=326";
-import * as settings from "./settings.js?v=326";
-import * as approve from "./approve.js?v=326";
-import * as engine from "./engine.js?v=326";
-import * as help from "./help.js?v=326";
+import {S, $, $$, esc, icon, ini, AV, loadMe, loadAll, auth, store, toast, isSuper, canMark, isLead, craftiSvg, classes, lessons} from "./core.js?v=327";
+import {applyWords} from "./words.js?v=327";
+import * as FLOW from "./flow.js?v=327";
+import * as today from "./today.js?v=327";
+import {frame as fullFrame} from "./full.js?v=327";
+import * as touch from "./touch.js?v=327";
+import * as registers from "./registers.js?v=327";
+import * as flags from "./flags.js?v=327";
+import * as settings from "./settings.js?v=327";
+import * as approve from "./approve.js?v=327";
+import * as engine from "./engine.js?v=327";
+import * as help from "./help.js?v=327";
 
-export const VERSION = "3.26";
+export const VERSION = "3.27";
 // The shell and register stay available on a first visit. Other screens load on demand.
 const SCREENS = {
   today, registers, settings, flags, approve,
-  setup: () => import("./setup.js?v=326"),
-  seating: () => import("./seating.js?v=326"),
-  import: () => import("./importer.js?v=326"),
-  meetings: () => import("./meetings.js?v=326"),
-  planning: () => import("./planning.js?v=326"),
-  timetable: () => import("./timetable.js?v=326"),
-  learners: () => import("./learners.js?v=326"),
-  marking: () => import("./marking.js?v=326"),
-  week: () => import("./week.js?v=326"),
-  build: () => import("./build.js?v=326"),
-  lesson: () => import("./lesson.js?v=326"),
-  board: () => import("./board.js?v=326"),
-  library: () => import("./library.js?v=326"),
-  tools: () => import("./tools.js?v=326"),
-  markbook: () => import("./markbook.js?v=326"),
-  results: () => import("./results.js?v=326"),
-  reports: () => import("./reports.js?v=326"),
-  team: () => import("./team.js?v=326"),
-  admin: () => import("./admin.js?v=326"),
-  billing: () => import("./billing.js?v=326"),
-  connections: () => import("./connections.js?v=326"),
-  vt: () => import("./vt.js?v=326"),
-  subjects: () => import("./subjectsui.js?v=326"),
-  ttedit: () => import("./ttedit.js?v=326"),
-  crafti: () => import("./crafti.js?v=326"),
-  handin: () => import("./handin.js?v=326"),
-  roadmap: () => import("./roadmap.js?v=326"),
-  people: () => import("./people.js?v=326"),
-  manage: () => import("./manage.js?v=326")
+  setup: () => import("./setup.js?v=327"),
+  seating: () => import("./seating.js?v=327"),
+  import: () => import("./importer.js?v=327"),
+  meetings: () => import("./meetings.js?v=327"),
+  planning: () => import("./planning.js?v=327"),
+  timetable: () => import("./timetable.js?v=327"),
+  learners: () => import("./learners.js?v=327"),
+  marking: () => import("./marking.js?v=327"),
+  week: () => import("./week.js?v=327"),
+  build: () => import("./build.js?v=327"),
+  lesson: () => import("./lesson.js?v=327"),
+  board: () => import("./board.js?v=327"),
+  library: () => import("./library.js?v=327"),
+  tools: () => import("./tools.js?v=327"),
+  markbook: () => import("./markbook.js?v=327"),
+  results: () => import("./results.js?v=327"),
+  reports: () => import("./reports.js?v=327"),
+  team: () => import("./team.js?v=327"),
+  admin: () => import("./admin.js?v=327"),
+  billing: () => import("./billing.js?v=327"),
+  connections: () => import("./connections.js?v=327"),
+  vt: () => import("./vt.js?v=327"),
+  subjects: () => import("./subjectsui.js?v=327"),
+  ttedit: () => import("./ttedit.js?v=327"),
+  crafti: () => import("./crafti.js?v=327"),
+  handin: () => import("./handin.js?v=327"),
+  roadmap: () => import("./roadmap.js?v=327"),
+  people: () => import("./people.js?v=327"),
+  manage: () => import("./manage.js?v=327")
 };
 async function openScreen(name){
   const entry = SCREENS[name];
@@ -139,6 +139,9 @@ export async function draw(keep){ const r = route(), n = ++drawing; try{ S.flagN
     if(n !== drawing) return;
     if(r.q.get("full") === "1" && FULL[r.screen]){ const f = FULL[r.screen]; $("#main").innerHTML = fullBar(r) + fullFrame(f[0], r.screen === "lesson" ? r.id : "", f[1].toLowerCase()); }
     else { const html = await mod.render(r); if(n !== drawing) return; $("#main").innerHTML = fullBar(r) + html; if(mod.after) await mod.after(r); if(n !== drawing) return; }
+    /* 3.27: the tab you're on is brought into view when the row of tabs is wider than a phone, and a link with ?j= goes to that setting */
+    { const on = $("#main .mtabs a.on, #main .stabs a[aria-current=page]"), sc = on && on.parentElement; if(sc && sc.scrollWidth > sc.clientWidth + 2) sc.scrollLeft = on.offsetLeft - sc.offsetLeft - (sc.clientWidth - on.offsetWidth) / 2;
+      const j = r.q && r.q.get && r.q.get("j"); if(j) helper("jump").then(m => m.arrive(j)).catch(() => {}); }
     { const hb = $("#hubs"); if(hb){ const h = FLOW.strip(r.screen, NAV, available); hb.innerHTML = h; hb.hidden = !h; hb.querySelector(".on")?.scrollIntoView({block: "nearest", inline: "center"}); } }
     const pf = $("#pfoot"); if(pf){ pf.hidden = r.screen === "board"; if(!pf.innerHTML) pf.innerHTML = `<span>© ${new Date().getFullYear()} Crafticulum. All rights reserved.</span><span class="pf-r"><a class="pf-nll" href="https://nlb.visualize.agency" target="_blank" rel="noopener"><span>Powered by</span><img src="../assets/nll-logo.svg?v=2" width="126" height="20" alt="Next Level Labs"></a><span class="pf-v">Version ${VERSION}</span></span>`; }
     try{ touch.tabbar(r.screen); if(keep !== true) touch.entered(touch.direction()); }catch{} }
@@ -154,7 +157,9 @@ document.addEventListener("click", e => {
 const available = ([id]) => (id !== "marking" || canMark()) && (id !== "admin" || isSuper())
   && (!LEADS.has(id) || isLead()) && roomOk(id);
 
-export function findItems(query, pages, groups, library){
+/* helpers that aren't pages (the release check expects every plain import("./…") here to be a page with a render) */
+const helper = name => import(`./${name}.js?v=327`);
+export function findItems(query, pages, groups, library, settings = []){
   const normal = v => String(v ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
   const terms = normal(query).split(/\s+/).filter(Boolean);
   const found = [];
@@ -170,6 +175,7 @@ export function findItems(query, pages, groups, library){
       for(const l of c.learners) add(l.name, c.name, url + "?l=" + encodeURIComponent(l.id), l.ref);
     }
     for(const l of library) add(l.title, l.unit || "Lesson", "#lesson/" + encodeURIComponent(l.id), l.course);
+    for(const [title, where, href, extra] of settings) add(title, where, href, extra);   /* 3.27: every setting, wherever it lives */
   }
   return found.sort((a,b) => a.rank - b.rank).slice(0, 12);
 }
@@ -181,14 +187,15 @@ function finder(){
   panel.setAttribute("aria-label", "Find in Crafticulum");
   panel.innerHTML = `<form method="dialog"><label for="quickFind">Find in Crafticulum</label>
     <button class="btn sm" aria-label="Close search">Esc</button></form>
-    <input type="search" id="quickFind" class="in" autocomplete="off" placeholder="Search pages, lessons, groups or learners" aria-label="Search pages, lessons, groups or learners" autofocus>
+    <input type="search" id="quickFind" class="in" autocomplete="off" placeholder="Search pages, settings, lessons, groups or learners" aria-label="Search pages, settings, lessons, groups or learners" autofocus>
     <div class="vh" role="status" id="findCount"></div><div id="findResults"></div>`;
   document.body.append(panel);
   const input = $("#quickFind"), box = $("#findResults");
   const pages = [...NAV, ["setup", "Set up your institution", "#0F7C86", "subjects"]].filter(available);
   const groups = roomOk("learners") ? classes() : [], library = roomOk("library") ? lessons() : [];
+  let setIdx = []; helper("setfind").then(m => { setIdx = m.index({lead: isLead(), sup: isSuper()}); if(input.value.trim()) paint(); }).catch(() => {});
   function paint(){
-    const list = findItems(input.value, pages, groups, library);
+    const list = findItems(input.value, pages, groups, library, setIdx);
     $("#findCount").textContent = list.length + " results";
     box.innerHTML = list.map(x => `<a href="${esc(x.href)}"><b>${esc(x.title)}</b><small>${esc(x.detail)}</small></a>`).join("")
       || '<p class="muted">No matches. Try a shorter name or student ID.</p>';

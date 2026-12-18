@@ -1554,3 +1554,29 @@ a.librow-t{flex:1 1 220px;min-width:0;color:inherit;text-decoration:none}.librow
 .cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .swk{scroll-margin-top:96px}
 @media (max-width:700px){.pm-list,.ddm-p{bottom:calc(76px + env(safe-area-inset-bottom))!important;max-height:62vh}body.teaching .pm-list,body.teaching .ddm-p{bottom:10px!important}}
+
+/* ---------- 3.27 settings: sections bar, find a setting, phone tidy ---------- */
+.jbar{position:sticky;top:0;z-index:18;display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 10px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(31,35,48,.06)}
+.jb-l{flex:none;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-left:4px}
+.jb-s{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.jb-s::-webkit-scrollbar{display:none}
+.jb-s a{flex:none;padding:6px 12px;border-radius:99px;font-weight:650;font-size:14px;text-decoration:none;color:var(--chip-ink);white-space:nowrap;transition:background .15s ease,color .15s ease}.jb-s a:hover{background:var(--row);color:var(--ink)}.jb-s a.on{background:var(--ink);color:#fff}
+.jb-up{flex:none;border:0;background:transparent;color:var(--chip-ink);font-weight:700;font-size:13px;border-radius:99px;padding:6px 10px;cursor:pointer}.jb-up:hover{background:var(--row);color:var(--ink)}
+.jtop{display:none}
+.j-flash{animation:jFlash 2s ease 1;border-radius:12px}@keyframes jFlash{0%,35%{background:#FFF3C8;box-shadow:0 0 0 8px #FFF3C8}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;transition:transform .12s ease}.swatches button:hover{transform:scale(1.15)}.swatches button.on{box-shadow:0 0 0 2px var(--ink)}
+.btn.nudge{animation:btnNudge .5s ease 1}@keyframes btnNudge{0%,100%{transform:none}30%{transform:scale(1.08)}60%{transform:scale(.97)}}
+@media (max-width:991px){
+  .jbar{position:static;padding:6px 8px;margin-bottom:14px}.jb-l,.jb-up{display:none}.jb-s a{padding:8px 12px}
+  .jtop{display:grid;place-items:center;position:fixed;left:14px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:34;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;font-weight:700;box-shadow:0 6px 18px rgba(31,35,48,.18);cursor:pointer}.jtop[hidden]{display:none}
+}
+@media (max-width:640px){
+  /* a setting whose control is a row of choices or a list: the name goes above it, so neither is squeezed */
+  .srow:has(>div>.seg),.srow:has(>div>select),.srow:has(>.seg),.srow:has(>select),.srow:has(>div>input.in){flex-direction:column;align-items:stretch;gap:8px}
+  .srow:has(>div>.seg) .seg,.srow:has(>.seg) .seg{display:flex;width:100%}.srow:has(>div>.seg) .seg>*,.srow:has(>.seg) .seg>*{flex:1;text-align:center;justify-content:center}
+  .srow:has(>div>select) select,.srow:has(>select) select,.srow:has(>div>input.in) input.in{width:100%;max-width:none}
+  /* departments: two to a row, and the parts table keeps its switches in view */
+  .dgrid{grid-template-columns:1fr 1fr;gap:8px}.dcard{padding:12px;border-radius:14px}.dcard b{font-size:16px;overflow-wrap:anywhere}
+  .tbl td small.muted{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .swatches button{width:32px;height:32px}
+}
+@media (prefers-reduced-motion:reduce){.j-flash,.btn.nudge{animation:none}.jb-s{scroll-behavior:auto}}
