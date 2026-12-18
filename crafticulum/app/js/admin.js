@@ -1,12 +1,12 @@
 /* Admin: the institution's profile, its departments, which parts of Crafticulum are open to whom, Second Marker, and signing in. */
-import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=329";
-import * as jump from "./jump.js?v=329";
-import {go} from "./main.js?v=329";
-import * as film from "./film.js?v=329";
-import * as inbox from "./inbox.js?v=329";
-import * as manage from "./manage.js?v=329";
-import * as sitex from "./site.js?v=329";
-import * as SK from "./sitekeys.js?v=329";
+import {S, $, esc, icon, auth, toast, isLead, isSuper, colourOf} from "./core.js?v=330";
+import * as jump from "./jump.js?v=330";
+import {go} from "./main.js?v=330";
+import * as film from "./film.js?v=330";
+import * as inbox from "./inbox.js?v=330";
+import * as manage from "./manage.js?v=330";
+import * as sitex from "./site.js?v=330";
+import * as SK from "./sitekeys.js?v=330";
 
 let D = null, busy = false, err = "";
 /* 3.27: colours to pick with one tap, beside the colour box. All dark enough for white text on top. */

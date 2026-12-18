@@ -3,6 +3,13 @@
 Every release: what changed, and exactly which files were pushed. Newest first.
 From 1.48 on, versions are written with a point. Release 1.48 is build 148, and so on.
 
+## 3.30 Second Marker checks before it saves, and Team fits a phone
+- Second Marker: saving, downloading the marked PDF or the assessment record, emailing the learner, or moving to the next learner now stops to ask if any criterion isn't settled. It lists the ones with no Y or N, and separately the ones Crafticulum AI suggested that you haven't checked. Take me to the first one goes straight to it. The other button carries on anyway, for that one press only, because part-marked work is sometimes what's wanted.
+- Second Marker: once every criterion is settled, nothing asks and everything works as before.
+- Fixed: pressing Assessment record or Marked PDF counted the work as finished (and threw the confetti) even when nothing had been downloaded yet. It only counts once the file is on its way.
+- Team on a phone: each person is a card with Role, Department, Can edit lessons, Second Marker and Last in on their own lines, with the same lists and switches. No more scrolling a table sideways. Computers keep the table.
+- The labels on those cards use your institution's own words too.
+
 ## 3.29 Your own words on every page
 - Your institution's words for a lesson and a class (from Set up your institution) are now used across the app, not only in the menus. If you call a lesson a session and a class a form, you'll see Build a session, Sessions ready, No session planned yet, Add a form, All forms, and so on: in headings, buttons, labels, tabs, hints, empty pages, messages, the first line of lists, the tab's title and Quick find. Learner and teacher words already worked this way.
 - What you've typed is never changed. A group called Class 7A, a lesson called Lesson 3, unit and criteria wording, sequences, notes and anything inside a lesson stay exactly as written. The app keeps a list of the names it knows and leaves them alone, and only changes its own wording.

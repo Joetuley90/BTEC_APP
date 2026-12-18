@@ -2,10 +2,10 @@
    3.23: pick a mark and paint it across cells by tapping or dragging, move with the arrow keys and press A, W, N or R, fill a whole
    column, undo, find and filter learners, and a One by one view with big buttons for phones. A subject taught as topics shows how
    much is secure, not a Pass, Merit or Distinction. */
-import {S, $, esc, icon, ini, AV, classes, saveSet, saveTick, toast} from "./core.js?v=329";
-import * as GR from "./grading.js?v=329";
-import {subjects, unitKey, unitOf, LN} from "./subjects.js?v=329";
-import {go} from "./main.js?v=329";
+import {S, $, esc, icon, ini, AV, classes, saveSet, saveTick, toast} from "./core.js?v=330";
+import * as GR from "./grading.js?v=330";
+import {subjects, unitKey, unitOf, LN} from "./subjects.js?v=330";
+import {go} from "./main.js?v=330";
 
 const CYCLE = ["", "a", "w", "n", "r"], SYM = {a: "✓", w: "W", n: "✗", r: "R"};
 const names = U => U && U.L && U.L.k === "t" ? {a: "Secure", w: "Working towards", n: "Not yet", r: "Revisit"} : {a: LN.a[0], w: LN.w[0], n: LN.n[0], r: LN.r[0]};

@@ -1,12 +1,12 @@
 /* 3.20 Set up your institution: what kind of place it is, the stages of life it teaches, its frameworks and how they're graded,
    its subjects, and the words it uses. Six short steps, by tap, swipe or keyboard. Saved on the institution, so every teacher in it
    starts from the same place and Crafticulum AI knows who it's writing for. Its manager changes it; everyone else can read it. */
-import {S, $, esc, icon, auth, toast} from "./core.js?v=329";
-import {EDU} from "./edu.js?v=329";
-import {KINDS, LIFE, LIFE_FIRST, PHASE_AGE, PHASE_COL, FW_FIRST, gradeLine, SUBJECTS, DEPTS, WORDS} from "./setupdata.js?v=329";
-import {go} from "./main.js?v=329";
-import {party} from "./flow.js?v=329";
-import {applyWords, plural} from "./words.js?v=329";
+import {S, $, esc, icon, auth, toast} from "./core.js?v=330";
+import {EDU} from "./edu.js?v=330";
+import {KINDS, LIFE, LIFE_FIRST, PHASE_AGE, PHASE_COL, FW_FIRST, gradeLine, SUBJECTS, DEPTS, WORDS} from "./setupdata.js?v=330";
+import {go} from "./main.js?v=330";
+import {party} from "./flow.js?v=330";
+import {applyWords, plural} from "./words.js?v=330";
 
 const STEPS = ["Your institution", "Who you teach", "Frameworks", "Subjects", "Your words", "Check and finish"];
 const blank = () => ({kind: "", kindName: "", country: "", phases: [], stages: [], frameworks: [], subjects: [], words: {learner: "", learners: "", group: "", lesson: "", teacher: ""}, done: 0});

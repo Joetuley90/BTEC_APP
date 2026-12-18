@@ -1,7 +1,7 @@
 /* 3.20 The institution's own words. Once it's set up, the app says "pupils" or "students" where it would say "learners", and "lecturer" or
    "tutor" where it would say "teacher". From 3.29 its words for a lesson and a class are used across the app too (wordswap.js).
    It only touches Crafticulum's own wording: never what someone typed, a learner's work, a lesson's content or what Crafti wrote. */
-import {S, $, esc, icon} from "./core.js?v=329";
+import {S, $, esc, icon} from "./core.js?v=330";
 export const plural = w => { w = String(w || ""); if(!w) return ""; if(w === "child") return "children"; if(/(s|x|ch|sh)$/.test(w)) return w + "es"; if(/[^aeiou]y$/.test(w)) return w.slice(0, -1) + "ies"; return w + "s"; };
 
 export const words = () => { const s = S.me && S.me.setup; return s && s.done && s.words ? s.words : {}; };
@@ -13,7 +13,7 @@ export function W(k){ const w = words(), low = k.toLowerCase(), base = {learner:
 let eng = null, asked = null;
 const has = () => { const w = words(); return ["learner", "teacher", "lesson", "group"].some(k => w[k]); };
 /* call once the account is loaded, and again when the set-up changes */
-export function applyWords(){ if(eng) return eng.apply(); if(!has()) return; asked = asked || import("./wordswap.js?v=329").then(m => { eng = m; m.apply(); }).catch(() => { asked = null; }); return asked; }
+export function applyWords(){ if(eng) return eng.apply(); if(!has()) return; asked = asked || import("./wordswap.js?v=330").then(m => { eng = m; m.apply(); }).catch(() => { asked = null; }); return asked; }
 /* a line of the app's own wording in the institution's words, for places that aren't on the page (the tab's title) */
 export const say = t => eng ? eng.say(t) : String(t);
 

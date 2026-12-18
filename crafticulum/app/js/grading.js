@@ -10,7 +10,7 @@
            It's kept beside the learner's ticks under the key "_g".
    The scheme is guessed from the subject's qualification and the institution's country, and a head of department can
    set it for a subject on the Subjects page (kept as grades["Subject|Level"] in the same record as the subjects). */
-import {S, gradeFrom, GRADE_COL} from "./core.js?v=329";
+import {S, gradeFrom, GRADE_COL} from "./core.js?v=330";
 
 export const PICK = "_g";
 export const SCHEMES = {

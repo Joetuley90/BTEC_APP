@@ -2,8 +2,8 @@
    do next: set up, open the work, check, decide, finish. On a phone the three panes become three tabs you can swipe between.
    The J and K keys (or the arrows) walk the criteria, and Y and N decide the one you're on. Nothing here changes what is checked,
    what is decided or what is saved: it presses the same buttons the panes already have. */
-import {$, $$, esc, icon} from "./core.js?v=329";
-import {party} from "./flow.js?v=329";
+import {$, $$, esc, icon} from "./core.js?v=330";
+import {party} from "./flow.js?v=330";
 
 const phone = () => matchMedia("(max-width:991px)").matches;
 let get = null, was = null, cur = -1, pane = "", todoOnly = false, celebrated = "", seen = new Set(), seenFor = "";
@@ -62,7 +62,7 @@ function next(k){ const s = get(), press = q => { const b = $(q); if(b && !b.dis
   if(k === "check"){ setPane("decide"); if(!press("#check")) step(2); return; }
   if(k === "decide"){ setPane("decide"); const i = undecided(); if(i >= 0){ cur = i; mark(true); const y = crits()[i].querySelector(".yn .y"); if(y) y.focus({preventScroll: true}); } return; }
   if(k === "save"){ setPane("decide"); if(!press("#saveDrive")) step(4); return; }
-  if(k === "record"){ setPane("decide"); if(press("#dlRec")) done(); return; }
+  if(k === "record"){ setPane("decide"); if(press("#dlRec") && !$(".gapsh")) done(); return; }
   if(k === "nextset") return void press(`.cset[data-bi="${plan(s).nextSet}"]`); if(k === "nextl"){ if(!press("#nextL")) step(1); } }
 /* a record or marked PDF downloaded counts as finished too */
 let onDone = null; const done = () => { if(onDone) onDone(); refresh(); };
@@ -70,7 +70,7 @@ let onDone = null; const done = () => { if(onDone) onDone(); refresh(); };
 export function wire(main, finished){ onDone = finished; const m = $(".mark3"); if(m) m.dataset.pane = pane; if(main._mf) return; main._mf = true;
   main.addEventListener("click", e => { if(!$("#mfBar")) return; const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
     if(d.mfstep != null) return step(+d.mfstep); if(d.mfnext) return next(d.mfnext); if(d.mfpane) return setPane(d.mfpane); if(d.mftodo != null){ todoOnly = !todoOnly; return refresh(); } if(d.mfallok != null){ (get().crit || []).forEach(c => { if(c.f) seen.add(c.k); }); return refresh(); }
-    if(b.id === "dlRec" || b.id === "dlPdf") return void setTimeout(done, 0);
+    if(b.id === "dlRec" || b.id === "dlPdf") return void setTimeout(() => { if(!$(".gapsh")) done(); }, 0);   /* not if Second Marker stopped to ask about open criteria (3.30) */
     const c = b.closest(".crits .crit"); if(c){ cur = crits().indexOf(c); setTimeout(() => mark(false), 0); } });
   /* J and K (or the arrows) walk the criteria; Y and N decide the one you're on and move to the next one still to do */
   document.addEventListener("keydown", e => { if(!location.hash.startsWith("#marking") || !$("#mfBar") || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if(/INPUT|TEXTAREA|SELECT/.test(t.tagName || "") || t.isContentEditable || document.querySelector(".tsheet, dialog[open]")) return;
@@ -87,5 +87,9 @@ export function leave(){ cur = -1; was = null; todoOnly = false; }
 /* a tap on the Y or N that Crafticulum AI already suggested agrees with it. Before 3.24 that tap cleared the decision */
 export const touch = k => { seen.add(k); };
 export function confirm(k){ const s = get ? get() : null, c = s && (s.crit || []).find(x => x.k === k); if(c && c.f && c.ai && !seen.has(k)){ seen.add(k); return true; } return false; }
+/* 3.30: what hasn't been settled yet. none: no Y or N at all. sugg: Crafticulum AI's suggestion, not looked at by the marker */
+export function gaps(){ const s = get ? get() : null, C = (s && s.crit) || []; return {none: C.filter(c => !c.f).map(c => c.k), sugg: C.filter(c => c.f && c.ai && !seen.has(c.k)).map(c => c.k)}; }
+/* go to the first criterion that still needs the marker */
+export function toFirstGap(){ const i = undecided(); if(i < 0) return; setPane("decide"); cur = i; mark(true); const c = crits()[i]; flash(c); const b = c && c.querySelector(".yn button"); if(b) b.focus({preventScroll: true}); }
 /* for the panes: has the marker settled every criterion that's being checked? */
 export const allSure = () => { const s = get ? get() : null; return !!s && s.on > 0 && sureN(s) === s.on; };

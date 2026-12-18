@@ -3,8 +3,8 @@
    - A strip of the pages in the place you're in (phones and tablets), and a tab bar that remembers where you were.
    - The + button: the things you do most, one tap away, with the lesson that's on right now at the top. N on a keyboard.
    - Today: what's on now with a live countdown, a day you can swipe through, and "Needs you" rows you swipe to do or put off. */
-import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=329";
-import {slotsOf} from "./week.js?v=329";
+import {S, $, esc, icon, live, on, today, addDays, nice, groupOf, mine, stateOf, STATE, classFor, mins, nowMins, dow, DAYS, colourOf, isLead, staffName, monday, toast} from "./core.js?v=330";
+import {slotsOf} from "./week.js?v=330";
 
 const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = ms => { try{ if(!calm() && navigator.vibrate) navigator.vibrate(ms || 8); }catch{} };

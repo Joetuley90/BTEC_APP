@@ -4,8 +4,8 @@ Feedback AI
 ## Crafticulum release
 
 The self-hosted site, ready to upload. No config.php and no data folder inside, so your settings and keys are never touched.
-- `crafticulum/`: every file of the current release (3.29, 18 Dec 2026: the institution's own words for a lesson and a class on every page). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
-- `crafticulum-v3.29.zip` and `crafticulum-release.zip`: the same files as one zip (5,069,136 bytes).
+- `crafticulum/`: every file of the current release (3.30, 18 Dec 2026: Second Marker asks before saving with criteria still open, and Team is cards on phones). Upload the contents of this folder over the live site, including `.htaccess`, then delete the old `next` folder if it's still there.
+- `crafticulum-v3.30.zip` and `crafticulum-release.zip`: the same files as one zip (5,070,884 bytes).
 
 Read `crafticulum/README.txt` for what changed and how to set things up.
 

@@ -1,9 +1,9 @@
 /* Learners: every group as a table (attendance, progress, flags) and a profile panel for each learner. */
-import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=329";
-import * as GR from "./grading.js?v=329";
-import {unitOf, LN} from "./subjects.js?v=329";
-import {go} from "./main.js?v=329";
-import * as LT from "./lntools.js?v=329";
+import {S, $, esc, icon, ini, AV, classes, stats, book, BASE, MARK, colourOf, saveSet, newId, toast, nice, keyOf} from "./core.js?v=330";
+import * as GR from "./grading.js?v=330";
+import {unitOf, LN} from "./subjects.js?v=330";
+import {go} from "./main.js?v=330";
+import * as LT from "./lntools.js?v=330";
 
 const setOf = id => S.sets[id] || null;
 function progress(c){ const s = setOf(c.id), out = {}; if(!s || !s.marks) return out;
@@ -87,7 +87,7 @@ export function after(r){ const main = $("#main"), cs = classes(), c = cs.find(x
     if(x.id === "ngSave"){ const name = $("#ngName").value.trim(), ls = parse($("#ngList").value); if(!name) return toast("Give the group a name.", true); const id = keyOf(name);
       if(S.sets[id]) return toast("You already have a group with that name.", true);
       x.disabled = true; try{ await saveSet({id, name, learners: ls, marks: {}}); toast("Group saved"); go("learners", id); }catch{ x.disabled = false; toast("Couldn't save the group. Check your connection.", true); } return; }
-    if(x.id === "addL") return (await import("./classlist.js?v=329")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=329")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=329")).slotOpen(c); };
+    if(x.id === "addL") return (await import("./classlist.js?v=330")).listOpen(c); if(x.id === "mkBook") return (await import("./classlist.js?v=330")).bookOpen(c); if(x.id === "addTT") return (await import("./ttx.js?v=330")).slotOpen(c); };
   document.onkeydown = e => { if(e.key === "Escape") return shut(); const p = $("#panel"); if(p && p.classList.contains("on") && location.hash.startsWith("#learners") && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "") && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ e.preventDefault(); p.querySelector(`[data-pn="${e.key === "ArrowLeft" ? -1 : 1}"]`)?.click(); } };
 }
 let cur = "";

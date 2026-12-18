@@ -3942,3 +3942,12 @@ New file: app/js/grading.js. Changed: app/js/markbook.js, results.js, reports.js
 - Set-up: the Your words step says the words are used on every page.
 - Not changed: downloaded Word and PowerPoint files, and the pages students see.
 New file: app/js/wordswap.js (only loaded for an institution that has set its own words). Changed: app/js/words.js, main.js, setup.js. No PHP changes.
+
+
+3.30 - SECOND MARKER CHECKS BEFORE IT SAVES, AND TEAM FITS A PHONE
+- Second Marker: saving, downloading the marked PDF or the assessment record, emailing the learner, or moving to the next learner now stops to ask if any criterion isn't settled. It lists the ones with no Y or N, and separately the ones Crafticulum AI suggested that you haven't checked. Take me to the first one goes straight to it. The other button carries on anyway, for that one press only, because part-marked work is sometimes what's wanted.
+- Second Marker: once every criterion is settled, nothing asks and everything works as before.
+- Fixed: pressing Assessment record or Marked PDF counted the work as finished (and threw the confetti) even when nothing had been downloaded yet. It only counts once the file is on its way.
+- Team on a phone: each person is a card with Role, Department, Can edit lessons, Second Marker and Last in on their own lines, with the same lists and switches. No more scrolling a table sideways. Computers keep the table.
+- The labels on those cards use your institution's own words too.
+Changed: app/js/marking.js, markflow.js, team.js, wordswap.js, app/next.css. No new files, no PHP changes.

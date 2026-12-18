@@ -1,9 +1,9 @@
 /* 3.29: the part of the institution's own words that changes the page. It's only loaded for an institution that has
    set its words (words.js asks for it), so everyone else doesn't carry it.
    It only touches Crafticulum's own wording: never what someone typed, a learner's work, a lesson's content or what Crafti wrote. */
-import {S, classes, lessons} from "./core.js?v=329";
-import {subjects} from "./subjects.js?v=329";
-import {words, plural} from "./words.js?v=329";
+import {S, classes, lessons} from "./core.js?v=330";
+import {subjects} from "./subjects.js?v=330";
+import {words, plural} from "./words.js?v=330";
 
 const SKIP = "textarea,input,select,option,script,style,pre,code,[contenteditable],[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.strip-slides,.callout,.lcard b,#party";
 /* 3.29: "lesson" and "class" or "group" change across the app too, not only in the menus. Those words turn up in what people
@@ -41,8 +41,8 @@ function fix(n){ const t = n.nodeValue; if(!t || t.length < 5 || !TEST.test(t) |
   if(p.closest(SKIP)) return; const o = change(t, wideAt(p)); done.set(n, o); if(o !== t) n.nodeValue = o; }
 function walk(root){ if(!root) return; if(root.nodeType === 3) return fix(root); if(root.nodeType !== 1) return; if(root.closest(SKIP)){ if(root.tagName === "SELECT" || root.tagName === "OPTION") [...(root.tagName === "OPTION" ? [root] : root.options)].forEach(o => o.value === "" && o.firstChild && o.firstChild.nodeType === 3 && fix(o.firstChild)); return; }
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; while(tw.nextNode()) list.push(tw.currentNode); list.forEach(fix);
-  [root, ...root.querySelectorAll("[placeholder],[aria-label]")].forEach(el => { if(!el.getAttribute || el.closest("[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.callout,[contenteditable]")) return;
-    for(const a of ["placeholder", "aria-label"]){ const v = el.getAttribute(a); if(v && TEST.test(v)){ const o = change(v, a === "placeholder" && !el.closest(DATA)); if(o !== v) el.setAttribute(a, o); } } }); }
+  [root, ...root.querySelectorAll("[placeholder],[aria-label],[data-th]")].forEach(el => { if(!el.getAttribute || el.closest("[data-raw],.doc,.paper,.paper-wrap,.msg,.slide,.callout,[contenteditable]")) return;
+    for(const a of ["placeholder", "aria-label", "data-th"]){ const v = el.getAttribute(a); if(v && TEST.test(v)){ const o = change(v, a !== "aria-label" && !el.closest(DATA)); if(o !== v) el.setAttribute(a, o); } } }); }
 /* a line of the app's own wording in the institution's words, for places that aren't on the page (the tab's title) */
 export const say = t => { if(!map) build(); return Object.keys(map).length ? change(String(t), true) : String(t); };
 /* call once the account is loaded, and again when the set-up changes */
