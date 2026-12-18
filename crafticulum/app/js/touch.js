@@ -8,8 +8,8 @@
    - swipe a side panel right, or a menu sheet down, to close it
    - a short buzz on Android when something is marked
    Everything respects "reduce motion" on the device and the calm look in Settings. */
-import {$, icon} from "./core.js?v=325";
-import {tabs as flowTabs} from "./flow.js?v=325";
+import {$, icon} from "./core.js?v=326";
+import {tabs as flowTabs} from "./flow.js?v=326";
 
 const calm = () => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = ms => { try{ if(!calm() && navigator.vibrate) navigator.vibrate(ms || 8); }catch{} };
@@ -25,7 +25,9 @@ export function tabbar(screen){ let bar = $("#tabbar");
   bar.hidden = screen === "board"; }
 
 /* ---------- page entrance ---------- */
-export function entered(dir){ const m = $("#main"); if(!m || calm()) return; m.classList.remove("pg-in", "pg-l", "pg-r"); void m.offsetWidth; m.classList.add("pg-in"); if(dir) m.classList.add(dir < 0 ? "pg-l" : "pg-r"); }
+/* 3.26: the classes come off once the page has slid in. Left on, every part of the page kept a (do-nothing) transform, and a menu that opens as a sheet from the bottom of a phone was placed against that part of the page, not the screen. */
+let pgT = 0;
+export function entered(dir){ const m = $("#main"); if(!m || calm()) return; clearTimeout(pgT); m.classList.remove("pg-in", "pg-l", "pg-r"); void m.offsetWidth; m.classList.add("pg-in"); if(dir) m.classList.add(dir < 0 ? "pg-l" : "pg-r"); pgT = setTimeout(() => m.classList.remove("pg-in", "pg-l", "pg-r"), 500); }
 
 /* ---------- menu scrim ---------- */
 function sideOpen(on){ const s = $("#side"), b = $("#menuBtn"); if(!s) return; s.classList.toggle("on", on); if(b) b.setAttribute("aria-expanded", on); let sc = $("#sideScrim");
@@ -62,7 +64,7 @@ function end(){ if(!G) return; const g = G; G = null; const ax = Math.abs(g.dx),
   if(g.kind === "row"){ const r = g.target; r.classList.remove("swiping"); r.style.transform = ""; const m = r.dataset.sw; delete r.dataset.sw; if(m){ const b = r.querySelector(`.mk[data-m="${m}"]`); if(b && b.getAttribute("aria-pressed") !== "true"){ buzz(12); b.click(); } } return; }
   if(g.kind === "board" && ax > 60 && ax > ay * 1.3){ const b = document.querySelector(`#main [data-b="${g.dx < 0 ? "next" : "prev"}"]`); if(b){ buzz(6); b.click(); } return; }
   if(g.kind === "pull"){ const ind = $("#pullInd"); const go = ind && ind.classList.contains("ready"); if(ind){ if(go){ ind.classList.add("spinning"); } else ind.remove(); }
-    if(go){ buzz(10); import("./core.js?v=325").then(c => c.loadAll()).catch(() => {}).finally(() => import("./main.js?v=325").then(m => m.draw(true)).finally(() => { const i = $("#pullInd"); if(i){ i.classList.add("done"); setTimeout(() => i.remove(), 250); } })); } return; }
+    if(go){ buzz(10); import("./core.js?v=326").then(c => c.loadAll()).catch(() => {}).finally(() => import("./main.js?v=326").then(m => m.draw(true)).finally(() => { const i = $("#pullInd"); if(i){ i.classList.add("done"); setTimeout(() => i.remove(), 250); } })); } return; }
   if(g.kind === "tabs" && ax > 80 && ax > ay * 2 && quick){ const tabs = [...document.querySelectorAll("#main .mtabs a, #main .stabs a, #main .utabs a, #main .mk-tabs a")].filter(a => a.offsetParent); if(tabs.length < 2) return;
     const i = tabs.findIndex(a => a.classList.contains("on") || a.getAttribute("aria-current") === "page" || a.getAttribute("aria-selected") === "true"); const n = tabs[i + (g.dx < 0 ? 1 : -1)]; if(i >= 0 && n){ buzz(6); sessionStorage.setItem("cc_dir", g.dx < 0 ? "1" : "-1"); n.click(); } } }
 

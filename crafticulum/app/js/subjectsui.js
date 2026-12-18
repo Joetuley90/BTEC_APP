@@ -1,11 +1,11 @@
 /* Subjects: the qualifications your department teaches. The built-in ones plus any you add, by typing the criteria in or by pasting a
    specification for Crafticulum AI to set out. Saved in the same place as the classic app, so lessons, markbooks and marking all use them. */
-import {S, $, esc, icon, store, toast, isLead, ai, json} from "./core.js?v=325";
-import {subjects} from "./subjects.js?v=325";
-import {UNITS as BUILTIN} from "./units.js?v=325";
-import {go} from "./main.js?v=325";
-import * as sm from "./subjmove.js?v=325";
-import {strandsFor, isTopics} from "./setupdata.js?v=325";
+import {S, $, esc, icon, store, toast, isLead, ai, json} from "./core.js?v=326";
+import {subjects} from "./subjects.js?v=326";
+import {UNITS as BUILTIN} from "./units.js?v=326";
+import {go} from "./main.js?v=326";
+import * as sm from "./subjmove.js?v=326";
+import {strandsFor, isTopics} from "./setupdata.js?v=326";
 
 const cfgPath = () => Object.keys(S.docs).find(k => /\/settings\/courses$/.test(k)) || "data/users/teacher/settings/courses";
 const cfg = () => { try{ return JSON.parse((S.docs[cfgPath()] || {}).json || "null") || {list: []}; }catch{ return {list: []}; } };

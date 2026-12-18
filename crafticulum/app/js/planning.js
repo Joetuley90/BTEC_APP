@@ -2,12 +2,12 @@
    tick off what's taught for each group, and see where every unit sits in the year. The sequence is stored exactly as
    before (data/users/<me>/seqs), so nothing is lost. The Word downloads, lesson pack, student pages and end of unit
    assessment still use the tried and tested code from before, run out of sight and shown in this page's own panels. */
-import {isLead, S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=325";
-import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=325";
-import {buildRow} from "./build.js?v=325";
-import {runQuiet, shareBridge} from "./full.js?v=325";
-import * as extras from "./extras.js?v=325";
-import {go} from "./main.js?v=325";
+import {isLead, S, $, $$, esc, icon, seqs, saveSeq, lessons, toast, classes, ai, json, rawDoc, myBits, saveBits, loadAll} from "./core.js?v=326";
+import {subjects, assignmentsFor, asgOv, saveAsgOv} from "./subjects.js?v=326";
+import {buildRow} from "./build.js?v=326";
+import {runQuiet, shareBridge} from "./full.js?v=326";
+import * as extras from "./extras.js?v=326";
+import {go} from "./main.js?v=326";
 
 const KINDS = ["Teaching new content", "Assignment workshop", "Practical", "Revision / catch-up"];
 const KCOL = {"Teaching new content": "#2F6FDB", "Assignment workshop": "#C25E00", "Practical": "#0B8A4C", "Revision / catch-up": "#7E3FBF"};
@@ -97,13 +97,19 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
 
   const picker = `<div class="card plpick"><div class="seg pl-course" role="group" aria-label="Course">${o.courses.map(c => `<a class="segb" href="${href({...o, c, L: null, ui: 0})}" aria-pressed="${c === o.c}">${esc(c)}</a>`).join("")}</div>
     <label class="lf"><span>Level</span><select class="in" data-pl="l">${o.lv.map(x => `<option ${x.l === L.l ? "selected" : ""}>${esc(x.l)}</option>`).join("")}</select></label>
-    <label class="lf grow"><span>Unit</span><select class="in" data-pl="u">${L.u.map((x, i) => `<option value="${i}" ${i === o.ui ? "selected" : ""}>${esc(x.t)}</option>`).join("")}</select></label>
+    <label class="lf grow"><span>Unit <small class="muted">${o.ui + 1} of ${L.u.length}</small></span><span class="plstep">${o.ui > 0 ? `<a class="btn" href="${href({...o, ui: o.ui - 1})}" aria-label="The unit before" title="${esc(L.u[o.ui - 1].t)}">${icon("back", 15)}</a>` : `<span class="btn" aria-disabled="true">${icon("back", 15)}</span>`}<select class="in" data-pl="u">${L.u.map((x, i) => `<option value="${i}" ${i === o.ui ? "selected" : ""}>${esc(x.t)}</option>`).join("")}</select>${o.ui < L.u.length - 1 ? `<a class="btn" href="${href({...o, ui: o.ui + 1})}" aria-label="The next unit" title="${esc(L.u[o.ui + 1].t)}">${icon("next", 15)}</a>` : `<span class="btn" aria-disabled="true">${icon("next", 15)}</span>`}</span></label>
     <label class="lf"><span>Group</span><select class="in" data-pl="g"><option value="">All groups</option>${groupsList().map(x => `<option ${x === g ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label></div>`;
 
+  /* 3.26: what to do next for this unit, so the main action is always at the top */
+  const nT = s.rows.findIndex((x, i) => b[i] && !(x.id && taught.has(x.id))), nB = s.rows.findIndex((x, i) => !b[i]), short = x => esc(x.title.length > 60 ? x.title.slice(0, 58) + "…" : x.title);
+  const nextUp = s.rows.length ? `<div class="plnext">${nT >= 0 ? `<div class="pln"><small>Teach next · lesson ${nT + 1}</small><b>${short(s.rows[nT])}</b><span><a class="btn sm pri" href="#board/${encodeURIComponent(b[nT])}">${icon("play", 13)} Teach</a><button class="btn sm" data-taught="${nT}">Mark taught</button></span></div>` : ""}
+    ${nB >= 0 ? `<div class="pln"><small>Build next · lesson ${nB + 1}</small><b>${short(s.rows[nB])}</b><span><button class="btn sm pri" data-build="${nB}">Build lesson</button></span></div>` : `<div class="pln done"><small>Every lesson is built</small><b>${nTaught === s.rows.length ? "And every one is taught. Unit finished." : `${s.rows.length - nTaught} still to teach`}</b></div>`}
+    ${curW != null ? `<button class="btn sm pln-j" data-jumpwk="${curW}">Jump to this week</button>` : ""}</div>` : "";
   const pct = s.rows.length ? Math.round(nBuilt / s.rows.length * 100) : 0, tpct = s.rows.length ? Math.round(nTaught / s.rows.length * 100) : 0;
   const hero = `<section class="plhero"><div class="plh-top"><div><small>${esc(L.s)} · ${esc(L.l)}${g ? " · " + esc(g) : ""}</small><h2>${esc(u.t)}</h2>
       <p>${s.rows.length} lessons over ${nW} week${nW === 1 ? "" : "s"} · ${s.auto ? "a starter sequence made from the criteria and briefs" : "your sequence"}${s.author && s.author.name ? ", written by " + esc(s.author.name) : ""}${wDate(0) ? ` · starts w/c ${esc(fmt(wDate(0)))}` : ""}</p></div>
       <div class="plh-rings"><div class="ring" style="--p:${pct};--c:#0B8A4C"><b>${nBuilt}</b><small>built</small></div><div class="ring" style="--p:${tpct};--c:#2F6FDB"><b>${nTaught}</b><small>taught</small></div></div></div>
+    ${nextUp}
     <div class="plh-crit">${u.c.map(([c, d]) => `<span class="cc ${missing.includes(c) ? "miss" : ""}" title="${esc(d)}">${esc(c)}</span>`).join("")}${missing.length ? `<span class="small" style="color:#B4410E;font-weight:700">${missing.length} not in the sequence yet</span>` : `<span class="small" style="color:var(--green);font-weight:700">Every criterion is covered</span>`}</div>
     ${asg.length ? `<div class="plh-asg">${asg.map(a => `<div class="asgc"><b>${esc(a.a)}</b><span>${esc(a.t)}</span><small>${esc(a.codes.join(", "))}</small><small class="d">${a.out ? "Out " + esc(fmt(a.out)) : ""}${a.out && a.due ? " · " : ""}${a.due ? "Due " + esc(fmt(a.due)) : ""}${!a.out && !a.due ? "No dates yet" : ""}</small><a class="btn sm" href="#marking">Mark work</a></div>`).join("")}</div>` : ""}
     ${over ? `<div class="callout" style="margin:12px 0 0"><span>⚠️</span><div>${over} week${over === 1 ? "" : "s"} of this run past the end of the year. Start earlier, teach more lessons a week, or ask Crafticulum AI for fewer weeks.</div></div>` : ""}${datesHtml(s, L, u, g)}</section>`;
@@ -118,7 +124,7 @@ export function render(r){ const o = pick(r); const head = `<div class="cover te
   const q = UI.queue, busyRow = i => q.length && q[0].key === s.key && q[0].i === i, queued = i => q.some(j => j.key === s.key && j.i === i);
   const notes = gOf(s, g).notes || {};
   const rowHtml = (x, i) => { const lid = b[i], isT = !!(x.id && taught.has(x.id)), ed = UI.edit;
-    if(ed) return `<div class="sqrow edit" data-row="${i}"><span class="snum">${i + 1}</span><div class="sbody">
+    if(ed) return `<div class="sqrow edit" data-row="${i}"><span class="sgrip" data-grip aria-hidden="true" title="Drag to move">⋮⋮</span><span class="snum">${i + 1}</span><div class="sbody">
       <input class="in" data-se="title" data-i="${i}" value="${esc(x.title)}" aria-label="Lesson title"><input class="in" data-se="focus" data-i="${i}" value="${esc(x.focus || "")}" placeholder="What learners will be able to do" aria-label="Focus" style="margin-top:6px">
       <div class="sqrow-ed"><select class="in" data-se="kind" data-i="${i}" aria-label="Kind">${KINDS.map(k => `<option ${k === x.kind ? "selected" : ""}>${k}</option>`).join("")}</select><div class="ccs">${u.c.map(([c, d]) => `<button class="cc tg" data-crit="${esc(c)}" data-i="${i}" aria-pressed="${(x.criteria || []).includes(c)}" title="${esc(d)}">${esc(c)}</button>`).join("")}</div></div></div>
       <div class="sact"><button class="btn sm" data-mv="-1" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move earlier">↑</button><button class="btn sm" data-mv="1" data-i="${i}" ${i < s.rows.length - 1 ? "" : "disabled"} aria-label="Move later">↓</button><button class="btn sm" data-del="${i}" style="color:var(--red)">${UI.arm === "del" + i ? "Remove?" : "Remove"}</button></div></div>`;
@@ -193,7 +199,7 @@ function levelActs(L){ let tot = 0, built = 0; L.u.forEach(x => { const q = seqF
   return `<div class="ypl-acts">${n ? `<span class="small"><span class="spin"></span> Building ${esc(L.l)}: ${UI.done} done, ${n} to go</span><button class="btn sm" data-stop>Stop after this one</button>` : `${miss ? `<button class="btn sm pri" data-lvbuild ${UI.busy ? "disabled" : ""}>Build the ${miss === tot ? "" : "other "}${miss} lesson${miss === 1 ? "" : "s"} in ${esc(L.l)}</button>` : ""}${built ? `<button class="btn sm ${UI.arm === "lvre" ? "danger" : ""}" data-lvrebuild ${UI.busy ? "disabled" : ""}>${UI.arm === "lvre" ? `Rebuild all ${tot}? That asks Crafticulum AI ${tot} times${UI.keepOld ? "" : " and removes the old ones"}` : `Rebuild every lesson in ${esc(L.l)}`}</button><button class="btn sm" data-keepold aria-pressed="${!!UI.keepOld}" ${UI.busy ? "disabled" : ""}>${UI.keepOld ? "Old lessons: kept in the Library" : "Old lessons: removed"}</button>` : ""}`}<span class="small muted">${n ? "You can carry on working. Stay on Crafticulum until it finishes." : built ? (UI.keepOld ? "Rebuilding writes each lesson fresh from its sequence. The lessons you have now stay in your Library." : "Rebuilding writes each lesson fresh from its sequence and removes the one it replaces, so the Library doesn't fill up with old copies. Removed lessons wait in the Bin for 30 days.") : "Builds every lesson in every unit, one after another."}${!n && built && isLead() ? ` <a href="#library?t=bin">${UI.binned ? `Open the Bin (${UI.binned} just removed)` : "Open the Bin"}</a>` : !n && built && UI.binned ? " A head of department can put one back." : ""}</span></div>`; }
 /* 3.08: rebuilding a level removes the lesson each new one replaces (the server keeps it in the department's bin), unless Keep the old lessons is on.
    Left alone: a lesson another sequence row still points at, and everything once the server says no (a delete password, or no permission). */
-async function dropOld(id){ if(UI.noDrop) return; if(Object.values(seqs()).some(q => (q.rows || []).some(r => r.lessonId === id))) return; const {store} = await import("./core.js?v=325");
+async function dropOld(id){ if(UI.noDrop) return; if(Object.values(seqs()).some(q => (q.rows || []).some(r => r.lessonId === id))) return; const {store} = await import("./core.js?v=326");
   try{ await store("del", {path: "lessons/" + id}); delete S.docs["lessons/" + id]; UI.dropped = (UI.dropped || 0) + 1; }
   catch(e){ UI.noDrop = true; toast(e && e.code === "delpass" ? "Your department has a delete password, so the old lessons are staying in the Library." : "The old lessons couldn't be removed, so they're staying in the Library.", true); } }
 async function levelBuild(o, again){ UI.noDrop = false; UI.dropped = 0; const jobs = []; for(const x of o.L.u){ const q = seqFor(o.L, x); if(!q.rows.length) continue; await ensure(q); const b = again ? {} : builtMap(q), len = q.length || (myBits().defaults || {}).length || "1.5 hours"; const had = again && !UI.keepOld ? builtMap(q) : {}; q.rows.forEach((r, i) => { if(!b[i]) jobs.push({key: q.key, i, len, old: had[i] || ""}); }); }
@@ -250,14 +256,14 @@ function sharePanel(o, act, src){ const unit = act === "shareUnit", sh = sheet(u
       ${ppl.length ? `${hard.length ? `<p class="small"><b>Found hardest:</b> ${hard.map(([p, i]) => `Q${i + 1} (${p}% right)`).join(", ")}</p>` : ""}<div class="card tblwrap"><table class="tbl"><thead><tr><th>Name</th><th>Score</th><th>%</th></tr></thead><tbody>${ppl.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}/${r.of}</td><td><b style="color:${pc(r.score, r.of) >= 70 ? "var(--green)" : pc(r.score, r.of) >= 50 ? "var(--orange)" : "var(--red)"}">${pc(r.score, r.of)}%</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No one has handed in yet. Press Refresh once they have.</p>`}
       <details class="card card-b" style="margin-top:12px"><summary><b>The ${st.qs.length} questions</b></summary><ol class="small">${st.qs.map(q => `<li style="margin:6px 0"><b>${esc(q.q)}</b>${q.criteria ? ` <span class="pill">${esc(q.criteria)}</span>` : ""}<br><span class="muted">Answer: ${esc(q.answer)}</span></li>`).join("")}</ol><button class="btn sm" data-sha="rewrite">${st.arm === "rewrite" ? "Replace the questions?" : "Write new questions"}</button></details>` : ""}
     ${st.url ? `<p style="margin-top:16px"><button class="btn sm ghost" data-sha="stop" style="color:var(--red)">${st.arm === "stop" ? "Stop sharing? The link stops working" + (unit ? "" : " and results are deleted") : "Stop sharing"}</button></p>` : ""}`;
-    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=325").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
+    const qr = $("#shQr"); if(qr && st.url) import("./lntools.js?v=326").then(m => m.qr && m.qr(qr, st.url)).catch(() => {}); }
   sh.body.onclick = async e => { const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.sha){ if(b.dataset.sha === "write"){ const n = $("#shN"); if(n) br.send({ccSh: "n", n: +n.value}); } return br.send({ccSh: "act", a: b.dataset.sha}); }
     if(b.id === "shCopy" || b.id === "shMsg"){ const t = b.id === "shCopy" ? st.url : `${unit ? "Here's the page for " + o.u.t : "Here's the end of unit assessment for " + o.u.t}: ${st.url}`; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch{ const i = $("#shUrl"); i.select(); toast("Selected. Press Ctrl+C to copy."); } } };
   sh.body.onchange = e => { const x = e.target; if(x.dataset.sht) br.send({ccSh: "toggle", id: x.dataset.sht, on: x.checked}); }; }
 
 let exWired = null;
-export function after(){ const main = $("#main"), o = cur(); remember(o); if(exWired !== main || !main.dataset.wiredx){ exWired = main; main.dataset.wiredx = "1"; extras.wire(main, () => { const c = cur(); return {...c, s: seqFor(c.L, c.u)}; }, ensure, redraw); }
+export function after(){ const main = $("#main"), o = cur(); remember(o); dragWire(main); if(exWired !== main || !main.dataset.wiredx){ exWired = main; main.dataset.wiredx = "1"; extras.wire(main, () => { const c = cur(); return {...c, s: seqFor(c.L, c.u)}; }, ensure, redraw); }
   main.onchange = async e => { const x = e.target, o = cur();
     if(x.dataset.pl === "l"){ return go("planning", "", {c: o.c, l: x.value, u: "0", g: o.g}); }
     if(x.dataset.pl === "u"){ return go("planning", "", {c: o.c, l: o.L.l, u: x.value, g: o.g}); }
@@ -274,11 +280,12 @@ export function after(){ const main = $("#main"), o = cur(); remember(o); if(exW
       if(k === "copy"){ const pw = s.perWeek || 1, sw = startOf(s, o.g, o.L, o.u), tw = weeks(sw - 1 + Math.ceil(s.rows.length / pw));
         const t = [`SEQUENCE OF LEARNING: ${s.unit}`, `${s.course} · ${s.level}`, "", ...s.rows.map((r, i) => `${i % pw === 0 ? `${i ? "\n" : ""}WEEK ${i / pw + 1}${tw[sw - 1 + i / pw] ? " (w/c " + fmt(tw[sw - 1 + i / pw]) + ")" : ""}\n` : ""}${i + 1}. ${r.title} [${(r.criteria || []).join(", ") || "review"}] (${r.kind})${r.focus ? "\n   " + r.focus : ""}${r.activity ? "\n   Main activity: " + r.activity : ""}${r.check ? "\n   Check: " + r.check : ""}`)].join("\n");
         try{ await navigator.clipboard.writeText(t); toast("Copied the sequence"); }catch{ toast("Copying is blocked here.", true); } return; }
-      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=325"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
-      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=325"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
+      if(k === "terms") return go("settings", "teaching"); if(k === "unitOut" || k === "unitIn"){ const m = await import("./unitfile.js?v=326"); return k === "unitOut" ? m.exportUnit(o.L, o.u, s) : m.importOpen(); }
+      if(k === "reset"){ if(!arm("reset")) return; toast("Back to the starter sequence."); const p = Object.keys(S.docs).find(z => new RegExp("/seqs/").test(z) && (() => { try{ return JSON.parse(S.docs[z].json).key === s.key; }catch{ return false; } })()); if(p){ const {store} = await import("./core.js?v=326"); await store("del", {path: p}).catch(() => {}); delete S.docs[p]; } return redraw(); }
       await ensure(s); return classic(o, k); }
     if(x.dataset.lvbuild != null) return levelBuild(o, false); if(x.dataset.keepold != null){ UI.keepOld = !UI.keepOld; UI.arm = ""; return redraw(); } if(x.dataset.lvrebuild != null){ if(!arm("lvre")) return; return levelBuild(o, true); } if(x.dataset.fixdates != null) return fixDates(o); if(x.dataset.undodates != null) return undoDates(o); if(x.dataset.write != null) return write(o);
     if(x.dataset.edit != null){ UI.edit = !UI.edit; if(!UI.edit) toast("Sequence saved"); return redraw(); }
+    if(x.dataset.jumpwk != null){ UI.open.set.add(+x.dataset.jumpwk); redraw(); const d = $(`.swk[data-w="${x.dataset.jumpwk}"]`); if(d) d.scrollIntoView({block: "start", behavior: "smooth"}); return; }
     if(x.dataset.openall != null){ const nW = Math.ceil(s.rows.length / (s.perWeek || 1)); UI.open.set = UI.open.set.size >= nW ? new Set() : new Set(Array.from({length: nW}, (_, w) => w)); return redraw(); }
     if(x.dataset.build){ await ensure(s); return go("build", "", {seq: s.key, i: x.dataset.build}); }
     if(x.dataset.buildall != null){ await ensure(s); const b = builtMap(s), len = s.length || (myBits().defaults || {}).length || "1.5 hours"; UI.queue = s.rows.map((r, i) => b[i] ? null : {key: s.key, i, len}).filter(Boolean); UI.done = 0; return runQueue(); }
@@ -289,4 +296,12 @@ export function after(){ const main = $("#main"), o = cur(); remember(o); if(exW
     if(x.dataset.del){ const i = +x.dataset.del; if(!arm("del" + i)) return; s.rows.splice(i, 1); s.edited = true; await ensure(s); await saveSeq(s); return redraw(); }
     if(x.dataset.addrow != null){ s.rows.push({title: "New lesson", focus: "", criteria: [], kind: KINDS[0], activity: "", check: ""}); s.edited = true; await ensure(s); await saveSeq(s); return redraw(); } };
 }
+/* 3.26: while editing, drag a lesson by its grip to another place in the sequence */
+function dragWire(main){ if(main._pld) return; main._pld = true; let from = -1; const rowOf = t => t.closest ? t.closest(".sqrow.edit") : null, clear = () => document.querySelectorAll(".sq-over").forEach(x => x.classList.remove("sq-over"));
+  main.addEventListener("pointerdown", e => { const g = e.target.closest && e.target.closest("[data-grip]"); document.querySelectorAll(".sqrow.edit[draggable]").forEach(r => r.removeAttribute("draggable")); if(g){ const r = rowOf(g); if(r) r.setAttribute("draggable", "true"); } });
+  main.addEventListener("dragstart", e => { const r = rowOf(e.target); if(!r || !r.hasAttribute("draggable")) return; from = +r.dataset.row; r.classList.add("sq-drag"); try{ e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(from)); }catch{} });
+  main.addEventListener("dragover", e => { if(from < 0) return; const r = rowOf(e.target); if(!r) return; e.preventDefault(); if(!r.classList.contains("sq-over")){ clear(); if(+r.dataset.row !== from) r.classList.add("sq-over"); } });
+  main.addEventListener("drop", async e => { if(from < 0) return; const r = rowOf(e.target), i = from; from = -1; clear(); if(!r) return; e.preventDefault(); const j = +r.dataset.row; if(i === j) return; const o = cur(), s = seqFor(o.L, o.u); if(!s.rows[i]) return;
+    const [row] = s.rows.splice(i, 1); s.rows.splice(j, 0, row); s.edited = true; try{ await ensure(s); await saveSeq(s); }catch{ toast("Couldn't save the new order.", true); } redraw(); });
+  main.addEventListener("dragend", () => { from = -1; clear(); document.querySelectorAll(".sq-drag").forEach(x => x.classList.remove("sq-drag")); document.querySelectorAll(".sqrow.edit[draggable]").forEach(x => x.removeAttribute("draggable")); }); }
 export function leave(){ UI.edit = false; UI.arm = ""; UI.msg = ""; }

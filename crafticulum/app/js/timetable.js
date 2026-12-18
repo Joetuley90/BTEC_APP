@@ -1,8 +1,8 @@
 /* Timetable: the week as cards, a panel for each lesson, and cover for leaders. Reads and writes the department timetable. */
-import {nowMins, S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=325";
-import {go} from "./main.js?v=325";
-import * as X from "./ttx.js?v=325";
-import {planned} from "./flow.js?v=325";
+import {nowMins, S, $, esc, icon, live, on, today, addDays, monday, nice, dow, DAYS, groupOf, staffName, mine, stateOf, STATE, classFor, colourOf, isLead, meEmail, saveTT, newId, toast, mins, classes, keyOf, myBits, saveBits} from "./core.js?v=326";
+import {go} from "./main.js?v=326";
+import * as X from "./ttx.js?v=326";
+import {planned} from "./flow.js?v=326";
 export const autoRefresh = true;
 
 let who = "mine";

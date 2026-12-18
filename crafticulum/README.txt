@@ -3892,3 +3892,18 @@ New file: app/js/markflow.js. No PHP changes.
 - Library: a lesson has a Put it on my week button. It lists your next lessons, shows which have nothing planned, and one tap puts the lesson there.
 - Tools: a Find a tool box that filters as you type, buttons for each kind, a star on every tool (starred ones make a Your tools row at the top), and Used lately for the last few you opened.
 New file: app/js/sitekeys.js. No PHP changes.
+
+
+3.26 - PLANNING THAT TELLS YOU WHAT'S NEXT, AND A BETTER CRAFTI
+- Rebuild, stage 5 (part 2): Planning and Crafti.
+- Planning: the top of each unit now says what to do next. Teach next shows the next built lesson that hasn't been taught, with Teach and Mark taught. Build next shows the next lesson to build. Jump to this week opens the right week and scrolls to it.
+- Planning: arrows either side of the Unit box step to the unit before or after, and it says which unit you're on (2 of 6).
+- Planning: when you edit a sequence on a computer, drag a lesson by its handle to move it. The up and down buttons are still there, and are what phones use.
+- Planning: with a lot of courses, the course buttons now scroll inside their box. Before, they made the whole page wider than a phone screen.
+- Crafti: each answer has Copy. The latest answer also has Try again, Build it as a lesson (opens Build with your question filled in, names taken out), and one-tap follow-ups: Shorter, Simpler, More detail, As a table, An example.
+- Crafti: ideas to start from are sorted into Plan, Teach, Mark and Write, and use your own unit and next lesson.
+- Crafti: New chat keeps the old one. Earlier chats lists the last 12 on this device, to reopen or delete.
+- Crafti: the box grows as you type, dots show while it's thinking, and on phones the box sits above the bottom bar.
+- Fixed: Crafti's answers were showing in small bold text. They're normal size and weight again.
+- Fixed: on phones, menus that open from the bottom (Download, Share, More, Earlier chats and others) could open part way off the screen or under the bottom bar. They now sit just above it.
+No new files. Changed: app/js/planning.js, crafti.js, touch.js, app/next.css. No PHP changes.

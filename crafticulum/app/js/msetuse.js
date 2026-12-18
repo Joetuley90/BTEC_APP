@@ -1,7 +1,7 @@
 /* Settings: Integrations and Discord (tab "integrations"), Usage and cost and Activity (tab "usage").
    Native ports of the classic sections stIntegr, stDiscord, stUsage and stLog. They talk to the same server actions
    (integrate.php, share.php, auth.php) with the same bodies, and the same people see them. */
-import {S, $, $$, esc, auth, toast, isLead, isSuper} from "./core.js?v=325";
+import {S, $, $$, esc, auth, toast, isLead, isSuper} from "./core.js?v=326";
 
 let G = null, gBusy = false;                                   // integrations (integrate.php "config")
 let H = null, hBusy = false;                                   // Discord channels (share.php "hookget")
